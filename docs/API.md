@@ -7,6 +7,7 @@
 ### 주소와 형식
 
 - 화면용 API는 `/api/v1`, 내부 API는 `/internal/v1`로 시작한다.
+- 화면은 Nginx를 거쳐 화면과 같은 주소로 부른다. 내부 API는 이 주소로 열지 않는다. 실행 방법은 [DEVELOPMENT.md](DEVELOPMENT.md)에 있다.
 - 필드 이름은 `snake_case`다.
 - ID는 UUID 문자열이다.
 - 시각은 시간대를 포함한 ISO 8601(`2026-12-15T14:30:00+09:00`), 날짜는 `YYYY-MM-DD`다.
@@ -1040,7 +1041,7 @@ data: {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다
 
 ### `GET /channels` (실시간 서버)
 
-Django가 아니라 실시간 서버의 HTTP다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다.
+Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/channels`로 부른다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다.
 
 `?map_key=plaza`
 
@@ -1272,6 +1273,11 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
 | AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
 
+Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없다.
+
+1. `GET /auth/token` → `201`, `access_token`
+2. `POST /api/v2/dags/github_collection/dagRuns`, `Authorization: Bearer <access_token>`, 본문 `{"logical_date": null, "conf": {"github_account_id": "..."}}`
+
 ## 가정
 
 결정 질문 없이 채운 항목이다. 틀리면 고친다.
@@ -1302,13 +1308,11 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 
 | 항목 | 정하는 때 |
 |---|---|
-| 화면이 API에 접속하는 방법(프록시, Nginx, CORS) | 5단계 |
-| gunicorn 워커 종류와 수 | 5단계 |
+| 운영 서버의 gunicorn 워커 종류와 수 | 배포 |
 | 대각선 이동 허용 여부, 서버 계산 주기 | 실시간 구현 |
 | 키를 뗀 신호를 놓쳤을 때의 정지 처리 | 실시간 구현 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
 | 맵·캐릭터·시설의 실제 구성 | 메타버스 화면 구현 |
-| Airflow 실행 요청의 경로와 인증 | 5단계(Airflow 3.4.1) |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |
