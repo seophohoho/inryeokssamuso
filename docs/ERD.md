@@ -85,6 +85,8 @@ erDiagram
 | mattermost_verified_at | timestamptz | | | 인증 시각 |
 | is_staff | boolean | | | 관리자 여부 |
 | last_login | timestamptz | | O | |
+| failed_login_count | smallint | | | 연속으로 틀린 횟수. 기본값 0 |
+| locked_until | timestamptz | | O | 이 시각까지 로그인을 막는다 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | 탈퇴 시각. 재가입하면 비우고 같은 행을 다시 쓴다 |

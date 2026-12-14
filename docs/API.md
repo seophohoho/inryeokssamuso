@@ -221,6 +221,8 @@ Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하�
 
 ### `POST /api/v1/auth/sessions`
 
+5번 연속 틀리면 그 계정의 로그인을 5분 동안 막는다. 성공하거나 비밀번호를 재설정하면 횟수와 차단이 풀린다.
+
 ```json
 {"login_id": "apikim", "password": "correct-horse-battery"}
 ```
@@ -231,7 +233,7 @@ Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하�
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim"}, "error": null, "meta": {}}
 ```
 
-오류: `401 INVALID_CREDENTIALS`
+오류: `401 INVALID_CREDENTIALS`, `429 TOO_MANY_ATTEMPTS`(차단 중)
 
 ```json
 {"data": null, "error": {"code": "INVALID_CREDENTIALS", "message": "아이디 또는 비밀번호가 맞지 않습니다."}, "meta": {}}
@@ -319,7 +321,9 @@ Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하�
 
 ### `DELETE /api/v1/me`
 
-탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글, 대기 중인 요청·제안의 처리는 아직 정하지 않았다.
+탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글, 요청, 제안은 그대로 둔다. 탈퇴자가 걸린 대기 건의 수락과 탈퇴자의 글에 보내는 새 요청도 막지 않는다.
+
+탈퇴자는 모든 응답에서 `nickname`이 `탈퇴한 사용자`, `mattermost_username`이 `null`이다. 검색 색인의 작성자 표시도 바뀌도록 그 사람 모집글의 `updated_at`을 갱신한다.
 
 ```json
 {"password": "correct-horse-battery"}
@@ -597,7 +601,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PATCH /api/v1/recruitment-posts/{post_id}`
 
-작성자만. 마감하거나 다시 연다. 마감하면 대기 중인 요청과 제안을 모두 `REJECTED`로 바꾼다. 다시 열어도 거절된 건은 되살아나지 않는다.
+작성자만. 마감하거나 다시 연다. 대기 중인 요청과 제안은 바꾸지 않는다. 작성자가 직접 거절하거나 취소한다.
 
 ```json
 {"status": "CLOSED"}
@@ -606,7 +610,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 응답 `200`
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "status": "CLOSED", "closed_at": "2026-12-15T18:00:00+09:00", "rejected_join_request_count": 2, "rejected_join_proposal_count": 1}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "status": "CLOSED", "closed_at": "2026-12-15T18:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -617,10 +621,10 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `DELETE /api/v1/recruitment-posts/{post_id}`
 
-작성자만. soft delete하고 대기 중인 요청과 제안을 모두 `REJECTED`로 바꾼다.
+작성자만. soft delete한다. 대기 중인 요청과 제안은 바꾸지 않는다. 삭제한 뒤에는 작성자가 그 목록을 볼 수 없고, 신청자와 제안받은 사람이 취소·거절할 수 있다.
 
 ```json
-{"data": {"rejected_join_request_count": 2, "rejected_join_proposal_count": 1}, "error": null, "meta": {}}
+{"data": null, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -656,6 +660,8 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 되고 `notification_logs`에 남는다. 취소는 DM을 보내지 않고 `notification_status`가 `null`이다.
 
+마감하거나 삭제한 글의 대기 건은 그대로 남는다. 거절·취소는 되고 수락은 안 된다(`409 POST_CLOSED`). 삭제한 글은 `post.is_deleted`가 `true`다.
+
 ### `POST /api/v1/recruitment-posts/{post_id}/join-requests`
 
 모집 중이면 정원이 차 있어도 보낼 수 있다.
@@ -667,7 +673,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 응답 `201`
 
 ```json
-{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 오류: `400 OWN_POST`, `404 NOT_FOUND`, `409 POST_CLOSED`, `409 DUPLICATE_REQUEST`, `409 ALREADY_MEMBER`
@@ -681,7 +687,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 작성자만. `?status=PENDING&page=1&size=20`
 
 ```json
-{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -695,7 +701,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 내가 보낸 요청. `?status=ACCEPTED&page=1&size=20`
 
 ```json
-{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -715,7 +721,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 응답 `200`
 
 ```json
-{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}, "notification_status": "FAILED"}, "error": null, "meta": {}}
+{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}, "notification_status": "FAILED"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_FULL`, `409 POST_CLOSED`, `409 ALREADY_RESPONDED`, `409 ALREADY_MEMBER`
@@ -735,7 +741,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 응답 `201`
 
 ```json
-{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 오류: `400 OWN_POST`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_CLOSED`, `409 DUPLICATE_PROPOSAL`, `409 ALREADY_MEMBER`
@@ -749,7 +755,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 작성자만. `?status=PENDING&page=1&size=20`
 
 ```json
-{"data": {"items": [{"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -783,7 +789,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 응답 `200`
 
 ```json
-{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "REJECTED", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN"}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": "2026-12-15T15:30:00+09:00"}, "notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "REJECTED", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": "2026-12-15T15:30:00+09:00"}, "notification_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_FULL`, `409 POST_CLOSED`, `409 ALREADY_RESPONDED`, `409 ALREADY_MEMBER`
@@ -1247,12 +1253,12 @@ cursor 방식. `?map_key=plaza&size=50&before=<next_cursor>`
 결정 질문 없이 채운 항목이다. 틀리면 고친다.
 
 1. 필드 이름은 `snake_case`다.
-2. 재발급 토큰 14일, 입장권 60초, 인증 코드 5분·5회·재요청 60초다.
+2. 재발급 토큰 14일, 입장권 60초, 인증 코드 5분·5회·재요청 60초, 로그인 차단 5회·5분이다.
 3. 바깥 호출 제한 시간은 위 표와 같다.
 4. 요청·제안·내 모집글·대화 목록은 offset, 채팅 기록과 Agent 메시지는 cursor다. `size`는 기본 20(cursor는 50), 최대 100이다.
 5. 모집 중이면 정원이 차도 요청·제안은 받고 수락만 막는다.
 6. 마감한 글에는 새 요청, 제안, 수락이 안 된다.
-7. 마감·삭제로 자동 거절할 때 요청과 제안 모두 `REJECTED`다.
+7. 마감·삭제한 글의 대기 건은 거절·취소만 된다. 탈퇴자는 `탈퇴한 사용자`로 표시한다. 비밀번호를 재설정하면 로그인 차단이 풀린다.
 8. 취소는 알림을 보내지 않는다.
 9. 기술 목록 추가는 관리자만 한다.
 10. Agent 스트리밍은 SSE 형식이다.
@@ -1265,8 +1271,6 @@ cursor 방식. `?map_key=plaza&size=50&before=<next_cursor>`
 
 | 항목 | 정하는 때 |
 |---|---|
-| 자동 거절된 사람에게 DM을 보낼지 | 2단계 확인 |
-| 탈퇴할 때 남은 모집글·요청·제안 처리 | 2단계 확인 |
 | 채팅 저장과 전달의 순서, 이동 메시지, 룸 구조 | 3단계 |
 | Airflow 실행 요청의 경로와 인증 | 4단계(Airflow 버전 결정) |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
