@@ -248,6 +248,8 @@ flowchart LR
 
 ### ERD
 
+[docs/ERD.md](docs/ERD.md)
+
 ### Elasticsearch
 
 ### HDFS — 장기 보관 구조
