@@ -1,0 +1,461 @@
+export type Uuid = string;
+export type Timestamp = string;
+export type DateString = string;
+export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
+export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
+export type MatchStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELED";
+export type NotificationStatus = "SENT" | "FAILED" | null;
+export type PostStatus = "OPEN" | "CLOSED";
+export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
+export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
+
+export interface ErrorBody {
+  code: string;
+  message: string;
+  fields?: {
+    [k: string]: string[];
+  };
+}
+export interface Envelope {
+  data: unknown;
+  error: ErrorBody | null;
+  meta: {};
+}
+export interface PageMeta {
+  page: number;
+  size: number;
+  total: number;
+}
+export interface CursorMeta {
+  next_cursor: string | null;
+}
+export interface Technology {
+  id: Uuid;
+  name: string;
+}
+export interface UserRef {
+  user_id: Uuid;
+  nickname: string;
+}
+export interface UserContact {
+  user_id: Uuid;
+  nickname: string;
+  mattermost_username: string | null;
+}
+export interface ContestSummary {
+  id: Uuid;
+  source_title: string;
+  kind: ContestKind | null;
+  summary: string | null;
+  organizer: string | null;
+  apply_starts_on: DateString | null;
+  apply_ends_on: DateString | null;
+  technologies: Technology[];
+  source_published_at: Timestamp | null;
+}
+export interface ContestDetail {
+  id: Uuid;
+  source_title: string;
+  source_url: string;
+  source_category: string | null;
+  source_description: string | null;
+  source_published_at: Timestamp | null;
+  kind: ContestKind | null;
+  is_dev_related: boolean | null;
+  summary: string | null;
+  organizer: string | null;
+  apply_starts_on: DateString | null;
+  apply_ends_on: DateString | null;
+  eligibility: string | null;
+  technologies: Technology[];
+}
+export interface PostRef {
+  id: Uuid;
+  title: string;
+  status: PostStatus;
+  is_deleted: boolean;
+}
+export interface JoinRequest {
+  id: Uuid;
+  status: MatchStatus;
+  message: string | null;
+  post: PostRef;
+  applicant: UserContact;
+  created_at: Timestamp;
+  responded_at: Timestamp | null;
+}
+export interface JoinProposal {
+  id: Uuid;
+  status: MatchStatus;
+  message: string | null;
+  post: PostRef;
+  invitee: UserContact;
+  created_at: Timestamp;
+  responded_at: Timestamp | null;
+}
+export interface JoinRequestInput {
+  message?: string | null;
+}
+export interface JoinProposalInput {
+  invitee_id: Uuid;
+  message?: string | null;
+}
+export interface MatchStatusPatch {
+  status: "ACCEPTED" | "REJECTED" | "CANCELED";
+}
+export interface JoinRequestResult {
+  join_request: JoinRequest;
+  notification_status: NotificationStatus;
+}
+export interface JoinProposalResult {
+  join_proposal: JoinProposal;
+  notification_status: NotificationStatus;
+}
+export interface Project {
+  id: Uuid;
+  title: string;
+  description: string;
+  role: string | null;
+  url: string | null;
+  started_on: DateString | null;
+  ended_on: DateString | null;
+}
+export interface ProjectInput {
+  title: string;
+  description: string;
+  role?: string | null;
+  url?: string | null;
+  started_on?: DateString | null;
+  ended_on?: DateString | null;
+}
+export interface Profile {
+  user_id: Uuid;
+  introduction: string | null;
+  participation_status: ParticipationStatus;
+  desired_roles: string[];
+  interest_domains: string[];
+  technologies: Technology[];
+  projects: Project[];
+  updated_at: Timestamp;
+}
+export interface ProfileInput {
+  introduction: string | null;
+  participation_status: ParticipationStatus;
+  desired_roles: string[];
+  interest_domains: string[];
+  technology_ids: Uuid[];
+}
+export interface ProfilePatch {
+  introduction?: string | null;
+  participation_status?: ParticipationStatus;
+  desired_roles?: string[];
+  interest_domains?: string[];
+  technology_ids?: Uuid[];
+}
+export interface GithubRepository {
+  name: string;
+  description: string | null;
+  primary_language: string | null;
+  topics: string[];
+  html_url: string;
+  pushed_at: Timestamp | null;
+}
+export interface GithubSummary {
+  login: string;
+  last_synced_at: Timestamp | null;
+  total_contributions: number;
+  repositories: GithubRepository[];
+}
+export interface StudentSummary {
+  user_id: Uuid;
+  nickname: string;
+  participation_status: ParticipationStatus;
+  desired_roles: string[];
+  interest_domains: string[];
+  technologies: Technology[];
+}
+export interface StudentDetail {
+  user_id: Uuid;
+  nickname: string;
+  mattermost_username: string | null;
+  introduction: string | null;
+  participation_status: ParticipationStatus;
+  desired_roles: string[];
+  interest_domains: string[];
+  technologies: Technology[];
+  projects: Project[];
+  github: GithubSummary | null;
+}
+export interface Channel {
+  map_key: string;
+  channel_no: number;
+  room_id: string;
+  user_count: number;
+  capacity: number;
+}
+export interface ChannelList {
+  items: Channel[];
+}
+export interface MoveInput {
+  seq: number;
+  up: boolean;
+  down: boolean;
+  left: boolean;
+  right: boolean;
+}
+export interface ChatSend {
+  client_message_id: string;
+  content: string;
+}
+export interface PositionRecord {
+  user_id: Uuid;
+  map_key: string;
+  x: number;
+  y: number;
+  direction: Direction;
+  updated_at: Timestamp;
+}
+export interface PositionsSaveRequest {
+  positions: PositionRecord[];
+}
+export interface PositionsSaveResult {
+  saved_count: number;
+  failed: {
+    user_id: Uuid;
+    code: string;
+  }[];
+}
+export interface ChatCreateRequest {
+  sender_id: Uuid;
+  map_key: string;
+  channel_no: number;
+  content: string;
+  sent_at: Timestamp;
+}
+export interface ChatCreateResult {
+  id: Uuid;
+}
+export interface Player {
+  user_id: Uuid;
+  nickname: string;
+  avatar_key: string;
+  x: number;
+  y: number;
+  direction: Direction;
+  moving: boolean;
+  input_seq: number;
+}
+export interface RoomState {
+  map_key: string;
+  channel_no: number;
+  players: {
+    [k: string]: Player;
+  };
+}
+export interface ChatMessage {
+  id: Uuid;
+  sender: UserRef;
+  map_key: string;
+  channel_no: number;
+  content: string;
+  sent_at: Timestamp;
+}
+export interface ChatFailed {
+  client_message_id: string;
+  code: "SAVE_FAILED" | "INVALID_CONTENT";
+}
+export interface Position {
+  map_key: string;
+  x: number;
+  y: number;
+  direction: Direction;
+}
+export interface TicketClaims {
+  sub: Uuid;
+  nickname: string;
+  avatar_key: string;
+  position: Position | null;
+  iat: number;
+  exp: number;
+}
+export interface TicketResult {
+  ticket: string;
+  expires_in: number;
+}
+export interface JoinOptions {
+  ticket: string;
+}
+export interface Conditions {
+  roles: string[];
+  technology_ids: Uuid[];
+}
+export interface RecommendationRequest {
+  kind: RecommendationKind;
+  post_id?: Uuid | null;
+  conditions?: Conditions;
+  size?: number;
+}
+export interface Evidence {
+  source_type:
+    "PROFILE" | "PROFILE_PROJECT" | "GITHUB_REPOSITORY" | "GITHUB_CONTRIBUTION" | "RECRUITMENT_POST" | "CONTEST";
+  source_id: Uuid;
+  excerpt: string;
+}
+export interface TeammateItem {
+  rank: number;
+  score: number;
+  reason: string;
+  evidence: Evidence[];
+  student: StudentSummary;
+}
+export interface TeamItem {
+  rank: number;
+  score: number;
+  reason: string;
+  evidence: Evidence[];
+  post: PostSummary;
+}
+export interface PostSummary {
+  id: Uuid;
+  title: string;
+  status: PostStatus;
+  headcount: number;
+  accepted_count: number;
+  roles: string[];
+  technologies: Technology[];
+  author: UserRef;
+  contest_id: Uuid | null;
+  created_at: Timestamp;
+}
+export interface ContestItem {
+  rank: number;
+  score: number;
+  reason: string;
+  evidence: Evidence[];
+  contest: ContestSummary;
+}
+export interface TeammateRecommendation {
+  id: Uuid;
+  kind: "TEAMMATE";
+  items: TeammateItem[];
+  created_at: Timestamp;
+}
+export interface TeamRecommendation {
+  id: Uuid;
+  kind: "TEAM";
+  items: TeamItem[];
+  created_at: Timestamp;
+}
+export interface ContestRecommendation {
+  id: Uuid;
+  kind: "CONTEST";
+  items: ContestItem[];
+  created_at: Timestamp;
+}
+export interface Member {
+  user_id: Uuid;
+  nickname: string;
+  mattermost_username: string | null;
+  joined_via: "AUTHOR" | "REQUEST" | "PROPOSAL";
+}
+export interface MyMatch {
+  id: Uuid;
+  status: MatchStatus;
+}
+export interface PostDetail {
+  id: Uuid;
+  title: string;
+  description: string;
+  status: PostStatus;
+  headcount: number;
+  accepted_count: number;
+  roles: string[];
+  technologies: Technology[];
+  author: UserContact;
+  contest: {
+    id: Uuid;
+    source_title: string;
+  } | null;
+  members: Member[];
+  my_join_request: MyMatch | null;
+  my_join_proposal: MyMatch | null;
+  closed_at: Timestamp | null;
+  created_at: Timestamp;
+  updated_at: Timestamp;
+}
+export interface PostInput {
+  title: string;
+  description: string;
+  headcount: number;
+  roles: string[];
+  technology_ids: Uuid[];
+  contest_id?: Uuid | null;
+}
+export interface PostStatusPatch {
+  status: PostStatus;
+}
+export interface PostStatusResult {
+  id: Uuid;
+  status: PostStatus;
+  closed_at: Timestamp | null;
+}
+export interface MyPostSummary {
+  id: Uuid;
+  title: string;
+  status: PostStatus;
+  headcount: number;
+  accepted_count: number;
+  pending_join_request_count: number;
+  created_at: Timestamp;
+}
+export interface Rect {
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface Facility {
+  facility_key: string;
+  x: number;
+  y: number;
+  width: number;
+  height: number;
+}
+export interface Map {
+  map_key: string;
+  width: number;
+  height: number;
+  spawn: {
+    x: number;
+    y: number;
+    direction: Direction;
+  };
+  walls: Rect[];
+  facilities: Facility[];
+}
+export interface MapsConfig {
+  default_map_key: string;
+  maps: Map[];
+}
+export interface AvatarsConfig {
+  avatars: {
+    avatar_key: string;
+  }[];
+}
+export interface RealtimeConfig {
+  room_name: string;
+  channel_count: number;
+  channel_capacity: number;
+  patch_rate_ms: number;
+  move_speed_px_per_s: number;
+  player_size_px: number;
+  position_save_interval_ms: number;
+  chat_max_length: number;
+  close_codes: {
+    session_replaced: number;
+  };
+  join_error_codes: {
+    invalid_ticket: number;
+  };
+}

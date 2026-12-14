@@ -36,10 +36,25 @@
 
 - JSON Schema 2020-12를 쓴다.
 - 받는 쪽은 모르는 필드를 무시한다. 그래서 `additionalProperties: false`를 쓰지 않는다.
-- 타입은 스키마에서 자동 생성한다. 생성한 파일은 손으로 고치지 않는다. 생성 도구와 명령은 서비스 뼈대를 만들 때 정한다.
+- TypeScript 타입은 [types/contracts.d.ts](types/contracts.d.ts)에 자동 생성한다. 손으로 고치지 않는다. Python 타입은 만들지 않는다.
 - 룸 상태는 Colyseus의 상태 클래스를 손으로 쓴다. `room-state.json`과 맞춘다.
 - 다른 파일은 상대 경로 `$ref`로 가리킨다. `$id`는 쓰지 않는다.
 - 계약을 바꾸면 `examples`와 [API.md](../../docs/API.md)의 예시를 함께 고친다.
+
+## 타입 생성
+
+스키마를 바꾸면 아래를 실행하고 생성 파일을 함께 커밋한다.
+
+```sh
+cd infra/codegen
+pnpm install
+pnpm generate
+```
+
+- 타입 이름은 `$defs` 키를 PascalCase로 바꾼 것이다. 예: `post_summary` → `PostSummary`.
+- TypeScript 기본 타입과 겹치는 `date`는 `DateString`, `error`는 `ErrorBody`로 만든다.
+- `$defs` 키는 파일이 달라도 겹치면 안 된다. 겹치면 생성이 실패한다.
+- 길이, 개수, 범위, 조건부 필수 규칙은 타입에 담기지 않는다. 검증에는 스키마를 쓴다.
 
 ## 실시간 메시지
 

@@ -1,0 +1,8 @@
+**/node_modules
+**/__pycache__
+**/dist
+**/.venv
+**/staticfiles
+**/.env*
+**/*.log
+**/.DS_Store
