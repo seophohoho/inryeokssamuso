@@ -1,0 +1,194 @@
+# 개발 환경
+
+결정 이유는 [DECISIONS.md](DECISIONS.md), API는 [API.md](API.md), 테이블은 [ERD.md](ERD.md), 서비스 간 계약은 [src/shared](../src/shared/README.md)에 있다.
+
+## 준비
+
+- Docker Desktop(Docker Engine 25 이상, Compose v2)
+- Docker에 할당한 메모리. 컨테이너 묶음 하나가 가만히 있어도 약 2.6GB를 쓴다(Airflow 약 1.2GB, Elasticsearch 약 0.9GB). worktree를 늘리면 그만큼 곱해진다.
+
+## 처음 실행
+
+```sh
+cp .env.example .env
+```
+
+`.env`의 아래 값을 채운다. 비밀값은 `.env`에만 둔다.
+
+| 키 | 만드는 명령 |
+|---|---|
+| `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` | 키마다 `openssl rand -hex 32` |
+| `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
+
+`POSTGRES_PASSWORD`는 접속 주소에 들어가므로 `@`, `:`, `/` 같은 기호를 넣지 않는다.
+
+```sh
+docker compose up -d --build
+docker compose ps
+```
+
+관리자 계정:
+
+```sh
+docker compose exec api python manage.py createsuperuser
+```
+
+## 접속 주소
+
+| 대상 | 주소 |
+|---|---|
+| 화면 | `http://localhost:8000/` |
+| API | `http://localhost:8000/api/v1/` |
+| 관리자 화면 | `http://localhost:8000/admin/` |
+| 실시간 서버 | `http://localhost:8000/realtime/` |
+| Airflow | `http://localhost:8090/` |
+| PostgreSQL | `127.0.0.1:15432` |
+| Elasticsearch | `http://localhost:9200/` |
+
+- 모든 포트는 내 컴퓨터에서만 열린다.
+- 화면에서 API를 부를 때는 `/api/v1/...`처럼 경로만 쓴다.
+- Colyseus 클라이언트의 접속 주소는 `${location.origin}/realtime`이다.
+- `/internal/`은 화면 주소로 열리지 않는다.
+
+## 컨테이너가 받는 환경 변수
+
+| 변수 | api | realtime | airflow |
+|---|---|---|---|
+| `POSTGRES_HOST`, `POSTGRES_PORT`, `POSTGRES_DB`, `POSTGRES_USER`, `POSTGRES_PASSWORD` | O | | O |
+| `ELASTICSEARCH_URL` | O | | O |
+| `INTERNAL_API_KEY` | O | O | |
+| `REALTIME_TICKET_SECRET` | O | O | |
+| `AIRFLOW_API_URL` | O | | |
+| `DJANGO_INTERNAL_URL` | | O | |
+
+새 변수가 필요하면 `.env.example`과 `docker-compose.yml`의 해당 서비스에 함께 넣는다.
+
+## 코드를 고친 뒤
+
+| 바꾼 것 | 할 일 |
+|---|---|
+| Python, Vue, TypeScript 소스, DAG | 없음. 저장하면 반영된다 |
+| `package.json`, `requirements.txt` | `docker compose up -d --build -V` |
+| `infra/nginx/default.conf` | `docker compose restart nginx` |
+| `.env`, `docker-compose.yml` | `docker compose up -d` |
+| `infra/postgres/init` | `docker compose down -v` 뒤 다시 실행. 데이터가 모두 지워진다 |
+
+`package.json`을 바꿀 때는 잠금 파일(`pnpm-lock.yaml`)도 함께 고친다.
+
+```sh
+cd src/client
+pnpm install --lockfile-only
+```
+
+## 마이그레이션
+
+`up`을 할 때마다 `migrate` 컨테이너가 한 번 실행되고 꺼진다. 실패하면 api와 airflow가 뜨지 않는다.
+
+```sh
+docker compose exec api python manage.py makemigrations --no-header
+docker compose run --rm migrate
+docker compose logs migrate
+```
+
+- `--no-header`는 생성 파일의 머리 주석을 뺀다.
+- 만든 파일은 내 폴더의 `src/api/<앱>/migrations/`에 생긴다. 코드와 함께 커밋한다.
+- 적용된 마이그레이션이 다른 브랜치로 옮기면 사라질 수 있다. 구조가 꼬이면 `docker compose down -v`로 지우고 다시 띄운다.
+
+## 새 worktree에서 시작하기
+
+worktree마다 컨테이너 묶음과 데이터를 따로 쓴다.
+
+```sh
+git worktree add ../final-pjt-<작업> -b <브랜치> dev
+cd ../final-pjt-<작업>
+cp ../final-pjt/.env .env
+```
+
+`.env`에서 겹치지 않게 바꾼다.
+
+| 키 | 기본값 |
+|---|---|
+| `NGINX_PUBLISH_PORT` | 8000 |
+| `POSTGRES_PUBLISH_PORT` | 15432 |
+| `ES_PUBLISH_PORT` | 9200 |
+| `AIRFLOW_PUBLISH_PORT` | 8090 |
+
+- 묶음 이름은 폴더 이름을 따른다. 폴더 이름이 같은 worktree가 있으면 `COMPOSE_PROJECT_NAME`을 다르게 넣는다.
+- 안 쓰는 묶음은 `docker compose stop`으로 멈춘다. `down -v`는 그 worktree의 데이터를 지운다.
+- 데이터가 비어 있으므로 관리자 계정과 시험 데이터를 다시 만든다.
+
+## 경로 소유 규칙
+
+자기 기능 폴더는 자유롭게 고친다.
+
+- `src/api/<앱>/`의 `services`, `selectors`, `views`, `urls`
+- `src/client/src/features/<기능>/`, `src/client/src/game/`
+- `src/realtime/src/features/<기능>/`
+- `src/pipeline/`의 로직 패키지와 `dags/` 안의 자기 파일
+
+아래는 고치기 전에 팀에 알리고, 작은 PR로 먼저 합친다.
+
+- `docker-compose.yml`, `.env.example`, `infra/`
+- `src/shared/`, `docs/`
+- `src/api/config/`, `src/api/common/`
+- 모델과 마이그레이션. 같은 앱의 마이그레이션을 두 브랜치에서 만들면 번호가 겹친다.
+- `src/client/src/`의 `main.ts`, `router.ts`, `App.vue`, `shared/`
+- `package.json`, 잠금 파일, `requirements.txt`
+
+## 코드 작성 규칙
+
+### API (Django)
+
+- 로직은 `services`, 조회는 `selectors`, `views`는 HTTP 처리만 한다.
+- 응답은 `common.responses`의 `success`, `failure`를 쓴다.
+- 명세의 오류 코드는 `common.exceptions.ApiError(code, message, status_code)`를 던진다.
+- 경로는 앱의 `urls.py`에 `api/v1/` 뒷부분만 적는다. 내부 API는 `metaverse/internal_urls.py`에 적는다.
+- 로그인 인증은 자리만 있다(`accounts/authentication.py`). 구현 전에는 로그인이 필요한 API가 `401`이다.
+
+### 삭제
+
+- soft delete 모델의 `delete()`는 행을 남기고 `deleted_at`만 채운다. 여러 행 삭제도 같다.
+- `objects`는 지운 행을 빼고, `all_objects`는 포함한다.
+- 조인 조건, 정방향 FK, 역방향 1:1에는 지운 행이 섞인다. 조회에 조건을 직접 넣는다.
+- UNIQUE 컬럼은 지운 행과도 겹칠 수 없다. 중복 확인은 `all_objects`로 한다.
+- `updated_at`은 `save()`가 채운다. `QuerySet.update()`와 SQL은 직접 넣는다. 검색 동기화가 이 값을 본다.
+
+### 화면 (Vue)
+
+- 화면 주소는 `features/<기능>/routes.ts`에서 경로 목록을 기본 내보내기 한다. `router.ts`는 고치지 않는다.
+- API 호출은 `shared/api/request.ts`의 `request`를 쓴다.
+- 계약 타입은 `@shared/types/contracts`에서 가져온다.
+
+### 실시간 (Colyseus)
+
+- DB에 직접 쓰지 않는다. `shared/djangoClient.ts`의 `callDjango`로 내부 API를 부른다.
+- 설정값은 `src/shared/config/realtime.json`에서 읽는다.
+
+### 파이프라인 (Airflow)
+
+- `dags/`에는 순서만 적고 로직은 패키지에 둔다.
+- 새 DAG는 꺼진 상태로 생긴다. Airflow 화면이나 아래 명령으로 켜야 실행된다. 수동 실행 요청도 켜져 있어야 돈다.
+
+```sh
+docker compose exec airflow airflow dags unpause <dag_id>
+```
+
+### 검색 (Elasticsearch)
+
+- 노드가 하나라 인덱스 복제본(replica)은 0으로 만든다.
+- 한국어 분석기 `nori`가 설치돼 있다.
+
+## 확인 명령
+
+```sh
+docker compose ps
+curl http://localhost:8000/api/v1/health
+curl http://localhost:8000/realtime/health
+curl http://localhost:9200/_cluster/health
+curl http://localhost:8090/api/v2/monitor/health
+docker compose exec api python manage.py check
+docker compose exec client pnpm typecheck
+docker compose exec realtime pnpm typecheck
+```
+
+계약 타입 생성은 [src/shared](../src/shared/README.md)를 본다.

@@ -1,0 +1,26 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "move_input": {
+      "type": "object",
+      "properties": {
+        "seq": { "type": "integer", "minimum": 0 },
+        "up": { "type": "boolean" },
+        "down": { "type": "boolean" },
+        "left": { "type": "boolean" },
+        "right": { "type": "boolean" }
+      },
+      "required": ["seq", "up", "down", "left", "right"],
+      "examples": [{ "seq": 1, "up": false, "down": false, "left": false, "right": true }]
+    },
+    "chat_send": {
+      "type": "object",
+      "properties": {
+        "client_message_id": { "type": "string", "maxLength": 50 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "required": ["client_message_id", "content"],
+      "examples": [{ "client_message_id": "local-1", "content": "안녕하세요" }]
+    }
+  }
+}
