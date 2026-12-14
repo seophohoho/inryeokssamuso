@@ -5,7 +5,7 @@
 ## 준비
 
 - Docker Desktop(Docker Engine 25 이상, Compose v2)
-- Docker에 할당한 메모리. 컨테이너 묶음 하나가 수 GB를 쓰고, worktree를 늘리면 그만큼 곱해진다.
+- Docker에 할당한 메모리. 컨테이너 묶음 하나가 가만히 있어도 약 2.6GB를 쓴다(Airflow 약 1.2GB, Elasticsearch 약 0.9GB). worktree를 늘리면 그만큼 곱해진다.
 
 ## 처음 실행
 
