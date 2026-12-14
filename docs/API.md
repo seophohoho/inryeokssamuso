@@ -1,6 +1,6 @@
 # API 명세
 
-화면과 실시간 서버가 쓰는 REST API의 계약이다. 결정 이유는 [DECISIONS.md](DECISIONS.md), 테이블은 [ERD.md](ERD.md)에 있다.
+화면과 실시간 서버가 쓰는 REST API의 계약이다. 결정 이유는 [DECISIONS.md](DECISIONS.md), 테이블은 [ERD.md](ERD.md)에 있다. 요청과 응답의 형식은 [src/shared](../src/shared/README.md)의 JSON Schema가 기준이다.
 
 ## 공통 규칙
 
@@ -153,6 +153,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S03 | GET | `/api/v1/me/character` | PG |
 | S03 | PUT | `/api/v1/me/character` | PG |
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
+| S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S07 | GET | `/api/v1/chat-messages` | PG |
 | S02 | POST | `/api/v1/events/mode-switches` | PG |
 | S05 | POST | `/api/v1/events/facility-interactions` | PG |
@@ -905,7 +906,7 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 응답 `201`. 항목의 대상은 `kind`에 따라 `student`, `post`, `contest` 중 하나다.
 
 ```json
-{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`(남의 모집글), `404 NOT_FOUND`(모집글 또는 내 프로필 없음), `503 AI_UNAVAILABLE`, `503 SEARCH_UNAVAILABLE`
@@ -1029,8 +1030,29 @@ data: {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다
 실시간 서버 접속 순서:
 
 1. 화면이 `POST /api/v1/realtime/tickets`로 입장권을 받는다.
-2. 화면이 입장권을 넣어 실시간 서버의 룸에 들어간다.
-3. 실시간 서버는 Django를 부르지 않고 서명과 만료만 확인한다.
+2. 화면이 실시간 서버의 `GET /channels`로 채널 목록을 받고 사용자가 채널을 고른다.
+3. 화면이 고른 채널의 `room_id`에 입장권을 넣어 들어간다.
+4. 실시간 서버는 Django를 부르지 않고 서명과 만료만 확인한다.
+
+같은 맵을 정해진 수의 채널(룸)로 나눈다. 채널 수와 정원은 `src/shared/config/realtime.json`에 있다. 가득 찬 채널에는 들어갈 수 없다. 같은 사용자가 다시 접속하면 옛 접속을 끊는다.
+
+룸 안의 상태와 메시지는 [src/shared](../src/shared/README.md#실시간-메시지)에 있다.
+
+### `GET /channels` (실시간 서버)
+
+Django가 아니라 실시간 서버의 HTTP다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다.
+
+`?map_key=plaza`
+
+```json
+{"data": {"items": [{"map_key": "plaza", "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50}]}, "error": null, "meta": {}}
+```
+
+오류: `400 VALIDATION_ERROR`
+
+```json
+{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"map_key": ["없는 맵입니다."]}}, "meta": {}}
+```
 
 ### `GET /api/v1/me/character`
 
@@ -1086,10 +1108,10 @@ data: {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다
 
 ### `GET /api/v1/chat-messages`
 
-cursor 방식. `?map_key=plaza&size=50&before=<next_cursor>`
+cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_key`와 `channel_no`는 필수다. 그 맵의 그 채널에서 나눈 대화만 준다.
 
 ```json
-{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "map_key": "plaza", "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
+{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -1223,8 +1245,10 @@ cursor 방식. `?map_key=plaza&size=50&before=<next_cursor>`
 
 ### `POST /internal/v1/chat-messages`
 
+실시간 서버는 저장에 성공한 뒤에 같은 채널에 전달한다. 저장에 실패하면 전달하지 않고 보낸 사람에게만 `chat_failed`를 보낸다.
+
 ```json
-{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
+{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
 ```
 
 응답 `201`
@@ -1266,12 +1290,23 @@ cursor 방식. `?map_key=plaza&size=50&before=<next_cursor>`
 12. 가입하면 바로 로그인한다.
 13. 생성은 `201`을 쓴다. SPEC의 상태 코드에 `201`, `401`, `403`, `409`, `429`를 더했다.
 14. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
+15. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
+16. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
+17. 맵은 `plaza` 하나, 캐릭터는 `student_01` 하나, 시설은 `recruitment_board` 하나로 시작한다.
+18. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
+19. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
+20. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
+21. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 
 ## 아직 정하지 않은 것
 
 | 항목 | 정하는 때 |
 |---|---|
-| 채팅 저장과 전달의 순서, 이동 메시지, 룸 구조 | 3단계 |
+| 타입 자동 생성 도구와 명령 | 4단계 |
+| 대각선 이동 허용 여부, 서버 계산 주기 | 실시간 구현 |
+| 키를 뗀 신호를 놓쳤을 때의 정지 처리 | 실시간 구현 |
+| 추천 개수의 상한과 기본값 | AI 구현 |
+| 맵·캐릭터·시설의 실제 구성 | 메타버스 화면 구현 |
 | Airflow 실행 요청의 경로와 인증 | 4단계(Airflow 버전 결정) |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |

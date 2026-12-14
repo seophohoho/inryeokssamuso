@@ -316,7 +316,8 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | sender_id | uuid | FK | | users |
-| map_key | varchar(50) | | | 대화한 공간 |
+| map_key | varchar(50) | | | 대화한 맵 |
+| channel_no | smallint | | | 대화한 채널 번호 |
 | content | varchar(500) | | | |
 | sent_at | timestamptz | | | 실시간 서버가 받은 시각 |
 | created_at | timestamptz | | | |
@@ -765,7 +766,7 @@ erDiagram
 4. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
 5. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
 6. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
-7. 채팅은 같은 공간의 전체 대화만 있다. 1:1 대화는 없다.
+7. 채팅은 같은 맵의 같은 채널에만 보인다. 1:1 대화는 없다.
 8. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
 9. 일별 집계의 날짜는 한국 시간 기준이다.
 10. 팀에서 나가는 기능은 범위에 없다.

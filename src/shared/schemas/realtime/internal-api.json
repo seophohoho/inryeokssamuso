@@ -1,0 +1,65 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "position_record": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "../common.json#/$defs/uuid" },
+        "map_key": { "type": "string", "maxLength": 50 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "direction": { "$ref": "../common.json#/$defs/direction" },
+        "updated_at": { "$ref": "../common.json#/$defs/timestamp" }
+      },
+      "required": ["user_id", "map_key", "x", "y", "direction", "updated_at"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00" }]
+    },
+    "positions_save_request": {
+      "type": "object",
+      "properties": {
+        "positions": { "type": "array", "items": { "$ref": "#/$defs/position_record" } }
+      },
+      "required": ["positions"],
+      "examples": [{ "positions": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00" }] }]
+    },
+    "positions_save_result": {
+      "type": "object",
+      "properties": {
+        "saved_count": { "type": "integer", "minimum": 0 },
+        "failed": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "user_id": { "$ref": "../common.json#/$defs/uuid" },
+              "code": { "type": "string" }
+            },
+            "required": ["user_id", "code"]
+          }
+        }
+      },
+      "required": ["saved_count", "failed"],
+      "examples": [{ "saved_count": 1, "failed": [{ "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "code": "NOT_FOUND" }] }]
+    },
+    "chat_create_request": {
+      "type": "object",
+      "properties": {
+        "sender_id": { "$ref": "../common.json#/$defs/uuid" },
+        "map_key": { "type": "string", "maxLength": 50 },
+        "channel_no": { "type": "integer", "minimum": 1 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "sent_at": { "$ref": "../common.json#/$defs/timestamp" }
+      },
+      "required": ["sender_id", "map_key", "channel_no", "content", "sent_at"],
+      "examples": [{ "sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00" }]
+    },
+    "chat_create_result": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "../common.json#/$defs/uuid" }
+      },
+      "required": ["id"],
+      "examples": [{ "id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1" }]
+    }
+  }
+}

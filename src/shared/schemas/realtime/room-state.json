@@ -1,0 +1,30 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "player": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "../common.json#/$defs/uuid" },
+        "nickname": { "type": "string" },
+        "avatar_key": { "type": "string" },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "direction": { "$ref": "../common.json#/$defs/direction" },
+        "moving": { "type": "boolean" },
+        "input_seq": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["user_id", "nickname", "avatar_key", "x", "y", "direction", "moving", "input_seq"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "student_01", "x": 320.0, "y": 240.0, "direction": "DOWN", "moving": false, "input_seq": 0 }]
+    },
+    "room_state": {
+      "type": "object",
+      "properties": {
+        "map_key": { "type": "string" },
+        "channel_no": { "type": "integer", "minimum": 1 },
+        "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } }
+      },
+      "required": ["map_key", "channel_no", "players"],
+      "examples": [{ "map_key": "plaza", "channel_no": 1, "players": {} }]
+    }
+  }
+}

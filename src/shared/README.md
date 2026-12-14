@@ -1,0 +1,59 @@
+# src/shared
+
+서비스 간 계약과 정적 설정을 둔다. 로직은 두지 않는다. 결정 이유는 [DECISIONS.md](../../docs/DECISIONS.md), 주소와 오류는 [API.md](../../docs/API.md)에 있다.
+
+## 스키마
+
+| 파일 | 내용 | 쓰는 서비스 |
+|---|---|---|
+| `schemas/common.json` | ID, 시각, 오류, 응답 봉투, 페이지, 사용자·기술 참조 | api, client, realtime |
+| `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약 | api, client |
+| `schemas/recruitment-post.json` | 모집글 | api, client |
+| `schemas/join-request.json` | 참여 요청, 합류 제안 | api, client |
+| `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
+| `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
+| `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
+| `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
+| `schemas/realtime/channel-list.json` | 채널 목록 | client, realtime |
+| `schemas/realtime/room-state.json` | 룸 상태 | client, realtime |
+| `schemas/realtime/client-messages.json` | 화면 → 실시간 메시지 | client, realtime |
+| `schemas/realtime/server-messages.json` | 실시간 → 화면 메시지 | client, realtime, api(채팅 기록) |
+| `schemas/realtime/internal-api.json` | 실시간 → Django 내부 API 본문 | api, realtime |
+
+## 정적 설정
+
+| 파일 | 내용 | 읽는 서비스 |
+|---|---|---|
+| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 이동 속도, 종료 코드 | client, realtime |
+| `config/maps.json` | 맵 크기, 시작 위치, 벽, 시설 | api, client, realtime |
+| `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
+
+- Django는 `avatar_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
+- 맵, 시설, 캐릭터, 이동 속도는 임시값이다. 해당 기능을 만들 때 바꾼다.
+- 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.
+
+## 규칙
+
+- JSON Schema 2020-12를 쓴다.
+- 받는 쪽은 모르는 필드를 무시한다. 그래서 `additionalProperties: false`를 쓰지 않는다.
+- 타입은 스키마에서 자동 생성한다. 생성한 파일은 손으로 고치지 않는다. 생성 도구와 명령은 서비스 뼈대를 만들 때 정한다.
+- 룸 상태는 Colyseus의 상태 클래스를 손으로 쓴다. `room-state.json`과 맞춘다.
+- 다른 파일은 상대 경로 `$ref`로 가리킨다. `$id`는 쓰지 않는다.
+- 계약을 바꾸면 `examples`와 [API.md](../../docs/API.md)의 예시를 함께 고친다.
+
+## 실시간 메시지
+
+Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
+
+| 방향 | 타입 | 보내는 때 |
+|---|---|---|
+| 화면 → 실시간 | `move_input` | 누른 방향키가 바뀔 때만 |
+| 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
+| 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널에만 |
+| 실시간 → 화면 | `chat_failed` | 저장이나 검사에 실패. 보낸 사람에게만 |
+
+- `move_input`은 지금 눌린 키 전체를 담는다. `seq`는 보낼 때마다 1씩 늘린다.
+- 키를 뗀 신호를 놓치면 캐릭터가 계속 걸어간다. 정지 처리는 실시간 서버를 만들 때 정한다.
+- 좌표는 실시간 서버가 계산한다. 화면은 먼저 움직여 보이고 `input_seq`를 보고 맞춘다.
+- 가득 찬 채널은 Colyseus가 접속을 거절한다. 화면은 채널 목록을 다시 받는다.
+- 같은 사용자가 다시 접속하면 옛 접속을 `close_codes.session_replaced`로 끊는다. 화면은 다른 곳에서 접속했다고 안내한다.

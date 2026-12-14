@@ -1,0 +1,98 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "uuid": {
+      "type": "string",
+      "format": "uuid",
+      "examples": ["3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f"]
+    },
+    "timestamp": {
+      "type": "string",
+      "format": "date-time",
+      "examples": ["2026-12-15T14:30:00+09:00"]
+    },
+    "date": {
+      "type": "string",
+      "format": "date",
+      "examples": ["2026-12-15"]
+    },
+    "direction": {
+      "type": "string",
+      "enum": ["UP", "DOWN", "LEFT", "RIGHT"],
+      "examples": ["DOWN"]
+    },
+    "error": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string" },
+        "message": { "type": "string" },
+        "fields": {
+          "type": "object",
+          "additionalProperties": { "type": "array", "items": { "type": "string" } }
+        }
+      },
+      "required": ["code", "message"],
+      "examples": [
+        { "code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": { "headcount": ["1 이상이어야 합니다."] } }
+      ]
+    },
+    "envelope": {
+      "type": "object",
+      "properties": {
+        "data": {},
+        "error": { "anyOf": [{ "$ref": "#/$defs/error" }, { "type": "null" }] },
+        "meta": { "type": "object" }
+      },
+      "required": ["data", "error", "meta"],
+      "examples": [
+        { "data": { "status": "ok" }, "error": null, "meta": {} }
+      ]
+    },
+    "page_meta": {
+      "type": "object",
+      "properties": {
+        "page": { "type": "integer", "minimum": 1 },
+        "size": { "type": "integer", "minimum": 1, "maximum": 100 },
+        "total": { "type": "integer", "minimum": 0 }
+      },
+      "required": ["page", "size", "total"],
+      "examples": [{ "page": 1, "size": 20, "total": 0 }]
+    },
+    "cursor_meta": {
+      "type": "object",
+      "properties": {
+        "next_cursor": { "type": ["string", "null"] }
+      },
+      "required": ["next_cursor"],
+      "examples": [{ "next_cursor": null }]
+    },
+    "technology": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "#/$defs/uuid" },
+        "name": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["id", "name"],
+      "examples": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }]
+    },
+    "user_ref": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "#/$defs/uuid" },
+        "nickname": { "type": "string" }
+      },
+      "required": ["user_id", "nickname"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim" }]
+    },
+    "user_contact": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "#/$defs/uuid" },
+        "nickname": { "type": "string" },
+        "mattermost_username": { "type": ["string", "null"] }
+      },
+      "required": ["user_id", "nickname", "mattermost_username"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend" }]
+    }
+  }
+}
