@@ -2,10 +2,10 @@ from django.contrib.auth.base_user import AbstractBaseUser, BaseUserManager
 from django.db import models
 from django.db.models.functions import Now
 
-from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
+from common.models import CreatedModel, SoftDeleteModel, SoftDeleteQuerySet, UpdatedModel, UUIDModel
 
 
-class UserManager(BaseUserManager):
+class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
     def get_queryset(self):
         return super().get_queryset().filter(deleted_at__isnull=True)
 
@@ -29,7 +29,7 @@ class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseU
     locked_until = models.DateTimeField(null=True, blank=True)
 
     objects = UserManager()
-    all_objects = models.Manager()
+    all_objects = SoftDeleteQuerySet.as_manager()
 
     USERNAME_FIELD = "login_id"
     REQUIRED_FIELDS = ["nickname", "mattermost_user_id", "mattermost_username"]
