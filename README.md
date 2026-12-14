@@ -268,6 +268,8 @@ flowchart LR
 
 # API 명세
 
+[docs/API.md](docs/API.md)
+
 ## REST 규칙
 
 ## 응답 예시

@@ -8,6 +8,7 @@ PostgreSQL 스키마의 설계 문서다. 결정 이유는 [DECISIONS.md](DECISI
 - 시각은 모두 `timestamptz`다.
 - 상태값은 `varchar`에 저장한다. 허용 값 검증은 애플리케이션이 하고 DB `CHECK`는 두지 않는다.
 - 삭제는 soft delete다. `deleted_at`이 있는 테이블은 행을 지우지 않는다. 조회할 때 `deleted_at IS NULL` 조건을 붙인다.
+- 검색 색인 배치는 `updated_at`으로 바뀐 행을 찾는다. 연결 행, 하위 항목, 팀원 수가 바뀌면 부모 행의 `updated_at`을 갱신한다.
 - 팀 테이블은 없다. 모집글이 곧 팀이다. 팀원은 모집글 작성자, 수락된 참여 요청의 신청자, 수락된 참여 제안의 대상자다.
 - 임베딩 벡터는 Elasticsearch에만 둔다.
 - 스키마는 Django Migration으로만 바꾼다. Django 내장 테이블은 이 문서에서 뺀다.
@@ -28,6 +29,7 @@ PostgreSQL 스키마의 설계 문서다. 결정 이유는 [DECISIONS.md](DECISI
 ```mermaid
 erDiagram
     users ||--o| profiles : "프로필"
+    users ||--o{ refresh_tokens : "재발급 토큰"
     profiles ||--o{ profile_projects : "프로젝트 경험"
     profiles ||--o{ profile_technologies : "보유 기술"
     technologies ||--o{ profile_technologies : ""
@@ -37,6 +39,11 @@ erDiagram
         varchar login_id UK
         varchar nickname UK
         varchar mattermost_user_id UK
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
     }
     mattermost_verifications {
         uuid id PK
@@ -81,6 +88,16 @@ erDiagram
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | 탈퇴 시각. 재가입하면 비우고 같은 행을 다시 쓴다 |
+
+#### refresh_tokens
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| token_hash | varchar(128) | UK | | 재발급 토큰의 해시 |
+| expires_at | timestamptz | | | |
+| revoked_at | timestamptz | | O | 교체, 로그아웃, 탈퇴, 비밀번호 재설정 때 채운다 |
+| created_at | timestamptz | | | |
 
 #### mattermost_verifications
 
@@ -703,7 +720,7 @@ erDiagram
 
 | 기능 | 테이블 |
 |---|---|
-| M01 회원가입·로그인 | users, mattermost_verifications |
+| M01 회원가입·로그인 | users, mattermost_verifications, refresh_tokens |
 | M02 프로필 | profiles, profile_projects, profile_technologies, technologies, technology_aliases |
 | M03 참여 상태 | profiles |
 | M04 모집글 | recruitment_posts, recruitment_post_technologies |
@@ -750,8 +767,3 @@ erDiagram
 8. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
 9. 일별 집계의 날짜는 한국 시간 기준이다.
 10. 팀에서 나가는 기능은 범위에 없다.
-
-## 뒤 단계에서 추가될 수 있는 것
-
-- 로그인 유지 방식(2단계)에 따라 토큰 관련 테이블.
-- PostgreSQL과 Elasticsearch 동기화 방식(2단계)에 따라 동기화 대기 테이블.
