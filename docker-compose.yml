@@ -21,6 +21,7 @@ x-api: &api
     INTERNAL_API_KEY: ${INTERNAL_API_KEY:?.env에 INTERNAL_API_KEY를 채워야 합니다}
     REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
     AIRFLOW_API_URL: http://airflow:8080
+    MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
   volumes:
     - ./src/api:/app/api
     - ./src/shared:/app/shared:ro
