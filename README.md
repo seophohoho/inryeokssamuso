@@ -256,15 +256,25 @@ flowchart LR
 
 ### 데이터 결측 및 실패 시 처리
 
+없는 값은 `null`로 두고 채워 넣지 않는다. 항목 하나가 실패해도 나머지는 저장하고 실패 수를 센다. 상세는 [docs/FAILURE.md](docs/FAILURE.md)에 있다.
+
 # 데이터 처리와 서비스 구성
 
 ## 처리 방식
 
+수집, 정제, 임베딩, 색인, 집계는 Airflow가 주기 배치로 한다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
+
 ## 저장소 역할
+
+PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복사본과 임베딩 벡터를 둔다. 벡터는 Elasticsearch에만 있다. [표](docs/ARCHITECTURE.md#저장소-역할)
 
 ## 실패 처리
 
+모든 수집 실행은 `collection_runs`에 남기고, 실패해도 이미 저장된 데이터는 지우지 않는다. 알림은 Airflow 화면만 쓴다. [docs/FAILURE.md](docs/FAILURE.md)
+
 ## 구성도
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 실행 구성과 배포 구성 그림이 있다. 화면 구성은 [docs/WIREFRAMES.md](docs/WIREFRAMES.md)에 있다.
 
 # API 명세
 
