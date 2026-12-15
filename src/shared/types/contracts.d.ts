@@ -2,7 +2,6 @@ export type MattermostUsername = string;
 export type VerificationCode = string;
 export type LoginId = string;
 export type Password = string;
-export type Nickname = string;
 export type Uuid = string;
 export type Timestamp = string;
 export type DateString = string;
@@ -12,6 +11,9 @@ export type MatchStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELED";
 export type NotificationStatus = "SENT" | "FAILED" | null;
 export type PostStatus = "OPEN" | "CLOSED";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type CampusCode = "DAEJEON";
+export type Cohort = 16 | 17;
+export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
@@ -30,7 +32,9 @@ export interface AccountCreate {
   code: VerificationCode;
   login_id: LoginId;
   password: Password;
-  nickname: Nickname;
+  campus?: CampusCode | null;
+  cohort?: Cohort | null;
+  class_no?: ClassNo | null;
   privacy_consent: true;
 }
 export interface SessionCreate {
@@ -50,6 +54,7 @@ export interface Me {
   is_staff: boolean;
   has_profile: boolean;
   has_character: boolean;
+  needs_onboarding: boolean;
 }
 export interface PasswordReset {
   mattermost_username: MattermostUsername;
@@ -182,6 +187,9 @@ export interface Profile {
   user_id: Uuid;
   introduction: string | null;
   participation_status: ParticipationStatus;
+  campus: CampusCode | null;
+  cohort: Cohort | null;
+  class_no: ClassNo | null;
   desired_roles: string[];
   interest_domains: string[];
   technologies: Technology[];
@@ -191,6 +199,9 @@ export interface Profile {
 export interface ProfileInput {
   introduction: string | null;
   participation_status: ParticipationStatus;
+  campus?: CampusCode | null;
+  cohort?: Cohort | null;
+  class_no?: ClassNo | null;
   desired_roles: string[];
   interest_domains: string[];
   technology_ids: Uuid[];
@@ -198,8 +209,19 @@ export interface ProfileInput {
 export interface ProfilePatch {
   introduction?: string | null;
   participation_status?: ParticipationStatus;
+  campus?: CampusCode | null;
+  cohort?: Cohort | null;
+  class_no?: ClassNo | null;
   desired_roles?: string[];
   interest_domains?: string[];
+  technology_ids?: Uuid[];
+}
+export interface OnboardingInput {
+  github_login?: string | null;
+  github_consent?: boolean;
+  campus?: CampusCode | null;
+  cohort?: Cohort | null;
+  class_no?: ClassNo | null;
   technology_ids?: Uuid[];
 }
 export interface GithubRepository {

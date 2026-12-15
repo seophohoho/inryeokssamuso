@@ -6,6 +6,21 @@
       "enum": ["SEEKING", "IN_TEAM", "NOT_SEEKING"],
       "examples": ["SEEKING"]
     },
+    "campus_code": {
+      "type": "string",
+      "enum": ["DAEJEON"],
+      "examples": ["DAEJEON"]
+    },
+    "cohort": {
+      "type": "integer",
+      "enum": [16, 17],
+      "examples": [16]
+    },
+    "class_no": {
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5, 6],
+      "examples": [2]
+    },
     "project": {
       "type": "object",
       "properties": {
@@ -43,15 +58,18 @@
         "user_id": { "$ref": "common.json#/$defs/uuid" },
         "introduction": { "type": ["string", "null"] },
         "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
         "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
         "updated_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["user_id", "introduction", "participation_status", "desired_roles", "interest_domains", "technologies", "projects", "updated_at"],
+      "required": ["user_id", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "updated_at"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00" }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00" }
       ]
     },
     "profile_input": {
@@ -59,6 +77,9 @@
       "properties": {
         "introduction": { "type": ["string", "null"] },
         "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
@@ -73,11 +94,30 @@
       "properties": {
         "introduction": { "type": ["string", "null"] },
         "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
       },
-      "examples": [{ "participation_status": "IN_TEAM" }]
+      "examples": [{ "participation_status": "IN_TEAM" }, { "campus": "DAEJEON", "cohort": 16, "class_no": 2 }]
+    },
+    "onboarding_input": {
+      "type": "object",
+      "properties": {
+        "github_login": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+        "github_consent": { "type": "boolean" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {},
+        { "github_login": "octocat", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"] }
+      ]
     },
     "github_repository": {
       "type": "object",

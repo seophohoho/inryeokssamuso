@@ -19,9 +19,12 @@ class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
         return user
 
 
+NICKNAME_MAX_LENGTH = 30
+
+
 class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseUser):
     login_id = models.CharField(max_length=50, unique=True)
-    nickname = models.CharField(max_length=30, unique=True)
+    nickname = models.CharField(max_length=NICKNAME_MAX_LENGTH, unique=True)
     mattermost_user_id = models.CharField(max_length=26, unique=True, null=True, blank=True)
     mattermost_username = models.CharField(max_length=64, unique=True)
     mattermost_verified_at = models.DateTimeField()

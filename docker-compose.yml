@@ -22,6 +22,7 @@ x-api: &api
     REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
     AIRFLOW_API_URL: http://airflow:8080
     MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
+    GITHUB_TOKEN: ${GITHUB_TOKEN:-}
   volumes:
     - ./src/api:/app/api
     - ./src/shared:/app/shared:ro

@@ -1,0 +1,7 @@
+{
+  "campuses": [
+    { "campus_code": "DAEJEON", "name": "대전" }
+  ],
+  "cohorts": [16, 17],
+  "classes": [1, 2, 3, 4, 5, 6]
+}

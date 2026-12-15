@@ -7,7 +7,7 @@ from django.db.models import Case, DateTimeField, F, Q, Value, When
 from django.utils import timezone
 
 from accounts import selectors
-from accounts.models import MattermostVerification, RefreshToken, User
+from accounts.models import NICKNAME_MAX_LENGTH, MattermostVerification, RefreshToken, User
 from accounts.tokens import (
     hash_refresh_token,
     hash_verification_code,
@@ -18,6 +18,7 @@ from accounts.tokens import (
 )
 from common.exceptions import ApiError
 from notifications import mattermost
+from profiles import services as profile_services
 from recruitment.models import RecruitmentPost
 
 CODE_TTL_SECONDS = 300
@@ -114,9 +115,10 @@ def _revoke_all_tokens(user_id, now):
     RefreshToken.objects.filter(user_id=user_id, revoked_at__isnull=True).update(revoked_at=now)
 
 
-def sign_up(*, username, code, login_id, password, nickname):
+def sign_up(*, username, code, login_id, password, affiliation):
     verification = _check_code(MattermostVerification.Purpose.SIGNUP, username, code)
     now = timezone.now()
+    nickname = username[:NICKNAME_MAX_LENGTH]
     try:
         with transaction.atomic():
             _consume_code(verification, now)
@@ -138,6 +140,7 @@ def sign_up(*, username, code, login_id, password, nickname):
             user.locked_until = None
             user.set_password(password)
             user.save()
+            profile_services.create_for_signup(user, affiliation)
             session = _issue_session(user)
     except IntegrityError as error:
         raise _conflict_from_integrity_error(error) from error

@@ -62,12 +62,14 @@ def get_refresh_token_owner(token_hash):
 
 
 def get_me(user):
+    onboarded = list(Profile.objects.filter(user_id=user.pk).values_list("onboarded_at", flat=True))
     return {
         "user_id": str(user.pk),
         "login_id": user.login_id,
         "nickname": user.nickname,
         "mattermost_username": user.mattermost_username,
         "is_staff": user.is_staff,
-        "has_profile": Profile.objects.filter(user_id=user.pk).exists(),
+        "has_profile": bool(onboarded),
+        "needs_onboarding": bool(onboarded) and onboarded[0] is None,
         "has_character": Character.objects.filter(user_id=user.pk).exists(),
     }
