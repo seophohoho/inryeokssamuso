@@ -28,8 +28,10 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 이동 속도, 종료 코드 | client, realtime |
 | `config/maps.json` | 맵 크기, 시작 위치, 벽, 시설 | api, client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
+| `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
 
 - Django는 `avatar_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
+- Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
 - 맵, 시설, 캐릭터, 이동 속도는 임시값이다. 해당 기능을 만들 때 바꾼다.
 - 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.
 
