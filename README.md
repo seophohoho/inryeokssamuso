@@ -252,6 +252,8 @@ flowchart LR
 
 ### Elasticsearch
 
+검색과 벡터 추천을 맡는다. 인덱스는 `students`, `recruitment_posts`, `contests` 세 개이고, 대상 1건이 문서 1개와 벡터 1개다. 한국어는 nori(`decompound_mode: none`)로 나눈다. 필드와 매핑을 바꾸는 절차는 [docs/SEARCH.md](docs/SEARCH.md)에 있다.
+
 ### HDFS — 장기 보관 구조
 
 ### 데이터 결측 및 실패 시 처리
