@@ -1,0 +1,47 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "tokenizer": {
+        "nori_none": {"type": "nori_tokenizer", "decompound_mode": "none"}
+      },
+      "filter": {
+        "nori_pos": {"type": "nori_part_of_speech"}
+      },
+      "analyzer": {
+        "korean": {"type": "custom", "tokenizer": "nori_none", "filter": ["lowercase", "nori_pos"]}
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "user_id": {"type": "keyword"},
+      "nickname": {"type": "text", "analyzer": "korean"},
+      "introduction": {"type": "text", "analyzer": "korean"},
+      "participation_status": {"type": "keyword"},
+      "desired_roles": {"type": "keyword"},
+      "interest_domains": {"type": "keyword"},
+      "technology_ids": {"type": "keyword"},
+      "technologies": {
+        "properties": {
+          "id": {"type": "keyword"},
+          "name": {"type": "keyword"}
+        }
+      },
+      "projects": {
+        "properties": {
+          "id": {"type": "keyword"},
+          "title": {"type": "text", "analyzer": "korean"},
+          "description": {"type": "text", "analyzer": "korean"},
+          "role": {"type": "keyword"}
+        }
+      },
+      "github_repositories": {"type": "object", "enabled": false},
+      "created_at": {"type": "date"},
+      "updated_at": {"type": "date"},
+      "embedding": {"type": "dense_vector", "similarity": "cosine"}
+    }
+  }
+}
