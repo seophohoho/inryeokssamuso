@@ -4,6 +4,7 @@ from contests.models import Contest
 
 SORT_CHOICES = ("latest", "deadline")
 MAX_PAGE_SIZE = 100
+MAX_RESULT_WINDOW = 10000
 
 
 class ContestQuerySerializer(serializers.Serializer):
@@ -15,6 +16,11 @@ class ContestQuerySerializer(serializers.Serializer):
     sort = serializers.ChoiceField(required=False, choices=SORT_CHOICES, default="latest")
     page = serializers.IntegerField(required=False, min_value=1, default=1)
     size = serializers.IntegerField(required=False, min_value=1, max_value=MAX_PAGE_SIZE, default=20)
+
+    def validate(self, attrs):
+        if attrs["page"] * attrs["size"] > MAX_RESULT_WINDOW:
+            raise serializers.ValidationError({"page": ["조회할 수 있는 범위를 넘었습니다."]})
+        return attrs
 
     def validate_technology_ids(self, value):
         ids = []
@@ -33,27 +39,6 @@ class ContestQuerySerializer(serializers.Serializer):
 class TechnologySerializer(serializers.Serializer):
     id = serializers.UUIDField()
     name = serializers.CharField()
-
-
-class ContestSummarySerializer(serializers.ModelSerializer):
-    technologies = serializers.SerializerMethodField()
-
-    class Meta:
-        model = Contest
-        fields = [
-            "id",
-            "source_title",
-            "kind",
-            "summary",
-            "organizer",
-            "apply_starts_on",
-            "apply_ends_on",
-            "technologies",
-            "source_published_at",
-        ]
-
-    def get_technologies(self, contest):
-        return _technologies(contest)
 
 
 class ContestDetailSerializer(serializers.ModelSerializer):

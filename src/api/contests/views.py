@@ -3,11 +3,7 @@ from rest_framework.views import APIView
 from common.exceptions import ApiError
 from common.responses import success
 from contests import selectors
-from contests.serializers import (
-    ContestDetailSerializer,
-    ContestQuerySerializer,
-    ContestSummarySerializer,
-)
+from contests.serializers import ContestDetailSerializer, ContestQuerySerializer
 
 
 class ContestListView(APIView):
@@ -26,7 +22,7 @@ class ContestListView(APIView):
             size=params["size"],
         )
         return success(
-            {"items": ContestSummarySerializer(contests, many=True).data},
+            {"items": contests},
             meta={"page": params["page"], "size": params["size"], "total": total},
         )
 
