@@ -60,8 +60,6 @@ flowchart LR
 ```mermaid
 flowchart LR
   Dev["개발자"]
-  GitLab["GitLab"]
-  CI["GitLab CI<br/>check, build, deploy"]
   Hub["Docker Hub<br/>비공개 저장소 1개"]
   LE["Let's Encrypt"]
 
@@ -73,10 +71,8 @@ flowchart LR
 
   Admin["팀원"]
 
-  Dev -->|"MR 머지"| GitLab
-  GitLab --> CI
-  CI -->|"이미지 push<br/>태그 = 서비스-커밋"| Hub
-  CI -->|"SSH로 배포 명령"| server
+  Dev -->|"이미지 빌드 후 push<br/>태그 = 서비스-커밋"| Hub
+  Dev -->|"SSH로 배포 명령"| server
   server -->|"이미지 pull"| Hub
   Certbot --> LE
   Certbot --> Nginx
@@ -85,7 +81,7 @@ flowchart LR
 ```
 
 - 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
-- 배포는 master에 push나 머지가 될 때 자동으로 돈다. 이는 AGENTS.md의 "master에는 push하지 않고 MR 대상으로도 삼지 않는다"와 부딪힌다. 규칙을 바꿀지는 정하지 않았다.
+- 배포는 손으로 한다. CI/CD는 저장소를 GitHub로 옮긴 뒤에 만든다(D97). 자동 배포를 만들 때 AGENTS.md의 "master에는 push하지 않고 MR 대상으로도 삼지 않는다"와 부딪히는 점도 함께 정한다.
 - 이전 버전으로 돌릴 때는 이미지 태그를 되돌린다.
 
 ## 저장소 역할
