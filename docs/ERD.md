@@ -122,6 +122,10 @@ erDiagram
 | user_id | uuid | FK, UK | | users |
 | introduction | text | | O | 소개 |
 | participation_status | varchar(20) | | | `SEEKING`, `IN_TEAM`, `NOT_SEEKING`. 본인이 입력 |
+| campus | varchar(20) | | O | 캠퍼스 코드. 지금은 `DAEJEON`만. 본인이 입력 |
+| cohort | smallint | | O | 기수. `16`, `17`. 본인이 입력 |
+| class_no | smallint | | O | 반. 1~6. 본인이 입력 |
+| onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
 | desired_roles | text[] | | | 희망 직무. 자유 입력 |
 | interest_domains | text[] | | | 관심 분야. 자유 입력 |
 | created_at | timestamptz | | | |

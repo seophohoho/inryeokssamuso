@@ -118,6 +118,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | GET | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/profile` | PG |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
+| M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
@@ -208,10 +209,16 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 코드를 확인하고 계정을 만든 뒤 바로 로그인한다. 탈퇴한 교육생이 다시 가입하면 옛 계정을 되살린다.
 
 ```json
-{"mattermost_username": "kim_backend", "code": "482913", "login_id": "apikim", "password": "correct-horse-battery", "nickname": "api_kim", "privacy_consent": true}
+{"mattermost_username": "kim_backend", "code": "482913", "login_id": "apikim", "password": "correct-horse-battery", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "privacy_consent": true}
 ```
 
 `privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
+
+닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 인게임에서 바꿀 수 있게 할 예정이다.
+
+`campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
+
+가입할 때 프로필도 같이 만든다. `participation_status`는 `SEEKING`으로 시작한다. 되살린 계정은 프로필의 세 값을 이번 입력으로 바꾼다.
 
 응답 `201` + 인증 쿠키
 
@@ -219,7 +226,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim"}, "error": null, "meta": {}}
 ```
 
-오류: `400 INVALID_CODE`, `400 CODE_EXPIRED`, `409 LOGIN_ID_TAKEN`, `409 NICKNAME_TAKEN`, `409 ALREADY_REGISTERED`, `429 TOO_MANY_ATTEMPTS`(5회 틀림)
+오류: `400 INVALID_CODE`, `400 CODE_EXPIRED`, `409 LOGIN_ID_TAKEN`, `409 NICKNAME_TAKEN`(같은 이름을 이미 다른 사용자가 닉네임으로 씀), `409 ALREADY_REGISTERED`, `429 TOO_MANY_ATTEMPTS`(5회 틀림)
 
 ```json
 {"data": null, "error": {"code": "INVALID_CODE", "message": "인증 코드가 맞지 않습니다."}, "meta": {}}
@@ -318,8 +325,10 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 ### `GET /api/v1/me`
 
 ```json
-{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim", "mattermost_username": "kim_backend", "is_staff": false, "has_profile": true, "has_character": true}, "error": null, "meta": {}}
+{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim", "mattermost_username": "kim_backend", "is_staff": false, "has_profile": true, "needs_onboarding": false, "has_character": true}, "error": null, "meta": {}}
 ```
+
+`needs_onboarding`는 프로필이 있고 `onboarded_at`이 비어 있을 때 `true`다. 화면은 이 값이 `true`면 어느 화면에서든 `/onboarding`으로 보낸다.
 
 오류: `401 AUTH_REQUIRED`
 
@@ -360,6 +369,9 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
   "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
+  "campus": "DAEJEON",
+  "cohort": 16,
+  "class_no": 2,
   "desired_roles": ["백엔드"],
   "interest_domains": ["교육", "데이터"],
   "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}],
@@ -402,6 +414,12 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"participation_status": "IN_TEAM"}
 ```
 
+현재 구현은 `campus`, `cohort`, `class_no`만 바꾼다. 나머지 필드는 보내도 무시한다. `null`을 보내면 그 값을 비운다. 목록에 없는 값은 `400 VALIDATION_ERROR`다.
+
+```json
+{"campus": "DAEJEON", "cohort": 17, "class_no": 4}
+```
+
 응답 `200`
 
 ```json
@@ -413,6 +431,37 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 ```json
 {"data": null, "error": {"code": "NOT_FOUND", "message": "프로필이 없습니다."}, "meta": {}}
 ```
+
+### `PUT /api/v1/me/onboarding`
+
+가입 직후 NPC 질문의 답을 한 번에 저장한다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
+
+```json
+{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
+```
+
+- `github_login`은 GitHub에 실제로 있는지 서버가 확인한다. 확인은 DB 저장 전에 하며, 못 하면 아무것도 저장하지 않는다(fail-closed).
+- `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
+- `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
+- `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
+
+응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
+
+오류
+
+| code | 상태 | 뜻 |
+|---|---|---|
+| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 목록에 없는 소속, 동의 없이 보낸 `github_login` |
+| GITHUB_USER_NOT_FOUND | 400 | GitHub에 없는 아이디 |
+| GITHUB_ALREADY_LINKED | 409 | 다른 사용자가 이미 연결한 GitHub 계정 |
+| GITHUB_UNAVAILABLE | 503 | GitHub 장애, 호출 횟수 초과, 시간 초과 |
+| NOT_FOUND | 404 | 프로필 없음 |
+
+```json
+{"data": null, "error": {"code": "GITHUB_USER_NOT_FOUND", "message": "GitHub에서 찾을 수 없는 아이디입니다."}, "meta": {}}
+```
+
+GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디를 적어도 막지 못한다.
 
 ### `POST /api/v1/me/profile/projects`
 
@@ -465,6 +514,14 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 ### `GET /api/v1/technologies`
 
 `?keyword=dj&page=1&size=20`. 이름과 별칭에서 찾는다. 사용자는 이 목록에서만 고른다.
+
+현재 구현은 `keyword`와 페이지를 받지 않는다. 이름순 전체 목록을 `data` 배열로 준다. 아래 형식과 다르다.
+
+```json
+{"data": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "error": null, "meta": {}}
+```
+
+계약 형식:
 
 ```json
 {"data": {"items": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
