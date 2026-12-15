@@ -24,7 +24,18 @@ def contest_rss_collection():
         finally:
             conn.close()
 
-    collect()
+    @task
+    def process():
+        from collectors import repository
+        from processors import contests
+
+        conn = repository.connect()
+        try:
+            return contests.process(conn)
+        finally:
+            conn.close()
+
+    collect() >> process()
 
 
 contest_rss_collection()
