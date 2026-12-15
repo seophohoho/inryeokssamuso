@@ -1,0 +1,159 @@
+x-postgres-env: &postgres-env
+  POSTGRES_DB: ${POSTGRES_DB:-app}
+  POSTGRES_USER: ${POSTGRES_USER:-app}
+  POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:?.env에 POSTGRES_PASSWORD를 채워야 합니다}
+
+x-store-env: &store-env
+  <<: *postgres-env
+  POSTGRES_HOST: postgres
+  POSTGRES_PORT: "5432"
+  ELASTICSEARCH_URL: http://elasticsearch:9200
+
+x-api: &api
+  image: ${DOCKERHUB_REPO:?.env에 DOCKERHUB_REPO를 채워야 합니다}:api-${IMAGE_TAG:?IMAGE_TAG를 지정해야 합니다}
+  restart: unless-stopped
+  environment:
+    <<: *store-env
+    DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env에 DJANGO_SECRET_KEY를 채워야 합니다}
+    DJANGO_DEBUG: "false"
+    DJANGO_ALLOWED_HOSTS: ${DOMAIN:?.env에 DOMAIN을 채워야 합니다},localhost,api
+    CSRF_TRUSTED_ORIGINS: https://${DOMAIN}
+    INTERNAL_API_KEY: ${INTERNAL_API_KEY:?.env에 INTERNAL_API_KEY를 채워야 합니다}
+    REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
+    AIRFLOW_API_URL: http://airflow:8080
+    MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
+
+services:
+  postgres:
+    image: postgres:17
+    restart: unless-stopped
+    environment: *postgres-env
+    ports:
+      - "127.0.0.1:${POSTGRES_PUBLISH_PORT:-15432}:5432"
+    volumes:
+      - postgres-data:/var/lib/postgresql/data
+      - ./infra/postgres/init:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -h 127.0.0.1 -U $$POSTGRES_USER -d $$POSTGRES_DB"]
+      interval: 5s
+      timeout: 3s
+      retries: 20
+
+  elasticsearch:
+    image: ${DOCKERHUB_REPO}:elasticsearch-${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      discovery.type: single-node
+      xpack.security.enabled: "false"
+      ES_JAVA_OPTS: -Xms${ES_HEAP:-512m} -Xmx${ES_HEAP:-512m}
+    ports:
+      - "127.0.0.1:${ES_PUBLISH_PORT:-9200}:9200"
+    volumes:
+      - elasticsearch-data:/usr/share/elasticsearch/data
+    healthcheck:
+      test: ["CMD-SHELL", "curl -fs 'http://localhost:9200/_cluster/health?wait_for_status=yellow&timeout=2s'"]
+      interval: 10s
+      timeout: 5s
+      retries: 30
+
+  migrate:
+    <<: *api
+    restart: "no"
+    command: ["sh", "-c", "python manage.py migrate --noinput && python manage.py collectstatic --noinput"]
+    volumes:
+      - static-data:/app/api/staticfiles
+    depends_on:
+      postgres:
+        condition: service_healthy
+
+  api:
+    <<: *api
+    command:
+      - gunicorn
+      - config.wsgi:application
+      - --bind=0.0.0.0:8000
+      - --workers=${GUNICORN_WORKERS:?.env에 GUNICORN_WORKERS를 채워야 합니다}
+      - --timeout=30
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://localhost:8000/api/v1/health', timeout=3)"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+
+  realtime:
+    image: ${DOCKERHUB_REPO}:realtime-${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      PORT: "2567"
+      INTERNAL_API_KEY: ${INTERNAL_API_KEY:?.env에 INTERNAL_API_KEY를 채워야 합니다}
+      REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
+      DJANGO_INTERNAL_URL: http://api:8000
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://localhost:2567/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
+      interval: 30s
+      timeout: 5s
+      start_period: 30s
+      start_interval: 2s
+
+  airflow:
+    image: ${DOCKERHUB_REPO}:airflow-${IMAGE_TAG}
+    restart: unless-stopped
+    command: ["standalone"]
+    environment:
+      <<: *store-env
+      AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@postgres:5432/airflow
+      AIRFLOW__CORE__EXECUTOR: LocalExecutor
+      AIRFLOW__CORE__SIMPLE_AUTH_MANAGER_ALL_ADMINS: "true"
+      AIRFLOW__CORE__FERNET_KEY: ${AIRFLOW_FERNET_KEY:?.env에 AIRFLOW_FERNET_KEY를 채워야 합니다}
+      AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?.env에 AIRFLOW_JWT_SECRET을 채워야 합니다}
+      PYTHONDONTWRITEBYTECODE: "1"
+      GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    ports:
+      - "127.0.0.1:${AIRFLOW_PUBLISH_PORT:-8090}:8080"
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+    healthcheck:
+      test: ["CMD", "curl", "-fs", "http://localhost:8080/api/v2/monitor/health"]
+      interval: 30s
+      timeout: 10s
+      start_period: 120s
+      start_interval: 5s
+
+  web:
+    image: ${DOCKERHUB_REPO}:web-${IMAGE_TAG}
+    restart: unless-stopped
+    environment:
+      DOMAIN: ${DOMAIN}
+    ports:
+      - "${HTTP_PUBLISH_PORT:-80}:80"
+      - "${HTTPS_PUBLISH_PORT:-443}:443"
+    volumes:
+      - static-data:/srv/static:ro
+      - certbot-webroot:/var/www/certbot:ro
+      - letsencrypt:/etc/letsencrypt:ro
+    depends_on:
+      - api
+      - realtime
+
+  certbot:
+    image: certbot/certbot:v5.11.0
+    restart: unless-stopped
+    entrypoint:
+      - /bin/sh
+      - -c
+      - trap exit TERM; while :; do certbot renew --webroot -w /var/www/certbot --quiet; sleep 12h & wait $${!}; done
+    volumes:
+      - certbot-webroot:/var/www/certbot
+      - letsencrypt:/etc/letsencrypt
+
+volumes:
+  postgres-data:
+  elasticsearch-data:
+  static-data:
+  certbot-webroot:
+  letsencrypt:
