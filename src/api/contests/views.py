@@ -1,0 +1,39 @@
+from rest_framework.views import APIView
+
+from common.exceptions import ApiError
+from common.responses import success
+from contests import selectors
+from contests.serializers import (
+    ContestDetailSerializer,
+    ContestQuerySerializer,
+    ContestSummarySerializer,
+)
+
+
+class ContestListView(APIView):
+    def get(self, request):
+        query = ContestQuerySerializer(data=request.query_params)
+        query.is_valid(raise_exception=True)
+        params = query.validated_data
+        contests, total = selectors.search_contests(
+            keyword=params.get("keyword"),
+            kind=params.get("kind"),
+            technology_ids=params.get("technology_ids"),
+            dev_only=params["dev_only"],
+            open_only=params["open_only"],
+            sort=params["sort"],
+            page=params["page"],
+            size=params["size"],
+        )
+        return success(
+            {"items": ContestSummarySerializer(contests, many=True).data},
+            meta={"page": params["page"], "size": params["size"], "total": total},
+        )
+
+
+class ContestDetailView(APIView):
+    def get(self, request, contest_id):
+        contest = selectors.get_contest(contest_id)
+        if contest is None:
+            raise ApiError("NOT_FOUND", "공모전이 없습니다.", 404)
+        return success(ContestDetailSerializer(contest).data)
