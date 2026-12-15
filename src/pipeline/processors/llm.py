@@ -3,7 +3,7 @@ import os
 import urllib.request
 
 DEFAULT_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
-DEFAULT_MODEL = "gpt-5-nano"
+DEFAULT_MODEL = "gpt-5.4-nano"
 KINDS = ("CONTEST", "HACKATHON", "EVENT", "OTHER")
 
 SYSTEM_PROMPT = (
