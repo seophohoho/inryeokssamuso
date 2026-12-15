@@ -7,6 +7,7 @@ SHARED_DIR = BASE_DIR.parent / "shared"
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 INTERNAL_API_KEY = os.environ["INTERNAL_API_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "true"
+MATTERMOST_WEBHOOK_URL = os.environ.get("MATTERMOST_WEBHOOK_URL", "")
 ALLOWED_HOSTS = [
     host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host
 ]
@@ -86,6 +87,14 @@ DATABASES = {
 LANGUAGE_CODE = "ko-kr"
 TIME_ZONE = "Asia/Seoul"
 USE_TZ = True
+
+CSRF_COOKIE_SAMESITE = "Lax"
+
+AUTH_ACCESS_TOKEN_SECONDS = 5 * 60
+AUTH_REFRESH_TOKEN_SECONDS = 14 * 24 * 60 * 60
+AUTH_COOKIE_SECURE = not DEBUG
+AUTH_COOKIE_SAMESITE = "Lax"
+AUTH_REFRESH_COOKIE_PATH = "/api/v1/auth"
 
 STATIC_URL = "static/"
 STATIC_ROOT = BASE_DIR / "staticfiles"

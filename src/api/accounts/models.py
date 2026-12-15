@@ -11,6 +11,7 @@ class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
 
     def create_superuser(self, login_id, password=None, **extra_fields):
         extra_fields.setdefault("mattermost_verified_at", Now())
+        extra_fields.setdefault("privacy_consented_at", Now())
         extra_fields["is_staff"] = True
         user = self.model(login_id=login_id, **extra_fields)
         user.set_password(password)
@@ -21,9 +22,10 @@ class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
 class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseUser):
     login_id = models.CharField(max_length=50, unique=True)
     nickname = models.CharField(max_length=30, unique=True)
-    mattermost_user_id = models.CharField(max_length=26, unique=True)
-    mattermost_username = models.CharField(max_length=64)
+    mattermost_user_id = models.CharField(max_length=26, unique=True, null=True, blank=True)
+    mattermost_username = models.CharField(max_length=64, unique=True)
     mattermost_verified_at = models.DateTimeField()
+    privacy_consented_at = models.DateTimeField()
     is_staff = models.BooleanField(db_default=False)
     failed_login_count = models.SmallIntegerField(db_default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
@@ -32,7 +34,7 @@ class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseU
     all_objects = SoftDeleteQuerySet.as_manager()
 
     USERNAME_FIELD = "login_id"
-    REQUIRED_FIELDS = ["nickname", "mattermost_user_id", "mattermost_username"]
+    REQUIRED_FIELDS = ["nickname", "mattermost_username"]
 
     class Meta:
         db_table = "users"
@@ -63,13 +65,13 @@ class MattermostVerification(UUIDModel, CreatedModel):
         SIGNUP = "SIGNUP"
         PASSWORD_RESET = "PASSWORD_RESET"
 
-    mattermost_user_id = models.CharField(max_length=26)
+    mattermost_user_id = models.CharField(max_length=26, null=True, blank=True)
     mattermost_username = models.CharField(max_length=64)
     code_hash = models.CharField(max_length=128)
     purpose = models.CharField(max_length=20, choices=Purpose.choices)
     expires_at = models.DateTimeField()
     consumed_at = models.DateTimeField(null=True, blank=True)
-    attempt_count = models.SmallIntegerField()
+    attempt_count = models.SmallIntegerField(db_default=0)
 
     class Meta:
         db_table = "mattermost_verifications"

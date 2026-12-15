@@ -185,6 +185,8 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 
 Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하고 60초 뒤에 다시 요청할 수 있다. DM 발송이 실패하면 요청도 실패한다.
 
+DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_NOT_FOUND`, 그 밖의 오류와 5초 시간 초과와 웹훅 주소 없음은 `MATTERMOST_UNAVAILABLE`이다. username은 앞뒤 공백과 앞의 `@`를 떼고 소문자로 바꿔 쓴다.
+
 ```json
 {"mattermost_username": "kim_backend"}
 ```
@@ -206,8 +208,10 @@ Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하�
 코드를 확인하고 계정을 만든 뒤 바로 로그인한다. 탈퇴한 교육생이 다시 가입하면 옛 계정을 되살린다.
 
 ```json
-{"mattermost_username": "kim_backend", "code": "482913", "login_id": "apikim", "password": "correct-horse-battery", "nickname": "api_kim"}
+{"mattermost_username": "kim_backend", "code": "482913", "login_id": "apikim", "password": "correct-horse-battery", "nickname": "api_kim", "privacy_consent": true}
 ```
+
+`privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
 
 응답 `201` + 인증 쿠키
 
@@ -244,6 +248,8 @@ Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하�
 ### `POST /api/v1/auth/tokens`
 
 본문 없이 `refresh_token` 쿠키로 요청한다. 새 쿠키 두 개를 내려주고 옛 재발급 토큰은 폐기한다.
+
+이미 폐기된 재발급 토큰이 다시 오면 그 사용자의 재발급 토큰을 모두 폐기하고 쿠키를 지운다. 재발급 요청이 겹치는 경우는 화면이 하나로 묶는다.
 
 응답 `200` + 인증 쿠키
 
@@ -1316,5 +1322,4 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |
-| 재발급이 겹칠 때 처리, 재사용 감지 시 전체 폐기 | 인증 구현 |
 | 내부 API 호출의 제한 시간과 실패할 때 재시도 | 실시간 구현 |

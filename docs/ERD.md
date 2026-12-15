@@ -38,7 +38,7 @@ erDiagram
         uuid id PK
         varchar login_id UK
         varchar nickname UK
-        varchar mattermost_user_id UK
+        varchar mattermost_username UK
     }
     refresh_tokens {
         uuid id PK
@@ -80,9 +80,10 @@ erDiagram
 | login_id | varchar(50) | UK | | 로그인 아이디 |
 | password | varchar(128) | | | Django 비밀번호 해시 |
 | nickname | varchar(30) | UK | | 화면 표시 이름 |
-| mattermost_user_id | varchar(26) | UK | | 교육생 식별 |
-| mattermost_username | varchar(64) | | | DM 대상 |
+| mattermost_user_id | varchar(26) | UK | O | 웹훅만 쓰는 동안은 비운다 |
+| mattermost_username | varchar(64) | UK | | DM 대상이자 교육생 식별 |
 | mattermost_verified_at | timestamptz | | | 인증 시각 |
+| privacy_consented_at | timestamptz | | | 개인정보 수집에 동의한 시각 |
 | is_staff | boolean | | | 관리자 여부 |
 | last_login | timestamptz | | O | |
 | failed_login_count | smallint | | | 연속으로 틀린 횟수. 기본값 0 |
@@ -105,13 +106,13 @@ erDiagram
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
-| mattermost_user_id | varchar(26) | | | 가입 전이라 FK가 없다 |
+| mattermost_user_id | varchar(26) | | O | 가입 전이라 FK가 없다. 웹훅만 쓰는 동안은 비운다 |
 | mattermost_username | varchar(64) | | | |
 | code_hash | varchar(128) | | | DM으로 보낸 코드의 해시 |
 | purpose | varchar(20) | | | `SIGNUP`, `PASSWORD_RESET` |
 | expires_at | timestamptz | | | |
 | consumed_at | timestamptz | | O | 사용한 시각 |
-| attempt_count | smallint | | | 틀린 횟수 |
+| attempt_count | smallint | | | 틀린 횟수. 기본값 0 |
 | created_at | timestamptz | | | |
 
 #### profiles

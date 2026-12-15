@@ -19,6 +19,7 @@ cp .env.example .env
 |---|---|
 | `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` | 키마다 `openssl rand -hex 32` |
 | `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
+| `MATTERMOST_WEBHOOK_URL` | Mattermost에서 만든 수신 웹훅 주소. 없으면 코드 요청이 503이다 |
 
 `POSTGRES_PASSWORD`는 접속 주소에 들어가므로 `@`, `:`, `/` 같은 기호를 넣지 않는다.
 
@@ -59,6 +60,7 @@ docker compose exec api python manage.py createsuperuser
 | `INTERNAL_API_KEY` | O | O | |
 | `REALTIME_TICKET_SECRET` | O | O | |
 | `AIRFLOW_API_URL` | O | | |
+| `MATTERMOST_WEBHOOK_URL` | O | | |
 | `DJANGO_INTERNAL_URL` | | O | |
 
 새 변수가 필요하면 `.env.example`과 `docker-compose.yml`의 해당 서비스에 함께 넣는다.

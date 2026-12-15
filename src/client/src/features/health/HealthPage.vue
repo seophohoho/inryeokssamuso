@@ -15,8 +15,8 @@ onMounted(async () => {
 </script>
 
 <template>
-  <main>
+  <section>
     <h1>상태 확인</h1>
     <p>{{ result }}</p>
-  </main>
+  </section>
 </template>

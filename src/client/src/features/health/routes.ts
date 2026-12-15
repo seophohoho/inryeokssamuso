@@ -1,8 +1,7 @@
 import type { RouteRecordRaw } from "vue-router";
 
 const routes: RouteRecordRaw[] = [
-  { path: "/", redirect: "/health" },
-  { path: "/health", component: () => import("./HealthPage.vue") },
+  { path: "/health", component: () => import("./HealthPage.vue"), meta: { public: true, layout: "auth" } },
 ];
 
 export default routes;
