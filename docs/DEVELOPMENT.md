@@ -61,6 +61,7 @@ docker compose exec api python manage.py createsuperuser
 | `REALTIME_TICKET_SECRET` | O | O | |
 | `AIRFLOW_API_URL` | O | | |
 | `MATTERMOST_WEBHOOK_URL` | O | | |
+| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | | | O |
 | `DJANGO_INTERNAL_URL` | | O | |
 
 새 변수가 필요하면 `.env.example`과 `docker-compose.yml`의 해당 서비스에 함께 넣는다.
