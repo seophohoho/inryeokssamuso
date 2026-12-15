@@ -7,6 +7,7 @@
 | 파일 | 내용 | 쓰는 서비스 |
 |---|---|---|
 | `schemas/common.json` | ID, 시각, 오류, 응답 봉투, 페이지, 사용자·기술 참조 | api, client, realtime |
+| `schemas/auth.json` | 가입·로그인·재설정·탈퇴 본문, 내 정보 | api, client |
 | `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약 | api, client |
 | `schemas/recruitment-post.json` | 모집글 | api, client |
 | `schemas/join-request.json` | 참여 요청, 합류 제안 | api, client |

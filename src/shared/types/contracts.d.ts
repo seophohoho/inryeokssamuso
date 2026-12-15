@@ -1,3 +1,8 @@
+export type MattermostUsername = string;
+export type VerificationCode = string;
+export type LoginId = string;
+export type Password = string;
+export type Nickname = string;
 export type Uuid = string;
 export type Timestamp = string;
 export type DateString = string;
@@ -10,6 +15,50 @@ export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
+export interface CsrfToken {
+  csrf_token: string;
+}
+export interface CodeRequest {
+  mattermost_username: MattermostUsername;
+}
+export interface CodeIssued {
+  expires_in: number;
+  resend_after: number;
+}
+export interface AccountCreate {
+  mattermost_username: MattermostUsername;
+  code: VerificationCode;
+  login_id: LoginId;
+  password: Password;
+  nickname: Nickname;
+  privacy_consent: true;
+}
+export interface SessionCreate {
+  login_id: string;
+  password: string;
+}
+export interface AuthUser {
+  user_id: Uuid;
+  login_id: string;
+  nickname: string;
+}
+export interface Me {
+  user_id: Uuid;
+  login_id: string;
+  nickname: string;
+  mattermost_username: string;
+  is_staff: boolean;
+  has_profile: boolean;
+  has_character: boolean;
+}
+export interface PasswordReset {
+  mattermost_username: MattermostUsername;
+  code: VerificationCode;
+  new_password: Password;
+}
+export interface Withdrawal {
+  password: string;
+}
 export interface ErrorBody {
   code: string;
   message: string;
