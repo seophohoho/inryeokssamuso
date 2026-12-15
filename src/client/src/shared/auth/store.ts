@@ -1,0 +1,48 @@
+import { computed, ref } from "vue";
+import { defineStore } from "pinia";
+import type { Me } from "@shared/types/contracts";
+import { ApiRequestError } from "@/shared/api/request";
+import { deleteSession, fetchMe } from "./api";
+
+export const useAuthStore = defineStore("auth", () => {
+  const me = ref<Me | null>(null);
+  const loaded = ref(false);
+  const loggedIn = computed(() => me.value !== null);
+  let pending: Promise<void> | null = null;
+
+  function setMe(value: Me | null) {
+    me.value = value;
+    loaded.value = true;
+  }
+
+  function clear() {
+    setMe(null);
+  }
+
+  async function reload() {
+    const { data } = await fetchMe();
+    setMe(data);
+  }
+
+  function ensureLoaded() {
+    if (loaded.value) return Promise.resolve();
+    pending ??= reload()
+      .catch((error: unknown) => {
+        if (error instanceof ApiRequestError && error.status === 401) clear();
+      })
+      .finally(() => {
+        pending = null;
+      });
+    return pending;
+  }
+
+  async function logout() {
+    try {
+      await deleteSession();
+    } finally {
+      clear();
+    }
+  }
+
+  return { me, loaded, loggedIn, setMe, clear, reload, ensureLoaded, logout };
+});
