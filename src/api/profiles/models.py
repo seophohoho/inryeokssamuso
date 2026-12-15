@@ -14,6 +14,10 @@ class Profile(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="profile")
     introduction = models.TextField(null=True, blank=True)
     participation_status = models.CharField(max_length=20, choices=ParticipationStatus.choices)
+    campus = models.CharField(max_length=20, null=True, blank=True)
+    cohort = models.PositiveSmallIntegerField(null=True, blank=True)
+    class_no = models.PositiveSmallIntegerField(null=True, blank=True)
+    onboarded_at = models.DateTimeField(null=True, blank=True)
     desired_roles = ArrayField(models.TextField(), default=list, blank=True)
     interest_domains = ArrayField(models.TextField(), default=list, blank=True)
 

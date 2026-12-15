@@ -1,0 +1,39 @@
+from django.utils import timezone
+
+from profiles.models import Profile, ProfileTechnology
+
+
+def get_profile_by_user_id(user_id):
+    return Profile.objects.filter(user_id=user_id).first()
+
+
+def get_profile_detail(user_id):
+    profile = get_profile_by_user_id(user_id)
+    if profile is None:
+        return None
+    technologies = ProfileTechnology.objects.filter(profile=profile).select_related("technology").order_by("technology__name")
+    projects = profile.projects.order_by("created_at")
+    return {
+        "user_id": str(profile.user_id),
+        "introduction": profile.introduction,
+        "participation_status": profile.participation_status,
+        "campus": profile.campus,
+        "cohort": profile.cohort,
+        "class_no": profile.class_no,
+        "desired_roles": profile.desired_roles,
+        "interest_domains": profile.interest_domains,
+        "technologies": [{"id": str(item.technology_id), "name": item.technology.name} for item in technologies],
+        "projects": [
+            {
+                "id": str(project.pk),
+                "title": project.title,
+                "description": project.description,
+                "role": project.role,
+                "url": project.url,
+                "started_on": project.started_on.isoformat() if project.started_on else None,
+                "ended_on": project.ended_on.isoformat() if project.ended_on else None,
+            }
+            for project in projects
+        ],
+        "updated_at": timezone.localtime(profile.updated_at).isoformat(),
+    }

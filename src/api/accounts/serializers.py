@@ -2,7 +2,8 @@ import re
 
 from rest_framework import serializers
 
-WITHDRAWN_NICKNAME = "탈퇴한 사용자"
+from profiles.serializers import AffiliationSerializer
+
 USERNAME_PATTERN = re.compile(r"^[a-z0-9._-]{1,64}$")
 
 
@@ -25,18 +26,12 @@ class CodeRequestSerializer(serializers.Serializer):
     mattermost_username = UsernameField()
 
 
-class AccountCreateSerializer(serializers.Serializer):
+class AccountCreateSerializer(AffiliationSerializer):
     mattermost_username = UsernameField()
     code = serializers.RegexField(r"^\d{6}$")
     login_id = serializers.RegexField(r"^[A-Za-z0-9_]{4,50}$")
     password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
-    nickname = serializers.CharField(min_length=2, max_length=30)
     privacy_consent = serializers.BooleanField()
-
-    def validate_nickname(self, value):
-        if value == WITHDRAWN_NICKNAME:
-            raise serializers.ValidationError("사용할 수 없는 닉네임입니다.")
-        return value
 
     def validate_privacy_consent(self, value):
         if value is not True:

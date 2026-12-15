@@ -51,7 +51,7 @@ class AccountView(PublicView):
             code=data["code"],
             login_id=data["login_id"],
             password=data["password"],
-            nickname=data["nickname"],
+            affiliation={field: data[field] for field in ("campus", "cohort", "class_no") if field in data},
         )
         return set_auth_cookies(success(_user_summary(user), status=201), session)
 
