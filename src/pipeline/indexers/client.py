@@ -61,6 +61,25 @@ def search_versions(index, page_size=1000):
         after = hits[-1]["sort"]
 
 
+def search_missing_embedding(index, page_size=1000):
+    ids = []
+    after = None
+    while True:
+        body = {
+            "size": page_size,
+            "_source": False,
+            "sort": [{"id": "asc"}],
+            "query": {"bool": {"must_not": [{"exists": {"field": "embedding"}}]}},
+        }
+        if after is not None:
+            body["search_after"] = after
+        hits = _send("POST", f"/{index}/_search", body)["hits"]["hits"]
+        ids.extend(hit["_id"] for hit in hits)
+        if len(hits) < page_size:
+            return ids
+        after = hits[-1]["sort"]
+
+
 def bulk(actions, chunk_size=500):
     failures = []
     for start in range(0, len(actions), chunk_size):
