@@ -211,6 +211,22 @@ flowchart LR
 
 [GitHub REST API 공식 문서](https://docs.github.com/en/rest/repos/repos)<br />[GitHub GraphQL API 공식 문서](https://docs.github.com/en/graphql/reference/users)
 
+### GitHub 요청 한도 확인 결과
+
+2026-12-15에 공개 계정(octocat)으로 토큰 없이 직접 호출했다.
+
+| 확인 항목                                | 결과                                                      |
+| ---------------------------------------- | --------------------------------------------------------- |
+| 비인증 REST(core) 한도                   | 시간당 60회. 호출 2번에 2회 줄어듦                        |
+| `GET /users/{username}`                  | 200. 1회 소모                                             |
+| `GET /users/{username}/repos`            | 200. 페이지 1번에 1회 소모. 100개 단위라 저장소가 많으면 페이지만큼 소모 |
+| 비인증 GraphQL(잔디)                     | 한도 0. 호출하면 403. 토큰이 필요하다                     |
+| 검색 API 한도(비인증)                    | 시간당 10회. 쓰지 않는다                                  |
+
+- 계정 1개당 REST 최소 2회와 GraphQL 1회가 든다. 비인증은 한 시간에 계정 30개가 한계이고 잔디는 아예 못 받는다. 개인 PAT가 필수다(D93).
+- 아직 확인하지 못한 것: PAT로 인증했을 때의 한도, GraphQL 호출 한 번의 점수 소모, 필요한 토큰 권한. 공식 문서는 REST 시간당 5000회, GraphQL 시간당 5000점이라고 안내하지만 직접 확인하지 못했다. `.env`에 `GITHUB_TOKEN`이 없었다.
+- 한도를 다 쓰면 남은 계정은 다음 주기로 넘긴다(D94). 처리 규칙은 [FAILURE.md](docs/FAILURE.md)에 있다.
+
 ### 외부 공모전·행사 데이터 소스 확인
 
 | 확인 항목   | 결과                                                                                             |
@@ -258,15 +274,25 @@ flowchart LR
 
 ### 데이터 결측 및 실패 시 처리
 
+없는 값은 `null`로 두고 채워 넣지 않는다. 항목 하나가 실패해도 나머지는 저장하고 실패 수를 센다. 상세는 [docs/FAILURE.md](docs/FAILURE.md)에 있다.
+
 # 데이터 처리와 서비스 구성
 
 ## 처리 방식
 
+수집, 정제, 임베딩, 색인, 집계는 Airflow가 주기 배치로 한다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
+
 ## 저장소 역할
+
+PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복사본과 임베딩 벡터를 둔다. 벡터는 Elasticsearch에만 있다. [표](docs/ARCHITECTURE.md#저장소-역할)
 
 ## 실패 처리
 
+모든 수집 실행은 `collection_runs`에 남기고, 실패해도 이미 저장된 데이터는 지우지 않는다. 알림은 Airflow 화면만 쓴다. [docs/FAILURE.md](docs/FAILURE.md)
+
 ## 구성도
+
+[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 실행 구성과 배포 구성 그림이 있다. 화면 구성은 [docs/WIREFRAMES.md](docs/WIREFRAMES.md)에 있다.
 
 # API 명세
 
