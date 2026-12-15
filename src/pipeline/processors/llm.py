@@ -1,0 +1,87 @@
+import json
+import os
+import urllib.request
+
+DEFAULT_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
+DEFAULT_MODEL = "gpt-5-nano"
+KINDS = ("CONTEST", "HACKATHON", "EVENT", "OTHER")
+
+SYSTEM_PROMPT = (
+    "너는 개발자 팀 매칭 서비스의 공모전·행사 분류기다. 입력은 번호가 붙은 공고 목록이다.\n"
+    "각 공고마다 아래 값을 정한다.\n"
+    "- kind: CONTEST(공모전·경진대회), HACKATHON(해커톤), EVENT(행사·강연·교육), OTHER(그 밖의 활동) 중 하나\n"
+    "- is_dev_related: 소프트웨어 개발, 데이터·AI 개발과 분석, 보안, 해커톤, 개발 교육처럼 개발자가 참여할 활동이면 true. "
+    "AI 도구로 영상·이미지·글을 만드는 콘텐츠 공모, 마케팅, 서포터즈, 예술·문학은 false\n"
+    "- technologies: 공고에 분명히 나온 기술 이름만 담은 목록. 허용 목록에 있는 이름만 쓰고 없으면 빈 목록\n"
+    '반드시 {"items": [{"id": 번호, "kind": "...", "is_dev_related": true, "technologies": []}]} 형식의 JSON만 답한다.'
+)
+
+
+class LlmNotConfigured(Exception):
+    pass
+
+
+def configured():
+    return bool(os.environ.get("LLM_API_KEY"))
+
+
+def build_messages(contests, technology_names):
+    lines = []
+    for number, contest in enumerate(contests, start=1):
+        lines.append(
+            f"{number}. 제목: {contest['source_title']} | 분류: {contest.get('source_category') or '없음'} "
+            f"| 설명: {contest.get('source_description') or '없음'}"
+        )
+    allowed = ", ".join(technology_names) if technology_names else "(없음)"
+    user = f"허용 기술 목록: {allowed}\n\n공고 목록:\n" + "\n".join(lines)
+    return [
+        {"role": "system", "content": SYSTEM_PROMPT},
+        {"role": "user", "content": user},
+    ]
+
+
+def call_chat(messages, timeout=90):
+    api_key = os.environ.get("LLM_API_KEY")
+    if not api_key:
+        raise LlmNotConfigured("LLM_API_KEY가 없습니다.")
+    base_url = (os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+    body = json.dumps(
+        {
+            "model": os.environ.get("LLM_MODEL") or DEFAULT_MODEL,
+            "messages": messages,
+            "response_format": {"type": "json_object"},
+        }
+    ).encode()
+    request = urllib.request.Request(
+        f"{base_url}/chat/completions",
+        data=body,
+        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+    )
+    with urllib.request.urlopen(request, timeout=timeout) as response:
+        return json.loads(response.read())["choices"][0]["message"]["content"]
+
+
+def parse_response(content, count, technology_names):
+    allowed = {name.lower(): name for name in technology_names}
+    results = {}
+    for item in json.loads(content).get("items", []):
+        number = item.get("id")
+        if not isinstance(number, int) or not 1 <= number <= count:
+            continue
+        kind = item.get("kind")
+        is_dev = item.get("is_dev_related")
+        if kind not in KINDS or not isinstance(is_dev, bool):
+            continue
+        raw = item.get("technologies")
+        names = []
+        for name in raw if isinstance(raw, list) else []:
+            matched = allowed.get(str(name).strip().lower())
+            if matched and matched not in names:
+                names.append(matched)
+        results[number - 1] = {"kind": kind, "is_dev_related": is_dev, "technologies": names}
+    return results
+
+
+def classify_batch(contests, technology_names, chat=call_chat):
+    content = chat(build_messages(contests, technology_names))
+    return parse_response(content, len(contests), technology_names)

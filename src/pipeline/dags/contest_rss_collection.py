@@ -35,7 +35,18 @@ def contest_rss_collection():
         finally:
             conn.close()
 
-    collect() >> process()
+    @task
+    def classify():
+        from collectors import repository
+        from processors import classification
+
+        conn = repository.connect()
+        try:
+            return classification.classify(conn)
+        finally:
+            conn.close()
+
+    collect() >> process() >> classify()
 
 
 contest_rss_collection()

@@ -59,3 +59,50 @@ def update_contest(conn, contest_id, fields):
             (*[fields[name] for name in FIELD_COLUMNS], contest_id),
         )
     conn.commit()
+
+
+def load_unclassified(conn):
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT id, source_title, source_category, source_description "
+            "FROM contests WHERE deleted_at IS NULL AND processed_at IS NULL "
+            "ORDER BY created_at, id"
+        )
+        rows = cur.fetchall()
+    return [
+        {
+            "id": row[0],
+            "source_title": row[1],
+            "source_category": row[2],
+            "source_description": row[3],
+        }
+        for row in rows
+    ]
+
+
+def load_technologies(conn):
+    with conn.cursor() as cur:
+        cur.execute("SELECT id, name FROM technologies")
+        technologies = {row[1]: row[0] for row in cur.fetchall()}
+        cur.execute(
+            "SELECT t.name, a.alias FROM technology_aliases a "
+            "JOIN technologies t ON t.id = a.technology_id"
+        )
+        aliases = {row[1]: row[0] for row in cur.fetchall()}
+    return technologies, aliases
+
+
+def save_classification(conn, contest_id, result, technology_ids):
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE contests SET kind = %s, is_dev_related = %s, "
+            "processed_at = now(), updated_at = now() WHERE id = %s",
+            (result["kind"], result["is_dev_related"], contest_id),
+        )
+        cur.execute("DELETE FROM contest_technologies WHERE contest_id = %s", (contest_id,))
+        for technology_id in technology_ids:
+            cur.execute(
+                "INSERT INTO contest_technologies (contest_id, technology_id) VALUES (%s, %s)",
+                (contest_id, technology_id),
+            )
+    conn.commit()
