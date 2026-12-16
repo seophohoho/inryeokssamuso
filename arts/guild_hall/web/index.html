@@ -1,0 +1,52 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>길드 선술집 테스트</title>
+<link rel="icon" href="data:,">
+<link rel="stylesheet" href="style.css">
+<link rel="stylesheet" href="window/window.css">
+<link rel="stylesheet" href="board/board.css">
+<link rel="stylesheet" href="wardrobe/wardrobe.css">
+</head>
+<body>
+<div id="game"></div>
+<div id="prompt" hidden><kbd>E</kbd><span></span></div>
+<aside id="panel">
+  <p><kbd>WASD</kbd> <kbd>방향키</kbd> 이동</p>
+  <p><kbd>E</kbd> <kbd>Space</kbd> <kbd>클릭</kbd> 작동</p>
+  <p><kbd>휠</kbd> <kbd>핀치</kbd> 확대</p>
+  <p><kbd>드래그</kbd> 화면 이동</p>
+  <section>
+    <button value="all">맵 전체 보기</button>
+    <button value="me">내 캐릭터로</button>
+  </section>
+  <section data-rule="hover">
+    <h2>멀리서 호버하면</h2>
+    <button value="use">켜지고 작동도 함</button>
+    <button value="near">가까울 때만 켜짐</button>
+    <button value="color">노란색으로만 켜짐</button>
+  </section>
+  <section data-rule="target">
+    <h2>여러 개가 켜지면 키는</h2>
+    <button value="nearest">가장 가까운 것</button>
+    <button value="facing">바라보는 쪽</button>
+    <button value="mouse">마우스로 가리킨 것</button>
+  </section>
+  <section data-rule="bodies">
+    <h2>충돌 영역</h2>
+    <button value="off">숨기기</button>
+    <button value="on">보기</button>
+  </section>
+  <section data-rule="map">
+    <h2>맵</h2>
+    <button value="guild_hall_example">예시 배치</button>
+    <button value="guild_hall_empty">빈 방</button>
+  </section>
+</aside>
+<div id="dialog" role="dialog" aria-live="polite" hidden><h1></h1><p></p><small><kbd>E</kbd> <kbd>클릭</kbd> 닫기</small></div>
+<script src="node_modules/phaser/dist/phaser.min.js"></script>
+<script type="module" src="main.js"></script>
+</body>
+</html>

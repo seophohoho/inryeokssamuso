@@ -1,0 +1,746 @@
+{
+  "tile": {
+    "width": 64,
+    "height": 32
+  },
+  "palette": [
+    "#2b1a2f",
+    "#3a365a",
+    "#545882",
+    "#7882a8",
+    "#a0abc4",
+    "#c5cdd6",
+    "#e4e4db",
+    "#fcf7e2",
+    "#52425c",
+    "#726276",
+    "#96868a",
+    "#baab9d",
+    "#dccfb0",
+    "#8c5030",
+    "#c98834",
+    "#eec04e",
+    "#ffefa2",
+    "#461432",
+    "#741a3a",
+    "#a4243c",
+    "#d04440",
+    "#422434",
+    "#633a3a",
+    "#8a5640",
+    "#b27c4c",
+    "#d6aa6a",
+    "#223a46",
+    "#32624c",
+    "#58924c",
+    "#9ec45c",
+    "#282a60",
+    "#34569e",
+    "#4496ca",
+    "#9ce0e4",
+    "#6a3686",
+    "#aa62b8",
+    "#f6903c"
+  ],
+  "floor": {
+    "file": "out/floor.png",
+    "tile_width": 64,
+    "tile_height": 32,
+    "columns": 8,
+    "tiles": [
+      {
+        "id": 0,
+        "name": "marble_light_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 1,
+        "name": "marble_light_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 2,
+        "name": "marble_light_c",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 3,
+        "name": "marble_dark_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 4,
+        "name": "marble_dark_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 5,
+        "name": "marble_cracked",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 6,
+        "name": "marble_mossy",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 7,
+        "name": "marble_star",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 8,
+        "name": "marble_gold_trim",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 9,
+        "name": "flagstone",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 10,
+        "name": "flagstone_mossy",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 11,
+        "name": "marble_dark_cracked",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 12,
+        "name": "emblem_c0r0",
+        "connects": [],
+        "group": "emblem",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 13,
+        "name": "emblem_c1r0",
+        "connects": [],
+        "group": "emblem",
+        "dc": 1,
+        "dr": 0
+      },
+      {
+        "id": 14,
+        "name": "emblem_c0r1",
+        "connects": [],
+        "group": "emblem",
+        "dc": 0,
+        "dr": 1
+      },
+      {
+        "id": 15,
+        "name": "emblem_c1r1",
+        "connects": [],
+        "group": "emblem",
+        "dc": 1,
+        "dr": 1
+      },
+      {
+        "id": 16,
+        "name": "carpet_none",
+        "connects": [],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 17,
+        "name": "carpet_ul",
+        "connects": [
+          "UL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 18,
+        "name": "carpet_ur",
+        "connects": [
+          "UR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 19,
+        "name": "carpet_ul_ur",
+        "connects": [
+          "UL",
+          "UR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 20,
+        "name": "carpet_dr",
+        "connects": [
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 21,
+        "name": "carpet_ul_dr",
+        "connects": [
+          "UL",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 22,
+        "name": "carpet_ur_dr",
+        "connects": [
+          "UR",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 23,
+        "name": "carpet_ul_ur_dr",
+        "connects": [
+          "UL",
+          "UR",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 24,
+        "name": "carpet_dl",
+        "connects": [
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 25,
+        "name": "carpet_ul_dl",
+        "connects": [
+          "UL",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 26,
+        "name": "carpet_ur_dl",
+        "connects": [
+          "UR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 27,
+        "name": "carpet_ul_ur_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 28,
+        "name": "carpet_dr_dl",
+        "connects": [
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 29,
+        "name": "carpet_ul_dr_dl",
+        "connects": [
+          "UL",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 30,
+        "name": "carpet_ur_dr_dl",
+        "connects": [
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 31,
+        "name": "carpet_ul_ur_dr_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      }
+    ]
+  },
+  "walls": {
+    "file": "out/walls.png",
+    "tile_width": 64,
+    "tile_height": 128,
+    "columns": 8,
+    "wall_height": 96,
+    "tiles": [
+      {
+        "id": 0,
+        "name": "stone_a_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 1,
+        "name": "stone_a_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 2,
+        "name": "stone_b_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 3,
+        "name": "stone_b_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 4,
+        "name": "window_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 5,
+        "name": "window_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 6,
+        "name": "banner_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 7,
+        "name": "banner_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 8,
+        "name": "torch_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 9,
+        "name": "torch_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 10,
+        "name": "corner",
+        "side": "CORNER",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 11,
+        "name": "pilaster_nw",
+        "side": "NW",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 12,
+        "name": "pilaster_ne",
+        "side": "NE",
+        "group": null,
+        "part": 0
+      },
+      {
+        "id": 13,
+        "name": "door_a_nw",
+        "side": "NW",
+        "group": "door_nw",
+        "part": 0
+      },
+      {
+        "id": 14,
+        "name": "door_b_nw",
+        "side": "NW",
+        "group": "door_nw",
+        "part": 1
+      },
+      {
+        "id": 15,
+        "name": "door_a_ne",
+        "side": "NE",
+        "group": "door_ne",
+        "part": 0
+      },
+      {
+        "id": 16,
+        "name": "door_b_ne",
+        "side": "NE",
+        "group": "door_ne",
+        "part": 1
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "pillar_marble",
+      "file": "out/props/pillar_marble.png",
+      "width": 64,
+      "height": 192,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "pillar_gold",
+      "file": "out/props/pillar_gold.png",
+      "width": 64,
+      "height": 192,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "quest_board_c",
+      "file": "out/props/quest_board_c.png",
+      "width": 128,
+      "height": 136,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "quest_board_r",
+      "file": "out/props/quest_board_r.png",
+      "width": 128,
+      "height": 136,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "reception_counter_c",
+      "file": "out/props/reception_counter_c.png",
+      "width": 192,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "reception_counter_r",
+      "file": "out/props/reception_counter_r.png",
+      "width": 192,
+      "height": 128,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "long_table_c",
+      "file": "out/props/long_table_c.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "long_table_r",
+      "file": "out/props/long_table_r.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "bench_c",
+      "file": "out/props/bench_c.png",
+      "width": 128,
+      "height": 88,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "bench_r",
+      "file": "out/props/bench_r.png",
+      "width": 128,
+      "height": 88,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "bookshelf_c",
+      "file": "out/props/bookshelf_c.png",
+      "width": 128,
+      "height": 136,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "bookshelf_r",
+      "file": "out/props/bookshelf_r.png",
+      "width": 128,
+      "height": 136,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "candelabra",
+      "file": "out/props/candelabra.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "potted_fern",
+      "file": "out/props/potted_fern.png",
+      "width": 64,
+      "height": 104,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "altar",
+      "file": "out/props/altar.png",
+      "width": 192,
+      "height": 176,
+      "footprint": {
+        "c": 3,
+        "r": 2
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "guardian_statue",
+      "file": "out/props/guardian_statue.png",
+      "width": 64,
+      "height": 192,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": true
+    },
+    {
+      "name": "chest",
+      "file": "out/props/chest.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "barrel",
+      "file": "out/props/barrel.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "crate_stack",
+      "file": "out/props/crate_stack.png",
+      "width": 64,
+      "height": 88,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "collidable": true,
+      "tall": false
+    },
+    {
+      "name": "light_beam",
+      "file": "out/props/light_beam.png",
+      "width": 128,
+      "height": 192,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "collidable": false,
+      "tall": false
+    }
+  ]
+}
