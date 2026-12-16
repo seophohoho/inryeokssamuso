@@ -1,0 +1,469 @@
+{
+ "tiledversion": "1.12.2",
+ "version": "1.10",
+ "type": "tileset",
+ "name": "floor",
+ "image": "../out/floor.png",
+ "columns": 8,
+ "tilecount": 48,
+ "tilewidth": 64,
+ "tileheight": 32,
+ "margin": 0,
+ "spacing": 0,
+ "objectalignment": "bottom",
+ "imagewidth": 512,
+ "imageheight": 192,
+ "tiles": [
+  {
+   "id": 0,
+   "type": "plank_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "plank_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "plank_c",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "plank_worn",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "plank_nailed",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "plank_split",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "plank_patched",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "flagstone_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "flagstone_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "emblem_c0r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "emblem"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "emblem_c1r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "emblem"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "emblem_c0r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "emblem"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "emblem_c1r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "emblem"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "rug_c0r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "rug_c1r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "rug_c2r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "rug_c3r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "rug_c0r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "rug_c1r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "type": "rug_c2r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "type": "rug_c3r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "type": "rug_c0r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "type": "rug_c1r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "rug_c2r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "rug_c3r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "rug"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "carpet_none",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "type": "carpet_ul",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "carpet_ur",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "type": "carpet_ul_ur",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "type": "carpet_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "type": "carpet_ul_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "type": "carpet_ur_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "type": "carpet_ul_ur_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "type": "carpet_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "type": "carpet_ul_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "type": "carpet_ur_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "type": "carpet_ul_ur_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "type": "carpet_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "carpet_ul_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "carpet_ur_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "type": "carpet_ul_ur_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "carpet"
+    }
+   ]
+  }
+ ]
+}

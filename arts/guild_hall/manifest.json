@@ -1,0 +1,4224 @@
+{
+  "tile": {
+    "width": 64,
+    "height": 32
+  },
+  "palette": [
+    "#21151a",
+    "#2e1d1f",
+    "#402924",
+    "#563829",
+    "#6e4a30",
+    "#89603a",
+    "#a67a49",
+    "#c49960",
+    "#543e2f",
+    "#6f5136",
+    "#856440",
+    "#9b774b",
+    "#b19160",
+    "#302b32",
+    "#464145",
+    "#5f5a58",
+    "#7a746b",
+    "#979080",
+    "#421f26",
+    "#612c2b",
+    "#824034",
+    "#a45d43",
+    "#c68863",
+    "#947a57",
+    "#c0a779",
+    "#e0cca0",
+    "#966b32",
+    "#ca9c4c",
+    "#cc602c",
+    "#f09e3e",
+    "#ffd67a",
+    "#fff3cc",
+    "#222a3e",
+    "#314a66",
+    "#4e768e",
+    "#7ca4b6",
+    "#bacbd4",
+    "#f2f4f0",
+    "#ce8a86",
+    "#ecbaae",
+    "#2a2e29",
+    "#404b30",
+    "#5c6a3b",
+    "#808b50",
+    "#60362e",
+    "#925a44",
+    "#bd7f5d",
+    "#dea57c",
+    "#f1c69d"
+  ],
+  "floor": {
+    "file": "out/floor.png",
+    "tile_width": 64,
+    "tile_height": 32,
+    "columns": 8,
+    "tiles": [
+      {
+        "id": 0,
+        "name": "plank_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 1,
+        "name": "plank_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 2,
+        "name": "plank_c",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 3,
+        "name": "plank_worn",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 4,
+        "name": "plank_nailed",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 5,
+        "name": "plank_split",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 6,
+        "name": "plank_patched",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 7,
+        "name": "flagstone_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 8,
+        "name": "flagstone_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 9,
+        "name": "emblem_c0r0",
+        "connects": [],
+        "group": "emblem",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 10,
+        "name": "emblem_c1r0",
+        "connects": [],
+        "group": "emblem",
+        "dc": 1,
+        "dr": 0
+      },
+      {
+        "id": 11,
+        "name": "emblem_c0r1",
+        "connects": [],
+        "group": "emblem",
+        "dc": 0,
+        "dr": 1
+      },
+      {
+        "id": 12,
+        "name": "emblem_c1r1",
+        "connects": [],
+        "group": "emblem",
+        "dc": 1,
+        "dr": 1
+      },
+      {
+        "id": 13,
+        "name": "rug_c0r0",
+        "connects": [],
+        "group": "rug",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 14,
+        "name": "rug_c1r0",
+        "connects": [],
+        "group": "rug",
+        "dc": 1,
+        "dr": 0
+      },
+      {
+        "id": 15,
+        "name": "rug_c2r0",
+        "connects": [],
+        "group": "rug",
+        "dc": 2,
+        "dr": 0
+      },
+      {
+        "id": 16,
+        "name": "rug_c3r0",
+        "connects": [],
+        "group": "rug",
+        "dc": 3,
+        "dr": 0
+      },
+      {
+        "id": 17,
+        "name": "rug_c0r1",
+        "connects": [],
+        "group": "rug",
+        "dc": 0,
+        "dr": 1
+      },
+      {
+        "id": 18,
+        "name": "rug_c1r1",
+        "connects": [],
+        "group": "rug",
+        "dc": 1,
+        "dr": 1
+      },
+      {
+        "id": 19,
+        "name": "rug_c2r1",
+        "connects": [],
+        "group": "rug",
+        "dc": 2,
+        "dr": 1
+      },
+      {
+        "id": 20,
+        "name": "rug_c3r1",
+        "connects": [],
+        "group": "rug",
+        "dc": 3,
+        "dr": 1
+      },
+      {
+        "id": 21,
+        "name": "rug_c0r2",
+        "connects": [],
+        "group": "rug",
+        "dc": 0,
+        "dr": 2
+      },
+      {
+        "id": 22,
+        "name": "rug_c1r2",
+        "connects": [],
+        "group": "rug",
+        "dc": 1,
+        "dr": 2
+      },
+      {
+        "id": 23,
+        "name": "rug_c2r2",
+        "connects": [],
+        "group": "rug",
+        "dc": 2,
+        "dr": 2
+      },
+      {
+        "id": 24,
+        "name": "rug_c3r2",
+        "connects": [],
+        "group": "rug",
+        "dc": 3,
+        "dr": 2
+      },
+      {
+        "id": 25,
+        "name": "carpet_none",
+        "connects": [],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 26,
+        "name": "carpet_ul",
+        "connects": [
+          "UL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 27,
+        "name": "carpet_ur",
+        "connects": [
+          "UR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 28,
+        "name": "carpet_ul_ur",
+        "connects": [
+          "UL",
+          "UR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 29,
+        "name": "carpet_dr",
+        "connects": [
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 30,
+        "name": "carpet_ul_dr",
+        "connects": [
+          "UL",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 31,
+        "name": "carpet_ur_dr",
+        "connects": [
+          "UR",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 32,
+        "name": "carpet_ul_ur_dr",
+        "connects": [
+          "UL",
+          "UR",
+          "DR"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 33,
+        "name": "carpet_dl",
+        "connects": [
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 34,
+        "name": "carpet_ul_dl",
+        "connects": [
+          "UL",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 35,
+        "name": "carpet_ur_dl",
+        "connects": [
+          "UR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 36,
+        "name": "carpet_ul_ur_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 37,
+        "name": "carpet_dr_dl",
+        "connects": [
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 38,
+        "name": "carpet_ul_dr_dl",
+        "connects": [
+          "UL",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 39,
+        "name": "carpet_ur_dr_dl",
+        "connects": [
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 40,
+        "name": "carpet_ul_ur_dr_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "carpet",
+        "dc": 0,
+        "dr": 0
+      }
+    ]
+  },
+  "walls": {
+    "file": "out/walls.png",
+    "tile_width": 64,
+    "tile_height": 128,
+    "columns": 8,
+    "wall_height": 96,
+    "tiles": [
+      {
+        "id": 0,
+        "name": "wood_a_nw",
+        "side": "NW",
+        "file": "out/walls/wood_a_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 1,
+        "name": "wood_a_ne",
+        "side": "NE",
+        "file": "out/walls/wood_a_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 2,
+        "name": "wood_b_nw",
+        "side": "NW",
+        "file": "out/walls/wood_b_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 3,
+        "name": "wood_b_ne",
+        "side": "NE",
+        "file": "out/walls/wood_b_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 4,
+        "name": "post_nw",
+        "side": "NW",
+        "file": "out/walls/post_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 5,
+        "name": "post_ne",
+        "side": "NE",
+        "file": "out/walls/post_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 6,
+        "name": "end_nw",
+        "side": "NW",
+        "file": "out/walls/end_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 7,
+        "name": "end_ne",
+        "side": "NE",
+        "file": "out/walls/end_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 8,
+        "name": "corner",
+        "side": "CORNER",
+        "file": "out/walls/corner.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ],
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 9,
+        "name": "rail_sw",
+        "side": "SW",
+        "file": "out/walls/rail_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 10,
+        "name": "rail_post_sw",
+        "side": "SW",
+        "file": "out/walls/rail_post_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 11,
+        "name": "rail_se",
+        "side": "SE",
+        "file": "out/walls/rail_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 12,
+        "name": "rail_post_se",
+        "side": "SE",
+        "file": "out/walls/rail_post_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 13,
+        "name": "rail_corner",
+        "side": "FRONT",
+        "file": "out/walls/rail_corner.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ],
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 14,
+        "name": "footing_sw",
+        "side": "SW",
+        "file": "out/walls/footing_sw.png",
+        "bodies": []
+      },
+      {
+        "id": 15,
+        "name": "footing_se",
+        "side": "SE",
+        "file": "out/walls/footing_se.png",
+        "bodies": []
+      }
+    ]
+  },
+  "props": [
+    {
+      "name": "bar_counter_c",
+      "file": "out/props/bar_counter_c.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bar_counter_c_outline.png"
+    },
+    {
+      "name": "bar_counter_r",
+      "file": "out/props/bar_counter_r.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bar_counter_r_outline.png"
+    },
+    {
+      "name": "bar_counter_corner",
+      "file": "out/props/bar_counter_corner.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bar_counter_corner_outline.png"
+    },
+    {
+      "name": "bar_shelf_c",
+      "file": "out/props/bar_shelf_c.png",
+      "width": 128,
+      "height": 141,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bar_shelf_c_outline.png"
+    },
+    {
+      "name": "bar_shelf_r",
+      "file": "out/props/bar_shelf_r.png",
+      "width": 128,
+      "height": 141,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bar_shelf_r_outline.png"
+    },
+    {
+      "name": "innkeeper",
+      "file": "out/props/innkeeper.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 68,
+      "outline": "out/outlines/innkeeper_outline.png"
+    },
+    {
+      "name": "guide_sign",
+      "file": "out/props/guide_sign.png",
+      "width": 64,
+      "height": 76,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/guide_sign_outline.png"
+    },
+    {
+      "name": "fireplace_c",
+      "file": "out/props/fireplace_c.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/fireplace_c_outline.png"
+    },
+    {
+      "name": "fireplace_r",
+      "file": "out/props/fireplace_r.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/fireplace_r_outline.png"
+    },
+    {
+      "name": "quest_board_c",
+      "file": "out/props/quest_board_c.png",
+      "width": 128,
+      "height": 124,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/quest_board_c_outline.png"
+    },
+    {
+      "name": "quest_board_r",
+      "file": "out/props/quest_board_r.png",
+      "width": 128,
+      "height": 124,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/quest_board_r_outline.png"
+    },
+    {
+      "name": "bookshelf_c",
+      "file": "out/props/bookshelf_c.png",
+      "width": 128,
+      "height": 139,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bookshelf_c_outline.png"
+    },
+    {
+      "name": "bookshelf_r",
+      "file": "out/props/bookshelf_r.png",
+      "width": 128,
+      "height": 139,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bookshelf_r_outline.png"
+    },
+    {
+      "name": "desk_c",
+      "file": "out/props/desk_c.png",
+      "width": 128,
+      "height": 100,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/desk_c_outline.png"
+    },
+    {
+      "name": "desk_r",
+      "file": "out/props/desk_r.png",
+      "width": 128,
+      "height": 100,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/desk_r_outline.png"
+    },
+    {
+      "name": "long_table_c",
+      "file": "out/props/long_table_c.png",
+      "width": 192,
+      "height": 104,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/long_table_c_outline.png"
+    },
+    {
+      "name": "long_table_r",
+      "file": "out/props/long_table_r.png",
+      "width": 192,
+      "height": 104,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/long_table_r_outline.png"
+    },
+    {
+      "name": "bench_c",
+      "file": "out/props/bench_c.png",
+      "width": 128,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bench_c_outline.png"
+    },
+    {
+      "name": "bench_r",
+      "file": "out/props/bench_r.png",
+      "width": 128,
+      "height": 72,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bench_r_outline.png"
+    },
+    {
+      "name": "weapon_rack_c",
+      "file": "out/props/weapon_rack_c.png",
+      "width": 128,
+      "height": 108,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/weapon_rack_c_outline.png"
+    },
+    {
+      "name": "weapon_rack_r",
+      "file": "out/props/weapon_rack_r.png",
+      "width": 128,
+      "height": 108,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/weapon_rack_r_outline.png"
+    },
+    {
+      "name": "small_table",
+      "file": "out/props/small_table.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/small_table_outline.png"
+    },
+    {
+      "name": "stool",
+      "file": "out/props/stool.png",
+      "width": 64,
+      "height": 56,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/stool_outline.png"
+    },
+    {
+      "name": "pillar_wood",
+      "file": "out/props/pillar_wood.png",
+      "width": 64,
+      "height": 132,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/pillar_wood_outline.png"
+    },
+    {
+      "name": "potted_plant",
+      "file": "out/props/potted_plant.png",
+      "width": 64,
+      "height": 92,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/potted_plant_outline.png"
+    },
+    {
+      "name": "chest",
+      "file": "out/props/chest.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/chest_outline.png"
+    },
+    {
+      "name": "barrel",
+      "file": "out/props/barrel.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/barrel_outline.png"
+    },
+    {
+      "name": "crate_stack",
+      "file": "out/props/crate_stack.png",
+      "width": 64,
+      "height": 84,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/crate_stack_outline.png"
+    },
+    {
+      "name": "sack",
+      "file": "out/props/sack.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/sack_outline.png"
+    },
+    {
+      "name": "glow_lantern",
+      "file": "out/props/glow_lantern.png",
+      "width": 256,
+      "height": 128,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "overlay",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "glow_fire",
+      "file": "out/props/glow_fire.png",
+      "width": 320,
+      "height": 160,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "overlay",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "wall_chart_c",
+      "file": "out/props/wall_chart_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_chart_c_outline.png"
+    },
+    {
+      "name": "wall_chart_r",
+      "file": "out/props/wall_chart_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_chart_r_outline.png"
+    },
+    {
+      "name": "wall_door_c",
+      "file": "out/props/wall_door_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_door_c_outline.png"
+    },
+    {
+      "name": "wall_door_r",
+      "file": "out/props/wall_door_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_door_r_outline.png"
+    },
+    {
+      "name": "wall_window_c",
+      "file": "out/props/wall_window_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_window_c_outline.png"
+    },
+    {
+      "name": "wall_window_r",
+      "file": "out/props/wall_window_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_window_r_outline.png"
+    },
+    {
+      "name": "wall_lantern_c",
+      "file": "out/props/wall_lantern_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_lantern_c_outline.png"
+    },
+    {
+      "name": "wall_lantern_r",
+      "file": "out/props/wall_lantern_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_lantern_r_outline.png"
+    },
+    {
+      "name": "wall_banner_c",
+      "file": "out/props/wall_banner_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_banner_c_outline.png"
+    },
+    {
+      "name": "wall_banner_r",
+      "file": "out/props/wall_banner_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_banner_r_outline.png"
+    },
+    {
+      "name": "wall_shelf_c",
+      "file": "out/props/wall_shelf_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_shelf_c_outline.png"
+    },
+    {
+      "name": "wall_shelf_r",
+      "file": "out/props/wall_shelf_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_shelf_r_outline.png"
+    },
+    {
+      "name": "wall_target_c",
+      "file": "out/props/wall_target_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_target_c_outline.png"
+    },
+    {
+      "name": "wall_target_r",
+      "file": "out/props/wall_target_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_target_r_outline.png"
+    },
+    {
+      "name": "glow_wall_c",
+      "file": "out/props/glow_wall_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "glow_wall_r",
+      "file": "out/props/glow_wall_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_mug",
+      "file": "out/props/item_mug.png",
+      "width": 10,
+      "height": 12,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_mug_outline.png"
+    },
+    {
+      "name": "item_beer",
+      "file": "out/props/item_beer.png",
+      "width": 10,
+      "height": 12,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_beer_outline.png"
+    },
+    {
+      "name": "item_bread",
+      "file": "out/props/item_bread.png",
+      "width": 16,
+      "height": 12,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_bread_outline.png"
+    },
+    {
+      "name": "item_candle",
+      "file": "out/props/item_candle.png",
+      "width": 12,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_candle_outline.png"
+    },
+    {
+      "name": "item_bottle_green",
+      "file": "out/props/item_bottle_green.png",
+      "width": 10,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_bottle_green_outline.png"
+    },
+    {
+      "name": "item_bottle_red",
+      "file": "out/props/item_bottle_red.png",
+      "width": 10,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_bottle_red_outline.png"
+    },
+    {
+      "name": "item_inkwell",
+      "file": "out/props/item_inkwell.png",
+      "width": 18,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_inkwell_outline.png"
+    },
+    {
+      "name": "item_bell",
+      "file": "out/props/item_bell.png",
+      "width": 12,
+      "height": 12,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_bell_outline.png"
+    },
+    {
+      "name": "item_fire",
+      "file": "out/props/item_fire.png",
+      "width": 16,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_fire_outline.png"
+    },
+    {
+      "name": "item_paper_c",
+      "file": "out/props/item_paper_c.png",
+      "width": 30,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_paper_c_outline.png"
+    },
+    {
+      "name": "item_paper_r",
+      "file": "out/props/item_paper_r.png",
+      "width": 30,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_paper_r_outline.png"
+    },
+    {
+      "name": "item_ledger_c",
+      "file": "out/props/item_ledger_c.png",
+      "width": 40,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_ledger_c_outline.png"
+    },
+    {
+      "name": "item_ledger_r",
+      "file": "out/props/item_ledger_r.png",
+      "width": 40,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_ledger_r_outline.png"
+    },
+    {
+      "name": "item_book_c",
+      "file": "out/props/item_book_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_book_c_outline.png"
+    },
+    {
+      "name": "item_book_r",
+      "file": "out/props/item_book_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_book_r_outline.png"
+    },
+    {
+      "name": "item_books_red_c",
+      "file": "out/props/item_books_red_c.png",
+      "width": 28,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_books_red_c_outline.png"
+    },
+    {
+      "name": "item_books_red_r",
+      "file": "out/props/item_books_red_r.png",
+      "width": 28,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_books_red_r_outline.png"
+    },
+    {
+      "name": "item_books_blue_c",
+      "file": "out/props/item_books_blue_c.png",
+      "width": 30,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_books_blue_c_outline.png"
+    },
+    {
+      "name": "item_books_blue_r",
+      "file": "out/props/item_books_blue_r.png",
+      "width": 30,
+      "height": 21,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_books_blue_r_outline.png"
+    },
+    {
+      "name": "item_box_c",
+      "file": "out/props/item_box_c.png",
+      "width": 30,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_box_c_outline.png"
+    },
+    {
+      "name": "item_box_r",
+      "file": "out/props/item_box_r.png",
+      "width": 30,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_box_r_outline.png"
+    },
+    {
+      "name": "item_keg_c",
+      "file": "out/props/item_keg_c.png",
+      "width": 32,
+      "height": 29,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_keg_c_outline.png"
+    },
+    {
+      "name": "item_keg_r",
+      "file": "out/props/item_keg_r.png",
+      "width": 32,
+      "height": 29,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_keg_r_outline.png"
+    }
+  ],
+  "characters": [
+    {
+      "name": "base",
+      "file": "out/characters/base.png",
+      "frame_width": 48,
+      "frame_height": 64,
+      "columns": 5,
+      "anchor": {
+        "x": 24,
+        "y": 56
+      },
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "frames": [
+        "idle",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ],
+      "animations": {
+        "idle_S": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        },
+        "idle_SW": {
+          "frames": [
+            5
+          ],
+          "fps": 1
+        },
+        "idle_W": {
+          "frames": [
+            10
+          ],
+          "fps": 1
+        },
+        "idle_NW": {
+          "frames": [
+            15
+          ],
+          "fps": 1
+        },
+        "idle_N": {
+          "frames": [
+            20
+          ],
+          "fps": 1
+        },
+        "idle_NE": {
+          "frames": [
+            25
+          ],
+          "fps": 1
+        },
+        "idle_E": {
+          "frames": [
+            30
+          ],
+          "fps": 1
+        },
+        "idle_SE": {
+          "frames": [
+            35
+          ],
+          "fps": 1
+        },
+        "walk_S": {
+          "frames": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "fps": 8
+        },
+        "walk_SW": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 8
+        },
+        "walk_W": {
+          "frames": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "fps": 8
+        },
+        "walk_NW": {
+          "frames": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "fps": 8
+        },
+        "walk_N": {
+          "frames": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 8
+        },
+        "walk_NE": {
+          "frames": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "fps": 8
+        },
+        "walk_E": {
+          "frames": [
+            31,
+            32,
+            33,
+            34
+          ],
+          "fps": 8
+        },
+        "walk_SE": {
+          "frames": [
+            36,
+            37,
+            38,
+            39
+          ],
+          "fps": 8
+        }
+      },
+      "body_half": 6
+    },
+    {
+      "name": "base_female",
+      "file": "out/characters/base_female.png",
+      "frame_width": 48,
+      "frame_height": 64,
+      "columns": 5,
+      "anchor": {
+        "x": 24,
+        "y": 56
+      },
+      "directions": [
+        "S",
+        "SW",
+        "W",
+        "NW",
+        "N",
+        "NE",
+        "E",
+        "SE"
+      ],
+      "frames": [
+        "idle",
+        "walk_1",
+        "walk_2",
+        "walk_3",
+        "walk_4"
+      ],
+      "animations": {
+        "idle_S": {
+          "frames": [
+            0
+          ],
+          "fps": 1
+        },
+        "idle_SW": {
+          "frames": [
+            5
+          ],
+          "fps": 1
+        },
+        "idle_W": {
+          "frames": [
+            10
+          ],
+          "fps": 1
+        },
+        "idle_NW": {
+          "frames": [
+            15
+          ],
+          "fps": 1
+        },
+        "idle_N": {
+          "frames": [
+            20
+          ],
+          "fps": 1
+        },
+        "idle_NE": {
+          "frames": [
+            25
+          ],
+          "fps": 1
+        },
+        "idle_E": {
+          "frames": [
+            30
+          ],
+          "fps": 1
+        },
+        "idle_SE": {
+          "frames": [
+            35
+          ],
+          "fps": 1
+        },
+        "walk_S": {
+          "frames": [
+            1,
+            2,
+            3,
+            4
+          ],
+          "fps": 8
+        },
+        "walk_SW": {
+          "frames": [
+            6,
+            7,
+            8,
+            9
+          ],
+          "fps": 8
+        },
+        "walk_W": {
+          "frames": [
+            11,
+            12,
+            13,
+            14
+          ],
+          "fps": 8
+        },
+        "walk_NW": {
+          "frames": [
+            16,
+            17,
+            18,
+            19
+          ],
+          "fps": 8
+        },
+        "walk_N": {
+          "frames": [
+            21,
+            22,
+            23,
+            24
+          ],
+          "fps": 8
+        },
+        "walk_NE": {
+          "frames": [
+            26,
+            27,
+            28,
+            29
+          ],
+          "fps": 8
+        },
+        "walk_E": {
+          "frames": [
+            31,
+            32,
+            33,
+            34
+          ],
+          "fps": 8
+        },
+        "walk_SE": {
+          "frames": [
+            36,
+            37,
+            38,
+            39
+          ],
+          "fps": 8
+        }
+      },
+      "body_half": 6
+    }
+  ],
+  "hairs": [
+    {
+      "name": "male_crop",
+      "body": "base",
+      "file": "out/characters/hair/male_crop.png",
+      "hat_file": "out/characters/hair_hat/male_crop.png"
+    },
+    {
+      "name": "male_dandy",
+      "body": "base",
+      "file": "out/characters/hair/male_dandy.png",
+      "hat_file": "out/characters/hair_hat/male_dandy.png"
+    },
+    {
+      "name": "male_parted",
+      "body": "base",
+      "file": "out/characters/hair/male_parted.png",
+      "hat_file": "out/characters/hair_hat/male_parted.png"
+    },
+    {
+      "name": "male_spiky",
+      "body": "base",
+      "file": "out/characters/hair/male_spiky.png",
+      "hat_file": "out/characters/hair_hat/male_spiky.png"
+    },
+    {
+      "name": "male_curly",
+      "body": "base",
+      "file": "out/characters/hair/male_curly.png",
+      "hat_file": "out/characters/hair_hat/male_curly.png"
+    },
+    {
+      "name": "male_slick",
+      "body": "base",
+      "file": "out/characters/hair/male_slick.png",
+      "hat_file": "out/characters/hair_hat/male_slick.png"
+    },
+    {
+      "name": "male_wolf",
+      "body": "base",
+      "file": "out/characters/hair/male_wolf.png",
+      "hat_file": "out/characters/hair_hat/male_wolf.png"
+    },
+    {
+      "name": "male_tail",
+      "body": "base",
+      "file": "out/characters/hair/male_tail.png",
+      "hat_file": "out/characters/hair_hat/male_tail.png"
+    },
+    {
+      "name": "male_long",
+      "body": "base",
+      "file": "out/characters/hair/male_long.png",
+      "hat_file": "out/characters/hair_hat/male_long.png"
+    },
+    {
+      "name": "male_mohawk",
+      "body": "base",
+      "file": "out/characters/hair/male_mohawk.png",
+      "hat_file": "out/characters/hair_hat/male_mohawk.png"
+    },
+    {
+      "name": "male_buzz",
+      "body": "base",
+      "file": "out/characters/hair/male_buzz.png",
+      "hat_file": "out/characters/hair_hat/male_buzz.png"
+    },
+    {
+      "name": "male_bowl",
+      "body": "base",
+      "file": "out/characters/hair/male_bowl.png",
+      "hat_file": "out/characters/hair_hat/male_bowl.png"
+    },
+    {
+      "name": "male_afro",
+      "body": "base",
+      "file": "out/characters/hair/male_afro.png",
+      "hat_file": "out/characters/hair_hat/male_afro.png"
+    },
+    {
+      "name": "male_pompadour",
+      "body": "base",
+      "file": "out/characters/hair/male_pompadour.png",
+      "hat_file": "out/characters/hair_hat/male_pompadour.png"
+    },
+    {
+      "name": "male_topknot",
+      "body": "base",
+      "file": "out/characters/hair/male_topknot.png",
+      "hat_file": "out/characters/hair_hat/male_topknot.png"
+    },
+    {
+      "name": "male_dreads",
+      "body": "base",
+      "file": "out/characters/hair/male_dreads.png",
+      "hat_file": "out/characters/hair_hat/male_dreads.png"
+    },
+    {
+      "name": "male_undercut",
+      "body": "base",
+      "file": "out/characters/hair/male_undercut.png",
+      "hat_file": "out/characters/hair_hat/male_undercut.png"
+    },
+    {
+      "name": "male_mane",
+      "body": "base",
+      "file": "out/characters/hair/male_mane.png",
+      "hat_file": "out/characters/hair_hat/male_mane.png"
+    },
+    {
+      "name": "male_monk",
+      "body": "base",
+      "file": "out/characters/hair/male_monk.png",
+      "hat_file": "out/characters/hair_hat/male_monk.png"
+    },
+    {
+      "name": "male_braid",
+      "body": "base",
+      "file": "out/characters/hair/male_braid.png",
+      "hat_file": "out/characters/hair_hat/male_braid.png"
+    },
+    {
+      "name": "female_pixie",
+      "body": "base_female",
+      "file": "out/characters/hair/female_pixie.png",
+      "hat_file": "out/characters/hair_hat/female_pixie.png"
+    },
+    {
+      "name": "female_bob",
+      "body": "base_female",
+      "file": "out/characters/hair/female_bob.png",
+      "hat_file": "out/characters/hair_hat/female_bob.png"
+    },
+    {
+      "name": "female_straight",
+      "body": "base_female",
+      "file": "out/characters/hair/female_straight.png",
+      "hat_file": "out/characters/hair_hat/female_straight.png"
+    },
+    {
+      "name": "female_wave",
+      "body": "base_female",
+      "file": "out/characters/hair/female_wave.png",
+      "hat_file": "out/characters/hair_hat/female_wave.png"
+    },
+    {
+      "name": "female_ponytail",
+      "body": "base_female",
+      "file": "out/characters/hair/female_ponytail.png",
+      "hat_file": "out/characters/hair_hat/female_ponytail.png"
+    },
+    {
+      "name": "female_twintail",
+      "body": "base_female",
+      "file": "out/characters/hair/female_twintail.png",
+      "hat_file": "out/characters/hair_hat/female_twintail.png"
+    },
+    {
+      "name": "female_braids",
+      "body": "base_female",
+      "file": "out/characters/hair/female_braids.png",
+      "hat_file": "out/characters/hair_hat/female_braids.png"
+    },
+    {
+      "name": "female_bun",
+      "body": "base_female",
+      "file": "out/characters/hair/female_bun.png",
+      "hat_file": "out/characters/hair_hat/female_bun.png"
+    },
+    {
+      "name": "female_halfup",
+      "body": "base_female",
+      "file": "out/characters/hair/female_halfup.png",
+      "hat_file": "out/characters/hair_hat/female_halfup.png"
+    },
+    {
+      "name": "female_sidetail",
+      "body": "base_female",
+      "file": "out/characters/hair/female_sidetail.png",
+      "hat_file": "out/characters/hair_hat/female_sidetail.png"
+    },
+    {
+      "name": "female_hime",
+      "body": "base_female",
+      "file": "out/characters/hair/female_hime.png",
+      "hat_file": "out/characters/hair_hat/female_hime.png"
+    },
+    {
+      "name": "female_curls",
+      "body": "base_female",
+      "file": "out/characters/hair/female_curls.png",
+      "hat_file": "out/characters/hair_hat/female_curls.png"
+    },
+    {
+      "name": "female_spacebuns",
+      "body": "base_female",
+      "file": "out/characters/hair/female_spacebuns.png",
+      "hat_file": "out/characters/hair_hat/female_spacebuns.png"
+    },
+    {
+      "name": "female_braid",
+      "body": "base_female",
+      "file": "out/characters/hair/female_braid.png",
+      "hat_file": "out/characters/hair_hat/female_braid.png"
+    },
+    {
+      "name": "female_coils",
+      "body": "base_female",
+      "file": "out/characters/hair/female_coils.png",
+      "hat_file": "out/characters/hair_hat/female_coils.png"
+    },
+    {
+      "name": "female_drills",
+      "body": "base_female",
+      "file": "out/characters/hair/female_drills.png",
+      "hat_file": "out/characters/hair_hat/female_drills.png"
+    },
+    {
+      "name": "female_flip",
+      "body": "base_female",
+      "file": "out/characters/hair/female_flip.png",
+      "hat_file": "out/characters/hair_hat/female_flip.png"
+    },
+    {
+      "name": "female_lowbun",
+      "body": "base_female",
+      "file": "out/characters/hair/female_lowbun.png",
+      "hat_file": "out/characters/hair_hat/female_lowbun.png"
+    },
+    {
+      "name": "female_puffs",
+      "body": "base_female",
+      "file": "out/characters/hair/female_puffs.png",
+      "hat_file": "out/characters/hair_hat/female_puffs.png"
+    },
+    {
+      "name": "female_hush",
+      "body": "base_female",
+      "file": "out/characters/hair/female_hush.png",
+      "hat_file": "out/characters/hair_hat/female_hush.png"
+    }
+  ],
+  "tops": [
+    {
+      "name": "male_tee",
+      "body": "base",
+      "file": "out/characters/top/male_tee.png"
+    },
+    {
+      "name": "male_tee_black",
+      "body": "base",
+      "file": "out/characters/top/male_tee_black.png"
+    },
+    {
+      "name": "male_tee_gray",
+      "body": "base",
+      "file": "out/characters/top/male_tee_gray.png"
+    },
+    {
+      "name": "male_graphic",
+      "body": "base",
+      "file": "out/characters/top/male_graphic.png"
+    },
+    {
+      "name": "male_layered",
+      "body": "base",
+      "file": "out/characters/top/male_layered.png"
+    },
+    {
+      "name": "male_layered_black",
+      "body": "base",
+      "file": "out/characters/top/male_layered_black.png"
+    },
+    {
+      "name": "male_ringer",
+      "body": "base",
+      "file": "out/characters/top/male_ringer.png"
+    },
+    {
+      "name": "male_raglan",
+      "body": "base",
+      "file": "out/characters/top/male_raglan.png"
+    },
+    {
+      "name": "male_stripe",
+      "body": "base",
+      "file": "out/characters/top/male_stripe.png"
+    },
+    {
+      "name": "male_stripe_black",
+      "body": "base",
+      "file": "out/characters/top/male_stripe_black.png"
+    },
+    {
+      "name": "male_polo",
+      "body": "base",
+      "file": "out/characters/top/male_polo.png"
+    },
+    {
+      "name": "male_polo_brown",
+      "body": "base",
+      "file": "out/characters/top/male_polo_brown.png"
+    },
+    {
+      "name": "male_shirt",
+      "body": "base",
+      "file": "out/characters/top/male_shirt.png"
+    },
+    {
+      "name": "male_shirt_blue",
+      "body": "base",
+      "file": "out/characters/top/male_shirt_blue.png"
+    },
+    {
+      "name": "male_shirt_stripe",
+      "body": "base",
+      "file": "out/characters/top/male_shirt_stripe.png"
+    },
+    {
+      "name": "male_check_red",
+      "body": "base",
+      "file": "out/characters/top/male_check_red.png"
+    },
+    {
+      "name": "male_check_blue",
+      "body": "base",
+      "file": "out/characters/top/male_check_blue.png"
+    },
+    {
+      "name": "male_sweat",
+      "body": "base",
+      "file": "out/characters/top/male_sweat.png"
+    },
+    {
+      "name": "male_sweat_navy",
+      "body": "base",
+      "file": "out/characters/top/male_sweat_navy.png"
+    },
+    {
+      "name": "male_sweat_cream",
+      "body": "base",
+      "file": "out/characters/top/male_sweat_cream.png"
+    },
+    {
+      "name": "male_hoodie",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie.png"
+    },
+    {
+      "name": "male_hoodie_black",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_black.png"
+    },
+    {
+      "name": "male_hoodie_cream",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_cream.png"
+    },
+    {
+      "name": "male_ziphood",
+      "body": "base",
+      "file": "out/characters/top/male_ziphood.png"
+    },
+    {
+      "name": "male_ziphood_gray",
+      "body": "base",
+      "file": "out/characters/top/male_ziphood_gray.png"
+    },
+    {
+      "name": "male_halfzip",
+      "body": "base",
+      "file": "out/characters/top/male_halfzip.png"
+    },
+    {
+      "name": "male_halfzip_cream",
+      "body": "base",
+      "file": "out/characters/top/male_halfzip_cream.png"
+    },
+    {
+      "name": "male_knit",
+      "body": "base",
+      "file": "out/characters/top/male_knit.png"
+    },
+    {
+      "name": "male_knit_blue",
+      "body": "base",
+      "file": "out/characters/top/male_knit_blue.png"
+    },
+    {
+      "name": "male_knitvest",
+      "body": "base",
+      "file": "out/characters/top/male_knitvest.png"
+    },
+    {
+      "name": "male_cardigan",
+      "body": "base",
+      "file": "out/characters/top/male_cardigan.png"
+    },
+    {
+      "name": "male_cardigan_black",
+      "body": "base",
+      "file": "out/characters/top/male_cardigan_black.png"
+    },
+    {
+      "name": "male_varsity",
+      "body": "base",
+      "file": "out/characters/top/male_varsity.png"
+    },
+    {
+      "name": "male_varsity_black",
+      "body": "base",
+      "file": "out/characters/top/male_varsity_black.png"
+    },
+    {
+      "name": "male_bomber",
+      "body": "base",
+      "file": "out/characters/top/male_bomber.png"
+    },
+    {
+      "name": "male_bomber_black",
+      "body": "base",
+      "file": "out/characters/top/male_bomber_black.png"
+    },
+    {
+      "name": "male_trucker",
+      "body": "base",
+      "file": "out/characters/top/male_trucker.png"
+    },
+    {
+      "name": "male_trucker_black",
+      "body": "base",
+      "file": "out/characters/top/male_trucker_black.png"
+    },
+    {
+      "name": "male_windbreaker",
+      "body": "base",
+      "file": "out/characters/top/male_windbreaker.png"
+    },
+    {
+      "name": "male_windbreaker_blue",
+      "body": "base",
+      "file": "out/characters/top/male_windbreaker_blue.png"
+    },
+    {
+      "name": "male_fleece",
+      "body": "base",
+      "file": "out/characters/top/male_fleece.png"
+    },
+    {
+      "name": "male_fleece_brown",
+      "body": "base",
+      "file": "out/characters/top/male_fleece_brown.png"
+    },
+    {
+      "name": "male_padding",
+      "body": "base",
+      "file": "out/characters/top/male_padding.png"
+    },
+    {
+      "name": "male_padding_cream",
+      "body": "base",
+      "file": "out/characters/top/male_padding_cream.png"
+    },
+    {
+      "name": "male_longpadding",
+      "body": "base",
+      "file": "out/characters/top/male_longpadding.png"
+    },
+    {
+      "name": "male_longpadding_white",
+      "body": "base",
+      "file": "out/characters/top/male_longpadding_white.png"
+    },
+    {
+      "name": "male_coat",
+      "body": "base",
+      "file": "out/characters/top/male_coat.png"
+    },
+    {
+      "name": "male_coat_camel",
+      "body": "base",
+      "file": "out/characters/top/male_coat_camel.png"
+    },
+    {
+      "name": "male_trench",
+      "body": "base",
+      "file": "out/characters/top/male_trench.png"
+    },
+    {
+      "name": "male_blazer",
+      "body": "base",
+      "file": "out/characters/top/male_blazer.png"
+    },
+    {
+      "name": "male_rider",
+      "body": "base",
+      "file": "out/characters/top/male_rider.png"
+    },
+    {
+      "name": "male_football",
+      "body": "base",
+      "file": "out/characters/top/male_football.png"
+    },
+    {
+      "name": "male_football_blue",
+      "body": "base",
+      "file": "out/characters/top/male_football_blue.png"
+    },
+    {
+      "name": "male_tracktop",
+      "body": "base",
+      "file": "out/characters/top/male_tracktop.png"
+    },
+    {
+      "name": "male_tracktop_navy",
+      "body": "base",
+      "file": "out/characters/top/male_tracktop_navy.png"
+    },
+    {
+      "name": "male_suit",
+      "body": "base",
+      "file": "out/characters/top/male_suit.png"
+    },
+    {
+      "name": "male_office",
+      "body": "base",
+      "file": "out/characters/top/male_office.png"
+    },
+    {
+      "name": "male_school",
+      "body": "base",
+      "file": "out/characters/top/male_school.png"
+    },
+    {
+      "name": "male_schoolvest",
+      "body": "base",
+      "file": "out/characters/top/male_schoolvest.png"
+    },
+    {
+      "name": "male_summer",
+      "body": "base",
+      "file": "out/characters/top/male_summer.png"
+    },
+    {
+      "name": "male_santa",
+      "body": "base",
+      "file": "out/characters/top/male_santa.png"
+    },
+    {
+      "name": "female_tee",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee.png"
+    },
+    {
+      "name": "female_tee_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_black.png"
+    },
+    {
+      "name": "female_tee_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_pink.png"
+    },
+    {
+      "name": "female_croptee",
+      "body": "base_female",
+      "file": "out/characters/top/female_croptee.png"
+    },
+    {
+      "name": "female_croptee_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_croptee_black.png"
+    },
+    {
+      "name": "female_graphic",
+      "body": "base_female",
+      "file": "out/characters/top/female_graphic.png"
+    },
+    {
+      "name": "female_layered",
+      "body": "base_female",
+      "file": "out/characters/top/female_layered.png"
+    },
+    {
+      "name": "female_raglan",
+      "body": "base_female",
+      "file": "out/characters/top/female_raglan.png"
+    },
+    {
+      "name": "female_stripe",
+      "body": "base_female",
+      "file": "out/characters/top/female_stripe.png"
+    },
+    {
+      "name": "female_stripe_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_stripe_black.png"
+    },
+    {
+      "name": "female_polo",
+      "body": "base_female",
+      "file": "out/characters/top/female_polo.png"
+    },
+    {
+      "name": "female_polo_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_polo_pink.png"
+    },
+    {
+      "name": "female_blouse",
+      "body": "base_female",
+      "file": "out/characters/top/female_blouse.png"
+    },
+    {
+      "name": "female_blouse_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_blouse_blue.png"
+    },
+    {
+      "name": "female_shirt",
+      "body": "base_female",
+      "file": "out/characters/top/female_shirt.png"
+    },
+    {
+      "name": "female_shirt_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_shirt_blue.png"
+    },
+    {
+      "name": "female_shirt_stripe",
+      "body": "base_female",
+      "file": "out/characters/top/female_shirt_stripe.png"
+    },
+    {
+      "name": "female_check_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_check_blue.png"
+    },
+    {
+      "name": "female_sweat",
+      "body": "base_female",
+      "file": "out/characters/top/female_sweat.png"
+    },
+    {
+      "name": "female_sweat_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_sweat_pink.png"
+    },
+    {
+      "name": "female_sweat_navy",
+      "body": "base_female",
+      "file": "out/characters/top/female_sweat_navy.png"
+    },
+    {
+      "name": "female_hoodie",
+      "body": "base_female",
+      "file": "out/characters/top/female_hoodie.png"
+    },
+    {
+      "name": "female_hoodie_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_hoodie_black.png"
+    },
+    {
+      "name": "female_hoodie_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_hoodie_pink.png"
+    },
+    {
+      "name": "female_cropzip",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropzip.png"
+    },
+    {
+      "name": "female_cropzip_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropzip_black.png"
+    },
+    {
+      "name": "female_ziphood",
+      "body": "base_female",
+      "file": "out/characters/top/female_ziphood.png"
+    },
+    {
+      "name": "female_halfzip",
+      "body": "base_female",
+      "file": "out/characters/top/female_halfzip.png"
+    },
+    {
+      "name": "female_knit",
+      "body": "base_female",
+      "file": "out/characters/top/female_knit.png"
+    },
+    {
+      "name": "female_knit_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_knit_pink.png"
+    },
+    {
+      "name": "female_knitvest",
+      "body": "base_female",
+      "file": "out/characters/top/female_knitvest.png"
+    },
+    {
+      "name": "female_cropcardigan",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropcardigan.png"
+    },
+    {
+      "name": "female_cropcardigan_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropcardigan_black.png"
+    },
+    {
+      "name": "female_cropcardigan_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropcardigan_pink.png"
+    },
+    {
+      "name": "female_cardigan",
+      "body": "base_female",
+      "file": "out/characters/top/female_cardigan.png"
+    },
+    {
+      "name": "female_varsity",
+      "body": "base_female",
+      "file": "out/characters/top/female_varsity.png"
+    },
+    {
+      "name": "female_varsity_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_varsity_black.png"
+    },
+    {
+      "name": "female_bomber",
+      "body": "base_female",
+      "file": "out/characters/top/female_bomber.png"
+    },
+    {
+      "name": "female_trucker",
+      "body": "base_female",
+      "file": "out/characters/top/female_trucker.png"
+    },
+    {
+      "name": "female_trucker_light",
+      "body": "base_female",
+      "file": "out/characters/top/female_trucker_light.png"
+    },
+    {
+      "name": "female_windbreaker",
+      "body": "base_female",
+      "file": "out/characters/top/female_windbreaker.png"
+    },
+    {
+      "name": "female_windbreaker_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_windbreaker_pink.png"
+    },
+    {
+      "name": "female_fleece",
+      "body": "base_female",
+      "file": "out/characters/top/female_fleece.png"
+    },
+    {
+      "name": "female_fleece_brown",
+      "body": "base_female",
+      "file": "out/characters/top/female_fleece_brown.png"
+    },
+    {
+      "name": "female_padding",
+      "body": "base_female",
+      "file": "out/characters/top/female_padding.png"
+    },
+    {
+      "name": "female_padding_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_padding_black.png"
+    },
+    {
+      "name": "female_padding_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_padding_pink.png"
+    },
+    {
+      "name": "female_longpadding",
+      "body": "base_female",
+      "file": "out/characters/top/female_longpadding.png"
+    },
+    {
+      "name": "female_longpadding_white",
+      "body": "base_female",
+      "file": "out/characters/top/female_longpadding_white.png"
+    },
+    {
+      "name": "female_coat",
+      "body": "base_female",
+      "file": "out/characters/top/female_coat.png"
+    },
+    {
+      "name": "female_coat_camel",
+      "body": "base_female",
+      "file": "out/characters/top/female_coat_camel.png"
+    },
+    {
+      "name": "female_trench",
+      "body": "base_female",
+      "file": "out/characters/top/female_trench.png"
+    },
+    {
+      "name": "female_jacket",
+      "body": "base_female",
+      "file": "out/characters/top/female_jacket.png"
+    },
+    {
+      "name": "female_tweed",
+      "body": "base_female",
+      "file": "out/characters/top/female_tweed.png"
+    },
+    {
+      "name": "female_tweed_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_tweed_pink.png"
+    },
+    {
+      "name": "female_rider",
+      "body": "base_female",
+      "file": "out/characters/top/female_rider.png"
+    },
+    {
+      "name": "female_football",
+      "body": "base_female",
+      "file": "out/characters/top/female_football.png"
+    },
+    {
+      "name": "female_tracktop",
+      "body": "base_female",
+      "file": "out/characters/top/female_tracktop.png"
+    },
+    {
+      "name": "female_blazer",
+      "body": "base_female",
+      "file": "out/characters/top/female_blazer.png"
+    },
+    {
+      "name": "female_school",
+      "body": "base_female",
+      "file": "out/characters/top/female_school.png"
+    },
+    {
+      "name": "female_schoolvest",
+      "body": "base_female",
+      "file": "out/characters/top/female_schoolvest.png"
+    },
+    {
+      "name": "female_sailor",
+      "body": "base_female",
+      "file": "out/characters/top/female_sailor.png"
+    },
+    {
+      "name": "female_schoolcardigan",
+      "body": "base_female",
+      "file": "out/characters/top/female_schoolcardigan.png"
+    },
+    {
+      "name": "female_santa",
+      "body": "base_female",
+      "file": "out/characters/top/female_santa.png"
+    }
+  ],
+  "bottoms": [
+    {
+      "name": "male_jeans",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans.png"
+    },
+    {
+      "name": "male_jeans_light",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans_light.png"
+    },
+    {
+      "name": "male_jeans_dark",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans_dark.png"
+    },
+    {
+      "name": "male_jeans_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans_black.png"
+    },
+    {
+      "name": "male_wide",
+      "body": "base",
+      "file": "out/characters/bottom/male_wide.png"
+    },
+    {
+      "name": "male_wide_light",
+      "body": "base",
+      "file": "out/characters/bottom/male_wide_light.png"
+    },
+    {
+      "name": "male_wide_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_wide_black.png"
+    },
+    {
+      "name": "male_ripped",
+      "body": "base",
+      "file": "out/characters/bottom/male_ripped.png"
+    },
+    {
+      "name": "male_slacks",
+      "body": "base",
+      "file": "out/characters/bottom/male_slacks.png"
+    },
+    {
+      "name": "male_slacks_gray",
+      "body": "base",
+      "file": "out/characters/bottom/male_slacks_gray.png"
+    },
+    {
+      "name": "male_wideslacks",
+      "body": "base",
+      "file": "out/characters/bottom/male_wideslacks.png"
+    },
+    {
+      "name": "male_wideslacks_gray",
+      "body": "base",
+      "file": "out/characters/bottom/male_wideslacks_gray.png"
+    },
+    {
+      "name": "male_wideslacks_beige",
+      "body": "base",
+      "file": "out/characters/bottom/male_wideslacks_beige.png"
+    },
+    {
+      "name": "male_chino",
+      "body": "base",
+      "file": "out/characters/bottom/male_chino.png"
+    },
+    {
+      "name": "male_chino_cream",
+      "body": "base",
+      "file": "out/characters/bottom/male_chino_cream.png"
+    },
+    {
+      "name": "male_cargo",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo.png"
+    },
+    {
+      "name": "male_cargo_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo_black.png"
+    },
+    {
+      "name": "male_cargo_beige",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo_beige.png"
+    },
+    {
+      "name": "male_jogger",
+      "body": "base",
+      "file": "out/characters/bottom/male_jogger.png"
+    },
+    {
+      "name": "male_jogger_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_jogger_black.png"
+    },
+    {
+      "name": "male_jogger_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_jogger_navy.png"
+    },
+    {
+      "name": "male_sweatpants",
+      "body": "base",
+      "file": "out/characters/bottom/male_sweatpants.png"
+    },
+    {
+      "name": "male_sweatpants_cream",
+      "body": "base",
+      "file": "out/characters/bottom/male_sweatpants_cream.png"
+    },
+    {
+      "name": "male_track",
+      "body": "base",
+      "file": "out/characters/bottom/male_track.png"
+    },
+    {
+      "name": "male_track_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_track_navy.png"
+    },
+    {
+      "name": "male_parachute",
+      "body": "base",
+      "file": "out/characters/bottom/male_parachute.png"
+    },
+    {
+      "name": "male_parachute_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_parachute_black.png"
+    },
+    {
+      "name": "male_corduroy",
+      "body": "base",
+      "file": "out/characters/bottom/male_corduroy.png"
+    },
+    {
+      "name": "male_camo",
+      "body": "base",
+      "file": "out/characters/bottom/male_camo.png"
+    },
+    {
+      "name": "male_jorts",
+      "body": "base",
+      "file": "out/characters/bottom/male_jorts.png"
+    },
+    {
+      "name": "male_jorts_light",
+      "body": "base",
+      "file": "out/characters/bottom/male_jorts_light.png"
+    },
+    {
+      "name": "male_shorts",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts.png"
+    },
+    {
+      "name": "male_shorts_gray",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_gray.png"
+    },
+    {
+      "name": "male_shorts_beige",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_beige.png"
+    },
+    {
+      "name": "male_bermuda",
+      "body": "base",
+      "file": "out/characters/bottom/male_bermuda.png"
+    },
+    {
+      "name": "male_hoops",
+      "body": "base",
+      "file": "out/characters/bottom/male_hoops.png"
+    },
+    {
+      "name": "male_school",
+      "body": "base",
+      "file": "out/characters/bottom/male_school.png"
+    },
+    {
+      "name": "male_school_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_school_navy.png"
+    },
+    {
+      "name": "male_santa",
+      "body": "base",
+      "file": "out/characters/bottom/male_santa.png"
+    },
+    {
+      "name": "female_jeans",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jeans.png"
+    },
+    {
+      "name": "female_jeans_light",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jeans_light.png"
+    },
+    {
+      "name": "female_jeans_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jeans_black.png"
+    },
+    {
+      "name": "female_skinny",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_skinny.png"
+    },
+    {
+      "name": "female_wide",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wide.png"
+    },
+    {
+      "name": "female_wide_light",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wide_light.png"
+    },
+    {
+      "name": "female_wide_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wide_black.png"
+    },
+    {
+      "name": "female_ripped",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_ripped.png"
+    },
+    {
+      "name": "female_bootcut",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_bootcut.png"
+    },
+    {
+      "name": "female_bootcut_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_bootcut_black.png"
+    },
+    {
+      "name": "female_slacks",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_slacks.png"
+    },
+    {
+      "name": "female_wideslacks",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wideslacks.png"
+    },
+    {
+      "name": "female_wideslacks_beige",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wideslacks_beige.png"
+    },
+    {
+      "name": "female_wideslacks_cream",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wideslacks_cream.png"
+    },
+    {
+      "name": "female_cargo",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargo.png"
+    },
+    {
+      "name": "female_cargo_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargo_gray.png"
+    },
+    {
+      "name": "female_cargo_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargo_black.png"
+    },
+    {
+      "name": "female_jogger",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jogger.png"
+    },
+    {
+      "name": "female_jogger_pink",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jogger_pink.png"
+    },
+    {
+      "name": "female_sweatpants",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_sweatpants.png"
+    },
+    {
+      "name": "female_sweatpants_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_sweatpants_black.png"
+    },
+    {
+      "name": "female_track",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_track.png"
+    },
+    {
+      "name": "female_track_pink",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_track_pink.png"
+    },
+    {
+      "name": "female_parachute",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_parachute.png"
+    },
+    {
+      "name": "female_parachute_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_parachute_gray.png"
+    },
+    {
+      "name": "female_leggings",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_leggings.png"
+    },
+    {
+      "name": "female_leggings_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_leggings_gray.png"
+    },
+    {
+      "name": "female_shorts",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_shorts.png"
+    },
+    {
+      "name": "female_shorts_dark",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_shorts_dark.png"
+    },
+    {
+      "name": "female_shorts_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_shorts_black.png"
+    },
+    {
+      "name": "female_trackshorts",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_trackshorts.png"
+    },
+    {
+      "name": "female_bermuda",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_bermuda.png"
+    },
+    {
+      "name": "female_jorts",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jorts.png"
+    },
+    {
+      "name": "female_tennis",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis.png"
+    },
+    {
+      "name": "female_tennis_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_black.png"
+    },
+    {
+      "name": "female_tennis_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_gray.png"
+    },
+    {
+      "name": "female_tennis_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_navy.png"
+    },
+    {
+      "name": "female_check",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_check.png"
+    },
+    {
+      "name": "female_check_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_check_gray.png"
+    },
+    {
+      "name": "female_pleats",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pleats.png"
+    },
+    {
+      "name": "female_pleats_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pleats_black.png"
+    },
+    {
+      "name": "female_denim",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_denim.png"
+    },
+    {
+      "name": "female_denim_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_denim_black.png"
+    },
+    {
+      "name": "female_longdenim",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_longdenim.png"
+    },
+    {
+      "name": "female_longdenim_light",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_longdenim_light.png"
+    },
+    {
+      "name": "female_cargoskirt",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargoskirt.png"
+    },
+    {
+      "name": "female_satin",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_satin.png"
+    },
+    {
+      "name": "female_satin_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_satin_black.png"
+    },
+    {
+      "name": "female_pencil",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pencil.png"
+    },
+    {
+      "name": "female_school",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_school.png"
+    },
+    {
+      "name": "female_santa",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_santa.png"
+    }
+  ],
+  "shoes": [
+    {
+      "name": "male_sneakers",
+      "body": "base",
+      "file": "out/characters/shoe/male_sneakers.png"
+    },
+    {
+      "name": "male_hightops",
+      "body": "base",
+      "file": "out/characters/shoe/male_hightops.png"
+    },
+    {
+      "name": "male_oxfords",
+      "body": "base",
+      "file": "out/characters/shoe/male_oxfords.png"
+    },
+    {
+      "name": "male_sandals",
+      "body": "base",
+      "file": "out/characters/shoe/male_sandals.png"
+    },
+    {
+      "name": "male_work",
+      "body": "base",
+      "file": "out/characters/shoe/male_work.png"
+    },
+    {
+      "name": "male_runners",
+      "body": "base",
+      "file": "out/characters/shoe/male_runners.png"
+    },
+    {
+      "name": "male_whites",
+      "body": "base",
+      "file": "out/characters/shoe/male_whites.png"
+    },
+    {
+      "name": "male_slipon",
+      "body": "base",
+      "file": "out/characters/shoe/male_slipon.png"
+    },
+    {
+      "name": "male_loafers",
+      "body": "base",
+      "file": "out/characters/shoe/male_loafers.png"
+    },
+    {
+      "name": "male_dress",
+      "body": "base",
+      "file": "out/characters/shoe/male_dress.png"
+    },
+    {
+      "name": "male_slides",
+      "body": "base",
+      "file": "out/characters/shoe/male_slides.png"
+    },
+    {
+      "name": "male_chelsea",
+      "body": "base",
+      "file": "out/characters/shoe/male_chelsea.png"
+    },
+    {
+      "name": "male_combat",
+      "body": "base",
+      "file": "out/characters/shoe/male_combat.png"
+    },
+    {
+      "name": "male_rain",
+      "body": "base",
+      "file": "out/characters/shoe/male_rain.png"
+    },
+    {
+      "name": "male_hoops",
+      "body": "base",
+      "file": "out/characters/shoe/male_hoops.png"
+    },
+    {
+      "name": "male_suede",
+      "body": "base",
+      "file": "out/characters/shoe/male_suede.png"
+    },
+    {
+      "name": "male_suede_navy",
+      "body": "base",
+      "file": "out/characters/shoe/male_suede_navy.png"
+    },
+    {
+      "name": "male_panda",
+      "body": "base",
+      "file": "out/characters/shoe/male_panda.png"
+    },
+    {
+      "name": "male_canvas",
+      "body": "base",
+      "file": "out/characters/shoe/male_canvas.png"
+    },
+    {
+      "name": "male_chunky",
+      "body": "base",
+      "file": "out/characters/shoe/male_chunky.png"
+    },
+    {
+      "name": "male_clog",
+      "body": "base",
+      "file": "out/characters/shoe/male_clog.png"
+    },
+    {
+      "name": "male_clog_black",
+      "body": "base",
+      "file": "out/characters/shoe/male_clog_black.png"
+    },
+    {
+      "name": "male_mule",
+      "body": "base",
+      "file": "out/characters/shoe/male_mule.png"
+    },
+    {
+      "name": "female_sneakers",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_sneakers.png"
+    },
+    {
+      "name": "female_maryjanes",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_maryjanes.png"
+    },
+    {
+      "name": "female_flats",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_flats.png"
+    },
+    {
+      "name": "female_sandals",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_sandals.png"
+    },
+    {
+      "name": "female_ankle",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_ankle.png"
+    },
+    {
+      "name": "female_tall",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_tall.png"
+    },
+    {
+      "name": "female_fur",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_fur.png"
+    },
+    {
+      "name": "female_hightops",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_hightops.png"
+    },
+    {
+      "name": "female_chunky",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_chunky.png"
+    },
+    {
+      "name": "female_loafers",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_loafers.png"
+    },
+    {
+      "name": "female_heels",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_heels.png"
+    },
+    {
+      "name": "female_slippers",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_slippers.png"
+    },
+    {
+      "name": "female_rain",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_rain.png"
+    },
+    {
+      "name": "female_combat",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_combat.png"
+    },
+    {
+      "name": "female_western",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_western.png"
+    },
+    {
+      "name": "female_runners",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_runners.png"
+    },
+    {
+      "name": "female_warmers",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_warmers.png"
+    },
+    {
+      "name": "female_suede",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_suede.png"
+    },
+    {
+      "name": "female_suede_pink",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_suede_pink.png"
+    },
+    {
+      "name": "female_panda",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_panda.png"
+    },
+    {
+      "name": "female_canvas",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_canvas.png"
+    },
+    {
+      "name": "female_clog",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_clog.png"
+    },
+    {
+      "name": "female_clog_pink",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_clog_pink.png"
+    },
+    {
+      "name": "female_mule",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_mule.png"
+    }
+  ],
+  "hats": [
+    {
+      "name": "cap",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/cap.png"
+    },
+    {
+      "name": "ballcap",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap.png"
+    },
+    {
+      "name": "ballcap_navy",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap_navy.png"
+    },
+    {
+      "name": "ballcap_cream",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap_cream.png"
+    },
+    {
+      "name": "ballcap_pink",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap_pink.png"
+    },
+    {
+      "name": "camp",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/camp.png"
+    },
+    {
+      "name": "backcap",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/backcap.png"
+    },
+    {
+      "name": "snapback",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/snapback.png"
+    },
+    {
+      "name": "bucket",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/bucket.png"
+    },
+    {
+      "name": "bucket_black",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/bucket_black.png"
+    },
+    {
+      "name": "fluffy",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fluffy.png"
+    },
+    {
+      "name": "beanie",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beanie.png"
+    },
+    {
+      "name": "watch",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/watch.png"
+    },
+    {
+      "name": "watch_black",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/watch_black.png"
+    },
+    {
+      "name": "headphones",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headphones.png"
+    },
+    {
+      "name": "balaclava",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/balaclava.png"
+    },
+    {
+      "name": "balaclava_pink",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/balaclava_pink.png"
+    },
+    {
+      "name": "beret",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beret.png"
+    },
+    {
+      "name": "newsboy",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/newsboy.png"
+    },
+    {
+      "name": "trapper",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/trapper.png"
+    },
+    {
+      "name": "straw",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/straw.png"
+    },
+    {
+      "name": "fedora",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fedora.png"
+    },
+    {
+      "name": "helmet",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/helmet.png"
+    },
+    {
+      "name": "hardhat",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/hardhat.png"
+    },
+    {
+      "name": "graduate",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/graduate.png"
+    },
+    {
+      "name": "chef",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/chef.png"
+    },
+    {
+      "name": "santa",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/santa.png"
+    }
+  ],
+  "glasses": [
+    {
+      "name": "wire",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/wire.png"
+    },
+    {
+      "name": "square",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/square.png"
+    },
+    {
+      "name": "cat",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/cat.png"
+    },
+    {
+      "name": "sun",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/sun.png"
+    },
+    {
+      "name": "monocle",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/monocle.png"
+    },
+    {
+      "name": "goggles",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/goggles.png"
+    },
+    {
+      "name": "round",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/round.png"
+    },
+    {
+      "name": "eyepatch",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/eyepatch.png"
+    }
+  ]
+}
