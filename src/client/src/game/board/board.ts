@@ -1,11 +1,9 @@
 import { describeError } from "@/shared/api/errors";
 import type { Guild } from "../data/guild";
 import { trouble, waiting } from "../ui/flow";
-import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
+import type { App, Page, WindowScene } from "../ui/window";
 
 export const SPACE = 24;
-export const SIDE = 330;
-export const SHEET = WIDE - SIDE - SPACE;
 
 export type Draw = (board: Board) => Page | Promise<Page>;
 
@@ -97,7 +95,9 @@ export class Board implements App {
     try {
       await work();
     } catch (error) {
-      if (turn === this.turn) this.shell.say(describeError(error).message);
+      if (turn !== this.turn) return;
+      this.redraw();
+      this.shell.say(describeError(error).message);
       return;
     }
     this.dirty = false;

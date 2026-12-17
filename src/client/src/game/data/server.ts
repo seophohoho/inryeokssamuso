@@ -2,13 +2,11 @@ import type {
   Character,
   CharacterSave,
   Choices,
+  ContactResult,
   ContestDetail,
   ContestSummary,
   ItemPurchaseResult,
-  JoinProposal,
-  JoinProposalResult,
   MyItems,
-  MyPostSummary,
   PageMeta,
   ParticipationStatus,
   PostDetail,
@@ -75,8 +73,6 @@ export interface StudentSearch {
   size: number;
 }
 
-const LIST_LIMIT = 100;
-
 const call = <T>(path: string, init: RequestInit = {}) => request<T>(`/api/v1${path}`, { ...init, headers: { "X-Client-Mode": "METAVERSE" } });
 const read = <T>(path: string) => call<T>(path);
 const write = async <T>(method: string, path: string, value?: unknown, init: RequestInit = {}) =>
@@ -114,7 +110,6 @@ export const fetchTechnologies = async () => (await read<Technology[]>("/technol
 
 export const findPosts = ({ contest, ...search }: PostSearch) => findPage<PostSummary>("/recruitment-posts", { ...search, contest_id: contest?.id ?? "" });
 export const fetchPost = async (id: string) => (await read<PostDetail>(`/recruitment-posts/${id}`)).data;
-export const fetchMyOpenPosts = async () => (await findPage<MyPostSummary>("/me/recruitment-posts", { status: "OPEN", size: LIST_LIMIT })).items;
 
 const inputOf = ({ contest, ...draft }: PostDraft): PostInput => ({ ...draft, contest_id: contest?.id ?? null });
 
@@ -123,12 +118,8 @@ export const updatePost = (id: string, draft: PostDraft) => write<PostDetail>("P
 export const setPostStatus = (id: string, status: PostStatus) => write("PATCH", `/recruitment-posts/${id}`, { status });
 export const removePost = (id: string) => write("DELETE", `/recruitment-posts/${id}`);
 
-export const fetchJoinProposals = async (postId: string) =>
-  (await findPage<JoinProposal>(`/recruitment-posts/${postId}/join-proposals`, { size: LIST_LIMIT })).items.filter(({ status }) => status !== "CANCELED");
-export const sendProposal = async (postId: string, invitee_id: string, message: string) =>
-  (await write<JoinProposalResult>("POST", `/recruitment-posts/${postId}/join-proposals`, { invitee_id, message })).join_proposal.id;
-export const cancelProposal = (id: string) => write<JoinProposalResult>("PATCH", `/join-proposals/${id}`, { status: "CANCELED" });
-export const answerProposal = (id: string, status: "ACCEPTED" | "REJECTED") => write<JoinProposalResult>("PATCH", `/join-proposals/${id}`, { status });
+export const contactAuthor = (postId: string) => write<ContactResult>("POST", `/recruitment-posts/${postId}/contacts`);
+export const contactStudent = (userId: string) => write<ContactResult>("POST", `/students/${userId}/contacts`);
 
 export const findStudents = (search: StudentSearch) => findPage<StudentSummary>("/students", search);
 export const fetchStudent = async (id: string) => (await read<StudentDetail>(`/students/${id}`)).data;

@@ -1,9 +1,12 @@
 import type * as Phaser from "phaser";
-import type { Project, Technology } from "@shared/types/contracts";
-import { Link } from "../ui/button";
-import { group, icon, text, type Flow } from "../ui/flow";
+import affiliations from "@shared/config/affiliations.json";
+import type { Profile, Project, Technology } from "@shared/types/contracts";
+import { ApiRequestError } from "@/shared/api/request";
+import { Button, Link } from "../ui/button";
+import { group, text, type Flow } from "../ui/flow";
 import { Tag } from "../ui/inputs";
 import { ACCENT, INK, SIZE, SOFT } from "../ui/theme";
+import type { Board } from "./board";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -24,10 +27,36 @@ export function openSite(url: string) {
   if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
 }
 
-export function sealed(flow: Flow, title: string, words: string) {
-  flow.middle(icon(flow.scene, "seal"), 0);
-  flow.put(text(flow.scene, title, { size: SIZE.body, bold: true, width: flow.width, align: "center" }), 12);
-  flow.put(text(flow.scene, words, { size: SIZE.small, width: flow.width, align: "center" }), 6);
+export function placeOf({ campus, cohort, class_no }: Pick<Profile, "campus" | "cohort" | "class_no">) {
+  const name = affiliations.campuses.find(({ campus_code }) => campus_code === campus)?.name;
+  return [name, cohort && `${cohort}기`, class_no && `${class_no}반`].filter(Boolean).join(" ") || "-";
+}
+
+export interface Letter {
+  words: string;
+  send: () => Promise<unknown>;
+  off: boolean;
+  state: "fresh" | "sending" | "sent";
+}
+
+export function letterButton(scene: Phaser.Scene, board: Board, letter: Letter) {
+  const { words, send, off, state } = letter;
+  const post = () => {
+    letter.state = "sending";
+    board.redraw();
+    const work = async () => {
+      try {
+        await send();
+        letter.state = "sent";
+      } catch (error) {
+        const repeated = error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED";
+        letter.state = repeated ? "sent" : "fresh";
+        throw error;
+      }
+    };
+    void board.act(work, "Mattermost로 보냈습니다. 답장을 기다려 주세요.", async () => board.redraw());
+  };
+  return new Button(scene, { fresh: words, sending: "보내는 중입니다", sent: "보냈습니다" }[state], post, { look: "main", off: off || state !== "fresh" });
 }
 
 export function works(flow: Flow, projects: Project[]) {

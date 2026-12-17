@@ -1,7 +1,6 @@
-import affiliations from "@shared/config/affiliations.json";
 import type { Me, Profile as ProfileData } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
-import { stateRow, tagBox, techNames, works } from "../board/parts";
+import { placeOf, stateRow, tagBox, techNames, works } from "../board/parts";
 import { JOINING } from "../board/students";
 import { fetchProfile } from "../data/server";
 import { paper, trouble, waiting, type Flow } from "../ui/flow";
@@ -9,11 +8,6 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 
 const LABEL = 162;
-
-function placeOf({ campus, cohort, class_no }: ProfileData) {
-  const name = affiliations.campuses.find(({ campus_code }) => campus_code === campus)?.name;
-  return [name, cohort && `${cohort}기`, class_no && `${class_no}반`].filter(Boolean).join(" ") || "-";
-}
 
 export class Profile {
   private found: ProfileData | null | undefined;

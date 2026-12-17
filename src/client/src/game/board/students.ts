@@ -1,15 +1,14 @@
-import type * as Phaser from "phaser";
-import type { MyPostSummary, ParticipationStatus, StudentDetail, StudentSummary } from "@shared/types/contracts";
+import type { ParticipationStatus, StudentSummary } from "@shared/types/contracts";
 import type { StudentSearch } from "../data/server";
-import { Button } from "../ui/button";
-import { paper } from "../ui/flow";
+import { paper, text } from "../ui/flow";
 import { Select } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE } from "../ui/theme";
-import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
+import { WIDE } from "../ui/window";
+import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { nameOf, sealed, sorted, stateRow, tagBox, techNames, works } from "./parts";
-import { loadChoices, message, postDetail, postForm, techSelect } from "./posts";
+import { letterButton, nameOf, placeOf, sorted, stateRow, tagBox, techNames, works, type Letter } from "./parts";
+import { loadChoices, techSelect } from "./posts";
 
 const TITLE = "팀원 찾기";
 
@@ -56,66 +55,31 @@ export const studentList: Draw = async (board) => {
 };
 
 export const studentDetail =
-  (id: string, sent: { id: string; post: string } | null = null): Draw =>
+  (id: string): Draw =>
   async (board) => {
-    const [student, posts] = await Promise.all([board.guild.student(id), board.guild.myOpenPosts()]);
-    const state = { message: "", post: posts[0]?.id ?? "" };
+    const student = await board.guild.student(id);
+    const busy = isBusy(student);
+    const letter: Letter = { words: "MatterMost 보내기", send: () => board.guild.contactStudent(id), off: busy, state: "fresh" };
     return {
       title: TITLE,
       calm: "",
       body: (flow) => {
-        const { scene, y } = flow;
-        const old = isBusy(student);
-        const sheet = paper(scene, old ? "card_old" : "card", SHEET, 36, (inner) => {
+        const { scene } = flow;
+        const sheet = paper(scene, busy ? "card_old" : "card", WIDE, 36, (inner) => {
           inner.text(student.nickname, { size: SIZE.title, bold: true });
-          stateRow(inner, JOINING[student.participation_status], null, old, 12);
+          stateRow(inner, JOINING[student.participation_status], null, busy, 12);
           inner.text(student.introduction ?? "소개가 없습니다.", {}, 30);
           inner.y += 30;
+          inner.pair("소속", placeOf(student), { label: 162 });
           inner.pair("Mattermost", student.mattermost_username ?? "-", { label: 162 });
           inner.pair("희망 직무", listed(student.desired_roles), { label: 162 });
           inner.pair("관심 분야", listed(student.interest_domains), { label: 162 });
           if (student.technologies.length) inner.pair("기술", tagBox(scene, inner.width - 162, techNames(student.technologies)), { label: 162 });
           works(inner, student.projects);
+          if (busy) inner.put(text(scene, "지금은 팀 제안을 받지 않습니다.", { size: SIZE.small, width: inner.width, align: "center" }), 36);
+          inner.middle(letterButton(scene, board, letter), busy ? 12 : 36);
         });
         flow.put(sheet.box);
-        const side = sent ? proposed(scene, board, student, sent) : proposing(scene, board, student, posts, state);
-        flow.box.add(side.setPosition(flow.x + SHEET + SPACE, y));
-        flow.y = Math.max(flow.y, y + side.height);
       },
     };
   };
-
-function proposed(scene: Phaser.Scene, board: Board, student: StudentDetail, sent: { id: string; post: string }) {
-  return paper(scene, "card", SIDE, 24, (flow) => {
-    sealed(flow, "합류를 제안했습니다", `${student.nickname}님의 답을 기다리는 중입니다.`);
-    const cancel = () => void board.act(() => board.guild.cancelProposal(sent.id), "제안을 취소했습니다.", () => board.replace(studentDetail(student.user_id)));
-    flow.row([new Button(scene, "모집글 보기", () => void board.go(postDetail(sent.post))), new Button(scene, "제안 취소", cancel)], { gap: 21, align: "center" });
-  }).box;
-}
-
-function proposing(scene: Phaser.Scene, board: Board, student: StudentDetail, posts: MyPostSummary[], state: { message: string; post: string }) {
-  return paper(scene, "card", SIDE, 24, (flow) => {
-    flow.text("합류 제안", { size: SIZE.body, bold: true });
-    if (!posts.length) {
-      flow.text("모집 중인 내 모집글이 있어야 제안할 수 있습니다.", { size: SIZE.small }, 9);
-      flow.put(new Button(scene, "모집글 쓰기", () => void board.go(postForm(null)), { look: "main", width: flow.width }), 18);
-      return;
-    }
-    if (isBusy(student)) flow.text("지금은 팀을 구하는 중이 아닙니다.", { size: SIZE.small }, 9);
-    flow.text("내 모집글", { size: SIZE.small }, 12);
-    const pick = (id: string) => {
-      state.post = id;
-      board.redraw();
-    };
-    flow.put(new Select(scene, board.shell.place, posts.map(({ id, title }): Option => [id, title]), state.post, pick, { width: flow.width }), 6);
-    message(flow, board, state, "왜 함께하고 싶은지 적어 보세요.");
-    const send = () => {
-      let made = "";
-      const work = async () => {
-        made = await board.guild.sendProposal(state.post, student.user_id, state.message);
-      };
-      void board.act(work, "합류를 제안했습니다.", () => board.replace(studentDetail(student.user_id, { id: made, post: state.post })));
-    };
-    flow.put(new Button(scene, "합류 제안 보내기", send, { look: "main", width: flow.width }), 18);
-  }).box;
-}
