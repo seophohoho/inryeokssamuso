@@ -123,6 +123,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | GET | `/api/v1/technologies` | PG |
+| M05, M06 | GET | `/api/v1/choices` | ES |
 | M06 | GET | `/api/v1/students` | ES |
 | M06 | GET | `/api/v1/students/{user_id}` | PG, 수집 |
 | M05 | GET | `/api/v1/recruitment-posts` | ES |
@@ -552,6 +553,24 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 ```json
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"size": ["100 이하여야 합니다."]}}, "meta": {}}
 ```
+
+### `GET /api/v1/choices`
+
+게시판의 직무·관심 분야 선택지다. 저장된 값에서 모은다.
+
+| 필드 | 모으는 곳 |
+|---|---|
+| `post_roles` | 모집글의 직무 |
+| `student_roles` | 교육생의 희망 직무 |
+| `interest_domains` | 교육생의 관심 분야 |
+
+필드마다 많이 쓰인 순서로 최대 100개다.
+
+```json
+{"data": {"post_roles": ["프론트엔드", "백엔드"], "student_roles": ["백엔드"], "interest_domains": ["교육", "데이터"]}, "error": null, "meta": {}}
+```
+
+오류: `503 SEARCH_UNAVAILABLE`
 
 ## 3. 교육생 탐색
 
