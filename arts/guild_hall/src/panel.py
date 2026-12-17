@@ -134,6 +134,19 @@ def key():
     save("key", picture(size, size, tone))
 
 
+def callout():
+    size = 16
+
+    def tone(x, y):
+        across, down = depths(size, x, y)
+        if across + down == 0:
+            return None
+        if x < 3:
+            return "A2"
+        return "C1" if min(across, down) == 0 else "C2"
+    save("callout", picture(size, size, tone))
+
+
 def stage():
     size, floor = WIDE["stage"], 12
 
@@ -166,6 +179,7 @@ def build():
     save("off", ringed(16, ("E1",), "E2", 1))
     save("wood_on", ringed(16, ("A2", "A2"), "C2", 1))
     key()
+    callout()
     stage()
     save("tip", ringed(WIDE["tip"], ("W3", "O1"), SHEET, 1))
     save("bubble", ringed(WIDE["bubble"], ("W3",), "MILK", 3))

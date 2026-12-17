@@ -8,6 +8,7 @@ const SLICES: Record<string, [number, number, number]> = {
   tab_on: [5, 5, 4],
   card: [2, 2, 2],
   slot: [3, 3, 3],
+  callout: [2, 5, 2],
   stage: [2, 2, 14],
   tip: [4, 4, 4],
   bubble: [5, 5, 5],

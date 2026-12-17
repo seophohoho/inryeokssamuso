@@ -81,6 +81,12 @@ export class Flow {
     return node;
   }
 
+  right<T extends Node>(node: T, gap = 0) {
+    this.put(node, gap);
+    node.x = Math.round(this.x + this.width - node.displayWidth);
+    return node;
+  }
+
   text(words: string, look: TextLook = {}, gap = 0) {
     return this.put(text(this.scene, words, { width: this.width, ...look }), gap);
   }
