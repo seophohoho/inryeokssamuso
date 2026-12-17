@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import realtime from "@shared/config/realtime.json";
 import { closetFile, roomsFile } from "../assets";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
@@ -14,7 +15,8 @@ import { View } from "./view";
 import type { World } from "./world";
 
 const ENTRANCE = { x: 288, y: 480 };
-const SPEED = 96;
+const WALK = realtime.move_speed_px_per_s;
+const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
@@ -144,20 +146,21 @@ export class HallScene extends Phaser.Scene {
   update(_: number, ms: number) {
     this.release();
     const [x, y] = this.hud.isBusy ? [0, 0] : this.heading();
+    const speed = this.world.running ? RUN : WALK;
     const before = this.walking;
     this.walking = false;
     if (x || y) {
       this.world.study.stop();
       const next = Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
       this.turn(next, ms);
-      const reach = ((SPEED * Math.min(ms, 50)) / 1000) / Math.hypot(x + y, y - x);
+      const reach = ((speed * Math.min(ms, 50)) / 1000) / Math.hypot(x + y, y - x);
       const to = advance(this.room, this.at, (x + y) * reach, (y - x) * reach);
       this.walking = Math.hypot(to.x - this.at.x, to.y - this.at.y) > 0.01;
       this.at = to;
     } else {
       this.turning = 0;
     }
-    this.stand(this.walking, ms);
+    this.stand(this.walking, (ms * speed) / WALK);
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
     const { spot } = this.figure;
