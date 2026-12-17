@@ -180,6 +180,8 @@ erDiagram
     recruitment_posts ||--o{ join_proposals : "보낸 제안"
     users ||--o{ join_proposals : "받음"
     users ||--o{ notification_logs : "수신"
+    users |o--o{ notification_logs : "발신"
+    recruitment_posts |o--o{ notification_logs : ""
     join_requests |o--o{ notification_logs : ""
     join_proposals |o--o{ notification_logs : ""
     recruitment_posts {
@@ -205,6 +207,8 @@ erDiagram
     notification_logs {
         uuid id PK
         uuid recipient_id FK
+        uuid sender_id FK
+        uuid recruitment_post_id FK
         uuid join_request_id FK
         uuid join_proposal_id FK
     }
@@ -266,7 +270,9 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | recipient_id | uuid | FK | | users |
-| kind | varchar(30) | | | `JOIN_REQUEST`, `JOIN_PROPOSAL`, `REQUEST_RESPONSE`, `PROPOSAL_RESPONSE` |
+| kind | varchar(30) | | | `JOIN_REQUEST`, `JOIN_PROPOSAL`, `REQUEST_RESPONSE`, `PROPOSAL_RESPONSE`, `CONTACT` |
+| sender_id | uuid | FK | O | users. `CONTACT`일 때 보낸 사람 |
+| recruitment_post_id | uuid | FK | O | 모집글을 보고 연락했을 때 |
 | join_request_id | uuid | FK | O | 요청 알림일 때 |
 | join_proposal_id | uuid | FK | O | 제안 알림일 때 |
 | status | varchar(20) | | | `PENDING`, `SENT`, `FAILED` |
@@ -274,6 +280,11 @@ erDiagram
 | error_message | text | | O | |
 | sent_at | timestamptz | | O | |
 | created_at | timestamptz | | | |
+
+부분 유니크: `kind = 'CONTACT'`이고 `status`가 `FAILED`가 아닌 행만.
+
+- (sender_id, recruitment_post_id)
+- (sender_id, recipient_id), `recruitment_post_id`가 `NULL`인 행만
 
 ### A-3. 메타버스
 

@@ -120,6 +120,9 @@ export interface UserContact {
   nickname: string;
   mattermost_username: string | null;
 }
+export interface ContactResult {
+  notification_status: "SENT";
+}
 export interface ContestSummary {
   id: Uuid;
   source_title: string;

@@ -1,0 +1,13 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "contact_result": {
+      "type": "object",
+      "properties": {
+        "notification_status": { "type": "string", "const": "SENT" }
+      },
+      "required": ["notification_status"],
+      "examples": [{ "notification_status": "SENT" }]
+    }
+  }
+}

@@ -141,6 +141,8 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M09 | GET | `/api/v1/recruitment-posts/{post_id}/join-proposals` | PG |
 | M09 | GET | `/api/v1/me/join-proposals` | PG |
 | M09 | PATCH | `/api/v1/join-proposals/{proposal_id}` | PG |
+| M10 | POST | `/api/v1/recruitment-posts/{post_id}/contacts` | PG, Mattermost |
+| M10 | POST | `/api/v1/students/{user_id}/contacts` | PG, Mattermost |
 | M14 | GET | `/api/v1/contests` | ES |
 | M14 | GET | `/api/v1/contests/{contest_id}` | PG |
 | M13 | GET | `/api/v1/me/github` | PG, 수집 |
@@ -169,7 +171,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S12 | GET | `/api/v1/stats/matching` | 일별 |
 | 운영 | GET | `/api/v1/health` | PG |
 
-M10과 S11(Mattermost 알림)은 요청·제안 API 안에서 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
+M10과 S11의 요청·제안 알림은 요청·제안 API 안에서 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
 
 ## 1. 인증·계정
 
@@ -911,6 +913,40 @@ DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 
 {"data": null, "error": {"code": "ALREADY_RESPONDED", "message": "이미 처리된 제안입니다."}, "meta": {}}
 ```
 
+### `POST /api/v1/recruitment-posts/{post_id}/contacts`
+
+모집글 작성자에게 Mattermost DM을 보낸다. 본문은 없다. 정해진 문구에 보낸 사람의 닉네임과 Mattermost 아이디, 글 제목을 넣는다.
+
+- DM은 웹훅으로 나간다. 받은 사람은 문구에 적힌 아이디로 따로 메시지를 보내 답한다.
+- 같은 모집글로는 한 번만 보낼 수 있다. 실패한 것은 세지 않는다.
+- DM이 실패하면 요청도 실패하고 `notification_logs`에 `FAILED`로 남는다.
+
+응답 `201`
+
+```json
+{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+```
+
+| 코드 | 상태 | 언제 |
+|---|---|---|
+| OWN_POST | 400 | 내 모집글 |
+| NOT_FOUND | 404 | 글이 없음, 작성자가 탈퇴 |
+| POST_CLOSED | 409 | 마감된 글 |
+| ALREADY_CONTACTED | 409 | 이 글로 이미 보냄 |
+| MATTERMOST_UNAVAILABLE | 503 | DM 실패 |
+
+### `POST /api/v1/students/{user_id}/contacts`
+
+교육생에게 Mattermost DM을 보낸다. 본문과 응답은 위와 같다. 같은 교육생에게는 한 번만 보낼 수 있고, 모집글로 보낸 것은 따로 센다.
+
+| 코드 | 상태 | 언제 |
+|---|---|---|
+| OWN_PROFILE | 400 | 나에게 보냄 |
+| NOT_FOUND | 404 | 없음, 탈퇴, 프로필 없음 |
+| NOT_SEEKING | 409 | `participation_status`가 `SEEKING`이 아님 |
+| ALREADY_CONTACTED | 409 | 이미 보냄 |
+| MATTERMOST_UNAVAILABLE | 503 | DM 실패 |
+
 ## 6. 공모전·행사
 
 `kind`: `CONTEST`, `HACKATHON`, `EVENT`, `OTHER`
@@ -1444,6 +1480,7 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 |---|---|---|---|
 | Mattermost | 사용자 확인, 가입·재설정 코드 DM | 5초 | `503` |
 | Mattermost | 요청·제안 알림 DM | 5초 | 요청은 성공, 실패 기록 |
+| Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
 | AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
 
