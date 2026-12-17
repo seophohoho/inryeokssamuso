@@ -1,0 +1,83 @@
+import * as Phaser from "phaser";
+import type { Me } from "@shared/types/contracts";
+import { Board } from "../board/board";
+import { contestList } from "../board/contests";
+import { postList } from "../board/posts";
+import { studentList } from "../board/students";
+import { itemKey, priceOf } from "../character/catalog";
+import type { ClosetFile, Slot } from "../character/closet";
+import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
+import { SampleGuild } from "../data/sample";
+import { buyItem, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
+import { Keys } from "./keys";
+import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
+import { Study } from "./study";
+
+export class World {
+  readonly options = recallOptions();
+  readonly keys = new Keys();
+  readonly events = new Phaser.Events.EventEmitter();
+  readonly boards: Record<string, Board>;
+  readonly study = new Study(
+    (words) => this.events.emit("say", words),
+    (points) => (this.points = points),
+  );
+  look!: Look;
+  points = 0;
+  channel = 1;
+  isLoaded = false;
+  private readonly bought = new Set<string>();
+
+  constructor(
+    readonly me: Me,
+    private readonly leave: () => void,
+  ) {
+    const guild = new SampleGuild(me);
+    this.boards = {
+      recruitment_board: new Board("팀원 모집 (견본)", postList(), guild),
+      contest_board: new Board("공모전 게시판 (견본)", contestList, guild),
+      student_board: new Board("팀원 찾기 (견본)", studentList, guild),
+    };
+  }
+
+  async load(closet: ClosetFile) {
+    this.look ??= lookOf(closet, null);
+    const [character, { points, item_keys }] = await Promise.all([fetchCharacter(), fetchItems()]);
+    this.points = points;
+    for (const key of item_keys) this.bought.add(key);
+    this.isLoaded = true;
+    const look = lookOf(closet, character);
+    if (sameLook(look, this.look)) return;
+    this.look = look;
+    this.events.emit("wear");
+  }
+
+  owns(slot: Slot, name: string) {
+    return slot === "body" || priceOf(slot, name) === 0 || this.bought.has(itemKey(slot, name));
+  }
+
+  async buy(slot: Slot, name: string) {
+    const { item_key, points } = await buyItem(itemKey(slot, name));
+    this.bought.add(item_key);
+    this.points = points;
+  }
+
+  async wear(look: Look) {
+    await saveCharacter(outfitOf(look));
+    this.look = look;
+    this.events.emit("wear");
+  }
+
+  choose<K extends OptionKey>(key: K, value: Options[K]) {
+    if (this.options[key] === value) return true;
+    this.options[key] = value;
+    this.events.emit("option", key);
+    return keepOptions(this.options);
+  }
+
+  async logout() {
+    this.study.stop();
+    await this.study.done;
+    this.leave();
+  }
+}

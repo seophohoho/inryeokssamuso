@@ -1,0 +1,69 @@
+import * as Phaser from "phaser";
+import type { ClosetFile } from "../character/closet";
+import type { Look } from "../character/look";
+import { bringSheets, dropSheets, sheetKeys } from "../character/sheets";
+import { Button } from "../ui/button";
+import { text } from "../ui/flow";
+import { Skin } from "../ui/skin";
+import { MAIN, PAD, type WindowScene } from "../ui/window";
+
+const SCALE = 5;
+const FLOOR = 18;
+
+export const LEFT = MAIN.x + PAD;
+export const TOP = MAIN.y + 6;
+export const STAGE = { w: 276, h: 339 };
+export const UNDER = TOP + STAGE.h + 84;
+const SPACE = 30;
+export const RACK = { x: LEFT + STAGE.w + SPACE, w: MAIN.w - STAGE.w - PAD * 2 - SPACE + 18 };
+
+export class Stage {
+  private glass!: Phaser.GameObjects.Container;
+  private side = 0;
+  private turn = 0;
+  private look!: Look;
+
+  constructor(
+    private readonly shell: WindowScene,
+    private readonly closet: ClosetFile,
+    private readonly worn: () => Look[],
+  ) {}
+
+  draw(box: Phaser.GameObjects.Container) {
+    const { shell } = this;
+    const { frame_width: w, frame_height: h } = this.closet.shape;
+    const back = new Skin(shell, "stage", STAGE.w, STAGE.h).setPosition(LEFT, TOP);
+    this.glass = new Phaser.GameObjects.Container(shell, LEFT + (STAGE.w - w * SCALE) / 2, TOP + STAGE.h - FLOOR - h * SCALE);
+    const y = TOP + STAGE.h + 12;
+    const left = new Button(shell, "", () => this.rotate(1), { icon: "back", width: 60 }).setPosition(LEFT, y);
+    const right = new Button(shell, "", () => this.rotate(-1), { icon: "next", width: 60 }).setPosition(LEFT + STAGE.w - 60, y);
+    const label = text(shell, "돌려 보기");
+    label.setPosition(LEFT + Math.round((STAGE.w - label.width) / 2), y + 12);
+    box.add([back, this.glass, left, right, label]);
+  }
+
+  async show(look: Look) {
+    const turn = ++this.turn;
+    const { shell, closet } = this;
+    this.look = { ...look };
+    await bringSheets(shell, closet, look);
+    if (turn !== this.turn) return;
+    const { directions, animations } = closet.shape;
+    const frame = animations[`idle_${directions[this.side]}`].frames[0];
+    this.glass.removeAll(true);
+    for (const key of sheetKeys(shell, closet, this.look)) this.glass.add(new Phaser.GameObjects.Image(shell, 0, 0, key, frame).setOrigin(0).setScale(SCALE));
+    dropSheets(shell, closet, [...this.worn(), this.look], true);
+  }
+
+  shut() {
+    this.turn++;
+    this.glass?.removeAll(true);
+    dropSheets(this.shell, this.closet, this.worn());
+  }
+
+  private rotate(step: number) {
+    const { length } = this.closet.shape.directions;
+    this.side = (this.side + step + length) % length;
+    void this.show(this.look);
+  }
+}

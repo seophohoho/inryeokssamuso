@@ -6,7 +6,7 @@ declare module "vue-router" {
   interface RouteMeta {
     public?: boolean;
     guestOnly?: boolean;
-    layout?: "app" | "auth";
+    layout?: "app" | "auth" | "game";
     onboarding?: boolean;
     menu?: { label: string; order: number };
   }

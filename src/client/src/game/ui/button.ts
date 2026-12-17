@@ -1,0 +1,111 @@
+import * as Phaser from "phaser";
+import { clip, icon, text } from "./flow";
+import { Skin } from "./skin";
+import { onTap } from "./tap";
+import { CREAM, FADED, INK, SIZE, ceil3 } from "./theme";
+import { PX } from "../size";
+
+export interface ButtonLook {
+  look?: "wood" | "red";
+  icon?: string;
+  scale?: number;
+  width?: number;
+  height?: number;
+  size?: number;
+  on?: boolean;
+  off?: boolean;
+}
+
+export class Button extends Phaser.GameObjects.Container {
+  readonly skin: Skin;
+  private readonly label: Phaser.GameObjects.Text | null;
+  private readonly sign: Phaser.GameObjects.Image | null;
+  private readonly look: "wood" | "red";
+  private hovered = false;
+  private pressed = false;
+  private chosen: boolean;
+  private disabled: boolean;
+
+  constructor(scene: Phaser.Scene, words: string, done: (pointer: Phaser.Input.Pointer) => void, options: ButtonLook = {}) {
+    super(scene);
+    const { look = "wood", icon: name, scale = PX, size = SIZE.body, on = false, off = false } = options;
+    this.look = look;
+    this.chosen = on;
+    this.disabled = off;
+    this.label = words ? text(scene, words, { size, bold: true }) : null;
+    this.sign = name ? icon(scene, name, scale) : null;
+    const inner = (this.label?.width ?? 0) + (this.sign?.displayWidth ?? 0) + (this.label && this.sign ? 12 : 0);
+    const width = ceil3(options.width ?? inner + 42);
+    const height = ceil3(options.height ?? 54);
+    if (this.label) clip(this.label, width - 24 - (this.sign ? this.sign.displayWidth + 12 : 0));
+    this.skin = new Skin(scene, look, width, height);
+    this.add([this.skin, ...(this.sign ? [this.sign] : []), ...(this.label ? [this.label] : [])]);
+    this.setSize(width, height);
+    onTap(this.skin, (pointer) => {
+      if (!this.disabled) done(pointer);
+    });
+    const watch = (event: string, change: () => void) =>
+      this.skin.on(event, () => {
+        change();
+        this.refresh();
+      });
+    watch("pointerover", () => (this.hovered = true));
+    watch("pointerout", () => (this.hovered = this.pressed = false));
+    watch("pointerdown", () => (this.pressed = true));
+    watch("pointerup", () => (this.pressed = false));
+    this.refresh();
+  }
+
+  setOn(on: boolean) {
+    if (on === this.chosen) return this;
+    this.chosen = on;
+    this.refresh();
+    return this;
+  }
+
+  setOff(off: boolean) {
+    this.disabled = off;
+    this.refresh();
+    return this;
+  }
+
+  setWords(words: string) {
+    this.label?.setText(words);
+    this.refresh();
+    return this;
+  }
+
+  private refresh() {
+    if (!this.scene) return;
+    const state = this.pressed ? "_down" : this.hovered ? "_hover" : "";
+    this.skin.dress(this.disabled ? "off" : this.chosen ? "field" : this.look + state);
+    if (this.skin.input) this.skin.input.cursor = this.disabled ? "default" : "pointer";
+    const sink = this.pressed && !this.disabled && !this.chosen ? PX : 0;
+    const inner = (this.label?.width ?? 0) + (this.sign?.displayWidth ?? 0) + (this.label && this.sign ? 12 : 0);
+    let x = Math.round((this.width - inner) / 2);
+    if (this.sign) {
+      this.sign.setPosition(x, Math.round((this.height - this.sign.displayHeight) / 2) + sink).setAlpha(this.disabled ? 0.6 : 1);
+      x += this.sign.displayWidth + 12;
+    }
+    this.label?.setPosition(x, Math.round((this.height - this.label.height) / 2) + sink).setColor(this.disabled ? FADED : this.chosen ? INK : CREAM);
+  }
+}
+
+export class Link extends Phaser.GameObjects.Container {
+  constructor(scene: Phaser.Scene, words: string, done: () => void, { width, size = SIZE.body, bold = true }: { width?: number; size?: number; bold?: boolean } = {}) {
+    super(scene);
+    const label = text(scene, words, { size, bold });
+    if (width) clip(label, width);
+    const line = new Phaser.GameObjects.Rectangle(scene, 0, label.height - 3, label.width, 2, 0x21151a).setOrigin(0);
+    this.add([label, line]).setSize(label.width, label.height);
+    onTap(label, done);
+    label.on("pointerover", () => {
+      label.setColor("#61312b");
+      line.setFillStyle(0x61312b).setSize(label.width, 3);
+    });
+    label.on("pointerout", () => {
+      label.setColor(INK);
+      line.setFillStyle(0x21151a).setSize(label.width, 2);
+    });
+  }
+}

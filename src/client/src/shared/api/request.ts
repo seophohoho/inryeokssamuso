@@ -56,7 +56,7 @@ async function send<T>(path: string, init: RequestInit, freshCsrf?: string): Pro
   const method = (init.method ?? "GET").toUpperCase();
   const unsafe = unsafeMethods.has(method);
   const headers = new Headers(init.headers);
-  headers.set("X-Client-Mode", "WEB");
+  if (!headers.has("X-Client-Mode")) headers.set("X-Client-Mode", "WEB");
   if (init.body !== undefined && !headers.has("Content-Type")) headers.set("Content-Type", "application/json");
   if (unsafe) headers.set("X-CSRFToken", freshCsrf ?? (await currentCsrfToken()));
 

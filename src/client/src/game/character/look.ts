@@ -1,0 +1,48 @@
+import type { Character, CharacterSave } from "@shared/types/contracts";
+import { BARE, BY_BODY, SLOTS, fitting, type ClosetFile, type Slot } from "./closet";
+import { readHex } from "./dye";
+
+const ORDER: Slot[] = ["body", "shoes", "bottom", "top", "glasses", "hair", "hat"];
+
+export type Look = { body: string; hair_color: string | null } & Record<Exclude<Slot, "body">, string | null>;
+
+export interface LayerOf {
+  file: string;
+  color: string | null;
+}
+
+export const starter = (closet: ClosetFile, body: string) =>
+  Object.fromEntries(BY_BODY.map((slot) => [slot, fitting(closet, slot, body)[0]?.name ?? null])) as Pick<Look, (typeof BY_BODY)[number]>;
+
+export const sameLook = (a: Look, b: Look) => a.hair_color === b.hair_color && SLOTS.every((slot) => a[slot] === b[slot]);
+
+export function lookOf(closet: ClosetFile, saved: Character | null): Look {
+  return mend(closet, saved && { ...saved.outfit, body: saved.avatar_key });
+}
+
+export function outfitOf({ body, hair, hair_color, hat, glasses, top, bottom, shoes }: Look): CharacterSave {
+  return { avatar_key: body, outfit: { hair, hair_color, hat, glasses, top: top!, bottom: bottom!, shoes } };
+}
+
+function mend(closet: ClosetFile, saved: Partial<Record<keyof Look, unknown>> | null): Look {
+  const bodies = closet.items.body;
+  const body = (bodies.find((item) => item.name === saved?.body) ?? bodies[0]).name;
+  const look: Look = { body, hat: null, glasses: null, hair_color: readHex(saved?.hair_color), ...starter(closet, body) };
+  for (const slot of SLOTS) {
+    if (slot === "body") continue;
+    const name = saved?.[slot];
+    if (name === null && BARE[slot]) look[slot] = null;
+    const item = fitting(closet, slot, body).find((known) => known.name === name);
+    if (item) look[slot] = item.name;
+  }
+  return look;
+}
+
+export function layersOf(closet: ClosetFile, look: Look): LayerOf[] {
+  return ORDER.flatMap((slot) => {
+    const item = closet.items[slot].find((known) => known.name === look[slot]);
+    if (!item) return [];
+    if (slot !== "hair") return [{ file: item.file, color: null }];
+    return [{ file: look.hat ? (item.hat_file ?? item.file) : item.file, color: look.hair_color }];
+  });
+}

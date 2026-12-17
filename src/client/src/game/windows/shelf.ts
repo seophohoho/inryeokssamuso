@@ -1,0 +1,87 @@
+import * as Phaser from "phaser";
+import type { Slot } from "../character/closet";
+import { dyeOnto } from "../character/dye";
+import { icon, text, type Flow, type Node } from "../ui/flow";
+import { Skin } from "../ui/skin";
+import { onTap } from "../ui/tap";
+import { INK, SIZE, SOFT } from "../ui/theme";
+import type { WindowScene } from "../ui/window";
+
+const DYED = "shelf_hair_dyed";
+const BOX = 108;
+const PRICE = 30;
+const GAP = 6;
+const COLUMNS = 6;
+const PICTURE = 96;
+
+interface Goods {
+  shell: WindowScene;
+  slot: Slot;
+  body: string;
+  names: (string | null)[];
+  tall: number;
+  chosen: () => string | null;
+  pick: (name: string | null) => void;
+  tip: (flow: Flow, name: string | null) => void;
+  price?: (name: string) => { words: string; owned: boolean };
+}
+
+export function dyeShelf({ textures }: Phaser.Scene, color: string | null) {
+  const source = textures.get("shelf_hair");
+  const image = source.getSourceImage() as HTMLImageElement;
+  if (!textures.exists(DYED)) {
+    const made = textures.createCanvas(DYED, image.width, image.height)!;
+    for (const name of source.getFrameNames()) {
+      const { cutX, cutY, cutWidth, cutHeight } = source.get(name);
+      made.add(name, 0, cutX, cutY, cutWidth, cutHeight);
+    }
+  }
+  const canvas = textures.get(DYED) as Phaser.Textures.CanvasTexture;
+  dyeOnto(canvas.context, image, color);
+  canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
+}
+
+export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price }: Goods) {
+  const { box, scene } = flow;
+  const tall = BOX + (price ? PRICE : 0);
+  const spot = (i: number) => ({ x: flow.x + (i % COLUMNS) * (BOX + GAP), y: flow.y + Math.floor(i / COLUMNS) * (tall + GAP) });
+  const slots = names.map((name, i) => {
+    const { x, y } = spot(i);
+    const skin = new Skin(scene, "slot", BOX, tall).setPosition(x, y);
+    box.add(skin);
+    const pictures = [...(slot === "body" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" ? DYED : "shelf", `${slot}/${name}`]] : [])];
+    for (const [atlas, frame] of pictures) {
+      const picture = new Phaser.GameObjects.Image(scene, x + (BOX - PICTURE) / 2, y + (BOX - PICTURE) / 2, atlas, frame).setOrigin(0);
+      box.add(picture.setScale(PICTURE / picture.width));
+    }
+    if (name && price) {
+      const { words, owned } = price(name);
+      const line: Node[] = [icon(scene, owned ? "tick" : "coin"), text(scene, words, { size: SIZE.small, bold: true, color: owned ? SOFT : INK })];
+      const wide = line[0].displayWidth + 9 + line[1].displayWidth;
+      const middle = y + BOX + PRICE / 2 - 6;
+      line[0].setPosition(x + Math.round((BOX - wide) / 2), Math.round(middle - line[0].displayHeight / 2));
+      line[1].setPosition(line[0].x + line[0].displayWidth + 9, Math.round(middle - line[1].displayHeight / 2));
+      box.add(line);
+    }
+    const shade = (hovered: boolean) => skin.dress(name === chosen() ? "slot_on" : hovered ? "slot_hover" : "slot");
+    onTap(skin, () => pick(name));
+    skin.on("pointerover", () => {
+      shade(true);
+      shell.tip(skin, (words) => tip(words, name));
+    });
+    skin.on("pointerout", () => {
+      shade(false);
+      shell.tip(null);
+    });
+    return shade;
+  });
+  const lines = Math.max(Math.floor((room - 12 + GAP) / (tall + GAP)), Math.ceil(names.length / COLUMNS));
+  for (let i = names.length; i < lines * COLUMNS; i++) {
+    const { x, y } = spot(i);
+    box.add(new Skin(scene, "slot_empty", BOX, tall).setPosition(x, y));
+  }
+  flow.y += lines * (tall + GAP) - GAP;
+  const refresh = () => slots.forEach((shade) => shade(false));
+  refresh();
+  return refresh;
+}
