@@ -76,6 +76,12 @@ class BuildQueryTest(SimpleTestCase):
         self.assertEqual(body["sort"][0], {"created_at": {"order": "desc", "missing": "_last"}})
         self.assertNotIn("embedding", body["_source"])
 
+    def test_oldest_only_turns_the_date_around(self):
+        self.assertEqual(
+            search.build_query(sort="oldest")["sort"],
+            [{"created_at": {"order": "asc", "missing": "_last"}}, {"id": "asc"}],
+        )
+
     def test_every_filter_and_relevance(self):
         first, second, contest = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
         body = search.build_query(
@@ -222,6 +228,13 @@ class SearchApiTest(ApiCase):
         )
         self.assertEqual(len(body["query"]["bool"]["filter"]), 4)
         self.assertEqual(body["sort"][0], {"_score": "desc"})
+
+    def test_every_sort_is_accepted(self):
+        for sort in ("latest", "oldest", "relevance"):
+            with mock.patch.object(search, "search", return_value=es_response([])) as fake:
+                response = self.client.get(PATH, {"sort": sort})
+            self.assertEqual(response.status_code, 200)
+            self.assertEqual(fake.call_args.args[0]["sort"], search.SORTS[sort])
 
     def test_invalid_queries(self):
         for params in [

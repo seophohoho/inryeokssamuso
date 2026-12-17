@@ -2,7 +2,7 @@ from rest_framework import serializers
 
 from recruitment.models import RecruitmentPost
 
-SORT_CHOICES = ("latest", "relevance")
+SORT_CHOICES = ("latest", "oldest", "relevance")
 MAX_PAGE_SIZE = 100
 MAX_RESULT_WINDOW = 10000
 MAX_HEADCOUNT = 32767

@@ -641,7 +641,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | role | |
 | status | 기본 `OPEN` |
 | contest_id | 그 공모전의 모집글 |
-| sort | `latest`(기본, 작성일순), `relevance` |
+| sort | `latest`(기본, 최신 글 먼저), `oldest`(오래된 글 먼저), `relevance` |
 | page, size | |
 
 ```json

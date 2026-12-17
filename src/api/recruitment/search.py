@@ -27,6 +27,8 @@ LIST_FIELDS = [
     "created_at",
 ]
 LATEST = [{"created_at": {"order": "desc", "missing": "_last"}}, {"id": "asc"}]
+OLDEST = [{"created_at": {"order": "asc", "missing": "_last"}}, {"id": "asc"}]
+SORTS = {"latest": LATEST, "oldest": OLDEST, "relevance": [{"_score": "desc"}, *LATEST]}
 
 
 def build_query(
@@ -56,7 +58,7 @@ def build_query(
         "track_total_hits": True,
         "_source": LIST_FIELDS,
         "query": {"bool": {"must": [must], "filter": filters}},
-        "sort": [{"_score": "desc"}, *LATEST] if sort == "relevance" else LATEST,
+        "sort": SORTS[sort],
     }
 
 
