@@ -190,24 +190,33 @@ function match(flow: Flow, board: Board, user: UserRef, { status, message: words
   if (words) flow.text(words, { size: SIZE.small }, 3);
 }
 
+interface Extras {
+  known: string[];
+  technologies: Technology[];
+  contests: ContestRef[];
+}
+
+async function loadExtras(board: Board): Promise<Extras> {
+  const [[{ post_roles, student_roles }, technologies], { items }] = await Promise.all([
+    loadChoices(board),
+    board.guild.findContests({ keyword: "", kind: "", dev_only: true, open_only: false, sort: "latest", page: 1, size: 100 }),
+  ]);
+  return { known: sorted([...post_roles, ...student_roles]), technologies, contests: items.map(({ id, source_title }) => ({ id, source_title })) };
+}
+
 export const postForm =
   (post: PostDetail | null, contest: ContestRef | null = null): Draw =>
   async (board) => {
-    const [[{ post_roles, student_roles }, technologies], { items }] = await Promise.all([
-      loadChoices(board),
-      board.guild.findContests({ keyword: "", kind: "", dev_only: true, open_only: false, sort: "latest", page: 1, size: 100 }),
-    ]);
-    const known = sorted([...post_roles, ...student_roles]);
-    const contests = items.map(({ id, source_title }): ContestRef => ({ id, source_title }));
+    const fixed = post?.contest ?? contest;
+    const more = fixed ? null : await loadExtras(board);
     const draft: PostDraft = {
       title: post?.title ?? "",
       description: post?.description ?? "",
       headcount: post?.headcount ?? NO_LIMIT,
       roles: [...(post?.roles ?? [])],
       technology_ids: post?.technologies.map(({ id }) => id) ?? [],
-      contest: post?.contest ?? contest,
+      contest: fixed,
     };
-    const choices: ContestRef[] = draft.contest && !contests.some(({ id }) => id === draft.contest!.id) ? [draft.contest, ...contests] : contests;
     let wrong: Record<string, string[]> = {};
     let role = "";
     let roleField: Field | null = null;
@@ -217,7 +226,7 @@ export const postForm =
       board.dirty = true;
     };
     const addRole = (words: string) => {
-      const name = known.find((one) => one.toLowerCase() === words.trim().toLowerCase()) ?? words.trim();
+      const name = more?.known.find((one) => one.toLowerCase() === words.trim().toLowerCase()) ?? words.trim();
       role = "";
       if (name && !draft.roles.includes(name)) change("roles", [...draft.roles, name]);
       board.redraw();
@@ -240,70 +249,71 @@ export const postForm =
       }
     };
 
+    const extras = (inner: Flow, { known, technologies, contests }: Extras) => {
+      const { scene } = inner;
+      const half = (inner.width - 36) / 2;
+      const pair = (left: (to: Flow) => void, right: (to: Flow) => void) => {
+        const a = inner.column(0, half, 24);
+        const b = inner.column(half + 36, half, 24);
+        left(a);
+        right(b);
+        inner.y = Math.max(a.y, b.y);
+      };
+      inner.text("공모전", { bold: true }, 24);
+      const options: Option[] = [["", "선택 안 함"], ...contests.map(({ id, source_title }): Option => [id, source_title])];
+      const choose = (id: string) => {
+        change("contest", contests.find((one) => one.id === id) ?? null);
+        board.redraw();
+      };
+      inner.put(new Select(scene, board.shell.place, options, draft.contest?.id ?? "", choose, { width: inner.width }), 6);
+      pair(
+        (to) => {
+          to.text("직무", { bold: true });
+          const rest = known.filter((name) => !draft.roles.includes(name)).map((name): Option => [name, name]);
+          roleField = new Field(scene, {
+            width: half - 162,
+            hint: "적고 Enter",
+            max: 30,
+            value: role,
+            onChange: (words) => (role = words),
+            onEnter: (words) => {
+              addRole(words);
+              roleField?.open();
+            },
+          });
+          to.row([roleField, new Select(scene, board.shell.place, rest, "", addRole, { title: "고르기", width: 150 })], { gap: 6 });
+          to.row(draft.roles.map((name) => new Tag(scene, name, () => { change("roles", draft.roles.filter((other) => other !== name)); board.redraw(); }, half - 60)), { gap: 12, space: 9, line: 9 });
+        },
+        (to) => {
+          to.text("기술", { bold: true });
+          const pick = (ids: string[]) => {
+            change("technology_ids", ids);
+            board.redraw();
+          };
+          to.put(techSelect(scene, board, technologies, draft.technology_ids, pick, half), 6);
+          to.row(draft.technology_ids.map((id) => new Tag(scene, nameOf(technologies, id), () => pick(draft.technology_ids.filter((other) => other !== id)))), { gap: 12, space: 9, line: 9 });
+        },
+      );
+    };
+
     return {
       title: TITLE,
       calm: "",
       body: (flow) => {
         const { scene } = flow;
         const sheet = paper(scene, "card", WIDE, 36, (inner) => {
-          const half = (inner.width - 36) / 2;
-          const complain = (to: Flow, key: string) => {
-            if (wrong[key]) to.text(wrong[key][0], { size: SIZE.small, bold: true, color: WINE }, 6);
-          };
-          const pair = (left: (to: Flow) => void, right: (to: Flow) => void) => {
-            const a = inner.column(0, half, 24);
-            const b = inner.column(half + 36, half, 24);
-            left(a);
-            right(b);
-            inner.y = Math.max(a.y, b.y);
-          };
           inner.text(post ? "모집글 수정" : "모집글 쓰기", { size: SIZE.title, bold: true });
 
           inner.text("제목", { bold: true }, 24);
           const title = inner.put(new Field(scene, { width: inner.width, hint: "예: 교육 데이터 서비스 프론트 구합니다", max: 100, value: draft.title, onChange: (words) => change("title", words) }), 6);
           title.setWrong("title" in wrong);
-          complain(inner, "title");
+          if (wrong.title) inner.text(wrong.title[0], { size: SIZE.small, bold: true, color: WINE }, 6);
 
           inner.text("설명", { bold: true }, 24);
-          inner.put(new Field(scene, { width: inner.width, height: 150, area: true, hint: "무엇을 만드는지, 어떤 사람을 찾는지 적어 주세요.", value: draft.description, onChange: (words) => change("description", words) }), 6);
+          inner.put(new Field(scene, { width: inner.width, height: more ? 150 : 165, area: true, hint: "무엇을 만드는지, 어떤 사람을 찾는지 적어 주세요.", value: draft.description, onChange: (words) => change("description", words) }), 6);
 
-          inner.text("공모전", { bold: true }, 24);
-          const options: Option[] = [["", "선택 안 함"], ...choices.map(({ id, source_title }): Option => [id, source_title])];
-          const choose = (id: string) => {
-            change("contest", choices.find((one) => one.id === id) ?? null);
-            board.redraw();
-          };
-          inner.put(new Select(scene, board.shell.place, options, draft.contest?.id ?? "", choose, { width: inner.width }), 6);
-
-          pair(
-            (to) => {
-              to.text("직무", { bold: true });
-              const rest = known.filter((name) => !draft.roles.includes(name)).map((name): Option => [name, name]);
-              roleField = new Field(scene, {
-                width: half - 162,
-                hint: "적고 Enter",
-                max: 30,
-                value: role,
-                onChange: (words) => (role = words),
-                onEnter: (words) => {
-                  addRole(words);
-                  roleField?.open();
-                },
-              });
-              to.row([roleField, new Select(scene, board.shell.place, rest, "", addRole, { title: "고르기", width: 150 })], { gap: 6 });
-              to.row(draft.roles.map((name) => new Tag(scene, name, () => { change("roles", draft.roles.filter((other) => other !== name)); board.redraw(); }, half - 60)), { gap: 12, space: 9, line: 9 });
-            },
-            (to) => {
-              to.text("기술", { bold: true });
-              const pick = (ids: string[]) => {
-                change("technology_ids", ids);
-                board.redraw();
-              };
-              to.put(techSelect(scene, board, technologies, draft.technology_ids, pick, half), 6);
-              to.row(draft.technology_ids.map((id) => new Tag(scene, nameOf(technologies, id), () => pick(draft.technology_ids.filter((other) => other !== id)))), { gap: 12, space: 9, line: 9 });
-            },
-          );
-          inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", () => void submit(), { look: "main" }), new Button(scene, "취소", () => void board.back())], { gap: 36 });
+          if (more) extras(inner, more);
+          inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", () => void submit(), { look: "main" }), new Button(scene, "취소", () => void board.back())], { gap: 36, align: "center" });
         });
         flow.middle(sheet.box);
       },
