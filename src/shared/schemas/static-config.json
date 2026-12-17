@@ -88,6 +88,34 @@
       },
       "required": ["avatars"]
     },
+    "items_config": {
+      "type": "object",
+      "properties": {
+        "items": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "item_key": { "type": "string", "pattern": "^[a-z]+/[a-z0-9_]+$", "maxLength": 80 },
+              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes"] },
+              "avatar_keys": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 50 } },
+              "price": { "type": "integer", "minimum": 0 }
+            },
+            "required": ["item_key", "slot", "avatar_keys", "price"]
+          }
+        }
+      },
+      "required": ["items"]
+    },
+    "points_config": {
+      "type": "object",
+      "properties": {
+        "study_points_per_minute": { "type": "integer", "minimum": 1 },
+        "study_max_minutes": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["study_points_per_minute", "study_max_minutes"]
+    },
     "realtime_config": {
       "type": "object",
       "properties": {

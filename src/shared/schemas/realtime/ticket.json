@@ -24,7 +24,7 @@
       },
       "required": ["sub", "nickname", "avatar_key", "position", "iat", "exp"],
       "examples": [
-        { "sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "student_01", "position": { "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN" }, "iat": 1797312600, "exp": 1797312660 }
+        { "sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "position": { "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN" }, "iat": 1797312600, "exp": 1797312660 }
       ]
     },
     "ticket_result": {

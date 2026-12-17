@@ -2,6 +2,9 @@ export type MattermostUsername = string;
 export type VerificationCode = string;
 export type LoginId = string;
 export type Password = string;
+export type CampusCode = "DAEJEON";
+export type Cohort = 16 | 17;
+export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type Uuid = string;
 export type Timestamp = string;
 export type DateString = string;
@@ -11,9 +14,6 @@ export type MatchStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELED";
 export type NotificationStatus = "SENT" | "FAILED" | null;
 export type PostStatus = "OPEN" | "CLOSED";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
-export type CampusCode = "DAEJEON";
-export type Cohort = 16 | 17;
-export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
@@ -63,6 +63,24 @@ export interface PasswordReset {
 }
 export interface Withdrawal {
   password: string;
+}
+export interface Outfit {
+  hair: string | null;
+  hair_color: string | null;
+  hat: string | null;
+  glasses: string | null;
+  top: string;
+  bottom: string;
+  shoes: string | null;
+}
+export interface CharacterSave {
+  avatar_key: string;
+  outfit: Outfit;
+}
+export interface Character {
+  avatar_key: string;
+  outfit: Outfit;
+  updated_at: Timestamp;
 }
 export interface ErrorBody {
   code: string;
@@ -480,6 +498,17 @@ export interface MyPostSummary {
   pending_join_request_count: number;
   created_at: Timestamp;
 }
+export interface MyItems {
+  points: number;
+  item_keys: string[];
+}
+export interface ItemPurchase {
+  item_key: string;
+}
+export interface ItemPurchaseResult {
+  item_key: string;
+  points: number;
+}
 export interface Rect {
   x: number;
   y: number;
@@ -509,10 +538,30 @@ export interface MapsConfig {
   default_map_key: string;
   maps: Map[];
 }
+export interface AffiliationsConfig {
+  campuses: {
+    campus_code: string;
+    name: string;
+  }[];
+  cohorts: number[];
+  classes: number[];
+}
 export interface AvatarsConfig {
   avatars: {
     avatar_key: string;
   }[];
+}
+export interface ItemsConfig {
+  items: {
+    item_key: string;
+    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes";
+    avatar_keys: string[];
+    price: number;
+  }[];
+}
+export interface PointsConfig {
+  study_points_per_minute: number;
+  study_max_minutes: number;
 }
 export interface RealtimeConfig {
   room_name: string;
@@ -529,4 +578,19 @@ export interface RealtimeConfig {
   join_error_codes: {
     invalid_ticket: number;
   };
+}
+export interface StudySession {
+  id: Uuid;
+  started_at: Timestamp;
+}
+export interface StudyEnd {
+  status: "ENDED";
+}
+export interface StudyEndResult {
+  id: Uuid;
+  started_at: Timestamp;
+  ended_at: Timestamp;
+  minutes: number;
+  earned_points: number;
+  points: number;
 }

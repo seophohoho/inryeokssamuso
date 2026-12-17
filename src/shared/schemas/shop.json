@@ -1,0 +1,31 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "my_items": {
+      "type": "object",
+      "properties": {
+        "points": { "type": "integer" },
+        "item_keys": { "type": "array", "items": { "type": "string", "maxLength": 80 } }
+      },
+      "required": ["points", "item_keys"],
+      "examples": [{ "points": 120, "item_keys": ["top/male_hoodie"] }]
+    },
+    "item_purchase": {
+      "type": "object",
+      "properties": {
+        "item_key": { "type": "string", "maxLength": 80 }
+      },
+      "required": ["item_key"],
+      "examples": [{ "item_key": "top/male_hoodie" }]
+    },
+    "item_purchase_result": {
+      "type": "object",
+      "properties": {
+        "item_key": { "type": "string", "maxLength": 80 },
+        "points": { "type": "integer" }
+      },
+      "required": ["item_key", "points"],
+      "examples": [{ "item_key": "top/male_hoodie", "points": 60 }]
+    }
+  }
+}

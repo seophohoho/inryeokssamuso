@@ -13,6 +13,9 @@
 | `schemas/join-request.json` | 참여 요청, 합류 제안 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
+| `schemas/character.json` | 캐릭터와 옷차림 | api, client |
+| `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
+| `schemas/study.json` | 공부 모드 시작과 끝 | api, client |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
 | `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
 | `schemas/realtime/channel-list.json` | 채널 목록 | client, realtime |
@@ -28,11 +31,14 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 이동 속도, 종료 코드 | client, realtime |
 | `config/maps.json` | 맵 크기, 시작 위치, 벽, 시설 | api, client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
+| `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
+| `config/points.json` | 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
 
-- Django는 `avatar_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
+- Django는 `avatar_key`, `item_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
-- 맵, 시설, 캐릭터, 이동 속도는 임시값이다. 해당 기능을 만들 때 바꾼다.
+- `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
+- 맵, 시설, 이동 속도, 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
 - 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.
 
 ## 규칙
