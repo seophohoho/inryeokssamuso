@@ -1,14 +1,14 @@
+import type { Shell } from "../board/board";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
 import { Select } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE, SOFT } from "../ui/theme";
-import { WIDE, type App, type WindowScene } from "../ui/window";
+import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, BODY_KEYS, isUsable, MENU_KEYS, type Action } from "../world/keys";
 import { OPTIONS, type OptionKey, type Options } from "../world/options";
 import type { World } from "../world/world";
-import { Profile } from "./profile";
 
 const SPACE = 36;
 const COLUMNS = 3;
@@ -24,35 +24,37 @@ const TABS = [
 ];
 const CALM: Record<string, string> = {
   keys: "바꿀 칸을 누른 뒤 새 키를 누르세요. 이 브라우저에만 저장됩니다.",
-  profile: "프로필을 고치는 화면은 준비 중입니다.",
   account: "",
   display: "이 브라우저에만 저장됩니다.",
 };
 
 export class Settings implements App {
   private shell!: WindowScene;
+  private framed!: Shell;
   private tab = "keys";
   private waiting: Action | null = null;
-  private isShut = false;
-  private readonly profile: Profile;
 
   constructor(
     private readonly world: World,
     private readonly hall: HallScene,
-  ) {
-    this.profile = new Profile(world.me, () => {
-      if (!this.isShut && this.tab === "profile") this.draw();
-    });
-  }
+  ) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
+    this.framed = {
+      show: (page, at) => shell.show({ ...page, tabs: this.tabs() }, at),
+      say: (words) => shell.say(words),
+      place: shell.place,
+      get at() {
+        return shell.at;
+      },
+    };
     this.draw();
   }
 
   shut() {
-    this.isShut = true;
     this.hush();
+    this.world.profile.shut();
   }
 
   private hush() {
@@ -60,19 +62,24 @@ export class Settings implements App {
     this.world.keys.listening = null;
   }
 
-  private draw(at = 0) {
-    const bodies: Record<string, (flow: Flow) => void> = {
-      keys: (flow) => this.keys(flow),
-      profile: (flow) => this.profile.draw(flow),
-      account: (flow) => this.account(flow),
-      display: (flow) => this.display(flow),
-    };
+  private tabs(): Tabs {
     const pick = (key: string) => {
       this.hush();
+      this.world.profile.shut();
       this.tab = key;
       this.draw();
     };
-    this.shell.show({ title: "설정", calm: CALM[this.tab], tabs: { items: TABS, at: this.tab, pick }, body: bodies[this.tab] }, at);
+    return { items: TABS, at: this.tab, pick };
+  }
+
+  private draw(at = 0) {
+    if (this.tab === "profile") return this.world.profile.open(this.framed);
+    const bodies: Record<string, (flow: Flow) => void> = {
+      keys: (flow) => this.keys(flow),
+      account: (flow) => this.account(flow),
+      display: (flow) => this.display(flow),
+    };
+    this.shell.show({ title: "설정", calm: CALM[this.tab], tabs: this.tabs(), body: bodies[this.tab] }, at);
   }
 
   private redraw(words: string) {

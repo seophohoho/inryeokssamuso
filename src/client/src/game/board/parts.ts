@@ -4,7 +4,7 @@ import type { Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
-import { group, text, type Flow } from "../ui/flow";
+import { group, text, type Flow, type Node } from "../ui/flow";
 import { Tag } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
@@ -69,14 +69,16 @@ export function letterButton(scene: Phaser.Scene, board: Board, letter: Letter) 
   return new Button(scene, { fresh: words, sending: "보내는 중입니다", sent: "보냈습니다" }[state], post, { look: "main", off: off || state !== "fresh" });
 }
 
-export function works(flow: Flow, projects: Project[]) {
+export function works(flow: Flow, projects: Project[], tools?: (project: Project) => Node[]) {
   if (!projects.length) return;
   flow.text("프로젝트 경험", { size: SIZE.body, bold: true }, 42);
-  for (const { title, role, description, url, started_on: from, ended_on: to } of projects) {
+  for (const project of projects) {
+    const { title, role, description, url, started_on: from, ended_on: to } = project;
     flow.text(title, { bold: true }, 15);
     const when = [role, from && `${from} ~ ${to ?? ""}`.trim()].filter(Boolean).join(" · ");
     if (when) flow.text(when, { size: SIZE.small, color: SOFT }, 3);
-    flow.text(description, {}, 3);
+    if (description) flow.text(description, {}, 3);
     if (url) flow.put(new Link(flow.scene, "저장소 보기", () => openSite(url)), 6);
+    if (tools) flow.row(tools(project), { gap: 12, space: 9 });
   }
 }

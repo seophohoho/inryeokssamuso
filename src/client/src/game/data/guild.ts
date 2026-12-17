@@ -18,4 +18,9 @@ export const createGuild = (userId: string) => ({
   contactStudent: server.contactStudent,
   findStudents: server.findStudents,
   student: server.fetchStudent,
+  profile: server.fetchProfile,
+  saveProfile: server.saveProfile,
+  setSeeking: server.setSeeking,
+  saveProject: server.saveProject,
+  removeProject: server.removeProject,
 });

@@ -9,7 +9,7 @@ import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
 import { day, entry, letterButton, stateRow, tagBox, techNames, type Letter } from "./parts";
-import { optionsOf, Picker } from "./picker";
+import { allChoices, optionsOf, Picker } from "./picker";
 import { studentDetail } from "./students";
 
 const TITLE = "팀원 모집";
@@ -23,8 +23,6 @@ const callName = (board: Board, user: UserRef) => (board.guild.isMe(user) ? `${u
 
 const person = (scene: Phaser.Scene, board: Board, user: UserRef) =>
   board.guild.isMe(user) ? text(scene, callName(board, user), { bold: true }) : new Link(scene, user.nickname, () => void board.go(studentDetail(user.user_id)));
-
-export const allChoices = (board: Board) => board.once("choices", board.guild.choices);
 
 const postCard =
   (board: Board) =>

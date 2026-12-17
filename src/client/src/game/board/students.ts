@@ -8,12 +8,11 @@ import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
 import { CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
-import { optionsOf } from "./picker";
-import { allChoices } from "./posts";
+import { allChoices, optionsOf } from "./picker";
 
 const TITLE = "팀원 찾기";
 
-export const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
+const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
 const anyStudent = (): StudentSearch => ({
   keyword: "",

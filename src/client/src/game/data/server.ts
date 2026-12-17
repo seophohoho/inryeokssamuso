@@ -14,6 +14,9 @@ import type {
   PostStatus,
   PostSummary,
   Profile,
+  ProfileInput,
+  Project,
+  ProjectInput,
   StudentDetail,
   StudentSummary,
   StudyEndResult,
@@ -100,6 +103,11 @@ export const findContests = (search: ContestSearch) => findPage<ContestSummary>(
 export const fetchContest = async (id: string) => (await read<ContestDetail>(`/contests/${encodeURIComponent(id)}`)).data;
 
 export const fetchProfile = () => readOrNull<Profile>("/me/profile");
+export const saveProfile = (value: ProfileInput) => write<Profile>("PUT", "/me/profile", value);
+export const setSeeking = (seeking: boolean) => write<Profile>("PATCH", "/me/profile", { participation_status: seeking ? "SEEKING" : "NOT_SEEKING" });
+export const saveProject = (id: string | null, value: ProjectInput) =>
+  id ? write<Project>("PUT", `/me/profile/projects/${id}`, value) : write<Project>("POST", "/me/profile/projects", value);
+export const removeProject = (id: string) => write("DELETE", `/me/profile/projects/${id}`);
 export const fetchCharacter = () => readOrNull<Character>("/me/character");
 export const saveCharacter = (value: CharacterSave) => write<Character>("PUT", "/me/character", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;

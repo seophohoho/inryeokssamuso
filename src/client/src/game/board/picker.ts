@@ -4,7 +4,7 @@ import type { Flow } from "../ui/flow";
 import { Select, Tag } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE, SOFT } from "../ui/theme";
-import type { Shell } from "./board";
+import type { Board, Shell } from "./board";
 
 const WORD = 30;
 
@@ -16,6 +16,8 @@ interface Look {
   free?: boolean;
   most?: number;
 }
+
+export const allChoices = (board: Board) => board.once("choices", board.guild.choices);
 
 export const optionsOf = (names: string[]) => names.map((name): Option => [name, name]);
 
