@@ -16,6 +16,7 @@ export interface FieldLook {
   center?: boolean;
   onChange?: (value: string) => void;
   onEnter?: (value: string) => void;
+  onOpen?: () => void;
   onDone?: (value: string) => void;
 }
 
@@ -31,6 +32,7 @@ export class Field extends Phaser.GameObjects.Container {
   private readonly skin: Skin;
   private readonly hint: Phaser.GameObjects.Text;
   private readonly area: boolean;
+  private readonly inner: number;
   private words: string;
   private wrong = false;
 
@@ -46,6 +48,7 @@ export class Field extends Phaser.GameObjects.Container {
     const left = PAD + (sign ? sign.displayWidth + 12 : 0);
     const inner = width - left - PAD;
     this.area = area;
+    this.inner = inner;
     this.words = value;
     this.skin = new Skin(scene, "field", width, height);
     this.hint = text(scene, hint, { color: "#6e4a30", width: area ? inner : undefined });
@@ -96,6 +99,12 @@ export class Field extends Phaser.GameObjects.Container {
     return this;
   }
 
+  setHint(hint: string) {
+    this.hint.setText(hint);
+    if (!this.area) clip(this.hint, this.inner);
+    return this;
+  }
+
   setWrong(wrong: boolean) {
     this.wrong = wrong;
     this.dress();
@@ -115,6 +124,7 @@ export class Field extends Phaser.GameObjects.Container {
     active = this;
     this.hint.setVisible(false);
     this.dress();
+    this.options.onOpen?.();
   }
 
   private closed() {

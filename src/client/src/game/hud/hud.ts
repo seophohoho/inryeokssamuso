@@ -61,10 +61,20 @@ export class HudScene extends Phaser.Scene {
     this.bubble = new Phaser.GameObjects.Container(this).setVisible(false);
     this.frame.add(this.bubble);
     this.menu();
-    this.chat = new Chat(this, this.frame, me.nickname, (words) => this.overhead.say(words));
+    this.chat = new Chat(
+      this,
+      this.frame,
+      me.nickname,
+      (words) => this.overhead.say(words),
+      () => this.hall.rest(),
+    );
     this.chat.enter(channel);
     const say = (words: string) => this.say(words);
-    const mark = () => this.mark();
+    const mark = () => {
+      this.mark();
+      this.chat.invite(this.world.keys.name("chat"));
+    };
+    mark();
     events.on("say", say).on("keys", mark);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => events.off("say", say).off("keys", mark));
     this.input.keyboard!.on("keydown", (event: KeyboardEvent) => this.press(event));
@@ -168,7 +178,6 @@ export class HudScene extends Phaser.Scene {
     });
     this.caps = new Phaser.GameObjects.Container(this);
     this.frame.add(this.caps);
-    this.mark();
   }
 
   private mark() {
@@ -181,10 +190,8 @@ export class HudScene extends Phaser.Scene {
 
   private run(action: MenuKey) {
     const { world } = this;
-    if (action === "chat") {
-      this.hall.rest();
-      this.chat.open();
-    } else if (action === "study") world.study.toggle();
+    if (action === "chat") this.chat.open();
+    else if (action === "study") world.study.toggle();
     else if (action === "settings") this.show(new Settings(world, this.hall));
     else if (action === "shop") this.show(new Shop(world));
     else if (action === "wardrobe") this.show(new Wardrobe(world));
