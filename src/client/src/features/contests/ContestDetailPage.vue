@@ -1,0 +1,94 @@
+<script setup lang="ts">
+import { ref, watch } from "vue";
+import { RouterLink, useRoute } from "vue-router";
+import type { ContestDetail } from "@shared/types/contracts";
+import { describeError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
+import { fetchContest } from "./api";
+import { applyPeriod, kindLabel, safeLink } from "./format";
+
+const route = useRoute();
+const contest = ref<ContestDetail | null>(null);
+const loading = ref(true);
+const missing = ref(false);
+const errorMessage = ref("");
+let latestRequest = 0;
+
+async function load() {
+  const id = route.params.contestId;
+  if (typeof id !== "string") return;
+  const current = ++latestRequest;
+  loading.value = true;
+  missing.value = false;
+  errorMessage.value = "";
+  contest.value = null;
+  try {
+    const { data } = await fetchContest(id);
+    if (current === latestRequest) contest.value = data;
+  } catch (error) {
+    if (current !== latestRequest) return;
+    if (error instanceof ApiRequestError && error.status === 404) missing.value = true;
+    else errorMessage.value = describeError(error).message;
+  } finally {
+    if (current === latestRequest) loading.value = false;
+  }
+}
+
+watch(() => route.params.contestId, load, { immediate: true });
+</script>
+
+<template>
+  <section>
+    <p><RouterLink to="/contests">← 공모전 목록</RouterLink></p>
+
+    <p v-if="loading" class="muted" role="status">불러오는 중입니다.</p>
+    <p v-else-if="missing" class="empty">없거나 삭제된 공고입니다.</p>
+    <div v-else-if="errorMessage" class="notice notice-error" role="alert">
+      {{ errorMessage }}
+      <button type="button" class="button-quiet" @click="load">다시 시도</button>
+    </div>
+    <article v-else-if="contest" class="card">
+      <h1>{{ contest.source_title }}</h1>
+      <p class="muted">{{ kindLabel(contest.kind) }}</p>
+      <dl>
+        <dt>주최</dt>
+        <dd>{{ contest.organizer ?? "-" }}</dd>
+        <dt>접수</dt>
+        <dd>{{ applyPeriod(contest.apply_starts_on, contest.apply_ends_on) }}</dd>
+        <dt>참가 조건</dt>
+        <dd>{{ contest.eligibility ?? "-" }}</dd>
+        <dt>기술</dt>
+        <dd>{{ contest.technologies.map((technology) => technology.name).join(", ") || "-" }}</dd>
+        <dt>요약</dt>
+        <dd>{{ contest.summary ?? "-" }}</dd>
+        <dt>설명</dt>
+        <dd>{{ contest.source_description ?? "-" }}</dd>
+      </dl>
+      <a v-if="safeLink(contest.source_url)" class="button-link" :href="contest.source_url" target="_blank" rel="noopener noreferrer">
+        원문 보기
+      </a>
+    </article>
+  </section>
+</template>
+
+<style scoped>
+h1 {
+  overflow-wrap: anywhere;
+}
+
+dl {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 8px 16px;
+}
+
+dt {
+  font-weight: 600;
+}
+
+dd {
+  margin: 0;
+  white-space: pre-line;
+  overflow-wrap: anywhere;
+}
+</style>
