@@ -25,7 +25,7 @@ const BUTTON = 60;
 const ICON = 2;
 const SPACE = 12;
 const CAP = 18;
-const TALK = { x: 618, w: 786 };
+const TALK = { x: 618, w: 762 };
 
 const TOAST = 4000;
 
@@ -36,6 +36,7 @@ export class HudScene extends Phaser.Scene {
   private said: string | null = null;
   private overhead!: Overhead;
   private readonly buttons = new Map<MenuKey, Button>();
+  private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
   private toast: Phaser.GameObjects.Container | null = null;
   private chat!: Chat;
@@ -83,6 +84,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
+    this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("study")!.setOn(this.world.study.since !== null);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
   }
@@ -191,6 +193,7 @@ export class HudScene extends Phaser.Scene {
   private run(action: MenuKey) {
     const { world } = this;
     if (action === "chat") this.chat.open();
+    else if (action === "run") world.running = !world.running;
     else if (action === "study") world.study.toggle();
     else if (action === "settings") this.show(new Settings(world, this.hall));
     else if (action === "shop") this.show(new Shop(world));
@@ -202,6 +205,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   private press(event: KeyboardEvent) {
+    if (this.heard.has(event)) return;
+    this.heard.add(event);
     if (event.isComposing || event.keyCode === 229) return;
     const { keys } = this.world;
     if (keys.listening) {

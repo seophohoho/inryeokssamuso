@@ -7,6 +7,7 @@ export const ACTIONS = {
   right: { title: "오른쪽으로", code: "KeyD" },
   use: { title: "상호작용", code: "KeyE" },
   chat: { title: "채팅", code: "Enter" },
+  run: { title: "뛰기", code: "KeyR" },
   study: { title: "공부 모드", code: "KeyF" },
   settings: { title: "설정", code: "KeyO" },
   shop: { title: "상점", code: "KeyB" },
@@ -19,7 +20,7 @@ type Binds = Record<Action, string>;
 
 export const ACTION_KEYS = Object.keys(ACTIONS) as Action[];
 export const BODY_KEYS = ["up", "down", "left", "right", "use"] as const satisfies Action[];
-export const MENU_KEYS = ["channel", "chat", "study", "settings", "shop", "wardrobe"] as const satisfies Action[];
+export const MENU_KEYS = ["channel", "chat", "run", "study", "settings", "shop", "wardrobe"] as const satisfies Action[];
 export type MenuKey = (typeof MENU_KEYS)[number];
 
 export const isMenuKey = (action: Action): action is MenuKey => MENU_KEYS.some((key) => key === action);
@@ -62,9 +63,17 @@ const fresh = () => Object.fromEntries(ACTION_KEYS.map((action) => [action, ACTI
 function recall(): Binds {
   try {
     const saved = JSON.parse(localStorage.getItem(KEY) ?? "null");
-    const codes = ACTION_KEYS.map((action) => saved[action] as unknown);
-    const sound = codes.every((code) => typeof code === "string" && isUsable(code)) && new Set(codes).size === codes.length;
-    return sound ? (Object.fromEntries(ACTION_KEYS.map((action) => [action, saved[action]])) as Binds) : fresh();
+    const binds = fresh();
+    const known = ACTION_KEYS.filter((action) => saved[action] !== undefined);
+    const codes = new Set<unknown>(known.map((action) => saved[action]));
+    const sound = [...codes].every((code) => typeof code === "string" && isUsable(code)) && codes.size === known.length;
+    if (!sound) return fresh();
+    for (const action of known) binds[action] = saved[action];
+    for (const action of ACTION_KEYS.filter((each) => !known.includes(each))) {
+      if (codes.has(binds[action])) binds[action] = Object.values(fresh()).find((code) => !codes.has(code))!;
+      codes.add(binds[action]);
+    }
+    return binds;
   } catch {
     return fresh();
   }

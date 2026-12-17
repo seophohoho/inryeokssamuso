@@ -25,6 +25,7 @@ export class World {
   look!: Look;
   points = 0;
   channel = 1;
+  running = false;
   isLoaded = false;
   private readonly bought = new Set<string>();
 
