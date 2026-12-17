@@ -416,6 +416,7 @@ export interface PostSummary {
   technologies: Technology[];
   author: UserRef;
   contest_id: Uuid | null;
+  contest_title: string | null;
   created_at: Timestamp;
 }
 export interface ContestItem {
