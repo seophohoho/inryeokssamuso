@@ -84,6 +84,7 @@ def pieces_of(source, pictures):
     tiles = json.loads((ROOT / "tiled" / source).read_text(encoding="utf-8"))
     sheet = [] if "image" not in tiles else cells((ROOT / "tiled" / tiles["image"]).resolve(), tiles["tilewidth"], tiles["tileheight"])
     pieces = {}
+    pictured = {tile["id"]: Path(tile["image"]).stem for tile in tiles.get("tiles", []) if "image" in tile}
     for tile in tiles.get("tiles", []):
         extra = extras(tile)
         if "image" in tile:
@@ -99,6 +100,7 @@ def pieces_of(source, pictures):
         pieces[tile["id"]] = key, {
             "name": name, "w": img.width, "h": img.height, "centered": tiles.get("objectalignment") == "center",
             "outline": outline, "near": extra.get("near"), "crown": crown(img), "bodies": bodies_of(tile, img.width, img.height),
+            **({"frames": [[pictured[f["tileid"]], f["duration"]] for f in tile["animation"]]} if tile.get("animation") else {}),
         }
     return pieces
 
@@ -136,6 +138,7 @@ def export_rooms():
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
     pieces = {key: piece for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
     dump("rooms", {"pieces": pieces, "rooms": rooms})
     return pack("hall", {key: img for key, img in pictures.items() if key in keep})
 

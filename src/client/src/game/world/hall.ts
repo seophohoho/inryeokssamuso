@@ -26,10 +26,12 @@ const HEAD = 54;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1], N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1] };
 
+type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+
 export interface Thing extends Usable {
   name: string;
   facility: string | null;
-  image: Phaser.GameObjects.Image;
+  image: Picture;
   outline: Phaser.GameObjects.Image | null;
   crown: number;
   host: Thing | null;
@@ -179,11 +181,18 @@ export class HallScene extends Phaser.Scene {
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
     const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
-    const image = add(key);
+    const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
     const outline = piece.outline ? add(piece.outline).setVisible(false) : null;
     const thing: Thing = { name: piece.name, facility, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN };
     if (outline) this.things.push(thing);
     return thing;
+  }
+
+  private animate(key: string, frames: [string, number][], left: number, top: number) {
+    if (!this.anims.exists(key)) {
+      this.anims.create({ key, frames: frames.map(([frame, duration]) => ({ key: "hall", frame, duration })), repeat: -1 });
+    }
+    return this.add.sprite(left, top, "hall", key).setOrigin(0).play(key);
   }
 
   private placeRoom() {
@@ -235,7 +244,7 @@ export class HallScene extends Phaser.Scene {
     });
   }
 
-  private isSolid(image: Phaser.GameObjects.Image, x: number, y: number) {
+  private isSolid(image: Picture, x: number, y: number) {
     const u = Math.floor(x) - image.x;
     const v = Math.floor(y) - image.y;
     if (u < 0 || v < 0 || u >= image.width || v >= image.height) return false;
