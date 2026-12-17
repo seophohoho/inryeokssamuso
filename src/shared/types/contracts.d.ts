@@ -292,6 +292,7 @@ export interface MoveInput {
   down: boolean;
   left: boolean;
   right: boolean;
+  run: boolean;
 }
 export interface ChatSend {
   client_message_id: string;
@@ -569,6 +570,7 @@ export interface RealtimeConfig {
   channel_capacity: number;
   patch_rate_ms: number;
   move_speed_px_per_s: number;
+  run_speed_px_per_s: number;
   player_size_px: number;
   position_save_interval_ms: number;
   chat_max_length: number;
