@@ -553,6 +553,10 @@ export interface AffiliationsConfig {
   cohorts: number[];
   classes: number[];
 }
+export interface ChoicesConfig {
+  roles: string[];
+  interest_domains: string[];
+}
 export interface AvatarsConfig {
   avatars: {
     avatar_key: string;

@@ -71,6 +71,14 @@
       },
       "required": ["campuses", "cohorts", "classes"]
     },
+    "choices_config": {
+      "type": "object",
+      "properties": {
+        "roles": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "maxLength": 50 } },
+        "interest_domains": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "type": "string", "maxLength": 50 } }
+      },
+      "required": ["roles", "interest_domains"]
+    },
     "avatars_config": {
       "type": "object",
       "properties": {
