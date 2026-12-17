@@ -46,7 +46,18 @@ def contest_rss_collection():
         finally:
             conn.close()
 
-    collect() >> process() >> classify()
+    @task
+    def enrich():
+        from collectors import repository
+        from processors import enrichment
+
+        conn = repository.connect()
+        try:
+            return enrichment.enrich(conn)
+        finally:
+            conn.close()
+
+    collect() >> process() >> classify() >> enrich()
 
 
 contest_rss_collection()

@@ -106,3 +106,24 @@ def save_classification(conn, contest_id, result, technology_ids):
                 (contest_id, technology_id),
             )
     conn.commit()
+
+
+def load_without_detail(conn, limit):
+    with conn.cursor() as cur:
+        cur.execute(
+            "SELECT id, source_url, organizer FROM contests "
+            "WHERE deleted_at IS NULL AND is_dev_related AND summary IS NULL "
+            "ORDER BY created_at, id LIMIT %s",
+            (limit,),
+        )
+        rows = cur.fetchall()
+    return [{"id": row[0], "source_url": row[1], "organizer": row[2]} for row in rows]
+
+
+def save_detail(conn, contest_id, eligibility, summary):
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE contests SET eligibility = %s, summary = %s, updated_at = now() WHERE id = %s",
+            (eligibility, summary, contest_id),
+        )
+    conn.commit()
