@@ -51,22 +51,38 @@ watch(() => route.params.contestId, load, { immediate: true });
       <h1>{{ contest.source_title }}</h1>
       <p class="muted">{{ kindLabel(contest.kind) }}</p>
       <dl>
-        <dt>주최</dt>
-        <dd>{{ contest.organizer ?? "-" }}</dd>
+        <template v-if="contest.organizer">
+          <dt>주최</dt>
+          <dd>{{ contest.organizer }}</dd>
+        </template>
         <dt>접수</dt>
         <dd>{{ applyPeriod(contest.apply_starts_on, contest.apply_ends_on) }}</dd>
-        <dt>참가 조건</dt>
-        <dd>{{ contest.eligibility ?? "-" }}</dd>
-        <dt>기술</dt>
-        <dd>{{ contest.technologies.map((technology) => technology.name).join(", ") || "-" }}</dd>
-        <dt>요약</dt>
-        <dd>{{ contest.summary ?? "-" }}</dd>
-        <dt>설명</dt>
-        <dd>{{ contest.source_description ?? "-" }}</dd>
+        <template v-if="contest.eligibility">
+          <dt>참가 조건</dt>
+          <dd>{{ contest.eligibility }}</dd>
+        </template>
+        <template v-if="contest.technologies.length">
+          <dt>기술</dt>
+          <dd>{{ contest.technologies.map((technology) => technology.name).join(", ") }}</dd>
+        </template>
+        <template v-if="contest.summary">
+          <dt>요약</dt>
+          <dd>{{ contest.summary }}</dd>
+        </template>
+        <template v-if="contest.source_description">
+          <dt>설명</dt>
+          <dd>{{ contest.source_description }}</dd>
+        </template>
       </dl>
       <a v-if="safeLink(contest.source_url)" class="button-link" :href="contest.source_url" target="_blank" rel="noopener noreferrer">
         원문 보기
       </a>
+      <p class="muted source-note">
+        출처:
+        <a v-if="safeLink(contest.source_url)" :href="contest.source_url" target="_blank" rel="noopener noreferrer">공모아뷰</a>
+        <template v-else>공모아뷰</template>
+        · 공고는 여러 공개 출처를 정리한 정보라 원문과 다를 수 있으니 지원 전에 원문을 확인해 주세요.
+      </p>
     </article>
   </section>
 </template>
@@ -84,6 +100,11 @@ dl {
 
 dt {
   font-weight: 600;
+}
+
+.source-note {
+  margin-top: 16px;
+  font-size: 0.875rem;
 }
 
 dd {

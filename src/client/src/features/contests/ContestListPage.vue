@@ -94,7 +94,7 @@ watch(
             <RouterLink :to="`/contests/${item.id}`">{{ item.source_title }}</RouterLink>
           </h2>
           <p class="muted">{{ kindLabel(item.kind) }}</p>
-          <p>{{ item.summary ?? "-" }}</p>
+          <p v-if="item.summary">{{ item.summary }}</p>
           <p class="muted">
             주최 {{ item.organizer ?? "-" }} · 접수 {{ applyPeriod(item.apply_starts_on, item.apply_ends_on) }}
           </p>
