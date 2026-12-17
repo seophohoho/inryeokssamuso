@@ -69,10 +69,6 @@ watch(() => route.params.contestId, load, { immediate: true });
           <dt>요약</dt>
           <dd>{{ contest.summary }}</dd>
         </template>
-        <template v-if="contest.source_description">
-          <dt>설명</dt>
-          <dd>{{ contest.source_description }}</dd>
-        </template>
       </dl>
       <a v-if="safeLink(contest.source_url)" class="button-link" :href="contest.source_url" target="_blank" rel="noopener noreferrer">
         원문 보기
