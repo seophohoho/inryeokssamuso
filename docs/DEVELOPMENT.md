@@ -120,6 +120,25 @@ cp ../final-pjt/.env .env
 - 안 쓰는 묶음은 `docker compose stop`으로 멈춘다. `down -v`는 그 worktree의 데이터를 지운다.
 - 데이터가 비어 있으므로 관리자 계정과 시험 데이터를 다시 만든다.
 
+## 끝난 worktree 정리하기
+
+MR이 `dev`에 merge된 뒤 정리한다. 컨테이너는 그 worktree 폴더에서 내린다.
+
+```sh
+cd ../final-pjt-<작업>
+git status --short
+docker compose down
+cd ../final-pjt
+git fetch origin --prune
+git merge --ff-only origin/dev
+git worktree remove ../final-pjt-<작업>
+git branch -d <브랜치>
+```
+
+- `git status --short`에 나오는 것이 있으면 멈추고 먼저 커밋하거나 옮긴다.
+- `git worktree remove`는 `.env`처럼 Git이 무시하는 파일까지 함께 지운다. 남길 것은 먼저 옮긴다.
+- `docker compose down`은 DB 데이터(볼륨)를 남긴다.
+
 ## 경로 소유 규칙
 
 자기 기능 폴더는 자유롭게 고친다.
