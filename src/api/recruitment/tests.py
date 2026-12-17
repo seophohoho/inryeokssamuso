@@ -10,6 +10,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
+from common import search as elasticsearch
 from common.exceptions import ApiError
 from contests.models import Contest, ContestRawItem
 from matching.models import JoinProposal, JoinRequest, MatchStatus
@@ -18,6 +19,7 @@ from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
 
 PATH = "/api/v1/recruitment-posts"
+CHOICE_PATH = "/api/v1/choices"
 MY_PATH = "/api/v1/me/recruitment-posts"
 
 
@@ -138,11 +140,39 @@ class ApiCase(APITestCase):
 class LoginRequiredTest(APITestCase):
     def test_every_endpoint_needs_login(self):
         one = f"{PATH}/{uuid.uuid4()}"
-        calls = [("get", PATH), ("post", PATH), ("get", MY_PATH)]
+        calls = [("get", PATH), ("post", PATH), ("get", MY_PATH), ("get", CHOICE_PATH)]
         calls += [(method, one) for method in ("get", "put", "patch", "delete")]
         for method, path in calls:
             response = getattr(self.client, method)(path, {}, format="json")
             self.assertEqual(response.status_code, 401, (method, path))
+
+
+def buckets(**names):
+    return {"aggregations": {name: {"buckets": [{"key": key} for key in keys]} for name, keys in names.items()}}
+
+
+class ChoiceApiTest(ApiCase):
+    def test_post_and_student_choices_are_listed_apart(self):
+        posts = buckets(roles=["프론트엔드"])
+        students = buckets(student_roles=["백엔드"], interest_domains=[])
+        with mock.patch.object(search, "search", return_value=posts) as ask_posts:
+            with mock.patch.object(elasticsearch, "search", return_value=students) as ask_students:
+                response = self.client.get(CHOICE_PATH)
+        self.assertEqual(
+            response.data["data"],
+            {"post_roles": ["프론트엔드"], "student_roles": ["백엔드"], "interest_domains": []},
+        )
+        self.assertEqual(ask_posts.call_args.args[0]["aggs"]["roles"]["terms"], {"field": "roles", "size": 100})
+        index, body = ask_students.call_args.args
+        self.assertEqual(index, "students")
+        self.assertEqual(body["size"], 0)
+        self.assertEqual(body["aggs"]["student_roles"]["terms"], {"field": "desired_roles", "size": 100})
+        self.assertEqual(body["aggs"]["interest_domains"]["terms"], {"field": "interest_domains", "size": 100})
+
+    def test_search_failure_is_503(self):
+        with mock.patch.dict("os.environ", {"ELASTICSEARCH_URL": "http://es"}):
+            with mock.patch("urllib.request.urlopen", side_effect=TimeoutError()):
+                self.assert_error(self.client.get(CHOICE_PATH), 503, "SEARCH_UNAVAILABLE")
 
 
 class SearchApiTest(ApiCase):

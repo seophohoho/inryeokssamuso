@@ -7,7 +7,7 @@ import { studentList } from "../board/students";
 import { itemKey, priceOf } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
-import { SampleGuild } from "../data/sample";
+import { createGuild } from "../data/guild";
 import { buyItem, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
 import { Keys } from "./keys";
 import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
@@ -33,11 +33,11 @@ export class World {
     readonly me: Me,
     private readonly leave: () => void,
   ) {
-    const guild = new SampleGuild(me);
+    const guild = createGuild(me.user_id);
     this.boards = {
-      recruitment_board: new Board("팀원 모집 (견본)", postList(), guild),
-      contest_board: new Board("공모전 게시판 (견본)", contestList, guild),
-      student_board: new Board("팀원 찾기 (견본)", studentList, guild),
+      recruitment_board: new Board("팀원 모집", postList(), guild),
+      contest_board: new Board("공모전 게시판", contestList, guild),
+      student_board: new Board("팀원 찾기", studentList, guild),
     };
   }
 

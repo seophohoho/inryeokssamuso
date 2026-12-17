@@ -8,10 +8,10 @@ import type { Option } from "../ui/popup";
 import { SIZE } from "../ui/theme";
 import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { day, openSite, SAMPLE_NOTE, stateRow, tagBox, techNames } from "./parts";
+import { day, openSite, stateRow, tagBox, techNames } from "./parts";
 import { anyPost, postForm, postList } from "./posts";
 
-const TITLE = "공모전 게시판 (견본)";
+const TITLE = "공모전 게시판";
 const KIND: Record<string, string> = { CONTEST: "공모전", HACKATHON: "해커톤", EVENT: "행사", OTHER: "기타" };
 const KINDS: Option[] = [["", "모든 종류"], ...Object.entries(KIND)];
 
@@ -60,7 +60,7 @@ export const contestList: Draw = async (board) => {
       },
     }),
   });
-  return { title: TITLE, calm: SAMPLE_NOTE, ...parts };
+  return { title: TITLE, calm: "", ...parts };
 };
 
 const contestDetail =
@@ -72,7 +72,7 @@ const contestDetail =
     const old = isOver(contest);
     return {
       title: TITLE,
-      calm: SAMPLE_NOTE,
+      calm: "",
       body: (flow) => {
         const { scene, y } = flow;
         const sheet = paper(scene, old ? "card_old" : "card", SHEET, 36, (inner) => {

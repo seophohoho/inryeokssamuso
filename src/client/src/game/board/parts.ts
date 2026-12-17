@@ -5,8 +5,6 @@ import { group, icon, text, type Flow, type Node } from "../ui/flow";
 import { Seats, Tag } from "../ui/inputs";
 import { EMBER, INK, SIZE, SOFT } from "../ui/theme";
 
-export const SAMPLE_NOTE = "견본 데이터입니다. 새로고침하면 처음으로 돌아갑니다.";
-
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
 export const tagBox = (scene: Phaser.Scene, width: number, names: string[]) => group(scene, width, (flow) => flow.row(names.map((name) => new Tag(scene, name, undefined, width - 24)), { space: 9, line: 9 }));
@@ -20,6 +18,10 @@ export function stateRow(flow: Flow, words: string, more: string | Node | null, 
 export const seatsOf = (scene: Phaser.Scene, { accepted_count, headcount }: Pick<PostSummary, "accepted_count" | "headcount">) => new Seats(scene, accepted_count, headcount);
 
 export const techNames = (technologies: Technology[]) => technologies.map(({ name }) => name);
+
+export const nameOf = (technologies: Technology[], id: string) => technologies.find((one) => one.id === id)?.name ?? "";
+
+export const sorted = (words: string[]) => [...new Set(words)].sort((a, b) => a.localeCompare(b, "ko"));
 
 export function openSite(url: string) {
   if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");

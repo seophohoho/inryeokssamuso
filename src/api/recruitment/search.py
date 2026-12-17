@@ -11,6 +11,7 @@ from recruitment.models import RecruitmentPost
 
 INDEX = "recruitment_posts"
 TIMEOUT_SECONDS = 5
+CHOICE_LIMIT = 100
 KEYWORD_FIELDS = ["title^3", "description"]
 LIST_FIELDS = [
     "id",
@@ -85,6 +86,11 @@ def search(body):
             return json.loads(response.read())
     except (OSError, http.client.HTTPException, json.JSONDecodeError) as error:
         raise ApiError("SEARCH_UNAVAILABLE", "검색을 잠시 사용할 수 없습니다.", 503) from error
+
+
+def list_post_roles():
+    body = {"size": 0, "aggs": {"roles": {"terms": {"field": "roles", "size": CHOICE_LIMIT}}}}
+    return [bucket["key"] for bucket in search(body)["aggregations"]["roles"]["buckets"]]
 
 
 def search_posts(**params):

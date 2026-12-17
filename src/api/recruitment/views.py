@@ -29,6 +29,11 @@ def _page(items, total, params):
     return success({"items": items}, meta={"page": params["page"], "size": params["size"], "total": total})
 
 
+class ChoiceListView(APIView):
+    def get(self, request):
+        return success(selectors.list_choices())
+
+
 class PostListView(APIView):
     def get(self, request):
         params = _validated(PostQuerySerializer, request.query_params)
