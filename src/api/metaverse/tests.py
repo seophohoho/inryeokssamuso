@@ -1,0 +1,269 @@
+import threading
+import uuid
+from datetime import timedelta
+
+from django.db import connection
+from django.test import SimpleTestCase, TransactionTestCase
+from django.utils import timezone
+from rest_framework.test import APIClient, APITestCase
+
+from accounts.models import User
+from common.exceptions import ApiError
+from metaverse import catalog, selectors, services
+from metaverse.models import Character, PointTransaction, StudySession
+
+PAID_TOP = "top/male_hoodie"
+OTHER_TOP = "top/male_coat"
+FREE_TOP = "top/male_tee"
+
+OUTFIT = {
+    "hair": "male_crop",
+    "hair_color": None,
+    "hat": None,
+    "glasses": None,
+    "top": "male_tee",
+    "bottom": "male_jeans",
+    "shoes": "male_sneakers",
+}
+
+
+def make_user(name="buyer"):
+    now = timezone.now()
+    return User.objects.create(
+        login_id=name, nickname=name, mattermost_username=name, mattermost_verified_at=now, privacy_consented_at=now
+    )
+
+
+def give_points(user, amount):
+    PointTransaction.objects.create(user=user, kind=PointTransaction.Kind.STUDY, amount=amount)
+
+
+class CatalogTest(SimpleTestCase):
+    def test_every_item_has_a_known_slot_avatar_and_price(self):
+        for item_key, item in catalog.items().items():
+            self.assertEqual(item_key.split("/")[0], item["slot"])
+            self.assertIn(item["slot"], catalog.SLOTS)
+            self.assertTrue(set(item["avatar_keys"]) <= catalog.avatar_keys())
+            self.assertGreaterEqual(item["price"], 0)
+
+    def test_every_avatar_can_dress_for_free(self):
+        for avatar_key in catalog.avatar_keys():
+            free = {i["slot"] for i in catalog.items().values() if i["price"] == 0 and avatar_key in i["avatar_keys"]}
+            self.assertEqual(free, set(catalog.SLOTS))
+
+
+class ApiCase(APITestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client = APIClient()
+        self.client.force_authenticate(user=self.user)
+
+    def assert_error(self, response, status, code):
+        self.assertEqual(response.status_code, status, response.data)
+        self.assertEqual(response.data["error"]["code"], code)
+
+
+class LoginRequiredTest(APITestCase):
+    def test_all_endpoints_need_login(self):
+        for method, path in [
+            ("get", "/api/v1/me/character"),
+            ("put", "/api/v1/me/character"),
+            ("get", "/api/v1/me/items"),
+            ("post", "/api/v1/me/items"),
+            ("post", "/api/v1/me/study-sessions"),
+            ("patch", f"/api/v1/me/study-sessions/{uuid.uuid4()}"),
+        ]:
+            response = getattr(self.client, method)(path, {}, format="json")
+            self.assertEqual(response.status_code, 401, path)
+
+
+class CharacterTest(ApiCase):
+    path = "/api/v1/me/character"
+
+    def put(self, avatar_key="base", **changes):
+        return self.client.put(self.path, {"avatar_key": avatar_key, "outfit": {**OUTFIT, **changes}}, format="json")
+
+    def test_missing_character_is_404(self):
+        self.assert_error(self.client.get(self.path), 404, "NOT_FOUND")
+
+    def test_free_outfit_is_saved_and_read_back(self):
+        self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
+        data = self.client.get(self.path).data["data"]
+        self.assertEqual(data["avatar_key"], "base")
+        self.assertEqual(data["outfit"], {**OUTFIT, "hair_color": "#a1b2c3"})
+
+    def test_saving_twice_keeps_one_row(self):
+        self.put()
+        self.put(hat="cap")
+        self.assertEqual(Character.objects.count(), 1)
+        self.assertEqual(Character.objects.get().outfit["hat"], "cap")
+
+    def test_unbought_clothes_are_refused(self):
+        self.assert_error(self.put(top="male_hoodie"), 409, "ITEM_NOT_OWNED")
+        self.assertFalse(Character.objects.exists())
+
+    def test_bought_clothes_are_accepted(self):
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PAID_TOP)
+        self.assertEqual(self.put(top="male_hoodie").status_code, 200)
+
+    def test_clothes_of_another_body_are_refused(self):
+        self.assert_error(self.put(top="female_tee"), 400, "UNKNOWN_ITEM")
+        self.assert_error(self.put(avatar_key="base_female"), 400, "UNKNOWN_ITEM")
+
+    def test_unknown_names_are_refused(self):
+        self.assert_error(self.put(avatar_key="ghost"), 400, "UNKNOWN_AVATAR")
+        self.assert_error(self.put(hat="crown"), 400, "UNKNOWN_ITEM")
+
+    def test_bad_shape_is_refused(self):
+        self.assert_error(self.put(hair_color="red"), 400, "VALIDATION_ERROR")
+        self.assert_error(self.put(top=None), 400, "VALIDATION_ERROR")
+        self.assert_error(self.client.put(self.path, {"avatar_key": "base"}, format="json"), 400, "VALIDATION_ERROR")
+
+
+class ShopTest(ApiCase):
+    path = "/api/v1/me/items"
+
+    def buy(self, item_key):
+        return self.client.post(self.path, {"item_key": item_key}, format="json")
+
+    def test_new_user_has_nothing(self):
+        self.assertEqual(self.client.get(self.path).data["data"], {"points": 0, "item_keys": []})
+
+    def test_buying_takes_points_and_gives_the_item(self):
+        price = catalog.items()[PAID_TOP]["price"]
+        give_points(self.user, price + 5)
+        response = self.buy(PAID_TOP)
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(response.data["data"], {"item_key": PAID_TOP, "points": 5})
+        self.assertEqual(self.client.get(self.path).data["data"], {"points": 5, "item_keys": [PAID_TOP]})
+
+    def test_exact_price_is_enough_and_one_less_is_not(self):
+        price = catalog.items()[PAID_TOP]["price"]
+        give_points(self.user, price - 1)
+        self.assert_error(self.buy(PAID_TOP), 409, "NOT_ENOUGH_POINTS")
+        give_points(self.user, 1)
+        self.assertEqual(self.buy(PAID_TOP).status_code, 201)
+
+    def test_same_item_is_sold_once(self):
+        give_points(self.user, 1000)
+        self.buy(PAID_TOP)
+        self.assert_error(self.buy(PAID_TOP), 409, "ALREADY_OWNED")
+        self.assertEqual(PointTransaction.objects.filter(item_key=PAID_TOP).count(), 1)
+
+    def test_free_item_needs_no_purchase(self):
+        self.assert_error(self.buy(FREE_TOP), 409, "ALREADY_OWNED")
+
+    def test_unknown_item_is_refused(self):
+        self.assert_error(self.buy("top/crown"), 400, "UNKNOWN_ITEM")
+
+    def test_other_users_points_and_items_are_separate(self):
+        other = make_user("other")
+        give_points(other, 1000)
+        services.buy_item(other.pk, PAID_TOP)
+        self.assertEqual(self.client.get(self.path).data["data"], {"points": 0, "item_keys": []})
+
+
+class StudyTest(ApiCase):
+    path = "/api/v1/me/study-sessions"
+
+    def start(self, minutes_ago=0):
+        session_id = self.client.post(self.path).data["data"]["id"]
+        started_at = timezone.now() - timedelta(minutes=minutes_ago, seconds=1)
+        StudySession.objects.filter(pk=session_id).update(started_at=started_at)
+        return session_id
+
+    def end(self, session_id):
+        return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
+
+    def test_minutes_become_points(self):
+        response = self.end(self.start(minutes_ago=25))
+        self.assertEqual(response.status_code, 200)
+        data = response.data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (25, 25, 25))
+
+    def test_less_than_a_minute_gives_nothing(self):
+        data = self.end(self.start()).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_points_stop_at_the_limit(self):
+        limit = catalog.points()["study_max_minutes"]
+        data = self.end(self.start(minutes_ago=limit + 300)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
+
+    def test_ending_twice_pays_once(self):
+        session_id = self.start(minutes_ago=10)
+        self.end(session_id)
+        self.assert_error(self.end(session_id), 409, "STUDY_ALREADY_ENDED")
+        self.assertEqual(selectors.get_point_balance(self.user.pk), 10)
+
+    def test_starting_again_discards_the_open_session(self):
+        first = self.start(minutes_ago=600)
+        second = self.start(minutes_ago=3)
+        self.assert_error(self.end(first), 409, "STUDY_ALREADY_ENDED")
+        self.assertEqual(self.end(second).data["data"]["points"], 3)
+        self.assertIsNotNone(StudySession.objects.get(pk=first).discarded_at)
+
+    def test_session_of_another_user_is_404(self):
+        session = services.start_study(make_user("other").pk)
+        self.assert_error(self.end(session.pk), 404, "NOT_FOUND")
+        session.refresh_from_db()
+        self.assertIsNone(session.ended_at)
+
+    def test_only_ended_is_accepted(self):
+        response = self.client.patch(f"{self.path}/{self.start()}", {"status": "PAUSED"}, format="json")
+        self.assert_error(response, 400, "VALIDATION_ERROR")
+
+
+class RaceTest(TransactionTestCase):
+    def race(self, *jobs):
+        gate = threading.Barrier(len(jobs))
+        results = []
+
+        def run(job):
+            try:
+                gate.wait()
+                job()
+                results.append("OK")
+            except ApiError as error:
+                results.append(error.error_code)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run, args=(job,)) for job in jobs]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        return sorted(results)
+
+    def test_points_are_not_spent_twice(self):
+        user = make_user()
+        price = catalog.items()[OTHER_TOP]["price"]
+        give_points(user, price)
+        results = self.race(
+            lambda: services.buy_item(user.pk, PAID_TOP),
+            lambda: services.buy_item(user.pk, OTHER_TOP),
+        )
+        self.assertEqual(results, ["NOT_ENOUGH_POINTS", "OK"])
+        self.assertGreaterEqual(selectors.get_point_balance(user.pk), 0)
+
+    def test_same_item_bought_at_once_is_sold_once(self):
+        user = make_user()
+        give_points(user, 1000)
+        results = self.race(*[lambda: services.buy_item(user.pk, PAID_TOP)] * 4)
+        self.assertEqual(results, ["ALREADY_OWNED"] * 3 + ["OK"])
+
+    def test_study_ended_at_once_pays_once(self):
+        user = make_user()
+        session = services.start_study(user.pk)
+        StudySession.objects.filter(pk=session.pk).update(started_at=timezone.now() - timedelta(minutes=7, seconds=1))
+        results = self.race(*[lambda: services.end_study(user.pk, session.pk)] * 4)
+        self.assertEqual(results, ["OK"] + ["STUDY_ALREADY_ENDED"] * 3)
+        self.assertEqual(selectors.get_point_balance(user.pk), 7)
+
+    def test_only_one_session_stays_open(self):
+        user = make_user()
+        self.race(*[lambda: services.start_study(user.pk)] * 4)
+        self.assertEqual(StudySession.objects.filter(ended_at__isnull=True, discarded_at__isnull=True).count(), 1)
