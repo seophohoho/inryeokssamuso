@@ -52,15 +52,13 @@ watch(() => route.params.contestId, load, { immediate: true });
       v-else-if="contest"
       :title="contest.source_title"
       :badge="applyStatus(contest.apply_starts_on, contest.apply_ends_on)"
-      :meta="[
-        kindLabel(contest.kind),
-        `접수 ${applyPeriod(contest.apply_starts_on, contest.apply_ends_on)}`,
-        ...(contest.organizer ? [`주최 ${contest.organizer}`] : []),
-      ]"
-      :body="contest.summary"
-      :groups="[
-        { label: '참가 조건', items: contest.eligibility ? [contest.eligibility] : [] },
-        { label: '기술', items: contest.technologies.map((technology) => technology.name) },
+      :meta="[kindLabel(contest.kind)]"
+      :body="contest.summary ?? contest.source_description ?? '설명이 없습니다.'"
+      :rows="[
+        { label: '주최', value: contest.organizer },
+        { label: '접수', value: applyPeriod(contest.apply_starts_on, contest.apply_ends_on) },
+        { label: '참가 조건', value: contest.eligibility },
+        { label: '기술', tags: contest.technologies.map((technology) => technology.name), hideWhenEmpty: true },
       ]"
     >
       <template v-if="safeLink(contest.source_url)" #actions>

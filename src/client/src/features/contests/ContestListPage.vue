@@ -96,10 +96,13 @@ watch(
           :to="`/contests/${item.id}`"
           :title="item.source_title"
           :badge="applyStatus(item.apply_starts_on, item.apply_ends_on)"
-          :meta="[kindLabel(item.kind), `접수 ${applyPeriod(item.apply_starts_on, item.apply_ends_on)}`]"
+          :meta="[kindLabel(item.kind)]"
+          :body="item.summary ?? '-'"
+          :rows="[
+            { label: '주최', value: item.organizer ?? '-' },
+            { label: '접수', value: applyPeriod(item.apply_starts_on, item.apply_ends_on) },
+          ]"
           :tags="item.technologies.map((technology) => technology.name)"
-          :body="item.summary"
-          :footer="item.organizer ? `주최 ${item.organizer}` : null"
         />
       </ul>
     </template>

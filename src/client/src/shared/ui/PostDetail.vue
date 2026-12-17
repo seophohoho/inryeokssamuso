@@ -1,17 +1,21 @@
 <script setup lang="ts">
 import PostTags from "./PostTags.vue";
 
-export interface TagGroup {
+export interface DetailRow {
   label: string;
-  items: string[];
+  value?: string | null;
+  tags?: string[];
+  hideWhenEmpty?: boolean;
 }
+
+const isEmpty = (row: DetailRow) => (row.tags ? row.tags.length === 0 : !row.value);
 
 defineProps<{
   title: string;
   badge?: string | null;
   meta?: string[];
   body?: string | null;
-  groups?: TagGroup[];
+  rows?: DetailRow[];
 }>();
 </script>
 
@@ -23,11 +27,14 @@ defineProps<{
     </header>
     <p v-if="meta?.length" class="post-meta">{{ meta.join(" · ") }}</p>
     <p v-if="body" class="post-body">{{ body }}</p>
-    <dl v-if="groups?.some((group) => group.items.length)" class="post-groups">
-      <template v-for="group in groups" :key="group.label">
-        <template v-if="group.items.length">
-          <dt>{{ group.label }}</dt>
-          <dd><PostTags :items="group.items" /></dd>
+    <dl v-if="rows?.length" class="post-groups">
+      <template v-for="row in rows" :key="row.label">
+        <template v-if="!(row.hideWhenEmpty && isEmpty(row))">
+          <dt>{{ row.label }}</dt>
+          <dd>
+            <PostTags v-if="row.tags?.length" :items="row.tags" />
+            <template v-else>{{ row.value || "-" }}</template>
+          </dd>
         </template>
       </template>
     </dl>

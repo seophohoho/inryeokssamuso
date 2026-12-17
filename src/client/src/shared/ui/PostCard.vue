@@ -8,6 +8,7 @@ defineProps<{
   badge?: string | null;
   meta?: string[];
   body?: string | null;
+  rows?: { label: string; value: string }[];
   tags?: string[];
   footer?: string | null;
 }>();
@@ -23,6 +24,12 @@ defineProps<{
     </div>
     <p v-if="meta?.length" class="post-meta">{{ meta.join(" · ") }}</p>
     <p v-if="body" class="post-body">{{ body }}</p>
+    <dl v-if="rows?.length" class="post-rows">
+      <template v-for="row in rows" :key="row.label">
+        <dt>{{ row.label }}</dt>
+        <dd>{{ row.value }}</dd>
+      </template>
+    </dl>
     <PostTags v-if="tags?.length" :items="tags" />
     <p v-if="footer" class="post-foot">{{ footer }}</p>
   </li>
@@ -72,6 +79,23 @@ h2 a:hover {
 
 p {
   margin: 0;
+}
+
+.post-rows {
+  display: grid;
+  grid-template-columns: max-content 1fr;
+  gap: 2px 16px;
+  margin: 0;
+  font-size: 0.9rem;
+}
+
+.post-rows dt {
+  color: var(--muted);
+}
+
+.post-rows dd {
+  margin: 0;
+  overflow-wrap: anywhere;
 }
 
 .post-meta,
