@@ -98,7 +98,7 @@ const fail = (status: number, code: string, message: string, fields?: Record<str
   throw new ApiRequestError(status, { code, message, ...(fields ? { fields } : {}) });
 };
 const words = (values: string[]) => [...new Set(values)].sort((a, b) => a.localeCompare(b, "ko"));
-const knows = (item: { technologies: Technology[] }, ids: string[]) => ids.every((id) => item.technologies.some((known) => known.id === id));
+const knows = (item: { technologies: Technology[] }, ids: string[]) => ids.length === 0 || item.technologies.some((known) => ids.includes(known.id));
 const has = (text: string, word: string) => text.toLowerCase().includes(word.toLowerCase());
 
 function page<T>(items: T[], { page: at, size }: { page: number; size: number }): Found<T> {

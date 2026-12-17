@@ -140,6 +140,8 @@ def sign_up(*, username, code, login_id, password, affiliation):
             user.locked_until = None
             user.set_password(password)
             user.save()
+            if previous is not None:
+                RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
             profile_services.create_for_signup(user, affiliation)
             session = _issue_session(user)
     except IntegrityError as error:
