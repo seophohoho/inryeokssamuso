@@ -25,17 +25,19 @@ export const studentList: Draw = async (board) => {
   const [{ student_roles, interest_domains }, technologies] = await loadChoices(board);
   const parts = await browse<StudentSearch, StudentSummary>(board, {
     search,
-    fresh: anyStudent,
-    hint: "닉네임, 소개, 프로젝트로 찾기",
-    filters: (scene, set, sort) => [
-      new Select(scene, board.shell.place, options("모든 직무", sorted(student_roles)), search.desired_role, (value) => set("desired_role", value)),
-      new Select(scene, board.shell.place, [["", "모든 상태"], ...Object.entries(JOINING)], search.participation_status, (value) => set("participation_status", value as StudentSearch["participation_status"]), { width: 195 }),
-      new Select(scene, board.shell.place, options("모든 분야", sorted(interest_domains)), search.interest_domain, (value) => set("interest_domain", value)),
-      techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
-      sort,
-    ],
-    chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
-    sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
+    tools: {
+      fresh: anyStudent,
+      hint: "닉네임, 소개, 프로젝트로 찾기",
+      filters: (scene, set, sort) => [
+        new Select(scene, board.shell.place, options("모든 직무", sorted(student_roles)), search.desired_role, (value) => set("desired_role", value)),
+        new Select(scene, board.shell.place, [["", "모든 상태"], ...Object.entries(JOINING)], search.participation_status, (value) => set("participation_status", value as StudentSearch["participation_status"]), { width: 195 }),
+        new Select(scene, board.shell.place, options("모든 분야", sorted(interest_domains)), search.interest_domain, (value) => set("interest_domain", value)),
+        techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
+        sort,
+      ],
+      chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
+      sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
+    },
     load: (wanted) => board.guild.findStudents(wanted),
     none: "조건에 맞는 교육생이 없습니다.",
     card: (scene, student) => ({

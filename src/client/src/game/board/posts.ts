@@ -10,7 +10,7 @@ import type { Option } from "../ui/popup";
 import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
-import { browse, SIX } from "./browse";
+import { browse, SIX, type Card } from "./browse";
 import { day, nameOf, sealed, seatsOf, sorted, stateRow, tagBox, techNames } from "./parts";
 import { studentDetail } from "./students";
 
@@ -27,14 +27,29 @@ const person = (scene: Phaser.Scene, board: Board, user: UserRef, width?: number
 
 export const loadChoices = (board: Board) => Promise.all([board.once("choices", board.guild.choices), board.once("technologies", board.guild.technologies)]);
 
-export const postList =
-  (given?: PostSearch): Draw =>
-  async (board) => {
-    const search = given ?? board.remember("posts", anyPost);
-    const [{ post_roles }, technologies] = await loadChoices(board);
-    const roles = sorted(post_roles);
-    const parts = await browse<PostSearch, PostSummary>(board, {
-      search,
+const postCard =
+  (board: Board) =>
+  (scene: Phaser.Scene, post: PostSummary): Card => ({
+    title: post.title,
+    old: post.status === "CLOSED",
+    open: () => void board.go(postDetail(post.id)),
+    fill: (flow) => {
+      stateRow(flow, STATUS[post.status], seatsOf(scene, post), post.status === "CLOSED");
+      if (post.roles.length) flow.text(post.roles.join(", "), { size: SIZE.small }, 6);
+      if (post.technologies.length) flow.put(tagBox(scene, flow.width, techNames(post.technologies)), 12);
+      const when = text(scene, day(post.created_at), { size: SIZE.small, color: SOFT });
+      flow.text(callName(board, post.author), { size: SIZE.small, color: SOFT }, 15);
+      flow.box.add(when.setPosition(flow.x + flow.width - when.width, flow.y - when.height));
+    },
+  });
+
+export const postList: Draw = async (board) => {
+  const search = board.remember("posts", anyPost);
+  const [{ post_roles }, technologies] = await loadChoices(board);
+  const roles = sorted(post_roles);
+  const parts = await browse<PostSearch, PostSummary>(board, {
+    search,
+    tools: {
       fresh: anyPost,
       hint: "제목이나 설명으로 찾기",
       filters: (scene, set, sort) => [
@@ -43,30 +58,29 @@ export const postList =
         techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
         sort,
       ],
-      chips: (set) => [
-        ...(search.contest ? [{ name: `공모전: ${search.contest.source_title}`, erase: () => set("contest", null) }] : []),
-        ...search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
-      ],
+      chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
       sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
-      load: (wanted) => board.guild.findPosts(wanted),
-      none: "조건에 맞는 모집글이 없습니다.",
-      card: (scene, post) => ({
-        title: post.title,
-        old: post.status === "CLOSED",
-        open: () => void board.go(postDetail(post.id)),
-        fill: (flow) => {
-          stateRow(flow, STATUS[post.status], seatsOf(scene, post), post.status === "CLOSED");
-          if (post.roles.length) flow.text(post.roles.join(", "), { size: SIZE.small }, 6);
-          if (post.technologies.length) flow.put(tagBox(scene, flow.width, techNames(post.technologies)), 12);
-          const when = text(scene, day(post.created_at), { size: SIZE.small, color: SOFT });
-          flow.text(callName(board, post.author), { size: SIZE.small, color: SOFT }, 15);
-          flow.box.add(when.setPosition(flow.x + flow.width - when.width, flow.y - when.height));
-        },
-      }),
       action: { label: "모집글 쓰기", done: () => void board.go(postForm(null)) },
+    },
+    load: (wanted) => board.guild.findPosts(wanted),
+    none: "조건에 맞는 모집글이 없습니다.",
+    card: postCard(board),
+  });
+  return { title: TITLE, calm: "", ...parts };
+};
+
+export const contestPosts = (contest: ContestRef): Draw => {
+  const search = { ...anyPost(), contest };
+  return async (board) => {
+    const parts = await browse<PostSearch, PostSummary>(board, {
+      search,
+      load: (wanted) => board.guild.findPosts(wanted),
+      none: "이 공모전으로 모집하는 글이 없습니다.",
+      card: postCard(board),
     });
     return { title: TITLE, calm: "", ...parts };
   };
+};
 
 export function techSelect(scene: Phaser.Scene, board: Board, technologies: Technology[], ids: string[], done: (ids: string[]) => void, width = 180) {
   const rest = technologies.filter(({ id }) => !ids.includes(id)).map(({ id, name }): Option => [id, name]);

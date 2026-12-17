@@ -10,7 +10,7 @@ import { WIDE } from "../ui/window";
 import { SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
 import { day, openSite, stateRow, tagBox, techNames } from "./parts";
-import { anyPost, postForm, postList } from "./posts";
+import { anyPost, contestPosts, postForm } from "./posts";
 
 const TITLE = "공모전 게시판";
 const KIND: Record<string, string> = { CONTEST: "공모전", HACKATHON: "해커톤", EVENT: "행사", OTHER: "기타" };
@@ -38,14 +38,16 @@ export const contestList: Draw = async (board) => {
   const search = board.remember("contests", anyContest);
   const parts = await browse<ContestSearch, ContestSummary>(board, {
     search,
-    fresh: anyContest,
-    hint: "제목이나 요약으로 찾기",
-    filters: (scene, set, sort) => [
-      new Select(scene, board.shell.place, KINDS, search.kind, (value) => set("kind", value)),
-      sort,
-      new Toggle(scene, "접수 중만", search.open_only, (value) => set("open_only", value)),
-    ],
-    sorts: [["latest", "최신순"], ["deadline", "마감 빠른 순"]],
+    tools: {
+      fresh: anyContest,
+      hint: "제목이나 요약으로 찾기",
+      filters: (scene, set, sort) => [
+        new Select(scene, board.shell.place, KINDS, search.kind, (value) => set("kind", value)),
+        sort,
+        new Toggle(scene, "접수 중만", search.open_only, (value) => set("open_only", value)),
+      ],
+      sorts: [["latest", "최신순"], ["deadline", "마감 빠른 순"]],
+    },
     load: (wanted) => board.guild.findContests(wanted),
     none: "조건에 맞는 공모전이 없습니다.",
     card: (scene, contest) => ({
@@ -79,7 +81,7 @@ const contestDetail =
         const call = paper(scene, "callout", WIDE, 24, (inner) => {
           const words = total ? `이 공모전으로 모집 중인 팀이 ${total}곳 있습니다.` : "아직 이 공모전으로 모집하는 팀이 없습니다.";
           inner.row([icon(scene, "team"), text(scene, words, { bold: true })]);
-          if (total) inner.right(new Button(scene, "모집글 보기", () => void board.go(postList({ ...anyPost(), contest: ref }))), 12);
+          if (total) inner.right(new Button(scene, "모집글 보기", () => void board.go(contestPosts(ref))), 12);
         });
         const sheet = paper(scene, old ? "card_old" : "card", WIDE, 36, (inner) => {
           inner.text(contest.source_title, { size: SIZE.title, bold: true });

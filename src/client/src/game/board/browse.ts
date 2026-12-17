@@ -32,17 +32,21 @@ export interface Card {
   fill: (flow: Flow) => void;
 }
 
-interface Browse<S extends Search, T> {
-  search: S;
+interface Tools<S extends Search> {
   fresh: () => S;
   hint: string;
   filters: (scene: Phaser.Scene, set: Set<S>, sort: Node) => Node[];
   chips?: (set: Set<S>) => { name: string; erase: () => void }[];
   sorts: Option[];
+  action?: { label: string; done: () => void };
+}
+
+interface Browse<S extends Search, T> {
+  search: S;
   load: (search: S) => Promise<Found<T>>;
   card: (scene: Phaser.Scene, item: T) => Card;
   none: string;
-  action?: { label: string; done: () => void };
+  tools?: Tools<S>;
 }
 
 export type Set<S> = <K extends keyof S>(key: K, value: S[K]) => void;
@@ -66,7 +70,7 @@ export function notice(scene: Phaser.Scene, look: string, { title, open, fill }:
 }
 
 export async function browse<S extends Search, T>(board: Board, options: Browse<S, T>): Promise<Pick<Page, "head" | "body" | "foot">> {
-  const { search, fresh, hint, filters, chips = () => [], sorts, load, card, none, action } = options;
+  const { search, load, card, none, tools } = options;
   let typed = search.keyword;
 
   const refill = () => void board.render();
@@ -76,7 +80,7 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     if (key !== "page") search.page = 1;
     refill();
   };
-  if (search.sort === "relevance" && !search.keyword) search.sort = sorts[0][0];
+  if (tools && search.sort === "relevance" && !search.keyword) search.sort = tools.sorts[0][0];
 
   let found: Found<T> | null = null;
   let trouble = "";
@@ -91,7 +95,7 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     trouble = describeError(error).message;
   }
 
-  const head = (flow: Flow) => {
+  const bar = ({ hint, filters, chips = () => [], sorts, action }: Tools<S>) => (flow: Flow) => {
     const { scene } = flow;
     const look = (words: string) => set("keyword", words.trim());
     const button = action && new Button(scene, action.label, action.done, { icon: "plus", look: "main" });
@@ -108,12 +112,14 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     if (picked.length) flow.row(picked.map(({ name, erase }) => new Tag(scene, name, erase)), { gap: 12, space: 9, line: 9 });
   };
 
+  const head = tools && bar(tools);
+
   const body = (flow: Flow) => {
     const { scene } = flow;
     if (!found) return stuck(flow, trouble, "다시 시도", refill);
     if (!found.items.length) {
-      return stuck(flow, none, "조건 지우기", () => {
-        Object.assign(search, fresh());
+      return stuck(flow, none, tools ? "조건 지우기" : "다시 불러오기", () => {
+        if (tools) Object.assign(search, tools.fresh());
         refill();
       });
     }

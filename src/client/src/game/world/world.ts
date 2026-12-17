@@ -35,7 +35,7 @@ export class World {
   ) {
     const guild = createGuild(me.user_id);
     this.boards = {
-      recruitment_board: new Board("팀원 모집", postList(), guild),
+      recruitment_board: new Board("팀원 모집", postList, guild),
       contest_board: new Board("공모전 게시판", contestList, guild),
       student_board: new Board("팀원 찾기", studentList, guild),
     };
