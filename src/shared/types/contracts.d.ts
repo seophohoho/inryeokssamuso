@@ -82,6 +82,11 @@ export interface Character {
   outfit: Outfit;
   updated_at: Timestamp;
 }
+export interface Choices {
+  post_roles: string[];
+  student_roles: string[];
+  interest_domains: string[];
+}
 export interface ErrorBody {
   code: string;
   message: string;

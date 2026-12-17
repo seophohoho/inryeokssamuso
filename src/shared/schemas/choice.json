@@ -1,0 +1,17 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "choices": {
+      "type": "object",
+      "properties": {
+        "post_roles": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+        "student_roles": { "type": "array", "items": { "type": "string" }, "maxItems": 100 },
+        "interest_domains": { "type": "array", "items": { "type": "string" }, "maxItems": 100 }
+      },
+      "required": ["post_roles", "student_roles", "interest_domains"],
+      "examples": [
+        { "post_roles": ["프론트엔드", "백엔드"], "student_roles": ["백엔드", "프론트엔드"], "interest_domains": ["교육"] }
+      ]
+    }
+  }
+}

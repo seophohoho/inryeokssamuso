@@ -14,6 +14,7 @@
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
 | `schemas/character.json` | 캐릭터와 옷차림 | api, client |
+| `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
