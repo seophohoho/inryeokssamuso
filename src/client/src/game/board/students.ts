@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
-import type { ParticipationStatus, PostSummary, StudentDetail, StudentSummary } from "@shared/types/contracts";
-import type { StudentSearch } from "../data/sample";
+import type { MyPostSummary, ParticipationStatus, StudentDetail, StudentSummary } from "@shared/types/contracts";
+import type { StudentSearch } from "../data/server";
 import { Button } from "../ui/button";
 import { paper } from "../ui/flow";
 import { Select } from "../ui/inputs";
@@ -8,10 +8,10 @@ import type { Option } from "../ui/popup";
 import { SIZE } from "../ui/theme";
 import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { SAMPLE_NOTE, sealed, stateRow, tagBox, techNames, works } from "./parts";
-import { message, postDetail, postForm, techSelect } from "./posts";
+import { nameOf, sealed, sorted, stateRow, tagBox, techNames, works } from "./parts";
+import { loadChoices, message, postDetail, postForm, techSelect } from "./posts";
 
-const TITLE = "팀원 찾기 (견본)";
+const TITLE = "팀원 찾기";
 
 export const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
@@ -22,18 +22,18 @@ const listed = (names: string[]) => names.join(", ") || "-";
 
 export const studentList: Draw = async (board) => {
   const search = board.remember("students", anyStudent);
-  const { roles, domains } = await board.guild.studentWords();
+  const [{ student_roles, interest_domains }, technologies] = await loadChoices(board);
   const parts = await browse<StudentSearch, StudentSummary>(board, {
     search,
     fresh: anyStudent,
     hint: "닉네임, 소개, 프로젝트로 찾기",
     filters: (scene, set) => [
-      new Select(scene, board.shell.place, options("모든 직무", roles), search.desired_role, (value) => set("desired_role", value)),
+      new Select(scene, board.shell.place, options("모든 직무", sorted(student_roles)), search.desired_role, (value) => set("desired_role", value)),
       new Select(scene, board.shell.place, [["", "모든 상태"], ...Object.entries(JOINING)], search.participation_status, (value) => set("participation_status", value as StudentSearch["participation_status"]), { width: 195 }),
-      new Select(scene, board.shell.place, options("모든 분야", domains), search.interest_domain, (value) => set("interest_domain", value)),
-      techSelect(scene, board, search.technology_ids, (ids) => set("technology_ids", ids)),
+      new Select(scene, board.shell.place, options("모든 분야", sorted(interest_domains)), search.interest_domain, (value) => set("interest_domain", value)),
+      techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
     ],
-    chips: (set) => search.technology_ids.map((id) => ({ name: id, erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
+    chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
     sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
     load: (wanted) => board.guild.findStudents(wanted),
     none: "조건에 맞는 교육생이 없습니다.",
@@ -49,7 +49,7 @@ export const studentList: Draw = async (board) => {
       },
     }),
   });
-  return { title: TITLE, calm: SAMPLE_NOTE, ...parts };
+  return { title: TITLE, calm: "", ...parts };
 };
 
 export const studentDetail =
@@ -59,7 +59,7 @@ export const studentDetail =
     const state = { message: "", post: posts[0]?.id ?? "" };
     return {
       title: TITLE,
-      calm: SAMPLE_NOTE,
+      calm: "",
       body: (flow) => {
         const { scene, y } = flow;
         const old = isBusy(student);
@@ -90,7 +90,7 @@ function proposed(scene: Phaser.Scene, board: Board, student: StudentDetail, sen
   }).box;
 }
 
-function proposing(scene: Phaser.Scene, board: Board, student: StudentDetail, posts: PostSummary[], state: { message: string; post: string }) {
+function proposing(scene: Phaser.Scene, board: Board, student: StudentDetail, posts: MyPostSummary[], state: { message: string; post: string }) {
   return paper(scene, "card", SIDE, 24, (flow) => {
     flow.text("합류 제안", { size: SIZE.body, bold: true });
     if (!posts.length) {

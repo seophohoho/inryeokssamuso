@@ -57,7 +57,7 @@
     "join_request_input": {
       "type": "object",
       "properties": {
-        "message": { "type": ["string", "null"] }
+        "message": { "type": ["string", "null"], "maxLength": 500 }
       },
       "examples": [{ "message": "백엔드로 참여하고 싶습니다." }]
     },
@@ -65,7 +65,7 @@
       "type": "object",
       "properties": {
         "invitee_id": { "$ref": "common.json#/$defs/uuid" },
-        "message": { "type": ["string", "null"] }
+        "message": { "type": ["string", "null"], "maxLength": 500 }
       },
       "required": ["invitee_id"],
       "examples": [{ "invitee_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "message": "함께하실래요?" }]

@@ -7,6 +7,10 @@ def get_profile_by_user_id(user_id):
     return Profile.objects.filter(user_id=user_id).first()
 
 
+def get_project(profile, project_id):
+    return profile.projects.filter(pk=project_id).first()
+
+
 def get_profile_detail(user_id):
     profile = get_profile_by_user_id(user_id)
     if profile is None:
@@ -23,17 +27,18 @@ def get_profile_detail(user_id):
         "desired_roles": profile.desired_roles,
         "interest_domains": profile.interest_domains,
         "technologies": [{"id": str(item.technology_id), "name": item.technology.name} for item in technologies],
-        "projects": [
-            {
-                "id": str(project.pk),
-                "title": project.title,
-                "description": project.description,
-                "role": project.role,
-                "url": project.url,
-                "started_on": project.started_on.isoformat() if project.started_on else None,
-                "ended_on": project.ended_on.isoformat() if project.ended_on else None,
-            }
-            for project in projects
-        ],
+        "projects": [project_data(project) for project in projects],
         "updated_at": timezone.localtime(profile.updated_at).isoformat(),
+    }
+
+
+def project_data(project):
+    return {
+        "id": str(project.pk),
+        "title": project.title,
+        "description": project.description,
+        "role": project.role,
+        "url": project.url,
+        "started_on": project.started_on.isoformat() if project.started_on else None,
+        "ended_on": project.ended_on.isoformat() if project.ended_on else None,
     }

@@ -564,7 +564,7 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
 | login | varchar(39) | | | 등록한 GitHub 아이디 |
-| github_user_id | bigint | UK | O | 첫 수집 때 채운다 |
+| github_user_id | bigint | UK | O | 온보딩이나 첫 수집 때 채운다. 연동을 해제하거나 다른 아이디로 바꾸면 비운다 |
 | consented_at | timestamptz | | | 수집 동의 시각 |
 | last_synced_at | timestamptz | | O | 마지막 수집 성공 |
 | created_at | timestamptz | | | |

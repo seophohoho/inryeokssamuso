@@ -1,5 +1,5 @@
 import { describeError } from "@/shared/api/errors";
-import type { SampleGuild } from "../data/sample";
+import type { Guild } from "../data/guild";
 import { trouble, waiting } from "../ui/flow";
 import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
 
@@ -16,11 +16,12 @@ export class Board implements App {
   private page: Page | null = null;
   private turn = 0;
   private readonly kept = new Map<string, unknown>();
+  private readonly fetched = new Map<string, Promise<unknown>>();
 
   constructor(
     private readonly title: string,
     private readonly home: Draw,
-    readonly guild: SampleGuild,
+    readonly guild: Guild,
   ) {}
 
   open(shell: WindowScene) {
@@ -29,6 +30,7 @@ export class Board implements App {
       shell.show(this.page);
       return;
     }
+    this.fetched.clear();
     shell.show({ title: this.title, calm: "", body: waiting });
     this.trail = [this.home];
     void this.render();
@@ -41,6 +43,16 @@ export class Board implements App {
   remember<T>(key: string, fresh: () => T) {
     if (!this.kept.has(key)) this.kept.set(key, fresh());
     return this.kept.get(key) as T;
+  }
+
+  once<T>(key: string, load: () => Promise<T>) {
+    let found = this.fetched.get(key) as Promise<T> | undefined;
+    if (!found) {
+      found = load();
+      found.catch(() => this.fetched.delete(key));
+      this.fetched.set(key, found);
+    }
+    return found;
   }
 
   go(draw: Draw) {
