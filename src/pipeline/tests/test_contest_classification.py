@@ -29,11 +29,37 @@ class RulesTest(unittest.TestCase):
         for title in [
             "ax해커톤 1기",
             "[왕건카레] 전국 AI 숏폼 공모전",
-            "LG CNS AI캠퍼스 MCP 기반 Agentic AI 서비스 개발자 과정",
-            "골든래빗 빠르게 따는 정보보안기사 실기 베타리더 20명 한정 모집",
+            "AI 개발자 컨퍼런스 2027",
+            "클라우드 보안 세미나 참가자 모집",
             "「AI Co-Scientist Challenge Korea 2027」 대회",
         ]:
             self.assertIsNone(contest_rules.classify_by_rules(contest(title)), title)
+
+    def test_course_and_support_ads_are_not_dev_related(self):
+        for title, category in [
+            ("[수강료 전액 지원] LG CNS AI캠퍼스 MCP 기반 Agentic AI 서비스 개발자 과정", "교육·강연"),
+            ("[전액무료] 피지컬 AI·온디바이스 AI 부트캠프 12월개강 (서울/대전/울산)", "교육·강연"),
+            ("[채용 연계] 경남 우주항공 방산 실무인재 양성 부트캠프 글로컬테크아카데미 2기", "대외활동"),
+            ("[프로그래머스] AI Campus 런칭 기념! 1월 개강 과정 사전 알림 이벤트", "공모전"),
+            ("면접왕이형과 함께하는 반도체 X AI 8일 단기 집중과정 참여자 모집", "교육·강연"),
+            ("자소설닷컴: AI 마케팅 자동화 취업캠프", "교육·강연"),
+            ("전주대 AI융합비즈니스학과에서 전북 도민을 위한 AI 무료 특강", "교육·강연"),
+            ("[국비지원]AI 스마트무역 해양·물류관리 실무자 양성", "교육·강연"),
+            ("골든래빗 빠르게 따는 정보보안기사 실기 베타리더 20명 한정 모집", "대외활동"),
+            ("2026 JST공유대학(원) 드림업 기업분석 & 창업아이디어 경진대회", "공모전"),
+        ]:
+            result = contest_rules.classify_by_rules(contest(title, category))
+            self.assertIsNotNone(result, title)
+            self.assertFalse(result["is_dev_related"], title)
+
+    def test_participation_events_stay_candidates_even_if_description_mentions_course(self):
+        self.assertIsNone(
+            contest_rules.classify_by_rules(contest("ax해커톤 1기", description="교육과정 수료자 우대, 멘토링 제공"))
+        )
+        self.assertIsNone(contest_rules.classify_by_rules(contest("AI 개발 챌린지", description="수강생 대상")))
+
+    def test_business_contest_with_build_requirement_stays_candidate(self):
+        self.assertIsNone(contest_rules.classify_by_rules(contest("창업 아이디어 앱 개발 해커톤")))
 
     def test_kind_by_category(self):
         self.assertEqual(contest_rules.classify_by_rules(contest("음악 대회", "공모전"))["kind"], "CONTEST")
