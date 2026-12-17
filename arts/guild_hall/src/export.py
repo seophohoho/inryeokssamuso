@@ -1,0 +1,219 @@
+import json
+import shutil
+from pathlib import Path
+
+from PIL import Image
+
+import hud
+import panel
+import window
+
+ROOT = Path(__file__).resolve().parent.parent
+OUT = ROOT / "out"
+CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
+SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
+
+ROOMS = ("guild_hall_example", "guild_hall_empty")
+WIDE, GAP = 2048, 2
+FLIP, GID = 0x80000000, 0x1FFFFFFF
+CROP = {"body": (8, 0, 32), "hair": (8, 1, 32), "hat": (8, 0, 32), "glasses": (8, 4, 32), "top": (8, 19, 32), "bottom": (8, 31, 32), "shoes": (16, 43, 16)}
+LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes"}
+STANDS = {"hair": "cloth", "hat": "cloth", "glasses": "cloth", "top": "wood", "bottom": "wood", "shoes": "wood"}
+STARTER = ("shoes", "bottom", "top", "hair")
+OLD = {"frame", "planks", "paper", "paper_b", "paper_old", "nail", "mirror", "cubby", "cubby_hover", "cubby_on"}
+
+
+def load(path):
+    return Image.open(path).convert("RGBA")
+
+
+def dump(name, data):
+    (CLIENT / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+
+
+def pack(name, pictures):
+    spots, x, y, tall = {}, GAP, GAP, 0
+    for key, img in sorted(pictures.items(), key=lambda kv: (-kv[1].height, -kv[1].width, kv[0])):
+        if x + img.width + GAP > WIDE:
+            x, y, tall = GAP, y + tall + GAP, 0
+        spots[key] = (x, y)
+        x += img.width + GAP
+        tall = max(tall, img.height)
+    used = max(spots[key][0] + img.width for key, img in pictures.items()) + GAP
+    sheet = Image.new("RGBA", (used, y + tall + GAP), (0, 0, 0, 0))
+    frames = {}
+    for key, img in pictures.items():
+        sheet.paste(img, spots[key])
+        box = {"x": spots[key][0], "y": spots[key][1], "w": img.width, "h": img.height}
+        size = {"w": img.width, "h": img.height}
+        frames[key] = {"frame": box, "rotated": False, "trimmed": False, "spriteSourceSize": {"x": 0, "y": 0, **size}, "sourceSize": size}
+    sheet.save(CLIENT / (name + ".png"), optimize=True)
+    dump(name, {"frames": frames, "meta": {"image": name + ".png", "size": {"w": sheet.width, "h": sheet.height}, "scale": "1"}})
+    return sheet.size
+
+
+def cells(path, w, h):
+    sheet = load(path)
+    return [sheet.crop((x, y, x + w, y + h)) for y in range(0, sheet.height, h) for x in range(0, sheet.width, w)]
+
+
+def extras(item):
+    return {p["name"]: p["value"] for p in item.get("properties", [])}
+
+
+def bodies_of(tile, w, h):
+    found = []
+    for shape in tile.get("objectgroup", {}).get("objects", []):
+        if "polygon" not in shape:
+            continue
+        spots = []
+        for p in shape["polygon"]:
+            side = (shape["x"] + p["x"] - w / 2) / 2
+            down = shape["y"] + p["y"] - h
+            spots.append((down + side, down - side))
+        a, b = [s[0] for s in spots], [s[1] for s in spots]
+        found.append([min(a), min(b), max(a), max(b)])
+    return found
+
+
+def crown(img):
+    return img.getchannel("A").getbbox()[1] if img.getchannel("A").getbbox() else 0
+
+
+def pieces_of(source, pictures):
+    tiles = json.loads((ROOT / "tiled" / source).read_text(encoding="utf-8"))
+    sheet = [] if "image" not in tiles else cells((ROOT / "tiled" / tiles["image"]).resolve(), tiles["tilewidth"], tiles["tileheight"])
+    pieces = {}
+    for tile in tiles.get("tiles", []):
+        extra = extras(tile)
+        if "image" in tile:
+            key = Path(tile["image"]).stem
+            name, img = key, load((ROOT / "tiled" / tile["image"]).resolve())
+        else:
+            key = "%s_%d" % (Path(tiles["image"]).stem, tile["id"])
+            name, img = tile["type"], sheet[tile["id"]]
+        pictures[key] = img
+        outline = extra.get("outline")
+        if outline:
+            pictures[outline] = load(OUT / "outlines" / (outline + ".png"))
+        pieces[tile["id"]] = key, {
+            "name": name, "w": img.width, "h": img.height, "centered": tiles.get("objectalignment") == "center",
+            "outline": outline, "near": extra.get("near"), "crown": crown(img), "bodies": bodies_of(tile, img.width, img.height),
+        }
+    return pieces
+
+
+def export_rooms():
+    pictures, pieces, rooms = {}, {}, {}
+    for room in ROOMS:
+        tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
+        cell = tmj["tileheight"]
+        known = {}
+        for ref in tmj["tilesets"]:
+            for n, (key, piece) in pieces_of(ref["source"], pictures).items():
+                known[ref["firstgid"] + n] = key
+                pieces[key] = piece
+        layers = []
+        for layer in tmj["layers"]:
+            if not layer["visible"]:
+                continue
+            if layer["type"] == "tilelayer":
+                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, None) for i, gid in enumerate(layer["data"])]
+            else:
+                spots = [(o["gid"], o["x"], o["y"], extras(o).get("facility")) for o in layer["objects"] if o.get("gid") and o["visible"]]
+            things = []
+            for gid, x, y, facility in spots:
+                if gid:
+                    thing = {"piece": known[gid & GID], "x": x, "y": y}
+                    if gid >= FLIP:
+                        thing["flip"] = True
+                    if facility:
+                        thing["facility"] = facility
+                    things.append(thing)
+            layers.append({"name": layer["name"], "sorted": layer.get("draworder") == "topdown", "things": things})
+        ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
+        rooms[room] = {"cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
+    used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
+    pieces = {key: piece for key, piece in pieces.items() if key in used}
+    keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    dump("rooms", {"pieces": pieces, "rooms": rooms})
+    return pack("hall", {key: img for key, img in pictures.items() if key in keep})
+
+
+def stem(path):
+    return path.removeprefix("out/").removesuffix(".png")
+
+
+def export_closet(manifest):
+    shape = manifest["characters"][0]
+    closet = {
+        "shape": {"frame_width": shape["frame_width"], "frame_height": shape["frame_height"], "anchor": shape["anchor"], "directions": shape["directions"],
+                  "animations": shape["animations"], "half": shape["body_half"]},
+        "items": {},
+    }
+    bodies = [c["name"] for c in manifest["characters"]]
+    for slot, name in LISTS.items():
+        closet["items"][slot] = [{
+            "name": item["name"],
+            "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
+            "file": stem(item["file"]),
+            **({"hat_file": stem(item["hat_file"])} if "hat_file" in item else {}),
+        } for item in manifest[name]]
+    folder = CLIENT / "characters"
+    shutil.rmtree(folder, ignore_errors=True)
+    for items in closet["items"].values():
+        for item in items:
+            for key in ("file", "hat_file"):
+                if key in item:
+                    target = CLIENT / (item[key] + ".png")
+                    target.parent.mkdir(parents=True, exist_ok=True)
+                    shutil.copyfile(OUT / (item[key] + ".png"), target)
+    dump("closet", closet)
+    check_shop(closet["items"])
+
+    def cut(img, slot):
+        x, y, size = CROP[slot]
+        return img.crop((x, y, x + size, y + size))
+
+    shelf, hairs = {}, {}
+    for slot, items in closet["items"].items():
+        for item in items:
+            img = load(OUT / (item["file"] + ".png"))
+            if slot == "body":
+                for part in STARTER:
+                    first = next(i for i in closet["items"][part] if item["name"] in i["bodies"])
+                    img.alpha_composite(load(OUT / (first["file"] + ".png")))
+            (hairs if slot == "hair" else shelf)["%s/%s" % (slot, item["name"])] = cut(img, slot)
+    for slot, stuff in STANDS.items():
+        for body in bodies:
+            shelf["stand/%s/%s" % (slot, body)] = cut(load(OUT / "ui" / ("%s_%s.png" % (stuff, body))), slot)
+    return pack("shelf", shelf), pack("shelf_hair", hairs)
+
+
+def check_shop(closet):
+    sold = {item["item_key"]: item["avatar_keys"] for item in json.loads(SHOP.read_text(encoding="utf-8"))["items"]}
+    drawn = {"%s/%s" % (slot, item["name"]): item["bodies"] for slot, items in closet.items() if slot != "body" for item in items}
+    wrong = sorted(key for key in sold.keys() | drawn.keys() if sold.get(key) != drawn.get(key))
+    if wrong:
+        raise SystemExit("items.json does not match the clothes: " + ", ".join(wrong))
+
+
+def export_ui():
+    stands = {"%s_%s" % (stuff, body) for stuff in ("wood", "cloth") for body in ("base", "base_female")}
+    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
+    return pack("ui", pictures)
+
+
+def main():
+    window.build()
+    panel.build()
+    hud.build()
+    CLIENT.mkdir(parents=True, exist_ok=True)
+    manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
+    print("hall", export_rooms())
+    print("shelf", export_closet(manifest))
+    print("ui", export_ui())
+
+
+if __name__ == "__main__":
+    main()
