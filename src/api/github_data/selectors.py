@@ -30,15 +30,15 @@ def get_link_detail(user_id):
         "sync_status": SYNC_STATUS[run.status] if run else PENDING,
         "last_synced_at": timezone.localtime(account.last_synced_at).isoformat() if account.last_synced_at else None,
         "repository_count": GithubRepository.objects.filter(github_account=account).count(),
-        "total_contributions": _sum_contributions(account),
+        "total_contributions": sum_contributions(account),
         "error_message": run.error_message if run and run.status == CollectionRun.Status.FAILED else None,
     }
 
 
-def _sum_contributions(account):
+def sum_contributions(account):
     if account.last_synced_at is None:
         return 0
     total = GithubDailyContribution.objects.filter(
-        github_account=account, contributed_on__gte=timezone.localdate() - CONTRIBUTION_WINDOW
+        github_account=account, contributed_on__gt=timezone.localdate() - CONTRIBUTION_WINDOW
     ).aggregate(total=Sum("contribution_count"))["total"]
     return total or 0

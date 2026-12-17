@@ -1,13 +1,11 @@
-from datetime import timedelta
-
-from django.db.models import F, Sum
+from django.db.models import F
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
+from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
 from profiles import selectors, student_search
 
-CONTRIBUTION_DAYS = 365
 PROFILE_FIELDS = (
     "introduction",
     "participation_status",
@@ -42,17 +40,13 @@ def _github_summary(user_id):
     account = GithubAccount.objects.filter(user_id=user_id).first()
     if account is None:
         return None
-    since = timezone.localdate() - timedelta(days=CONTRIBUTION_DAYS)
-    contributions = account.daily_contributions.filter(contributed_on__gt=since).aggregate(
-        total=Sum("contribution_count")
-    )
     repositories = account.repositories.filter(is_fork=False, is_archived=False).order_by(
         F("pushed_at").desc(nulls_last=True), "name"
     )
     return {
         "login": account.login,
         "last_synced_at": _to_iso(account.last_synced_at),
-        "total_contributions": contributions["total"] or 0,
+        "total_contributions": github_selectors.sum_contributions(account),
         "repositories": [
             {
                 "name": repository.name,

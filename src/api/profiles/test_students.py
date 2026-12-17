@@ -307,7 +307,13 @@ class StudentDetailApiTest(APITestCase):
         self.assertIsNone(self.get().data["data"]["github"])
 
     def test_github_before_the_first_collection(self):
-        self.link_github()
+        account = self.link_github()
+        GithubDailyContribution.objects.create(
+            github_account=account,
+            contributed_on=timezone.localdate(),
+            contribution_count=7,
+            collected_at=timezone.now(),
+        )
         self.assertEqual(
             self.get().data["data"]["github"],
             {"login": "example-kim", "last_synced_at": None, "total_contributions": 0, "repositories": []},
@@ -338,7 +344,7 @@ class StudentDetailApiTest(APITestCase):
         )
 
     def test_contributions_cover_the_last_365_days(self):
-        account = self.link_github()
+        account = self.link_github(last_synced_at=timezone.now())
         today = timezone.localdate()
         for days_ago, count in [(0, 1), (364, 10), (365, 100)]:
             GithubDailyContribution.objects.create(
