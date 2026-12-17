@@ -7,7 +7,7 @@ import type { Spot } from "../world/room";
 const GAP = 6;
 const SPACE = 3;
 const TAG = 33;
-const WIDE = 390;
+const WIDE = 300;
 const LINES = 4;
 const FADE = 250;
 
@@ -61,16 +61,16 @@ export class Overhead {
   say(words: string) {
     const { scene } = this;
     this.bubble?.destroy();
-    const said = short(text(scene, words, { width: WIDE }));
+    const said = short(text(scene, words, { size: SIZE.small, width: WIDE, spacing: 3 }));
     const line = Math.max(...said.getWrappedText().map((each) => said.context.measureText(each).width));
-    const wide = ceil3(Math.max(60, line + 36));
-    const tall = ceil3(said.height + 21);
+    const wide = ceil3(Math.max(48, line + 27));
+    const tall = ceil3(said.height + 12);
     const left = -Math.round(wide / 2);
     const tail = icon(scene, "bubble_tail");
     const bubble = new Phaser.GameObjects.Container(scene, 0, this.top(), [
       new Skin(scene, "bubble", wide, tall).setPosition(left, -tall),
       tail.setPosition(-Math.round(tail.displayWidth / 2), -3),
-      said.setPosition(left + 18, -tall + 10),
+      said.setPosition(left + Math.round((wide - line) / 2), -tall + 6),
     ]);
     this.box.add(bubble);
     this.bubble = bubble;
