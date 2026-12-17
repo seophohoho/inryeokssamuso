@@ -14,7 +14,7 @@
 | 샤드·복제본 | 1, 0 | 노드 1대(D77). 복제본을 둘 노드가 없다 |
 | 형태소 분석 | nori, `decompound_mode: none` | 사용자 결정 |
 | 분석기 | `korean` = nori 토크나이저 + lowercase + 품사 필터 | |
-| 벡터 | `dense_vector`, cosine, 차원은 비워 둠 | 아래 "미정" |
+| 벡터 | `dense_vector`, cosine, 1536차원 | `text-embedding-3-small` |
 | 정의에 없는 필드 | `dynamic: strict`. 거부한다 | 필드 타입은 만든 뒤 못 바꾼다 |
 
 ## 인덱스별 필드
@@ -26,15 +26,20 @@
 | user_id | keyword | 문서 ID와 같은 값 |
 | nickname, introduction | text(korean) | keyword 검색 |
 | projects.title, projects.description | text(korean) | keyword 검색 |
-| projects.id, projects.role | keyword | 추천 근거(evidence)의 `source_id` |
+| projects.id | keyword | 추천 근거(evidence)의 `source_id` |
+| projects.role | text(korean) | 표시 |
+| projects.url, projects.started_on, projects.ended_on | keyword, date, date | 표시 |
 | participation_status | keyword | 필터 |
+| campus | keyword | 필터. 강제하지 않는다 |
+| cohort, class_no | integer | 필터. 강제하지 않는다 |
 | desired_roles | keyword | 필터 `desired_role` |
 | interest_domains | keyword | 필터 `interest_domain` |
 | technology_ids | keyword | 필터 `technology_ids` |
 | technologies.id, technologies.name | keyword | 목록 응답 |
-| github_repositories | 색인 안 함, `_source`에만 | 추천 근거 문장을 꺼낼 때만 쓴다 |
+| github_repositories | 색인 안 함, `_source`에만 | 표시. 추천 근거 문장과 `source_id`를 꺼낼 때 쓴다 |
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
+| embedding_hash | keyword | 동기화만 쓴다. 응답에 내보내지 않는다 |
 
 ### recruitment_posts
 
@@ -46,10 +51,12 @@
 | roles | keyword | 필터 `role` |
 | technology_ids | keyword | 필터 |
 | contest_id | keyword | 필터 |
+| contest_title | text(korean) | 표시. 모집글이 바뀔 때만 새로 읽는다(D153) |
 | headcount, accepted_count | short | 목록 응답 |
-| technologies, author | 객체 | 목록 응답 |
+| technologies, author | 객체 | 목록 응답. 탈퇴한 작성자의 닉네임은 `탈퇴한 사용자`다 |
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
+| embedding_hash | keyword | 동기화만 쓴다. 응답에 내보내지 않는다 |
 
 ### contests
 
@@ -78,7 +85,7 @@ contests는 담당이 달라서 필드만 API.md에 맞췄다. 수집·가공 �
 
 ## 알아 둘 것
 
-- **차원은 만들 때 정해진다.** `contests`는 `dims` 1536(`text-embedding-3-small`)으로 만든다. 다른 길이는 거부되므로 임베딩 모델을 바꾸면 인덱스를 다시 만들어야 한다. `recruitment_posts`와 `students`는 아직 `dims`를 비워 두었고, 처음 들어온 벡터의 길이로 고정된다.
+- **차원은 만들 때 정해진다.** 세 인덱스 모두 `dims` 1536(`text-embedding-3-small`)으로 만든다. 다른 길이는 거부되므로 임베딩 모델을 바꾸면 인덱스를 다시 만들어야 한다.
 - **외래어는 쪼개진다.** `none`이어도 사전에 없는 단어는 나뉜다. '해커톤' → '해커'+'톤', '백엔드' → '백'+'엔드'. 검색어도 같은 방식으로 나뉘어서 '해커톤'으로는 잘 찾는다. 다만 '해커'로 검색해도 '해커톤' 문서가 걸린다.
 - **정렬 기준은 가정이다.** `latest`는 students `updated_at`, recruitment_posts `created_at`, contests `source_published_at`으로 둔다. API.md에 기준이 적혀 있지 않다.
 - **`open_only`는 `apply_ends_on`이 없는 공모전을 뺀다.** 마감일을 못 뽑은 공모전은 `open_only=true`에서 안 보인다.
@@ -105,8 +112,31 @@ contests는 담당이 달라서 필드만 API.md에 맞췄다. 수집·가공 �
 - `LLM_API_KEY`가 없으면 임베딩을 만들지 않고 기존 벡터도 건드리지 않는다.
 - 벡터는 PostgreSQL에 없다. 색인을 지우면 다음 동기화에서 전부 다시 만든다(공고 90건 안팎이면 몇 초).
 
+## students, recruitment_posts 동기화
+
+- DAG는 `student_index_sync`, `recruitment_post_index_sync`다. 순서는 `src/pipeline/indexers/sync.py`에 있고 두 인덱스가 함께 쓴다.
+- 부모와 자식을 SQL 한 문장으로 읽는다. 자식 행을 바꾸는 쪽은 같은 트랜잭션에서 부모의 `updated_at`을 올려야 한다. 따로 올리면 옛 자식이 색인에 남을 수 있다.
+- 교육생의 버전은 `profiles.updated_at`이다. 탈퇴한 교육생은 색인에서 지운다. 연동을 해제한 GitHub 계정의 저장소는 뺀다.
+- 임베딩에 넣을 글은 students가 소개와 프로젝트 제목·설명, recruitment_posts가 제목과 설명이다.
+- 글을 만드는 함수는 `students.py`와 `recruitment_posts.py`의 `build_text`에 연결한다. 비어 있으면(`None`) 벡터 없이 문서만 색인한다. 글이 없으면 빈 문자열을 돌려줘야 한다.
+- 글 규칙을 바꾸면 같은 자리의 `text_version`을 올린다. 올리지 않으면 이미 있는 문서는 옛 규칙의 벡터로 남는다.
+
+| 상황 | 벡터와 `embedding_hash` |
+|---|---|
+| 글이 그대로 | 건드리지 않는다. 호출도 없다 |
+| 글이 바뀌고 호출 성공 | 둘 다 새로 쓴다 |
+| 글이 바뀌고 호출 실패, 또는 `LLM_API_KEY` 없음 | 둘 다 비운다. 다음 실행에서 다시 만든다 |
+| 글이 비어 있음 | 벡터는 비우고 해시만 쓴다. 다시 시도하지 않는다 |
+
+소개와 프로젝트가 모두 빈 교육생은 벡터가 없어서 벡터 검색에 나오지 않는다.
+
+2026-12-17 이전에 만든 `students`와 `recruitment_posts`는 새 필드를 거부한다. 그때까지 채우는 코드가 없어 비어 있으므로 지우고 다시 만든다.
+
+```sh
+curl -X DELETE "$ELASTICSEARCH_URL/students,recruitment_posts"
+infra/elasticsearch/create-indices.sh
+```
+
 ## 아직 정하지 않은 것
 
-- `recruitment_posts`와 `students`의 임베딩 모델, 차원, 넣을 글. 같은 모델을 쓰면 `contests`와 한 벡터 공간에서 비교할 수 있다.
 - 사용자 사전. '해커톤'처럼 쪼개지면 안 되는 단어를 등록할지.
-- 동기화 중 일부 문서가 실패했을 때의 처리. [FAILURE.md](FAILURE.md)에서 다룬다.
