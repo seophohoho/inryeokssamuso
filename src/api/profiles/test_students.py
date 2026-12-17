@@ -262,7 +262,7 @@ class StudentDetailApiTest(APITestCase):
         self.assertEqual(response.data["error"], {"code": "NOT_FOUND", "message": "교육생이 없습니다."})
 
     def test_detail_follows_the_contract(self):
-        technology = Technology.objects.create(name="Django")
+        technology = Technology.objects.get(name="Django")
         ProfileTechnology.objects.create(profile=self.student.profile, technology=technology)
         project = ProfileProject.objects.create(
             profile=self.student.profile, title="도서 추천", description="API", started_on=date(2026, 9, 1)
