@@ -1,0 +1,30 @@
+import json
+from functools import cache
+
+from django.conf import settings
+
+SLOTS = ("hair", "hat", "glasses", "top", "bottom", "shoes")
+
+
+def _read(name):
+    path = settings.SHARED_DIR / "config" / name
+    return json.loads(path.read_text(encoding="utf-8"))
+
+
+@cache
+def avatar_keys():
+    return {avatar["avatar_key"] for avatar in _read("avatars.json")["avatars"]}
+
+
+@cache
+def items():
+    return {item["item_key"]: item for item in _read("items.json")["items"]}
+
+
+@cache
+def points():
+    return _read("points.json")
+
+
+def item_key_of(slot, name):
+    return f"{slot}/{name}"

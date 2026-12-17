@@ -1,5 +1,6 @@
 {
   "avatars": [
-    { "avatar_key": "student_01" }
+    { "avatar_key": "base" },
+    { "avatar_key": "base_female" }
   ]
 }

@@ -1,5 +1,7 @@
 from django.conf import settings
 from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Now
 
 from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
 
@@ -14,6 +16,7 @@ class Direction(models.TextChoices):
 class Character(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
     avatar_key = models.CharField(max_length=50)
+    outfit = models.JSONField(db_default={})
 
     class Meta:
         db_table = "characters"
@@ -39,3 +42,44 @@ class ChatMessage(UUIDModel, CreatedModel, SoftDeleteModel):
 
     class Meta:
         db_table = "chat_messages"
+
+
+class StudySession(UUIDModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="study_sessions")
+    started_at = models.DateTimeField(db_default=Now())
+    ended_at = models.DateTimeField(null=True, blank=True)
+    discarded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "study_sessions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(ended_at__isnull=True, discarded_at__isnull=True),
+                name="study_sessions_open_uniq",
+            ),
+        ]
+
+
+class PointTransaction(UUIDModel, CreatedModel):
+    class Kind(models.TextChoices):
+        STUDY = "STUDY"
+        PURCHASE = "PURCHASE"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    amount = models.IntegerField()
+    study_session = models.OneToOneField(
+        StudySession, models.PROTECT, null=True, blank=True, related_name="point_transaction"
+    )
+    item_key = models.CharField(max_length=80, null=True, blank=True)
+
+    class Meta:
+        db_table = "point_transactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "item_key"],
+                condition=Q(item_key__isnull=False),
+                name="point_transactions_item_uniq",
+            ),
+        ]

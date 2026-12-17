@@ -1,1 +1,10 @@
-urlpatterns: list = []
+from django.urls import path
+
+from metaverse import views
+
+urlpatterns = [
+    path("me/character", views.MyCharacterView.as_view()),
+    path("me/items", views.MyItemsView.as_view()),
+    path("me/study-sessions", views.MyStudySessionsView.as_view()),
+    path("me/study-sessions/<uuid:session_id>", views.MyStudySessionView.as_view()),
+]

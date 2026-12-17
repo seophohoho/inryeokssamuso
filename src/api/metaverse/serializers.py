@@ -1,0 +1,35 @@
+from django.utils import timezone
+from rest_framework import serializers
+
+from metaverse import catalog
+
+
+class OutfitSerializer(serializers.Serializer):
+    hair = serializers.CharField(max_length=50, allow_null=True)
+    hair_color = serializers.RegexField(r"^#[0-9a-f]{6}$", allow_null=True)
+    hat = serializers.CharField(max_length=50, allow_null=True)
+    glasses = serializers.CharField(max_length=50, allow_null=True)
+    top = serializers.CharField(max_length=50)
+    bottom = serializers.CharField(max_length=50)
+    shoes = serializers.CharField(max_length=50, allow_null=True)
+
+
+class CharacterSerializer(serializers.Serializer):
+    avatar_key = serializers.CharField(max_length=50)
+    outfit = OutfitSerializer()
+
+
+class ItemPurchaseSerializer(serializers.Serializer):
+    item_key = serializers.CharField(max_length=80)
+
+
+class StudyEndSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=["ENDED"])
+
+
+def character_data(character):
+    return {
+        "avatar_key": character.avatar_key,
+        "outfit": {name: character.outfit.get(name) for name in (*catalog.SLOTS, "hair_color")},
+        "updated_at": timezone.localtime(character.updated_at).isoformat(),
+    }

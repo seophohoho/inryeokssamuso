@@ -1,0 +1,44 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "outfit": {
+      "type": "object",
+      "properties": {
+        "hair": { "type": ["string", "null"], "maxLength": 50 },
+        "hair_color": { "type": ["string", "null"], "pattern": "^#[0-9a-f]{6}$" },
+        "hat": { "type": ["string", "null"], "maxLength": 50 },
+        "glasses": { "type": ["string", "null"], "maxLength": 50 },
+        "top": { "type": "string", "maxLength": 50 },
+        "bottom": { "type": "string", "maxLength": 50 },
+        "shoes": { "type": ["string", "null"], "maxLength": 50 }
+      },
+      "required": ["hair", "hair_color", "hat", "glasses", "top", "bottom", "shoes"],
+      "examples": [
+        { "hair": "male_crop", "hair_color": "#a1b2c3", "hat": null, "glasses": "round", "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" }
+      ]
+    },
+    "character_save": {
+      "type": "object",
+      "properties": {
+        "avatar_key": { "type": "string", "maxLength": 50 },
+        "outfit": { "$ref": "#/$defs/outfit" }
+      },
+      "required": ["avatar_key", "outfit"],
+      "examples": [
+        { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" } }
+      ]
+    },
+    "character": {
+      "type": "object",
+      "properties": {
+        "avatar_key": { "type": "string", "maxLength": 50 },
+        "outfit": { "$ref": "#/$defs/outfit" },
+        "updated_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["avatar_key", "outfit", "updated_at"],
+      "examples": [
+        { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" }, "updated_at": "2026-12-17T13:00:00+09:00" }
+      ]
+    }
+  }
+}

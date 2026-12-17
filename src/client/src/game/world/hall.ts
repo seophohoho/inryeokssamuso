@@ -1,0 +1,315 @@
+import * as Phaser from "phaser";
+import { closetFile, roomsFile } from "../assets";
+import { Figure } from "../character/figure";
+import { dropSheets, queueSheets } from "../character/sheets";
+import type { HudScene } from "../hud/hud";
+import { sortByFloor } from "./depth";
+import { listen } from "./gestures";
+import type { Action } from "./keys";
+import { FACILITIES, nameOf } from "./names";
+import type { OptionKey } from "./options";
+import { advance, buildRoom, project, type Box, type Placed, type Room, type Spot, type Walker } from "./room";
+import { canUse, lightUp, pickTarget, type Usable } from "./rules";
+import { View } from "./view";
+import type { World } from "./world";
+
+const ENTRANCE = { x: 288, y: 480 };
+const SPEED = 96;
+const WALL = 112;
+const SORTED = 1000;
+const FRONT = 5000;
+const YELLOW = 0xf0c24a;
+const RELEASE = 90;
+const HEAD = 54;
+const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
+const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1], N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1] };
+
+export interface Thing extends Usable {
+  name: string;
+  facility: string | null;
+  image: Phaser.GameObjects.Image;
+  outline: Phaser.GameObjects.Image | null;
+  crown: number;
+  host: Thing | null;
+  riders: Thing[];
+  depth: number;
+}
+
+export class HallScene extends Phaser.Scene {
+  private room!: Room;
+  private figure!: Figure;
+  private view!: View;
+  private hud!: HudScene;
+  private bodies!: Phaser.GameObjects.Graphics;
+  private things: Thing[] = [];
+  private furniture: Thing[] = [];
+  private readonly held = new Map<string, [number, number]>();
+  private dragging = false;
+  private grabbing = false;
+  private walking = false;
+  private target: Thing | null = null;
+  private facing = "N";
+  private turning = 0;
+  private cursor = "";
+  private at!: Walker;
+  private release = () => {};
+  private readonly onPlayer = () => this.figure.spot;
+
+  constructor(private readonly world: World) {
+    super("hall");
+  }
+
+  init() {
+    this.things = [];
+    this.furniture = [];
+    this.target = null;
+    this.dragging = this.grabbing = this.walking = false;
+    this.facing = "N";
+    this.cursor = "";
+    this.held.clear();
+  }
+
+  preload() {
+    queueSheets(this, closetFile(this), this.world.look);
+  }
+
+  create() {
+    const closet = closetFile(this);
+    this.hud = this.scene.get("hud") as HudScene;
+    this.room = buildRoom(roomsFile(this), this.world.options.map);
+    this.at = { ...ENTRANCE, half: closet.shape.half };
+    this.placeRoom();
+    this.figure = new Figure(this, closet, this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
+    this.figure.dress(this.world.look);
+    this.stand(false, 0);
+    this.bodies = this.add.graphics().setDepth(FRONT * 2);
+    this.drawBodies();
+
+    const { cols, rows } = this.room;
+    this.view = new View(this.cameras.main, { left: -rows * 32, right: cols * 32, top: -WALL, bottom: (cols + rows) * 16 }, this.onPlayer);
+    this.release = listen(this, {
+      hold: () => {
+        this.grabbing = this.view.held = true;
+        if (!this.view.focus) this.view.release();
+      },
+      drag: (dx, dy) => {
+        this.dragging = this.grabbing;
+        this.view.drag(dx, dy);
+      },
+      drop: (speed) => {
+        if (this.dragging && !this.view.focus) this.view.fling(speed);
+        this.grabbing = this.dragging = this.view.held = false;
+      },
+      pinch: (factor, now, before) => {
+        this.dragging = true;
+        this.view.zoomBy(factor, now, before);
+      },
+      wheel: (factor, p) => this.view.zoomBy(factor, this.walking ? null : p),
+      tap: (p) => this.click(this.pick(p)),
+    });
+
+    const change = (key: OptionKey) => (key === "map" ? this.scene.restart() : this.drawBodies());
+    const wear = () => void this.wear();
+    const blur = () => this.held.clear();
+    this.world.events.on("option", change).on("wear", wear);
+    this.game.events.on(Phaser.Core.Events.BLUR, blur);
+    this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
+      this.world.events.off("option", change).off("wear", wear);
+      this.game.events.off(Phaser.Core.Events.BLUR, blur);
+    });
+  }
+
+  press(action: Action, { code, repeat }: KeyboardEvent) {
+    const way = WAYS[action];
+    if (way) this.held.set(code, way);
+    if (action === "use" && !repeat && this.target) this.use(this.target);
+  }
+
+  lift(code: string) {
+    this.held.delete(code);
+  }
+
+  rest() {
+    this.held.clear();
+  }
+
+  showAll() {
+    this.view.showAll();
+  }
+
+  showPlayer() {
+    this.view.showPlayer(this.onPlayer);
+  }
+
+  update(_: number, ms: number) {
+    this.release();
+    const [x, y] = this.hud.isBusy ? [0, 0] : this.heading();
+    const before = this.walking;
+    this.walking = false;
+    if (x || y) {
+      this.world.study.stop();
+      const next = Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
+      this.turn(next, ms);
+      const reach = ((SPEED * Math.min(ms, 50)) / 1000) / Math.hypot(x + y, y - x);
+      const to = advance(this.room, this.at, (x + y) * reach, (y - x) * reach);
+      this.walking = Math.hypot(to.x - this.at.x, to.y - this.at.y) > 0.01;
+      this.at = to;
+    } else {
+      this.turning = 0;
+    }
+    this.stand(this.walking, ms);
+    if (this.walking && !before) this.view.lookAt(this.onPlayer);
+    this.view.update(ms);
+    const { spot } = this.figure;
+    this.hud.follow(this.view.toScreen({ x: spot.x, y: spot.y - HEAD }));
+    this.light();
+  }
+
+  private async wear() {
+    const { look } = this.world;
+    await this.figure.wear(look);
+    if (look === this.world.look && !this.hud.isBusy) dropSheets(this, closetFile(this), [look]);
+  }
+
+  private place({ key, piece, flip, x, y, boxes, facility }: Placed): Thing {
+    const spot = project(x, y);
+    const left = Math.floor(spot.x - piece.w / 2);
+    const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
+    const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
+    const image = add(key);
+    const outline = piece.outline ? add(piece.outline).setVisible(false) : null;
+    const thing: Thing = { name: piece.name, facility, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN };
+    if (outline) this.things.push(thing);
+    return thing;
+  }
+
+  private placeRoom() {
+    const { layers } = this.room;
+    const firstSorted = layers.findIndex(({ sorted }) => sorted);
+    layers.forEach((layer, n) => {
+      if (layer.sorted) return;
+      const base = (firstSorted < 0 || n < firstSorted ? 0 : FRONT) + n;
+      layer.things.forEach((thing, i) => this.raise(this.place(thing), base + i * 1e-3));
+    });
+    const sorted = layers.filter((layer) => layer.sorted).flatMap(({ things }) => things);
+    this.furniture = sorted.filter(({ boxes }) => boxes.length).map((thing) => this.place(thing));
+    const order = this.sorted(this.furniture);
+    const loose = sorted.filter(({ boxes }) => !boxes.length).sort((a, b) => a.x + a.y - b.x - b.y);
+    for (const placed of loose) {
+      const thing = this.place(placed);
+      const foot = project(placed.x, placed.y);
+      const host = order.filter(({ image }) => this.isSolid(image, foot.x, foot.y - 2)).pop() ?? null;
+      thing.host = host;
+      thing.box = host ? host.box : [placed.x - 1, placed.y - 1, placed.x, placed.y];
+      if (host) {
+        thing.near = host.near;
+        host.riders.push(thing);
+      } else {
+        this.furniture.push(thing);
+      }
+    }
+  }
+
+  private sorted(things: Thing[]) {
+    return sortByFloor(things.map((thing) => ({ thing, box: thing.box! }))).map(({ thing }) => thing);
+  }
+
+  private raise(thing: Thing, depth: number) {
+    if (thing.depth === depth) return;
+    thing.depth = depth;
+    thing.image.setDepth(depth);
+    thing.outline?.setDepth(depth + 1e-4);
+    thing.riders.forEach((rider, i) => this.raise(rider, depth + (i + 1) * 1e-2));
+  }
+
+  private stand(walking: boolean, ms: number) {
+    const { x, y, half } = this.at;
+    this.figure.stand(project(x, y), (walking ? "walk_" : "idle_") + this.facing, ms);
+    const me = { thing: null, box: [x - half, y - half, x + half, y + half] as Box };
+    sortByFloor<{ thing: Thing | null; box: Box }>([...this.furniture.map((thing) => ({ thing, box: thing.box! })), me]).forEach(({ thing }, i) => {
+      if (thing) this.raise(thing, SORTED + i);
+      else this.figure.lift(SORTED + i);
+    });
+  }
+
+  private isSolid(image: Phaser.GameObjects.Image, x: number, y: number) {
+    const u = Math.floor(x) - image.x;
+    const v = Math.floor(y) - image.y;
+    if (u < 0 || v < 0 || u >= image.width || v >= image.height) return false;
+    return this.textures.getPixelAlpha(image.flipX ? image.width - 1 - u : u, v, "hall", image.frame.name) > 0;
+  }
+
+  private pick(point: Spot) {
+    const { x, y } = this.view.toWorld(point);
+    let top: Thing | null = null;
+    for (const thing of this.things) if ((!top || thing.depth > top.depth) && this.isSolid(thing.image, x, y)) top = thing;
+    return top;
+  }
+
+  private click(thing: Thing | null) {
+    if (thing && canUse(this.at, thing, this.world.options.hover)) this.use(thing);
+  }
+
+  private use(thing: Thing) {
+    this.held.clear();
+    this.hud.use(thing.facility, this.titleOf(thing));
+  }
+
+  private titleOf({ facility, name }: Thing) {
+    return (facility && FACILITIES[facility]) || nameOf(name);
+  }
+
+  private heading() {
+    let x = 0;
+    let y = 0;
+    for (const way of this.held.values()) {
+      x += way[0];
+      y += way[1];
+    }
+    return [Math.sign(x), Math.sign(y)];
+  }
+
+  private turn(next: string, ms: number) {
+    const releasing = next.length < this.facing.length && this.facing.includes(next);
+    this.turning = releasing ? this.turning + ms : 0;
+    if (releasing && this.turning < RELEASE) return;
+    this.facing = next;
+    this.turning = 0;
+  }
+
+  private light() {
+    const { options } = this.world;
+    const [x, y] = COMPASS[this.facing];
+    const size = Math.hypot(x + y, y - x);
+    const { activePointer: mouse, manager } = this.input;
+    const aimed = mouse.event && !mouse.wasTouch && manager.isOver && !this.dragging && !this.hud.isBusy && !this.hud.covers(mouse);
+    const hovered = aimed ? this.pick(mouse) : null;
+    const lit = lightUp(this.things, this.at, hovered, options.hover);
+    for (const thing of this.things) {
+      const color = lit.get(thing);
+      thing.outline!.setVisible(color !== undefined).setTint(color === "yellow" ? YELLOW : 0xffffff);
+    }
+    this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered, options.target);
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && lit.get(hovered) === "white" ? "pointer" : "grab");
+    if (!this.target || this.hud.isBusy) return this.hud.prompt(null);
+    const { image, crown } = this.target;
+    this.hud.prompt(this.titleOf(this.target), this.view.toScreen({ x: image.x + image.width / 2, y: image.y + crown }));
+  }
+
+  private point(cursor: string) {
+    if (cursor === this.cursor) return;
+    this.cursor = cursor;
+    if (this.hud.covers(this.input.activePointer)) this.input.manager.defaultCursor = cursor;
+    else this.input.setDefaultCursor(cursor);
+  }
+
+  private drawBodies() {
+    const shape = ([x0, y0, x1, y1]: Box, gap = 0) =>
+      [[x0 - gap, y0 - gap], [x1 + gap, y0 - gap], [x1 + gap, y1 + gap], [x0 - gap, y1 + gap]].map(([x, y]) => new Phaser.Math.Vector2(project(x, y)));
+    this.bodies.clear().setVisible(this.world.options.bodies === "on");
+    this.bodies.lineStyle(1, 0x50dc82, 0.8);
+    for (const { box, near, host } of this.things) if (box && !host) this.bodies.strokePoints(shape(box, near + this.at.half), true);
+    this.bodies.fillStyle(0xd23c32, 0.45);
+    for (const box of this.room.solids) this.bodies.fillPoints(shape(box), true);
+  }
+}
