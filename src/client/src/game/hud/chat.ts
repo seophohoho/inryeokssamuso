@@ -49,17 +49,18 @@ export class Chat {
     frame: Phaser.GameObjects.Container,
     private readonly me: string,
     private readonly said: (words: string) => void,
+    private readonly opened: () => void,
   ) {
-    this.feed = new Feed(scene, frame, X, BOTTOM, W);
+    this.feed = new Feed(scene, frame, X, BOTTOM - BAR, W);
     this.back = new Phaser.GameObjects.Rectangle(scene, X, BOTTOM - TALL, W, TALL, DARK, 0.8).setOrigin(0).setInteractive({ cursor: "default" });
     this.rim = new Phaser.GameObjects.Graphics(scene);
     this.title = text(scene, "", { size: SIZE.small, color: PARCHMENT });
     this.mark = text(scene, "견본: 아직 나에게만 보입니다", { size: SIZE.small, color: DUST });
     this.field = new Field(scene, {
       width: W - EDGE * 2 - SEND,
-      hint: "여기에 이야기하기",
       max: realtime.chat_max_length,
       onEnter: () => (this.post() ? this.field.open() : this.close()),
+      onOpen: () => this.open(),
       onDone: () => this.left(),
     });
     const send = () => {
@@ -75,7 +76,7 @@ export class Chat {
       this.field.setPosition(X + EDGE, FLOOR),
       button.setPosition(X + W - EDGE - SEND, FLOOR),
     ]);
-    frame.add(this.panel.setVisible(false));
+    frame.add(this.panel);
     this.log = new ScrollArea(scene, this.panel, { x: X + EDGE, y: FLOOR - LOG, w: W - EDGE * 2, h: LOG }, DARK);
     this.unfold(0);
 
@@ -91,7 +92,7 @@ export class Chat {
   open() {
     if (!this.isOpen) {
       this.isOpen = true;
-      this.panel.setVisible(true);
+      this.opened();
       this.feed.setShown(false);
       this.roll();
       this.slide(1);
@@ -104,6 +105,10 @@ export class Chat {
     this.isOpen = false;
     this.field.close();
     this.slide(0);
+  }
+
+  invite(key: string) {
+    this.field.setHint(`채팅하려면 ${key} 키를 눌러 주세요`);
   }
 
   enter(channel: number) {
@@ -140,9 +145,7 @@ export class Chat {
       onUpdate: (tween) => this.unfold(tween.getValue() ?? to),
       onComplete: () => {
         this.unfold(to);
-        if (to) return;
-        this.panel.setVisible(false);
-        this.feed.setShown(true);
+        if (!to) this.feed.setShown(true);
       },
     });
   }
