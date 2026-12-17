@@ -11,46 +11,25 @@ OUT = ROOT / "tiled"
 C, R = 18, 16
 W, H = C + 1, R + 1
 VERSION = {"tiledversion": "1.12.2", "version": "1.10"}
-STEPS = {"UL": (-1, 0), "UR": (0, -1), "DR": (1, 0), "DL": (0, 1)}
 MOUNTS = (("wall_objects", "wall"), ("furniture", "floor"), ("tabletop", "table"), ("lights", "overlay"))
-FACILITY = {(5, 0, "quest_board_r"): "recruitment_board", (11, 0, "quest_board_r"): "student_board", (0, 5, "wall_chart_c"): "contest_board",
-            (13, 0, "weapon_rack_r"): "wardrobe"}
-TOPS = {"bar_counter": (96, 31), "bar_counter_corner": (32, 31), "bar_shelf": (64, 84), "bookshelf": (64, 82), "desk": (64, 26),
-        "long_table": (96, 25), "small_table": (32, 23), "fireplace": (96, 54)}
+FACILITY = {(7, 0, "wall_grand_board_r"): "contest_board", (4, 0, "display_red_r"): "recruitment_board",
+            (12, 0, "display_blue_r"): "student_board"}
+TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25), "tea_table": (32, 23), "bookcase": (64, 94)}
 
-WALL_OBJECTS = (
-    (0, 3, "glow_wall_c"), (0, 3, "wall_lantern_c"), (0, 5, "wall_chart_c"), (0, 7, "wall_banner_c"), (0, 11, "wall_window_c"),
-    (0, 12, "glow_wall_c"), (0, 12, "wall_lantern_c"), (0, 13, "wall_door_c"), (3, 0, "glow_wall_r"), (3, 0, "wall_lantern_r"),
-    (14, 0, "glow_wall_r"), (14, 0, "wall_lantern_r"), (15, 0, "wall_target_r"), (16, 0, "wall_window_r"),
-)
+WALL_OBJECTS = ((7, 0, "wall_grand_board_r"),)
 FURNITURE = (
-    (0, 0, "barrel"), (1, 0, "bar_shelf_r"), (0, 1, "bar_shelf_c"), (3, 0, "barrel"), (0, 3, "crate_stack"),
-    (1, 4, "bar_counter_r"), (4, 1, "bar_counter_c"), (4, 4, "bar_counter_corner"), (3, 3, "innkeeper"),
-    (1.6875, 5.4375, "stool"), (3, 5, "stool"), (5.4375, 1.6875, "stool"), (5, 3, "stool"), (6, 5, "guide_sign"),
-    (5, 0, "quest_board_r"), (7, 0, "sack"), (8, 0, "fireplace_r"), (11, 0, "quest_board_r"), (13, 0, "weapon_rack_r"),
-    (16, 2, "chest"), (14, 4, "desk_r"), (14.75, 5.25, "stool"), (0, 9, "bookshelf_c"), (1, 12, "barrel"),
-    (4, 8, "long_table_c"), (3, 8, "bench_c"), (5, 9, "bench_c"), (12, 6, "bench_r"), (12, 7, "long_table_r"), (13, 8, "bench_r"),
-    (12, 12, "bench_r"), (12, 13, "long_table_r"),
-    (4, 13, "small_table"), (3, 13, "stool"), (4, 14, "stool"), (16, 10, "small_table"), (16, 11, "stool"),
-    (16, 14, "barrel"), (15, 14, "sack"), (7, 13, "potted_plant"), (17, 6, "potted_plant"),
+    (7, 2, "reception_desk_r"), (7, 1, "reception_wing_left"), (10, 1, "reception_wing_right"), (8.5, 1, "receptionist"),
+    (4, 0, "display_red_r"), (12, 0, "display_blue_r"), (3, 0, "indoor_tree"), (14, 0, "indoor_tree"),
 )
 SETTING = {
-    "bar_counter_r": (("paper", 8, 12), ("mug", 24, 21), ("ledger", 35, 12), ("inkwell", 60, 12), ("candle", 80, 9), ("mug", 84, 24)),
-    "bar_counter_c": (("mug", 16, 24), ("candle", 20, 9), ("bottle_red", 40, 12), ("bottle_green", 46, 10), ("bread", 60, 17), ("beer", 75, 23),
-                      ("beer", 84, 20)),
-    "bar_counter_corner": (("bell", 22, 22),),
-    "bar_shelf_c": (("keg", 7, 6), ("keg", 23, 6)), "bar_shelf_r": (("keg", 7, 6), ("keg", 23, 6)),
-    "bookshelf_c": (("box", 9, 8), ("books_blue", 40, 7)),
-    "desk_c": (("books_red", 8, 8), ("paper", 20, 14), ("paper", 36, 8), ("candle", 57, 11), ("mug", 51, 23)),
-    "desk_r": (("books_red", 8, 8), ("paper", 20, 14), ("paper", 36, 8), ("candle", 57, 11), ("mug", 51, 23)),
-    "long_table_c": (("beer", 20, 21), ("bread", 33, 11), ("paper", 46, 13), ("candle", 66, 14), ("mug", 78, 22)),
-    "long_table_r": (("beer", 20, 21), ("bread", 33, 11), ("paper", 46, 13), ("candle", 66, 14), ("mug", 78, 22)),
-    "small_table": (("beer", 10, 17), ("candle", 19, 12)),
-    "fireplace_r": (("mug", 12, 13), ("mug", 20, 18), ("candle", 70, 19), ("book", 78, 15), ("bottle_green", 82, 10)),
+    "reception_desk_r": (("books_blue", 8, 8), ("lamp", 26, 10), ("laptop", 48, 11), ("pen_cup", 70, 11), ("bell", 80, 19), ("paper", 92, 12),
+                         ("vase", 112, 10)),
+    "hearth_c": (("lamp", 10, 15), ("vase", 78, 15)),
+    "grand_table_r": (("books_red", 8, 8), ("paper", 24, 14), ("lamp", 42, 11), ("laptop", 54, 10), ("pen_cup", 76, 9), ("cup", 82, 18)),
+    "grand_table_c": (("vase", 10, 11), ("cup", 26, 18), ("fruit", 36, 11), ("lamp", 52, 11), ("cup", 66, 8), ("fruit", 74, 15)),
+    "tea_table": (("cup", 9, 17), ("vase", 15, 10)),
 }
-LIGHTS = ((3.5, 1.2, "glow_lantern"), (1.2, 3.5, "glow_lantern"), (1.4, 6.5, "glow_lantern"), (1.4, 12.5, "glow_lantern"),
-          (14.5, 1.4, "glow_lantern"), (9.5, 2.2, "glow_fire"), (4.5, 9.5, "glow_lantern"), (13.5, 7.5, "glow_lantern"),
-          (13.5, 13.5, "glow_lantern"), (3.6, 3.6, "glow_lantern"))
+LIGHTS = ((9, 1, "glow_lantern"),)
 
 
 def dump(path, data):
@@ -108,6 +87,9 @@ def image_set(name, props):
         tiles.append({"id": known[p["name"]], "type": kind_of(p["name"]), "image": "../" + p["file"], "imagewidth": p["width"], "imageheight": p["height"],
                       "properties": props_of(facing=p["facing"] or "", collides=bool(p["body"]), cells_c=p["footprint"]["c"], cells_r=p["footprint"]["r"], **room),
                       **solid([p["body"]] if p["body"] else [], p["width"], p["height"])})
+    for t, p in zip(tiles, props):
+        if p.get("frames"):
+            t["animation"] = [{"duration": p["ms"], "tileid": known[n]} for n in p["frames"]]
     tiles.sort(key=lambda t: t["id"])
     return dict(VERSION, type="tileset", name=name, columns=0, tilecount=len(tiles), margin=0, spacing=0,
                 tilewidth=max(p["width"] for p in props), tileheight=max(p["height"] for p in props),
@@ -149,39 +131,30 @@ class Map:
                     nextobjectid=self.next, tilesets=self.sets, layers=self.layers)
 
 
-def planks():
-    plain, odd = ("plank_a", "plank_b", "plank_c"), ("plank_worn", "plank_nailed", "plank_split", "plank_patched")
-    out = {}
-    for r in range(R):
-        for c in range(C):
-            k = h2(c, r, 6)
-            out[c, r] = plain[int(k * 60) % 3] if k < 0.88 else odd[int(k * 400) % 4]
-    return out
+def is_hall(c):
+    return 4 <= c <= 13
 
 
-def decoration(carpets):
-    runner = {(c, r) for c in (8, 9) for r in range(12, R)}
-    out = {cell: carpets[frozenset(n for n, (a, b) in STEPS.items() if (cell[0] + a, cell[1] + b) in runner)] for cell in runner}
-    out.update({(8 + c, 2 + r): "rug_c%dr%d" % (c, r) for c in range(4) for r in range(3)})
-    out.update({(8 + c, 9 + r): "emblem_c%dr%d" % (c, r) for c in range(2) for r in range(2)})
-    for c, r in [(c, r) for c in range(2) for r in (13, 14)] + [(c, r) for c in range(8, 12) for r in range(2)]:
-        out[c, r] = "flagstone_a" if h2(c, r, 6) < 0.5 else "flagstone_b"
-    return out
+def ground():
+    def stone(c, r):
+        k = int(h2(c, r, 6) * 3)
+        return "marble_white_" + "abcdefghi"[k + (3 * ((c + r + 1) % 2) if is_hall(c) else 6)]
+
+    return {(c, r): stone(c, r) for r in range(R) for c in range(C)}
 
 
 def walls():
-    ne = {4: "post", 7: "post", 8: "wood_a", 12: "post", 16: "wood_a", 17: "end"}
-    nw = {4: "post", 8: "post", 14: "wood_a", 15: "end"}
-    out = {(0, 0): "corner"}
-    out.update({(c, 0): ne.get(c, "wood_b" if c % 5 == 1 else "wood_a") + "_ne" for c in range(1, C)})
-    out.update({(0, r): nw.get(r, "wood_b" if r % 5 == 4 else "wood_a") + "_nw" for r in range(1, R)})
+    ne, nw = {3: "pilaster", 14: "pilaster", 17: "panel_end"}, {5: "pilaster", 15: "panel_end"}
+    out = {(0, 0): "panel_corner"}
+    out.update({(c, 0): ne.get(c, "panel_b" if c % 5 == 1 else "panel_a") + "_ne" for c in range(1, C)})
+    out.update({(0, r): nw.get(r, "panel_b" if r % 5 == 4 else "panel_a") + "_nw" for r in range(1, R)})
     return out
 
 
 def rails():
-    out = {(c, R - 1): ("rail_post_sw" if c % 4 == 3 or c in (7, 10) else "rail_sw") for c in range(C - 1) if c not in (8, 9)}
-    out.update({(C - 1, r): ("rail_post_se" if r % 4 == 3 else "rail_se") for r in range(R - 1)})
-    out[C - 1, R - 1] = "rail_corner"
+    out = {(c, R - 1): ("balustrade_post_sw" if c % 4 == 3 or c in (7, 10) else "balustrade_sw") for c in range(C - 1) if c not in (8, 9)}
+    out.update({(C - 1, r): ("balustrade_post_se" if r % 4 == 3 else "balustrade_se") for r in range(R - 1)})
+    out[C - 1, R - 1] = "balustrade_corner"
     return out
 
 
@@ -200,16 +173,17 @@ def settings():
             full = "item_%s" % item + ("_" + (facing or "r") if "item_" + item in BOXED else "")
             x, y = round((c - r) * 32 + a - b), round((c + r) * 16 + (a + b) / 2)
             out.append((y + x / 2, y - x / 2, full))
-        if n == "fireplace_r":
-            out.append((c * 32 + 41.5, r * 32 + 16.5, "item_fire"))
+        if n == "hearth_r":
+            out.append((c * 32 + 64, r * 32 + 32, "hearth_fire_r"))
+        if n == "hearth_c":
+            out.append((c * 32 + 32, r * 32 + 64, "hearth_fire_c"))
     return out
 
 
 def build_map(manifest, sets, dressed):
     m = Map(sets)
-    carpets = {frozenset(t["connects"]): t["name"] for t in manifest["floor"]["tiles"] if t["group"] == "carpet"}
-    m.tiles("floor", planks())
-    m.tiles("floor_deco", decoration(carpets) if dressed else {})
+    m.tiles("floor", ground())
+    m.tiles("floor_deco", {})
     m.tiles("footing", {**{(c, R): "footing_sw" for c in range(C)}, **{(C, r): "footing_se" for r in range(R)}})
     m.tiles("walls", walls())
     m.objects("wall_objects", standing(manifest, WALL_OBJECTS) if dressed else [], "index")

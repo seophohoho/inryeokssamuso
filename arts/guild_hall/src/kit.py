@@ -4,22 +4,6 @@ from iso import Iso, h2, vnoise
 from palette import shift
 
 FLAME_S = [".a.", "aba", "bcb", ".d."]
-FLAME_L = [
-    "......a.......",
-    ".....aa...a...",
-    ".....aba..a...",
-    "..a..abba.aa..",
-    "..aa.abba.ab..",
-    "..aba.bbbabb..",
-    ".aabbabcbbbba.",
-    ".abbbbbccbbba.",
-    ".abbcbcccbcba.",
-    "aabccccdccccba",
-    "abbccdddddccba",
-    ".abccdddddcbb.",
-    ".abbccdddccba.",
-    "..abbccccbba..",
-]
 FLAME_KEY = {"a": "F1", "b": "F2", "c": "F3", "d": "F4"}
 
 

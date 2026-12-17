@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "lights",
  "columns": 0,
- "tilecount": 2,
+ "tilecount": 3,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 320,
@@ -46,6 +46,35 @@
    "image": "../out/props/glow_fire.png",
    "imagewidth": 320,
    "imageheight": 160,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "glow_candle",
+   "image": "../out/props/glow_candle.png",
+   "imagewidth": 176,
+   "imageheight": 88,
    "properties": [
     {
      "name": "cells_c",

@@ -4,11 +4,11 @@
  "type": "tileset",
  "name": "tabletop",
  "columns": 0,
- "tilecount": 23,
+ "tilecount": 49,
  "margin": 0,
  "spacing": 0,
- "tilewidth": 40,
- "tileheight": 29,
+ "tilewidth": 172,
+ "tileheight": 66,
  "objectalignment": "bottom",
  "tiles": [
   {
@@ -81,10 +81,10 @@
   },
   {
    "id": 2,
-   "type": "item_bread",
-   "image": "../out/props/item_bread.png",
+   "type": "item_fruit",
+   "image": "../out/props/item_fruit.png",
    "imagewidth": 16,
-   "imageheight": 12,
+   "imageheight": 20,
    "properties": [
     {
      "name": "cells_c",
@@ -109,7 +109,7 @@
     {
      "name": "outline",
      "type": "string",
-     "value": "item_bread_outline"
+     "value": "item_fruit_outline"
     }
    ]
   },
@@ -217,9 +217,9 @@
   },
   {
    "id": 6,
-   "type": "item_inkwell",
-   "image": "../out/props/item_inkwell.png",
-   "imagewidth": 18,
+   "type": "item_pen_cup",
+   "image": "../out/props/item_pen_cup.png",
+   "imagewidth": 10,
    "imageheight": 18,
    "properties": [
     {
@@ -245,7 +245,7 @@
     {
      "name": "outline",
      "type": "string",
-     "value": "item_inkwell_outline"
+     "value": "item_pen_cup_outline"
     }
    ]
   },
@@ -287,8 +287,8 @@
    "id": 8,
    "type": "item_fire",
    "image": "../out/props/item_fire.png",
-   "imagewidth": 16,
-   "imageheight": 16,
+   "imagewidth": 20,
+   "imageheight": 23,
    "properties": [
     {
      "name": "cells_c",
@@ -309,11 +309,32 @@
      "name": "facing",
      "type": "string",
      "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 8
     },
     {
-     "name": "outline",
-     "type": "string",
-     "value": "item_fire_outline"
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
     }
    ]
   },
@@ -387,10 +408,10 @@
   },
   {
    "id": 11,
-   "type": "item_ledger",
-   "image": "../out/props/item_ledger_c.png",
+   "type": "item_laptop",
+   "image": "../out/props/item_laptop_c.png",
    "imagewidth": 40,
-   "imageheight": 20,
+   "imageheight": 31,
    "properties": [
     {
      "name": "cells_c",
@@ -415,16 +436,16 @@
     {
      "name": "outline",
      "type": "string",
-     "value": "item_ledger_c_outline"
+     "value": "item_laptop_c_outline"
     }
    ]
   },
   {
    "id": 12,
-   "type": "item_ledger",
-   "image": "../out/props/item_ledger_r.png",
+   "type": "item_laptop",
+   "image": "../out/props/item_laptop_r.png",
    "imagewidth": 40,
-   "imageheight": 20,
+   "imageheight": 31,
    "properties": [
     {
      "name": "cells_c",
@@ -449,7 +470,7 @@
     {
      "name": "outline",
      "type": "string",
-     "value": "item_ledger_r_outline"
+     "value": "item_laptop_r_outline"
     }
    ]
   },
@@ -790,6 +811,1247 @@
      "name": "outline",
      "type": "string",
      "value": "item_keg_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "item_lamp",
+   "image": "../out/props/item_lamp.png",
+   "imagewidth": 16,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_lamp_outline"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "item_cup",
+   "image": "../out/props/item_cup.png",
+   "imagewidth": 14,
+   "imageheight": 11,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cup_outline"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "item_vase",
+   "image": "../out/props/item_vase.png",
+   "imagewidth": 16,
+   "imageheight": 27,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_vase_outline"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "type": "item_bread",
+   "image": "../out/props/item_bread.png",
+   "imagewidth": 16,
+   "imageheight": 12,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_bread_outline"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "item_inkwell",
+   "image": "../out/props/item_inkwell.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_inkwell_outline"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "type": "item_ledger",
+   "image": "../out/props/item_ledger_c.png",
+   "imagewidth": 40,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_ledger_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "type": "item_ledger",
+   "image": "../out/props/item_ledger_r.png",
+   "imagewidth": 40,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_ledger_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "type": "item_logo",
+   "image": "../out/props/item_logo_c.png",
+   "imagewidth": 172,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_logo_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "type": "item_logo",
+   "image": "../out/props/item_logo_r.png",
+   "imagewidth": 172,
+   "imageheight": 66,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_logo_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "type": "item_fire_2",
+   "image": "../out/props/item_fire_2.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "type": "item_fire_3",
+   "image": "../out/props/item_fire_3.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "type": "item_fire_4",
+   "image": "../out/props/item_fire_4.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "type": "item_fire_5",
+   "image": "../out/props/item_fire_5.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "type": "item_fire_6",
+   "image": "../out/props/item_fire_6.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "type": "hearth_fire",
+   "image": "../out/props/hearth_fire_c.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "hearth_fire_c_2",
+   "image": "../out/props/hearth_fire_c_2.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "hearth_fire_c_3",
+   "image": "../out/props/hearth_fire_c_3.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "type": "hearth_fire_c_4",
+   "image": "../out/props/hearth_fire_c_4.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "type": "hearth_fire_c_5",
+   "image": "../out/props/hearth_fire_c_5.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "type": "hearth_fire_c_6",
+   "image": "../out/props/hearth_fire_c_6.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "type": "hearth_fire",
+   "image": "../out/props/hearth_fire_r.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "type": "hearth_fire_r_2",
+   "image": "../out/props/hearth_fire_r_2.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "type": "hearth_fire_r_3",
+   "image": "../out/props/hearth_fire_r_3.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "type": "hearth_fire_r_4",
+   "image": "../out/props/hearth_fire_r_4.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "type": "hearth_fire_r_5",
+   "image": "../out/props/hearth_fire_r_5.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "type": "hearth_fire_r_6",
+   "image": "../out/props/hearth_fire_r_6.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
     }
    ]
   }

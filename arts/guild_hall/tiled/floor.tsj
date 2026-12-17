@@ -5,14 +5,14 @@
  "name": "floor",
  "image": "../out/floor.png",
  "columns": 8,
- "tilecount": 48,
+ "tilecount": 96,
  "tilewidth": 64,
  "tileheight": 32,
  "margin": 0,
  "spacing": 0,
  "objectalignment": "bottom",
  "imagewidth": 512,
- "imageheight": 192,
+ "imageheight": 384,
  "tiles": [
   {
    "id": 0,
@@ -462,6 +462,534 @@
      "name": "group",
      "type": "string",
      "value": "carpet"
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "type": "marble_white_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "type": "marble_white_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "type": "marble_white_c",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "type": "marble_white_d",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "type": "marble_white_e",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "type": "marble_white_f",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "type": "strip_brass",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "type": "marble_white_g",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "type": "marble_white_h",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "type": "marble_white_i",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "type": "crest_c0r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "type": "crest_c1r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "type": "crest_c2r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "type": "crest_c3r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "type": "crest_c4r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "type": "crest_c5r0",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "type": "crest_c0r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "type": "crest_c1r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "type": "crest_c2r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "type": "crest_c3r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "type": "crest_c4r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "type": "crest_c5r1",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "type": "crest_c0r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "type": "crest_c1r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "type": "crest_c2r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "type": "crest_c3r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "type": "crest_c4r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "type": "crest_c5r2",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "crest"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "type": "royal_none",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "type": "royal_ul",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "type": "royal_ur",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "type": "royal_ul_ur",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "type": "royal_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "type": "royal_ul_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "type": "royal_ur_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "type": "royal_ul_ur_dr",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "type": "royal_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "type": "royal_ul_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "type": "royal_ur_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "type": "royal_ul_ur_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "type": "royal_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "type": "royal_ul_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "type": "royal_ur_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "type": "royal_ul_ur_dr_dl",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal"
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "type": "royal_turn_top",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal_turn"
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "type": "royal_turn_right",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal_turn"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "type": "royal_turn_bottom",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal_turn"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "type": "royal_turn_left",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "royal_turn"
     }
    ]
   }

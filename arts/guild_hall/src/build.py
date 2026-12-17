@@ -1,6 +1,7 @@
 import json
 from pathlib import Path
 
+from palette import hexes
 import bottom_female
 import bottom_male
 import character
@@ -11,6 +12,12 @@ import hair
 import hair_female
 import hats
 import items
+import modern_fire
+import modern_floor
+import modern_props
+import modern_wallprops
+import modern_walls
+import modern_xmas
 import outlines
 import props
 import shoes_female
@@ -20,7 +27,6 @@ import top_male
 import wallprops
 import walls
 import wear
-from palette import hexes
 
 ROOT = Path(__file__).resolve().parent.parent
 
@@ -30,15 +36,16 @@ def main():
     for name in ("props", "walls", "outlines", "characters", "characters/hair", "characters/top", "characters/bottom",
                  "characters/hair_hat", "characters/hat", "characters/glasses", "characters/shoe"):
         (out / name).mkdir(parents=True, exist_ok=True)
-    floor_img, floor_meta = floor.build()
+    floor_img, floor_meta = floor.build(modern_floor.catalog())
     floor_img.save(out / "floor.png")
-    wall_img, wall_meta, pieces = walls.build()
+    wall_img, wall_meta, pieces = walls.build(modern_walls.catalog())
     wall_img.save(out / "walls.png")
     for img, meta in zip(pieces, wall_meta):
         img.save(ROOT / meta["file"])
         meta["bodies"] = collision.wall_bodies(meta)
     prop_meta = []
-    for img, meta in props.build() + wallprops.build() + items.build():
+    for img, meta in (props.build() + props.build(modern_props.CATALOG) + props.build(modern_xmas.CATALOG) + wallprops.build() + wallprops.build(modern_wallprops.PIECES)
+                      + items.build() + modern_fire.build()):
         img.save(ROOT / meta["file"])
         body = collision.prop_body(meta)
         near = collision.NEAR_OVER_BAR.get(meta["name"], collision.NEAR) if body else None

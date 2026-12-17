@@ -218,10 +218,13 @@ def glow_wall(facing):
     return img
 
 
-def build():
+PIECES = (("wall_chart", chart, 2), ("wall_door", door, 2), ("wall_window", window, 1), ("wall_lantern", lantern, 1),
+          ("wall_banner", banner, 1), ("wall_shelf", shelf, 1), ("wall_target", target, 1), ("glow_wall", glow_wall, 1))
+
+
+def build(pieces=PIECES):
     out = []
-    for name, fn, cells in (("wall_chart", chart, 2), ("wall_door", door, 2), ("wall_window", window, 1), ("wall_lantern", lantern, 1),
-                            ("wall_banner", banner, 1), ("wall_shelf", shelf, 1), ("wall_target", target, 1), ("glow_wall", glow_wall, 1)):
+    for name, fn, cells in pieces:
         for facing in "cr":
             made = fn(facing)
             img = made if isinstance(made, Image.Image) else made.c.image()

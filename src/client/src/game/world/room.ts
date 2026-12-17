@@ -18,6 +18,7 @@ export interface Piece {
   near: number | null;
   crown: number;
   bodies: Box[];
+  frames?: [string, number][];
 }
 
 interface ThingData extends Spot {
