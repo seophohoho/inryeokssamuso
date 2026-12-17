@@ -20,6 +20,7 @@ cp .env.example .env
 | `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` | 키마다 `openssl rand -hex 32` |
 | `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
 | `MATTERMOST_WEBHOOK_URL` | Mattermost에서 만든 수신 웹훅 주소. 없으면 코드 요청이 503이다 |
+| `GITHUB_TOKEN` | GitHub에서 만든 개인 토큰(PAT). 권한(scope)은 하나도 고르지 않는다. 없으면 GitHub 수집이 실패한다 |
 
 `POSTGRES_PASSWORD`는 접속 주소에 들어가므로 `@`, `:`, `/` 같은 기호를 넣지 않는다.
 
@@ -61,6 +62,7 @@ docker compose exec api python manage.py createsuperuser
 | `REALTIME_TICKET_SECRET` | O | O | |
 | `AIRFLOW_API_URL` | O | | |
 | `MATTERMOST_WEBHOOK_URL` | O | | |
+| `GITHUB_TOKEN` | O | | O |
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | | | O |
 | `DJANGO_INTERNAL_URL` | | O | |
 

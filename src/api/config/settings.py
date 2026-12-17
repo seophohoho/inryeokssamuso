@@ -9,6 +9,7 @@ INTERNAL_API_KEY = os.environ["INTERNAL_API_KEY"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "true"
 MATTERMOST_WEBHOOK_URL = os.environ.get("MATTERMOST_WEBHOOK_URL", "")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
+AIRFLOW_API_URL = os.environ.get("AIRFLOW_API_URL", "")
 ALLOWED_HOSTS = [
     host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host
 ]
