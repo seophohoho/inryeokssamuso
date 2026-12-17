@@ -720,6 +720,8 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 `status`: `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED`
 
+`message`는 선택이고 500자까지다. 넘으면 `400 VALIDATION_ERROR`다.
+
 수락 처리 순서:
 
 1. 모집글 행을 잠근다(비관적 락).
