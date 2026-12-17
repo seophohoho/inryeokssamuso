@@ -1,21 +1,22 @@
 import type * as Phaser from "phaser";
-import type { JoinProposal, JoinRequest, MatchStatus, MyMatch, PostDetail, PostStatus, PostSummary, Technology, UserRef } from "@shared/types/contracts";
+import type { JoinProposal, MatchStatus, MyMatch, PostDetail, PostStatus, PostSummary, Technology, UserRef } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import type { ContestRef, PostDraft, PostSearch } from "../data/server";
 import { Button, Link } from "../ui/button";
 import { Field } from "../ui/field";
 import { paper, text, type Flow } from "../ui/flow";
-import { Select, Stepper, Tag } from "../ui/inputs";
+import { Select, Tag } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
 import { browse, SIX, type Card } from "./browse";
-import { day, nameOf, sealed, seatsOf, sorted, stateRow, tagBox, techNames } from "./parts";
+import { day, nameOf, sealed, sorted, stateRow, tagBox, techNames } from "./parts";
 import { studentDetail } from "./students";
 
 const TITLE = "팀원 모집";
 const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감" };
+const NO_LIMIT = 99;
 const ANSWER: Record<MatchStatus, string> = { PENDING: "대기 중", ACCEPTED: "수락함", REJECTED: "거절함", CANCELED: "취소함" };
 
 export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", technology_ids: [], contest: null, sort: "latest", page: 1, size: SIX });
@@ -34,7 +35,7 @@ const postCard =
     old: post.status === "CLOSED",
     open: () => void board.go(postDetail(post.id)),
     fill: (flow) => {
-      stateRow(flow, STATUS[post.status], seatsOf(scene, post), post.status === "CLOSED");
+      stateRow(flow, STATUS[post.status], null, post.status === "CLOSED");
       if (post.roles.length) flow.text(post.roles.join(", "), { size: SIZE.small }, 6);
       if (post.technologies.length) flow.put(tagBox(scene, flow.width, techNames(post.technologies)), 12);
       const when = text(scene, day(post.created_at), { size: SIZE.small, color: SOFT });
@@ -92,17 +93,19 @@ export const postDetail =
   async (board) => {
     const post = await board.guild.post(id);
     const mine = board.guild.isMe(post.author);
-    const [requests, proposals] = mine ? await Promise.all([board.guild.requestsOf(id), board.guild.proposalsOf(id)]) : [[], []];
-    const state = { armed: false, message: "" };
+    const proposals = mine ? await board.guild.proposalsOf(id) : [];
+    const offer = post.my_join_proposal;
+    const state = { armed: false };
     return {
       title: TITLE,
       calm: "",
       body: (flow) => {
         const { scene, y } = flow;
         const old = post.status === "CLOSED";
-        const sheet = paper(scene, old ? "card_old" : "card", SHEET, 36, (inner) => {
+        const side = mine ? invited(scene, board, proposals) : offer?.status === "PENDING" || offer?.status === "ACCEPTED" ? offered(scene, board, post, offer) : null;
+        const sheet = paper(scene, old ? "card_old" : "card", side ? SHEET : WIDE, 36, (inner) => {
           inner.text(post.title, { size: SIZE.title, bold: true });
-          stateRow(inner, STATUS[post.status], seatsOf(scene, post), old, 12);
+          stateRow(inner, STATUS[post.status], null, old, 12);
           inner.text(post.description || "설명이 없습니다.", {}, 30);
           inner.y += 30;
           inner.pair("작성자", person(scene, board, post.author));
@@ -113,15 +116,9 @@ export const postDetail =
           if (mine) inner.row(controls(scene, board, post, state), { gap: 36 });
         });
         flow.put(sheet.box);
-        const side = flow.column(SHEET + SPACE, SIDE);
-        side.y = y;
-        if (mine) {
-          side.put(received(scene, board, post, requests));
-          side.put(invited(scene, board, proposals), SPACE);
-        } else {
-          side.put(joining(scene, board, post, state));
-        }
-        flow.y = Math.max(flow.y, side.y);
+        if (!side) return;
+        flow.box.add(side.setPosition(flow.x + SHEET + SPACE, y));
+        flow.y = Math.max(flow.y, y + side.height);
       },
     };
   };
@@ -140,51 +137,17 @@ function controls(scene: Phaser.Scene, board: Board, post: PostDetail, state: { 
   ];
 }
 
-const blockedBy = ({ status, accepted_count, headcount }: PostDetail) =>
-  status === "CLOSED" ? "마감한 글이라 수락할 수 없습니다." : accepted_count >= headcount ? "자리가 차서 더 수락할 수 없습니다." : "";
-
 function offered(scene: Phaser.Scene, board: Board, post: PostDetail, { id, status }: MyMatch) {
   const author = post.author.nickname;
-  const blocked = blockedBy(post);
+  const closed = post.status === "CLOSED";
   const answer = (next: "ACCEPTED" | "REJECTED") =>
     void board.act(() => board.guild.answerProposal(id, next), next === "ACCEPTED" ? "제안을 수락했습니다." : "제안을 거절했습니다.");
   return paper(scene, "card", SIDE, 24, (flow) => {
     if (status === "ACCEPTED") return sealed(flow, "함께하게 되었습니다", `${author}님의 제안을 수락했습니다.`);
     flow.text("합류 제안", { size: SIZE.body, bold: true });
     flow.text(`${author}님이 함께하자고 제안했습니다.`, { size: SIZE.small }, 9);
-    if (blocked) flow.text(blocked, { size: SIZE.small }, 9);
-    flow.row([new Button(scene, "수락", () => answer("ACCEPTED"), { off: blocked !== "" }), new Button(scene, "거절", () => answer("REJECTED"))], { gap: 12 });
-  }).box;
-}
-
-function joining(scene: Phaser.Scene, board: Board, post: PostDetail, state: { message: string }) {
-  const offer = post.my_join_proposal;
-  if (offer?.status === "PENDING" || offer?.status === "ACCEPTED") return offered(scene, board, post, offer);
-  const sent = post.my_join_request;
-  const author = post.author.nickname;
-  if (sent) {
-    const [title, words] = {
-      PENDING: ["요청을 보냈습니다", `${author}님의 답을 기다리는 중입니다.`],
-      ACCEPTED: ["함께하게 되었습니다", `${author}님이 요청을 수락했습니다.`],
-      REJECTED: ["이번에는 함께하지 못합니다", `${author}님이 요청을 거절했습니다.`],
-      CANCELED: ["요청을 취소했습니다", ""],
-    }[sent.status];
-    return paper(scene, "card", SIDE, 24, (flow) => {
-      sealed(flow, title, words);
-      if (sent.status === "PENDING") flow.middle(new Button(scene, "요청 취소", () => void board.act(() => board.guild.cancelRequest(sent.id), "요청을 취소했습니다.")), 21);
-    }).box;
-  }
-  if (post.status === "CLOSED") {
-    return paper(scene, "card_old", SIDE, 24, (flow) => {
-      flow.text("마감된 모집글입니다", { size: SIZE.body, bold: true });
-      flow.text("새 요청을 보낼 수 없습니다.", { size: SIZE.small }, 9);
-    }).box;
-  }
-  return paper(scene, "card", SIDE, 24, (flow) => {
-    flow.text("참여 요청", { size: SIZE.body, bold: true });
-    if (post.accepted_count >= post.headcount) flow.text("지금은 자리가 찼지만 요청은 보낼 수 있습니다.", { size: SIZE.small }, 9);
-    message(flow, board, state, "해 본 일과 맡고 싶은 일을 적어 보세요.");
-    flow.put(new Button(scene, "참여 요청 보내기", () => void board.act(() => board.guild.sendRequest(post.id, state.message), "참여 요청을 보냈습니다."), { look: "main", width: flow.width }), 18);
+    if (closed) flow.text("마감한 글이라 수락할 수 없습니다.", { size: SIZE.small }, 9);
+    flow.row([new Button(scene, "수락", () => answer("ACCEPTED"), { off: closed }), new Button(scene, "거절", () => answer("REJECTED"))], { gap: 12 });
   }).box;
 }
 
@@ -205,22 +168,6 @@ export function message(flow: Flow, board: Board, state: { message: string }, hi
     }),
     6,
   );
-}
-
-function received(scene: Phaser.Scene, board: Board, post: PostDetail, requests: JoinRequest[]) {
-  const blocked = blockedBy(post);
-  const answer = ({ id, applicant }: JoinRequest, status: "ACCEPTED" | "REJECTED") =>
-    void board.act(() => board.guild.answerRequest(id, status), `${applicant.nickname}님의 요청을 ${status === "ACCEPTED" ? "수락했습니다." : "거절했습니다."}`);
-  return paper(scene, "card", SIDE, 24, (flow) => {
-    flow.text("받은 요청", { size: SIZE.body, bold: true });
-    if (!requests.length) flow.text("아직 받은 요청이 없습니다.", { size: SIZE.small }, 9);
-    if (blocked && requests.some(({ status }) => status === "PENDING")) flow.text(blocked, { size: SIZE.small }, 9);
-    for (const request of requests) {
-      match(flow, board, request.applicant, request);
-      if (request.status !== "PENDING") continue;
-      flow.row([new Button(scene, "수락", () => answer(request, "ACCEPTED"), { off: blocked !== "" }), new Button(scene, "거절", () => answer(request, "REJECTED"))], { gap: 12 });
-    }
-  }).box;
 }
 
 function invited(scene: Phaser.Scene, board: Board, proposals: JoinProposal[]) {
@@ -255,7 +202,7 @@ export const postForm =
     const draft: PostDraft = {
       title: post?.title ?? "",
       description: post?.description ?? "",
-      headcount: post?.headcount ?? 2,
+      headcount: post?.headcount ?? NO_LIMIT,
       roles: [...(post?.roles ?? [])],
       technology_ids: post?.technologies.map(({ id }) => id) ?? [],
       contest: post?.contest ?? contest,
@@ -320,22 +267,14 @@ export const postForm =
           inner.text("설명", { bold: true }, 24);
           inner.put(new Field(scene, { width: inner.width, height: 150, area: true, hint: "무엇을 만드는지, 어떤 사람을 찾는지 적어 주세요.", value: draft.description, onChange: (words) => change("description", words) }), 6);
 
-          pair(
-            (to) => {
-              to.text("모집 인원", { bold: true });
-              to.put(new Stepper(scene, draft.headcount, { wrong: "headcount" in wrong }, (count) => change("headcount", count)), 6);
-              complain(to, "headcount");
-            },
-            (to) => {
-              to.text("공모전", { bold: true });
-              const options: Option[] = [["", "선택 안 함"], ...choices.map(({ id, source_title }): Option => [id, source_title])];
-              const pick = (id: string) => {
-                change("contest", choices.find((one) => one.id === id) ?? null);
-                board.redraw();
-              };
-              to.put(new Select(scene, board.shell.place, options, draft.contest?.id ?? "", pick, { width: half }), 6);
-            },
-          );
+          inner.text("공모전", { bold: true }, 24);
+          const options: Option[] = [["", "선택 안 함"], ...choices.map(({ id, source_title }): Option => [id, source_title])];
+          const choose = (id: string) => {
+            change("contest", choices.find((one) => one.id === id) ?? null);
+            board.redraw();
+          };
+          inner.put(new Select(scene, board.shell.place, options, draft.contest?.id ?? "", choose, { width: inner.width }), 6);
+
           pair(
             (to) => {
               to.text("직무", { bold: true });

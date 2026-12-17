@@ -7,9 +7,6 @@ import type {
   ItemPurchaseResult,
   JoinProposal,
   JoinProposalResult,
-  JoinRequest,
-  JoinRequestResult,
-  MatchStatus,
   MyItems,
   MyPostSummary,
   PageMeta,
@@ -126,17 +123,8 @@ export const updatePost = (id: string, draft: PostDraft) => write<PostDetail>("P
 export const setPostStatus = (id: string, status: PostStatus) => write("PATCH", `/recruitment-posts/${id}`, { status });
 export const removePost = (id: string) => write("DELETE", `/recruitment-posts/${id}`);
 
-async function matchesOf<T extends { status: MatchStatus }>(postId: string, kind: "join-requests" | "join-proposals") {
-  const { items } = await findPage<T>(`/recruitment-posts/${postId}/${kind}`, { size: LIST_LIMIT });
-  return items.filter(({ status }) => status !== "CANCELED");
-}
-
-export const fetchJoinRequests = (postId: string) => matchesOf<JoinRequest>(postId, "join-requests");
-export const sendRequest = (postId: string, message: string) => write<JoinRequestResult>("POST", `/recruitment-posts/${postId}/join-requests`, { message });
-export const cancelRequest = (id: string) => write<JoinRequestResult>("PATCH", `/join-requests/${id}`, { status: "CANCELED" });
-export const answerRequest = (id: string, status: "ACCEPTED" | "REJECTED") => write<JoinRequestResult>("PATCH", `/join-requests/${id}`, { status });
-
-export const fetchJoinProposals = (postId: string) => matchesOf<JoinProposal>(postId, "join-proposals");
+export const fetchJoinProposals = async (postId: string) =>
+  (await findPage<JoinProposal>(`/recruitment-posts/${postId}/join-proposals`, { size: LIST_LIMIT })).items.filter(({ status }) => status !== "CANCELED");
 export const sendProposal = async (postId: string, invitee_id: string, message: string) =>
   (await write<JoinProposalResult>("POST", `/recruitment-posts/${postId}/join-proposals`, { invitee_id, message })).join_proposal.id;
 export const cancelProposal = (id: string) => write<JoinProposalResult>("PATCH", `/join-proposals/${id}`, { status: "CANCELED" });
