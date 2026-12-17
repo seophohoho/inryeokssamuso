@@ -282,6 +282,9 @@ erDiagram
     users ||--o| characters : "외형"
     users ||--o| character_positions : "마지막 위치"
     users ||--o{ chat_messages : "작성"
+    users ||--o{ study_sessions : "공부"
+    users ||--o{ point_transactions : "포인트"
+    study_sessions ||--o| point_transactions : "적립"
     characters {
         uuid id PK
         uuid user_id FK, UK
@@ -294,6 +297,15 @@ erDiagram
         uuid id PK
         uuid sender_id FK
     }
+    study_sessions {
+        uuid id PK
+        uuid user_id FK
+    }
+    point_transactions {
+        uuid id PK
+        uuid user_id FK
+        uuid study_session_id FK, UK
+    }
 ```
 
 #### characters
@@ -302,6 +314,7 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
+| outfit | jsonb | | | 부위별 옷 이름과 머리색. 기본값 `{}` |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -327,6 +340,31 @@ erDiagram
 | sent_at | timestamptz | | | 실시간 서버가 받은 시각 |
 | created_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | |
+
+#### study_sessions
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| started_at | timestamptz | | | |
+| ended_at | timestamptz | | O | 정상으로 끝난 시각 |
+| discarded_at | timestamptz | | O | 끝 신호 없이 새로 시작해서 버린 시각 |
+
+`ended_at`과 `discarded_at`이 둘 다 NULL인 행은 사용자당 1건이다(부분 UNIQUE).
+
+#### point_transactions
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| kind | varchar(20) | | | `STUDY`, `PURCHASE` |
+| amount | integer | | | 적립은 양수, 구매는 음수 |
+| study_session_id | uuid | FK, UK | O | 적립의 근거 |
+| item_key | varchar(80) | | O | 산 상품. `config/items.json`의 키 |
+| created_at | timestamptz | | | |
+
+- 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.
+- `item_key`가 있는 행은 사용자와 상품마다 1건이다(부분 UNIQUE). 이 행이 곧 소유 기록이다.
 
 ### A-4. AI 추천·Agent
 
@@ -752,6 +790,8 @@ erDiagram
 | S01 메타버스 | characters, character_positions |
 | S02 모드 전환 | mode_switch_events |
 | S03 캐릭터 | characters, character_positions |
+| 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
+| 공부 모드 | study_sessions, point_transactions |
 | S04 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
 | S05 시설 상호작용 | facility_interaction_events. 시설 목록은 정적 설정 |
 | S06 사용자 상호작용 | profile_view_events, join_proposals |

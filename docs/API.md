@@ -154,6 +154,10 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M17 | POST | `/api/v1/agent/conversations/{conversation_id}/messages` | PG, ES, AI |
 | S03 | GET | `/api/v1/me/character` | PG |
 | S03 | PUT | `/api/v1/me/character` | PG |
+| 상점 | GET | `/api/v1/me/items` | PG |
+| 상점 | POST | `/api/v1/me/items` | PG |
+| 공부 모드 | POST | `/api/v1/me/study-sessions` | PG |
+| 공부 모드 | PATCH | `/api/v1/me/study-sessions/{session_id}` | PG |
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
 | S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S07 | GET | `/api/v1/chat-messages` | PG |
@@ -1121,8 +1125,11 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "student_01", "updated_at": "2026-12-15T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
+
+- `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
+- `null`은 안 입은 것이다. `top`과 `bottom`은 비울 수 없다. `hair_color`의 `null`은 원래 머리색이다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
 
@@ -1133,19 +1140,79 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `PUT /api/v1/me/character`
 
 ```json
-{"avatar_key": "student_01"}
+{"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}}
+```
+
+응답 `200`: `GET /api/v1/me/character`와 같은 형식.
+
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음)
+
+```json
+{"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "아직 사지 않은 옷이 있습니다."}, "meta": {}}
+```
+
+### `GET /api/v1/me/items`
+
+남은 포인트와 산 상품이다. 상품 목록과 가격은 `config/items.json`을 화면이 직접 읽는다. 가격이 0인 상품은 처음부터 모두가 가진 것이라 `item_keys`에 없다.
+
+```json
+{"data": {"points": 120, "item_keys": ["top/male_hoodie"]}, "error": null, "meta": {}}
+```
+
+### `POST /api/v1/me/items`
+
+상품을 산다. 가격은 서버가 `config/items.json`에서 읽는다.
+
+```json
+{"item_key": "top/male_hoodie"}
+```
+
+응답 `201`
+
+```json
+{"data": {"item_key": "top/male_hoodie", "points": 60}, "error": null, "meta": {}}
+```
+
+오류: `400 UNKNOWN_ITEM`, `409 ALREADY_OWNED`(가격이 0인 상품 포함), `409 NOT_ENOUGH_POINTS`
+
+```json
+{"data": null, "error": {"code": "NOT_ENOUGH_POINTS", "message": "포인트가 모자랍니다."}, "meta": {}}
+```
+
+### `POST /api/v1/me/study-sessions`
+
+공부 모드를 시작한다. 본문은 없다. 끝나지 않은 기록이 있으면 버리고(0포인트) 새로 시작한다.
+
+응답 `201`
+
+```json
+{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+```
+
+오류: `409 STUDY_ALREADY_STARTED`(같은 순간에 두 번 시작)
+
+```json
+{"data": null, "error": {"code": "STUDY_ALREADY_STARTED", "message": "공부 모드가 이미 시작됐습니다."}, "meta": {}}
+```
+
+### `PATCH /api/v1/me/study-sessions/{session_id}`
+
+공부 모드를 끝내고 포인트를 받는다. 시간은 서버가 시작과 끝의 차이로 잰다. 1분 미만은 버린다. 분당 포인트와 한 번에 인정하는 최대 시간은 `config/points.json`에 있다.
+
+```json
+{"status": "ENDED"}
 ```
 
 응답 `200`
 
 ```json
-{"data": {"avatar_key": "student_01", "updated_at": "2026-12-15T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145}, "error": null, "meta": {}}
 ```
 
-오류: `400 UNKNOWN_AVATAR`
+오류: `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
 
 ```json
-{"data": null, "error": {"code": "UNKNOWN_AVATAR", "message": "없는 캐릭터입니다."}, "meta": {}}
+{"data": null, "error": {"code": "STUDY_ALREADY_ENDED", "message": "이미 끝난 공부 기록입니다."}, "meta": {}}
 ```
 
 ### `POST /api/v1/realtime/tickets`
@@ -1161,7 +1228,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
 
 ```json
-{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "student_01", "position": {"map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN"}, "iat": 1797312600, "exp": 1797312660}
+{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "position": {"map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN"}, "iat": 1797312600, "exp": 1797312660}
 ```
 
 오류: `409 CHARACTER_REQUIRED`
@@ -1361,11 +1428,13 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 14. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
 15. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
 16. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
-17. 맵은 `plaza` 하나, 캐릭터는 `student_01` 하나, 시설은 `recruitment_board` 하나로 시작한다.
+17. 맵은 `plaza` 하나, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
 18. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
 19. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
 20. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-21. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
+21. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+22. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
+23. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 
 ## 아직 정하지 않은 것
 
@@ -1375,7 +1444,8 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 대각선 이동 허용 여부, 서버 계산 주기 | 실시간 구현 |
 | 키를 뗀 신호를 놓쳤을 때의 정지 처리 | 실시간 구현 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
-| 맵·캐릭터·시설의 실제 구성 | 메타버스 화면 구현 |
+| 맵·시설의 실제 구성 | 메타버스 화면 구현 |
+| 다른 사용자의 옷차림을 룸 상태에 싣는 방법 | 실시간 구현 |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |
