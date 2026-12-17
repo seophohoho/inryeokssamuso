@@ -18,6 +18,10 @@ def build_summary(contest, facts):
         parts.append(f"{head} 공고입니다.")
     if contest.get("organizer"):
         parts.append(f"주최는 {contest['organizer']}입니다.")
+    if facts.get("activity"):
+        parts.append(f"활동 기간은 {facts['activity']}입니다.")
+    if facts.get("mode"):
+        parts.append(f"진행 방식은 {facts['mode']}입니다.")
     if facts.get("prize"):
         parts.append(f"혜택은 {facts['prize']}입니다.")
     if facts.get("region"):

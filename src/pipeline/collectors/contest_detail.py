@@ -7,7 +7,7 @@ ALLOWED_HOST = "www.gongmoaview.com"
 ALLOWED_PREFIX = "/contests/"
 UNKNOWN_MARKERS = ("확인 필요", "원문 참고", "원문에서 확인", "공개되지")
 SEPARATOR = "\x00"
-LABELS = {"대상": "audience", "분야": "field", "지역": "region", "혜택·상금": "prize"}
+LABELS = {"대상": "audience", "분야": "field", "지역": "region", "혜택·상금": "prize", "활동 기간": "activity", "장소·방식": "mode"}
 
 
 def is_allowed_url(url):

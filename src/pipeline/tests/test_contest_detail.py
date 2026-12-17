@@ -11,6 +11,8 @@ PAGE = """
 <dt>접수 기간</dt><dd class="num">2026.12.13 ~ 2026.12.17</dd>
 <dt>지역</dt><dd class="muted">별도 확인 필요 · 원래 공고에서 확인해 주세요</dd>
 <dt>혜택·상금</dt><dd><small>상금(총상금 : 100만원)</small></dd>
+<dt>활동 기간</dt><dd class="num">2026.12.01 ~ 2027.02.28</dd>
+<dt>장소·방식</dt><dd>온라인</dd>
 <dt>주최·주관</dt><dd><span>나무서원</span></dd>
 </dl><dl class="other"><dt>대상</dt><dd>다른 곳</dd></dl></body></html>
 """
@@ -23,6 +25,8 @@ class ParseTest(unittest.TestCase):
         self.assertEqual(facts["field"], "기획/아이디어")
         self.assertEqual(facts["prize"], "상금(총상금 : 100만원)")
         self.assertNotIn("region", facts)
+        self.assertEqual(facts["activity"], "2026.12.01 ~ 2027.02.28")
+        self.assertEqual(facts["mode"], "온라인")
 
     def test_unknown_values_are_dropped(self):
         page = '<dl class="facts"><dt>혜택·상금</dt><dd>원문에서 확인</dd><dt>대상</dt><dd>누구나</dd></dl>'
@@ -75,6 +79,8 @@ class EnrichTest(unittest.TestCase):
         self.assertIn("기획/아이디어 분야 공고입니다.", summary)
         self.assertIn("주최는 나무서원입니다.", summary)
         self.assertIn("총상금 : 100만원", summary)
+        self.assertIn("활동 기간은 2026.12.01 ~ 2027.02.28입니다.", summary)
+        self.assertIn("진행 방식은 온라인입니다.", summary)
 
     def test_empty_page_saves_nothing_and_failure_does_not_stop_others(self):
         def fetch(url):
