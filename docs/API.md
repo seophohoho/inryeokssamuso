@@ -597,18 +597,20 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | 쿼리 | 설명 |
 |---|---|
 | keyword | 제목, 설명 |
-| technology_ids | 쉼표로 여러 개 |
+| technology_ids | 쉼표로 여러 개. 하나라도 맞으면 나온다 |
 | role | |
 | status | 기본 `OPEN` |
 | contest_id | 그 공모전의 모집글 |
-| sort | `latest`(기본), `relevance` |
+| sort | `latest`(기본, 작성일순), `relevance` |
 | page, size | |
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-오류: `503 SEARCH_UNAVAILABLE`
+`headcount`, `accepted_count`, `contest_title`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
+
+오류: `400 VALIDATION_ERROR`, `503 SEARCH_UNAVAILABLE`
 
 ```json
 {"data": null, "error": {"code": "SEARCH_UNAVAILABLE", "message": "검색을 잠시 사용할 수 없습니다."}, "meta": {}}
@@ -670,7 +672,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PATCH /api/v1/recruitment-posts/{post_id}`
 
-작성자만. 마감하거나 다시 연다. 대기 중인 요청과 제안은 바꾸지 않는다. 작성자가 직접 거절하거나 취소한다.
+작성자만. 마감하거나 다시 연다. 대기 중인 요청과 제안은 바꾸지 않는다. 작성자가 직접 거절하거나 취소한다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다.
 
 ```json
 {"status": "CLOSED"}
