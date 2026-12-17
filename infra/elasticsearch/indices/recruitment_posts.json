@@ -38,9 +38,11 @@
         }
       },
       "contest_id": {"type": "keyword"},
+      "contest_title": {"type": "text", "analyzer": "korean"},
       "created_at": {"type": "date"},
       "updated_at": {"type": "date"},
-      "embedding": {"type": "dense_vector", "similarity": "cosine"}
+      "embedding": {"type": "dense_vector", "dims": 1536, "similarity": "cosine"},
+      "embedding_hash": {"type": "keyword"}
     }
   }
 }
