@@ -4,7 +4,8 @@ import { RouterLink, useRoute, useRouter } from "vue-router";
 import type { ContestSummary, PageMeta } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { fetchContests, pageSize, type ContestFilters } from "./api";
-import { applyPeriod, kindLabel, kindLabels } from "./format";
+import PostCard from "@/shared/ui/PostCard.vue";
+import { applyPeriod, applyStatus, kindLabel, kindLabels } from "./format";
 import { readFilters, toQuery } from "./query";
 
 const route = useRoute();
@@ -89,16 +90,17 @@ watch(
     <template v-else>
       <p class="muted">총 {{ total }}건</p>
       <ul class="cards">
-        <li v-for="item in items" :key="item.id" class="card">
-          <h2>
-            <RouterLink :to="`/contests/${item.id}`">{{ item.source_title }}</RouterLink>
-          </h2>
-          <p class="muted">{{ kindLabel(item.kind) }}</p>
-          <p v-if="item.summary">{{ item.summary }}</p>
-          <p class="muted">
-            주최 {{ item.organizer ?? "-" }} · 접수 {{ applyPeriod(item.apply_starts_on, item.apply_ends_on) }}
-          </p>
-        </li>
+        <PostCard
+          v-for="item in items"
+          :key="item.id"
+          :to="`/contests/${item.id}`"
+          :title="item.source_title"
+          :badge="applyStatus(item.apply_starts_on, item.apply_ends_on)"
+          :meta="[kindLabel(item.kind), `접수 ${applyPeriod(item.apply_starts_on, item.apply_ends_on)}`]"
+          :tags="item.technologies.map((technology) => technology.name)"
+          :body="item.summary"
+          :footer="item.organizer ? `주최 ${item.organizer}` : null"
+        />
       </ul>
     </template>
 
@@ -141,14 +143,6 @@ watch(
   gap: 12px;
   padding: 0;
   list-style: none;
-}
-
-.cards p {
-  margin: 4px 0 0;
-}
-
-.cards h2 {
-  overflow-wrap: anywhere;
 }
 
 .pager {

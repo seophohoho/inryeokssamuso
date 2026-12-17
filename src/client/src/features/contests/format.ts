@@ -15,3 +15,11 @@ export function applyPeriod(startsOn: DateString | null, endsOn: DateString | nu
 }
 
 export const safeLink = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
+
+export function applyStatus(startsOn: DateString | null, endsOn: DateString | null, now = new Date()) {
+  const today = [now.getFullYear(), String(now.getMonth() + 1).padStart(2, "0"), String(now.getDate()).padStart(2, "0")].join("-");
+  if (endsOn && endsOn < today) return "마감";
+  if (startsOn && startsOn > today) return "접수 예정";
+  if (startsOn || endsOn) return "접수 중";
+  return null;
+}
