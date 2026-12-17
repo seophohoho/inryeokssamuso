@@ -564,8 +564,13 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 | participation_status | |
 | desired_role | |
 | interest_domain | |
-| sort | `latest`(기본), `relevance` |
+| sort | `latest`, `relevance`. 기본은 `keyword`가 있으면 `relevance`, 없으면 `latest` |
 | page, size | |
+
+- 검색하는 본인은 결과에서 뺀다.
+- `technology_ids`는 하나라도 맞으면 나온다.
+- `keyword`는 낱말이 모두 있어야 나온다. 낱말이 닉네임, 소개, 프로젝트에 나뉘어 있어도 된다.
+- `latest`는 `updated_at` 내림차순이다.
 
 ```json
 {"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
@@ -579,7 +584,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 
 ### `GET /api/v1/students/{user_id}`
 
-GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributions`는 최근 1년 합계다.
+GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributions`는 최근 1년 합계다. `repositories`에서 fork와 archived는 뺀다.
 
 ```json
 {"data": {
