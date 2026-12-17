@@ -1,3 +1,4 @@
+import http.client
 import json
 import urllib.error
 import urllib.request
@@ -35,5 +36,7 @@ def send_direct_message(username, text):
         if error.code in UNKNOWN_TARGET_STATUSES:
             raise MattermostUserNotFound(str(error.code)) from error
         raise MattermostUnavailable(str(error.code)) from error
+    except http.client.HTTPException as error:
+        raise MattermostUnavailable(type(error).__name__) from error
     except (urllib.error.URLError, OSError) as error:
         raise MattermostUnavailable(str(error)) from error

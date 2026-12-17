@@ -4,7 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from common.exceptions import ApiError
 from contests import selectors as contest_selectors
-from recruitment import selectors
+from matching import selectors as matching_selectors
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies import selectors as technology_selectors
 
@@ -30,7 +30,7 @@ def update_post(user_id, post_id, data):
         _check_technologies(data["technology_ids"])
         if data["contest_id"] != post.contest_id:
             _check_contest(data["contest_id"])
-        if data["headcount"] < selectors.count_accepted(post.pk):
+        if data["headcount"] < matching_selectors.count_accepted(post.pk):
             raise ApiError("HEADCOUNT_BELOW_ACCEPTED", "이미 수락한 인원보다 적게 설정할 수 없습니다.", 400)
         for field in POST_FIELDS:
             setattr(post, field, data[field])

@@ -13,11 +13,6 @@ def search_posts(**params):
     return search.search_posts(**params)
 
 
-def count_accepted(post_id):
-    accepted = {"post_id": post_id, "status": MatchStatus.ACCEPTED}
-    return JoinRequest.objects.filter(**accepted).count() + JoinProposal.objects.filter(**accepted).count()
-
-
 def get_post_detail(post_id, viewer_id):
     post = RecruitmentPost.objects.select_related("author", "contest").filter(pk=post_id).first()
     if post is None:
