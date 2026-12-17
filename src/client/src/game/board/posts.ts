@@ -1,7 +1,7 @@
 import type * as Phaser from "phaser";
-import type { JoinProposal, JoinRequest, MatchStatus, PostDetail, PostStatus, PostSummary, UserRef } from "@shared/types/contracts";
+import type { JoinProposal, JoinRequest, MatchStatus, MyMatch, PostDetail, PostStatus, PostSummary, Technology, UserRef } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
-import { SAMPLE_TECHNOLOGIES, type ContestRef, type PostDraft, type PostSearch } from "../data/sample";
+import type { ContestRef, PostDraft, PostSearch } from "../data/server";
 import { Button, Link } from "../ui/button";
 import { Field } from "../ui/field";
 import { paper, text, type Flow } from "../ui/flow";
@@ -11,10 +11,10 @@ import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import { SHEET, SIDE, SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { day, SAMPLE_NOTE, sealed, seatsOf, stateRow, tagBox, techNames } from "./parts";
+import { day, nameOf, sealed, seatsOf, sorted, stateRow, tagBox, techNames } from "./parts";
 import { studentDetail } from "./students";
 
-const TITLE = "팀원 모집 (견본)";
+const TITLE = "팀원 모집";
 const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감" };
 const ANSWER: Record<MatchStatus, string> = { PENDING: "대기 중", ACCEPTED: "수락함", REJECTED: "거절함", CANCELED: "취소함" };
 
@@ -25,11 +25,14 @@ const callName = (board: Board, user: UserRef) => (board.guild.isMe(user) ? `${u
 const person = (scene: Phaser.Scene, board: Board, user: UserRef, width?: number) =>
   board.guild.isMe(user) ? text(scene, callName(board, user), { bold: true }) : new Link(scene, user.nickname, () => void board.go(studentDetail(user.user_id)), { width });
 
+export const loadChoices = (board: Board) => Promise.all([board.once("choices", board.guild.choices), board.once("technologies", board.guild.technologies)]);
+
 export const postList =
   (given?: PostSearch): Draw =>
   async (board) => {
     const search = given ?? board.remember("posts", anyPost);
-    const roles = await board.guild.postRoles();
+    const [{ post_roles }, technologies] = await loadChoices(board);
+    const roles = sorted(post_roles);
     const parts = await browse<PostSearch, PostSummary>(board, {
       search,
       fresh: anyPost,
@@ -37,11 +40,11 @@ export const postList =
       filters: (scene, set) => [
         new Select(scene, board.shell.place, [["", "모든 직무"], ...roles.map((role): Option => [role, role])], search.role, (value) => set("role", value)),
         new Select(scene, board.shell.place, Object.entries(STATUS), search.status, (value) => set("status", value as PostStatus), { width: 150 }),
-        techSelect(scene, board, search.technology_ids, (ids) => set("technology_ids", ids)),
+        techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
       ],
       chips: (set) => [
         ...(search.contest ? [{ name: `공모전: ${search.contest.source_title}`, erase: () => set("contest", null) }] : []),
-        ...search.technology_ids.map((id) => ({ name: id, erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
+        ...search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
       ],
       sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
       load: (wanted) => board.guild.findPosts(wanted),
@@ -61,11 +64,11 @@ export const postList =
       }),
       action: { label: "모집글 쓰기", done: () => void board.go(postForm(null)) },
     });
-    return { title: TITLE, calm: SAMPLE_NOTE, ...parts };
+    return { title: TITLE, calm: "", ...parts };
   };
 
-export function techSelect(scene: Phaser.Scene, board: Board, ids: string[], done: (ids: string[]) => void, width = 180) {
-  const rest = SAMPLE_TECHNOLOGIES.filter(({ id }) => !ids.includes(id)).map(({ id, name }): Option => [id, name]);
+export function techSelect(scene: Phaser.Scene, board: Board, technologies: Technology[], ids: string[], done: (ids: string[]) => void, width = 180) {
+  const rest = technologies.filter(({ id }) => !ids.includes(id)).map(({ id, name }): Option => [id, name]);
   return new Select(scene, board.shell.place, rest, "", (id) => done([...ids, id]), { title: "기술 추가", width });
 }
 
@@ -78,7 +81,7 @@ export const postDetail =
     const state = { armed: false, message: "" };
     return {
       title: TITLE,
-      calm: SAMPLE_NOTE,
+      calm: "",
       body: (flow) => {
         const { scene, y } = flow;
         const old = post.status === "CLOSED";
@@ -122,7 +125,26 @@ function controls(scene: Phaser.Scene, board: Board, post: PostDetail, state: { 
   ];
 }
 
+const blockedBy = ({ status, accepted_count, headcount }: PostDetail) =>
+  status === "CLOSED" ? "마감한 글이라 수락할 수 없습니다." : accepted_count >= headcount ? "자리가 차서 더 수락할 수 없습니다." : "";
+
+function offered(scene: Phaser.Scene, board: Board, post: PostDetail, { id, status }: MyMatch) {
+  const author = post.author.nickname;
+  const blocked = blockedBy(post);
+  const answer = (next: "ACCEPTED" | "REJECTED") =>
+    void board.act(() => board.guild.answerProposal(id, next), next === "ACCEPTED" ? "제안을 수락했습니다." : "제안을 거절했습니다.");
+  return paper(scene, "card", SIDE, 24, (flow) => {
+    if (status === "ACCEPTED") return sealed(flow, "함께하게 되었습니다", `${author}님의 제안을 수락했습니다.`);
+    flow.text("합류 제안", { size: SIZE.body, bold: true });
+    flow.text(`${author}님이 함께하자고 제안했습니다.`, { size: SIZE.small }, 9);
+    if (blocked) flow.text(blocked, { size: SIZE.small }, 9);
+    flow.row([new Button(scene, "수락", () => answer("ACCEPTED"), { off: blocked !== "" }), new Button(scene, "거절", () => answer("REJECTED"))], { gap: 12 });
+  }).box;
+}
+
 function joining(scene: Phaser.Scene, board: Board, post: PostDetail, state: { message: string }) {
+  const offer = post.my_join_proposal;
+  if (offer?.status === "PENDING" || offer?.status === "ACCEPTED") return offered(scene, board, post, offer);
   const sent = post.my_join_request;
   const author = post.author.nickname;
   if (sent) {
@@ -171,8 +193,7 @@ export function message(flow: Flow, board: Board, state: { message: string }, hi
 }
 
 function received(scene: Phaser.Scene, board: Board, post: PostDetail, requests: JoinRequest[]) {
-  const full = post.accepted_count >= post.headcount;
-  const blocked = post.status === "CLOSED" ? "마감한 글이라 수락할 수 없습니다." : full ? "자리가 차서 더 수락할 수 없습니다." : "";
+  const blocked = blockedBy(post);
   const answer = ({ id, applicant }: JoinRequest, status: "ACCEPTED" | "REJECTED") =>
     void board.act(() => board.guild.answerRequest(id, status), `${applicant.nickname}님의 요청을 ${status === "ACCEPTED" ? "수락했습니다." : "거절했습니다."}`);
   return paper(scene, "card", SIDE, 24, (flow) => {
@@ -210,10 +231,11 @@ function match(flow: Flow, board: Board, user: UserRef, { status, message: words
 export const postForm =
   (post: PostDetail | null, contest: ContestRef | null = null): Draw =>
   async (board) => {
-    const [known, { items }] = await Promise.all([
-      board.guild.postRoles(),
+    const [[{ post_roles, student_roles }, technologies], { items }] = await Promise.all([
+      loadChoices(board),
       board.guild.findContests({ keyword: "", kind: "", dev_only: true, open_only: false, sort: "latest", page: 1, size: 100 }),
     ]);
+    const known = sorted([...post_roles, ...student_roles]);
     const contests = items.map(({ id, source_title }): ContestRef => ({ id, source_title }));
     const draft: PostDraft = {
       title: post?.title ?? "",
@@ -258,7 +280,7 @@ export const postForm =
 
     return {
       title: TITLE,
-      calm: SAMPLE_NOTE,
+      calm: "",
       body: (flow) => {
         const { scene } = flow;
         const sheet = paper(scene, "card", WIDE, 36, (inner) => {
@@ -323,8 +345,8 @@ export const postForm =
                 change("technology_ids", ids);
                 board.redraw();
               };
-              to.put(techSelect(scene, board, draft.technology_ids, pick, half), 6);
-              to.row(draft.technology_ids.map((id) => new Tag(scene, id, () => pick(draft.technology_ids.filter((other) => other !== id)))), { gap: 12, space: 9, line: 9 });
+              to.put(techSelect(scene, board, technologies, draft.technology_ids, pick, half), 6);
+              to.row(draft.technology_ids.map((id) => new Tag(scene, nameOf(technologies, id), () => pick(draft.technology_ids.filter((other) => other !== id)))), { gap: 12, space: 9, line: 9 });
             },
           );
           inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", () => void submit(), { look: "red" }), new Button(scene, "취소", () => void board.back())], { gap: 36 });

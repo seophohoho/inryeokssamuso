@@ -20,6 +20,10 @@ def search_students(**params):
     return student_search.search_students(**params)
 
 
+def list_student_choices():
+    return student_search.list_choices()
+
+
 def get_student_detail(user_id):
     user = account_selectors.get_active_user(user_id)
     if user is None:

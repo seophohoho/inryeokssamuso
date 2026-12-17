@@ -3,6 +3,7 @@ from django.db.models.functions import Coalesce
 from django.utils import timezone
 
 from matching.models import JoinProposal, JoinRequest, MatchStatus
+from profiles import student_selectors
 from recruitment import search
 from recruitment.models import RecruitmentPost
 
@@ -11,6 +12,10 @@ WITHDRAWN_NICKNAME = "탈퇴한 사용자"
 
 def search_posts(**params):
     return search.search_posts(**params)
+
+
+def list_choices():
+    return {"post_roles": search.list_post_roles(), **student_selectors.list_student_choices()}
 
 
 def get_post_detail(post_id, viewer_id):

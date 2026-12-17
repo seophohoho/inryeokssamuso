@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import realtime from "@shared/config/realtime.json";
-import { SAMPLE_CROWD } from "../data/sample";
+import { SAMPLE_CROWD } from "./sample";
 import { icon, text } from "../ui/flow";
 import { openPopup } from "../ui/popup";
 import { Skin } from "../ui/skin";

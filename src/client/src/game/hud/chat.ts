@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import realtime from "@shared/config/realtime.json";
-import { SAMPLE_CHAT, type ChatLine } from "../data/sample";
+import { SAMPLE_CHAT, type ChatLine } from "./sample";
 import { HEIGHT } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
