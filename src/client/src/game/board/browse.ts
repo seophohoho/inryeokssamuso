@@ -36,7 +36,7 @@ interface Browse<S extends Search, T> {
   search: S;
   fresh: () => S;
   hint: string;
-  filters: (scene: Phaser.Scene, set: Set<S>) => Node[];
+  filters: (scene: Phaser.Scene, set: Set<S>, sort: Node) => Node[];
   chips?: (set: Set<S>) => { name: string; erase: () => void }[];
   sorts: Option[];
   load: (search: S) => Promise<Found<T>>;
@@ -102,7 +102,8 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     if (button) flow.box.add(button.setPosition(flow.x + WIDE - button.width, field.y));
 
     const sortable = sorts.filter(([key]) => key !== "relevance" || search.keyword);
-    flow.row([...filters(scene, set), new Select(scene, board.shell.place, sortable, search.sort, (value) => set("sort", value), { width: 195 })], { gap: 9, space: 9 });
+    const sort = new Select(scene, board.shell.place, sortable, search.sort, (value) => set("sort", value), { width: 195 });
+    flow.row(filters(scene, set, sort), { gap: 9, space: 9 });
     const picked = chips(set);
     if (picked.length) flow.row(picked.map(({ name, erase }) => new Tag(scene, name, erase)), { gap: 12, space: 9, line: 9 });
   };

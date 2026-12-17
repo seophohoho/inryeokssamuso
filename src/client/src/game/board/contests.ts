@@ -39,9 +39,9 @@ export const contestList: Draw = async (board) => {
     search,
     fresh: anyContest,
     hint: "제목이나 요약으로 찾기",
-    filters: (scene, set) => [
+    filters: (scene, set, sort) => [
       new Select(scene, board.shell.place, KINDS, search.kind, (value) => set("kind", value)),
-      new Toggle(scene, "개발 관련만", search.dev_only, (value) => set("dev_only", value)),
+      sort,
       new Toggle(scene, "접수 중만", search.open_only, (value) => set("open_only", value)),
     ],
     sorts: [["latest", "최신순"], ["deadline", "마감 빠른 순"]],

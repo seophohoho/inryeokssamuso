@@ -37,10 +37,11 @@ export const postList =
       search,
       fresh: anyPost,
       hint: "제목이나 설명으로 찾기",
-      filters: (scene, set) => [
+      filters: (scene, set, sort) => [
         new Select(scene, board.shell.place, [["", "모든 직무"], ...roles.map((role): Option => [role, role])], search.role, (value) => set("role", value)),
         new Select(scene, board.shell.place, Object.entries(STATUS), search.status, (value) => set("status", value as PostStatus), { width: 150 }),
         techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
+        sort,
       ],
       chips: (set) => [
         ...(search.contest ? [{ name: `공모전: ${search.contest.source_title}`, erase: () => set("contest", null) }] : []),
