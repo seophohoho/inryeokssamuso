@@ -2,11 +2,13 @@ import * as Phaser from "phaser";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
 import { onTap } from "./tap";
-import { CREAM, FADED, INK, SIZE, ceil3 } from "./theme";
+import { ACCENT, CREAM, FADED, INK, SIZE, ceil3 } from "./theme";
 import { PX } from "../size";
 
+export type Wear = "wood" | "main" | "red";
+
 export interface ButtonLook {
-  look?: "wood" | "red";
+  look?: Wear;
   icon?: string;
   scale?: number;
   width?: number;
@@ -16,11 +18,13 @@ export interface ButtonLook {
   off?: boolean;
 }
 
+const tint = (color: string) => Phaser.Display.Color.HexStringToColor(color).color;
+
 export class Button extends Phaser.GameObjects.Container {
   readonly skin: Skin;
   private readonly label: Phaser.GameObjects.Text | null;
   private readonly sign: Phaser.GameObjects.Image | null;
-  private readonly look: "wood" | "red";
+  private readonly look: Wear;
   private hovered = false;
   private pressed = false;
   private chosen: boolean;
@@ -78,7 +82,7 @@ export class Button extends Phaser.GameObjects.Container {
   private refresh() {
     if (!this.scene) return;
     const state = this.pressed ? "_down" : this.hovered ? "_hover" : "";
-    this.skin.dress(this.disabled ? "off" : this.chosen ? "field" : this.look + state);
+    this.skin.dress(this.disabled ? "off" : this.chosen ? "wood_on" : this.look + state);
     if (this.skin.input) this.skin.input.cursor = this.disabled ? "default" : "pointer";
     const sink = this.pressed && !this.disabled && !this.chosen ? PX : 0;
     const inner = (this.label?.width ?? 0) + (this.sign?.displayWidth ?? 0) + (this.label && this.sign ? 12 : 0);
@@ -87,25 +91,25 @@ export class Button extends Phaser.GameObjects.Container {
       this.sign.setPosition(x, Math.round((this.height - this.sign.displayHeight) / 2) + sink).setAlpha(this.disabled ? 0.6 : 1);
       x += this.sign.displayWidth + 12;
     }
-    this.label?.setPosition(x, Math.round((this.height - this.label.height) / 2) + sink).setColor(this.disabled ? FADED : this.chosen ? INK : CREAM);
+    this.label?.setPosition(x, Math.round((this.height - this.label.height) / 2) + sink).setColor(this.disabled ? FADED : this.chosen ? ACCENT : this.look === "wood" ? INK : CREAM);
   }
 }
 
 export class Link extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, words: string, done: () => void, { width, size = SIZE.body, bold = true }: { width?: number; size?: number; bold?: boolean } = {}) {
     super(scene);
-    const label = text(scene, words, { size, bold });
+    const label = text(scene, words, { size, bold, color: ACCENT });
     if (width) clip(label, width);
-    const line = new Phaser.GameObjects.Rectangle(scene, 0, label.height - 3, label.width, 2, 0x21151a).setOrigin(0);
+    const line = new Phaser.GameObjects.Rectangle(scene, 0, label.height - 3, label.width, 2, tint(ACCENT)).setOrigin(0);
     this.add([label, line]).setSize(label.width, label.height);
     onTap(label, done);
     label.on("pointerover", () => {
-      label.setColor("#61312b");
-      line.setFillStyle(0x61312b).setSize(label.width, 3);
+      label.setColor(INK);
+      line.setFillStyle(tint(INK)).setSize(label.width, 3);
     });
     label.on("pointerout", () => {
-      label.setColor(INK);
-      line.setFillStyle(0x21151a).setSize(label.width, 2);
+      label.setColor(ACCENT);
+      line.setFillStyle(tint(ACCENT)).setSize(label.width, 2);
     });
   }
 }

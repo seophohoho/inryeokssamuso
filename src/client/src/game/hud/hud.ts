@@ -7,7 +7,7 @@ import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
 import type { PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ceil3, DARK, PARCHMENT, SIZE, SOFT } from "../ui/theme";
+import { ceil3, SIZE, SOFT } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
@@ -107,9 +107,9 @@ export class HudScene extends Phaser.Scene {
       this.said = title + letter;
       this.bubble.removeAll(true);
       const key = new Keycap(this, letter).setPosition(9, 8);
-      const name = text(this, title, { size: SIZE.small, color: PARCHMENT }).setPosition(key.width + 21, 10);
-      const wide = name.x + name.width + 15;
-      const back = new Phaser.GameObjects.Rectangle(this, 0, 0, wide, 48, DARK).setOrigin(0).setStrokeStyle(3, 0x6e4a30);
+      const name = text(this, title, { size: SIZE.small }).setPosition(key.width + 21, 10);
+      const wide = ceil3(name.x + name.width + 15);
+      const back = new Skin(this, "tip", wide, 48);
       this.bubble.add([back, key, name]).setSize(wide, 48);
     }
     const x = Phaser.Math.Clamp(Math.round(at.x - this.bubble.width / 2), 12, WIDTH - this.bubble.width - 12);

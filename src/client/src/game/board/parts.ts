@@ -3,7 +3,7 @@ import type { PostSummary, Project, Technology } from "@shared/types/contracts";
 import { Link } from "../ui/button";
 import { group, icon, text, type Flow, type Node } from "../ui/flow";
 import { Seats, Tag } from "../ui/inputs";
-import { EMBER, INK, SIZE, SOFT } from "../ui/theme";
+import { ACCENT, INK, SIZE, SOFT } from "../ui/theme";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -12,7 +12,7 @@ export const tagBox = (scene: Phaser.Scene, width: number, names: string[]) => g
 export function stateRow(flow: Flow, words: string, more: string | Node | null, old: boolean, gap = 6) {
   const { scene } = flow;
   const rest = typeof more === "string" ? text(scene, more, { size: SIZE.small }) : more;
-  flow.row([...(words ? [text(scene, words, { size: SIZE.small, bold: true, color: old ? INK : EMBER })] : []), ...(rest ? [rest] : [])], { gap, space: 15 });
+  flow.row([...(words ? [text(scene, words, { size: SIZE.small, bold: true, color: old ? INK : ACCENT })] : []), ...(rest ? [rest] : [])], { gap, space: 15 });
 }
 
 export const seatsOf = (scene: Phaser.Scene, { accepted_count, headcount }: Pick<PostSummary, "accepted_count" | "headcount">) => new Seats(scene, accepted_count, headcount);

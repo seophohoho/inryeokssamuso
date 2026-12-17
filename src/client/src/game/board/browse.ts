@@ -7,7 +7,7 @@ import { paper, trouble as stuck, type Flow, type Node } from "../ui/flow";
 import { Select, Tag } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { onTap } from "../ui/tap";
-import { EMBER, INK, SIZE } from "../ui/theme";
+import { ACCENT, INK, SIZE } from "../ui/theme";
 import { WIDE, type Page } from "../ui/window";
 import { SPACE, type Board } from "./board";
 
@@ -55,7 +55,7 @@ export function notice(scene: Phaser.Scene, look: string, { title, open, fill }:
   });
   onTap(skin, open);
   skin.on("pointerover", () => {
-    name.setColor(EMBER);
+    name.setColor(ACCENT);
     skin.dress(look + "_hover");
   });
   skin.on("pointerout", () => {
@@ -94,7 +94,7 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
   const head = (flow: Flow) => {
     const { scene } = flow;
     const look = (words: string) => set("keyword", words.trim());
-    const button = action && new Button(scene, action.label, action.done, { icon: "plus", look: "red" });
+    const button = action && new Button(scene, action.label, action.done, { icon: "plus", look: "main" });
     const find = new Button(scene, "검색", () => look(typed));
     const room = WIDE - find.width - SPACE / 2 - (button ? button.width + SPACE : 0);
     const field = new Field(scene, { width: Math.min(room, 720), hint, icon: "search", value: typed, max: 100, onChange: (words) => (typed = words), onEnter: look });

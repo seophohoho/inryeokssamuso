@@ -95,7 +95,7 @@ function proposing(scene: Phaser.Scene, board: Board, student: StudentDetail, po
     flow.text("합류 제안", { size: SIZE.body, bold: true });
     if (!posts.length) {
       flow.text("모집 중인 내 모집글이 있어야 제안할 수 있습니다.", { size: SIZE.small }, 9);
-      flow.put(new Button(scene, "모집글 쓰기", () => void board.go(postForm(null)), { look: "red", width: flow.width }), 18);
+      flow.put(new Button(scene, "모집글 쓰기", () => void board.go(postForm(null)), { look: "main", width: flow.width }), 18);
       return;
     }
     if (isBusy(student)) flow.text("지금은 팀을 구하는 중이 아닙니다.", { size: SIZE.small }, 9);
@@ -113,6 +113,6 @@ function proposing(scene: Phaser.Scene, board: Board, student: StudentDetail, po
       };
       void board.act(work, "합류를 제안했습니다.", () => board.replace(studentDetail(student.user_id, { id: made, post: state.post })));
     };
-    flow.put(new Button(scene, "합류 제안 보내기", send, { look: "red", width: flow.width }), 18);
+    flow.put(new Button(scene, "합류 제안 보내기", send, { look: "main", width: flow.width }), 18);
   }).box;
 }

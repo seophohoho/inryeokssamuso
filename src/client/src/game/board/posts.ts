@@ -169,7 +169,7 @@ function joining(scene: Phaser.Scene, board: Board, post: PostDetail, state: { m
     flow.text("참여 요청", { size: SIZE.body, bold: true });
     if (post.accepted_count >= post.headcount) flow.text("지금은 자리가 찼지만 요청은 보낼 수 있습니다.", { size: SIZE.small }, 9);
     message(flow, board, state, "해 본 일과 맡고 싶은 일을 적어 보세요.");
-    flow.put(new Button(scene, "참여 요청 보내기", () => void board.act(() => board.guild.sendRequest(post.id, state.message), "참여 요청을 보냈습니다."), { look: "red", width: flow.width }), 18);
+    flow.put(new Button(scene, "참여 요청 보내기", () => void board.act(() => board.guild.sendRequest(post.id, state.message), "참여 요청을 보냈습니다."), { look: "main", width: flow.width }), 18);
   }).box;
 }
 
@@ -349,7 +349,7 @@ export const postForm =
               to.row(draft.technology_ids.map((id) => new Tag(scene, nameOf(technologies, id), () => pick(draft.technology_ids.filter((other) => other !== id)))), { gap: 12, space: 9, line: 9 });
             },
           );
-          inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", () => void submit(), { look: "red" }), new Button(scene, "취소", () => void board.back())], { gap: 36 });
+          inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", () => void submit(), { look: "main" }), new Button(scene, "취소", () => void board.back())], { gap: 36 });
         });
         flow.middle(sheet.box);
       },

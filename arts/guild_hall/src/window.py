@@ -8,6 +8,8 @@ from palette import PALETTE, shift
 
 OUT = Path(__file__).resolve().parent.parent / "out" / "ui"
 
+COLORS = {**PALETTE, "EDGE": (20, 20, 20), "MILK": (252, 247, 238)}
+
 MID = 64
 SIDE, HANG, POST = 20, 6, 14
 BEAM, TOP = 28, 30
@@ -16,18 +18,18 @@ TORN = 10
 SHEET = 60
 
 ICONS = {
-    "close": ("P3", ["#.....#", "##...##", ".##.##.", "..###..", ".##.##.", "##...##", "#.....#"]),
-    "back": ("P3", ["...#...", "..##...", ".######", "#######", ".######", "..##...", "...#..."]),
-    "next": ("P3", ["...#...", "...##..", "######.", "#######", "######.", "...##..", "...#..."]),
-    "plus": ("F4", ["..##..", "..##..", "######", "######", "..##..", "..##.."]),
+    "close": ("W1", ["#.....#", "##...##", ".##.##.", "..###..", ".##.##.", "##...##", "#.....#"]),
+    "back": ("W1", ["...#...", "..##...", ".######", "#######", ".######", "..##...", "...#..."]),
+    "next": ("W1", ["...#...", "...##..", "######.", "#######", "######.", "...##..", "...#..."]),
+    "plus": ("L3", ["..##..", "..##..", "######", "######", "..##..", "..##.."]),
     "more": ("W2", ["..##..", "..##..", "######", "######", "..##..", "..##.."]),
     "less": ("W2", ["......", "......", "######", "######", "......", "......"]),
-    "tick": ("R2", [".....##", ".....##", "....##.", "#...##.", "##.##..", ".####..", "..##..."]),
+    "tick": ("A2", [".....##", ".....##", "....##.", "#...##.", "##.##..", ".####..", "..##..."]),
     "drop": ("W3", ["#####", ".###.", "..#.."]),
     "erase": ("W3", ["#...#", ".#.#.", "..#..", ".#.#.", "#...#"]),
     "search": ("W3", [".###...", "#...#..", "#...#..", "#...#..", ".####..", "....##.", ".....##"]),
     "seat_full": ("W3", ["..###..", "..###..", "..###..", ".......", ".#####.", "#######", "#######"]),
-    "seat_empty": ("P1", ["..###..", "..#.#..", "..###..", ".......", ".#####.", "#.....#", "#######"]),
+    "seat_empty": ("E1", ["..###..", "..#.#..", "..###..", ".......", ".#####.", "#.....#", "#######"]),
 }
 
 NAIL = ["..ooo..", ".oaabo.", "oaHabbo", "oaabbco", "obbbcco", ".obcco.", "..ooo.."]
@@ -35,20 +37,18 @@ NAIL_KEY = {"o": "OUT", "a": "G3", "H": "F3", "b": "G3", "c": "G2"}
 
 MIRROR = (124, 152)
 DUMMY = {
-    "wood": {"K0": "W1", "K1": "W2", "K2": "W3", "K3": "W4", "K4": "W5", "OUT": "OUT"},
-    "cloth": {"K0": "T1", "K1": "P1", "K2": "P2", "K3": "P3", "K4": "F4", "OUT": "OUT"},
+    "wood": {"K0": "W5", "K1": "T5", "K2": "P2", "K3": "O1", "K4": "P3", "OUT": "W3"},
+    "cloth": {"K0": "P1", "K1": "T5", "K2": "E1", "K3": "E2", "K4": "E3", "OUT": "W3"},
 }
 
-MUG = [
-    ".hhhhhh...",
-    "hhhhhhhh..",
-    "#hh#hh##..",
-    "#h####d###",
-    "#h####d..#",
-    "#h####d..#",
-    "#h####d###",
-    "#h####d...",
-    "########..",
+CHECK = [
+    ".......##",
+    "......###",
+    "#....###.",
+    "##..###..",
+    "######...",
+    ".####....",
+    "..##.....",
 ]
 
 
@@ -73,7 +73,7 @@ class Sheet:
     def save(self, name):
         img = Image.new("RGBA", (self.w, self.h), (0, 0, 0, 0))
         for spot, color in self.dots.items():
-            img.putpixel(spot, PALETTE[color] + (255,))
+            img.putpixel(spot, COLORS[color] + (255,))
         img.save(OUT / (name + ".png"))
 
 
@@ -215,28 +215,21 @@ def paper(name, fade, seed):
     sheet.save(name)
 
 
-def slab(name, base, pressed=False):
+def slab(name, rim, light, base, shade, pressed=False):
     size = 16
     sheet = Sheet(size, size)
     for y in range(size):
         for x in range(size):
-            edge = x in (0, size - 1) or y in (0, size - 1)
-            corner = x in (0, size - 1) and y in (0, size - 1)
-            if corner:
+            across, down = min(x, size - 1 - x), min(y, size - 1 - y)
+            if across + down == 0:
                 continue
-            if edge:
-                tone = "OUT"
+            if min(across, down) == 0 or across + down == 2:
+                tone = rim
             elif pressed:
-                tone = shift(base, -1) if y <= 2 or x == 1 else base
-            elif y == 1:
-                tone = shift(base, 1)
-            elif y >= size - 3:
-                tone = shift(base, -1)
+                tone = shade if y <= 2 else base
             else:
-                tone = base
+                tone = light if y == 1 else shade if y >= size - 3 else base
             sheet.put(x, y, tone)
-    for x, y in ((1, 1), (size - 2, 1), (1, size - 2), (size - 2, size - 2)):
-        sheet.put(x, y, "OUT")
     sheet.save(name)
 
 
@@ -260,18 +253,17 @@ def seal():
         for x in range(size):
             dx, dy = x - mid, y - mid
             far = (dx * dx + dy * dy) ** 0.5
-            wave = vnoise((dx - dy) * 0.5 + 40, (dx + dy) * 0.5 + 40, 3, 61) * 2.6
-            rim = 9.6 + wave
+            rim = 11 + math.cos(math.atan2(dy, dx) * 12)
             if far > rim:
                 continue
             if far > rim - 1.1:
-                tone = "R0"
+                tone = "A1"
             elif far > 8.3:
-                tone = "R3" if dx + dy < -5 else "R1" if dx + dy > 6 else "R2"
+                tone = "A3" if dx + dy < -5 else "A1" if dx + dy > 6 else "A2"
             else:
-                tone = "R2"
+                tone = "A2"
             sheet.put(x, y, tone)
-    sheet.stamp(mid - 4, mid - 4, MUG, {"#": "R0", "h": "R4", "d": "R1"})
+    sheet.stamp(mid - 4, mid - 3, CHECK, {"#": "L3"})
     sheet.save("seal")
 
 
@@ -348,7 +340,7 @@ def icons():
     for y in range(12):
         for x in range(6):
             rim = x in (0, 5) or y in (0, 11)
-            thumb.put(x, y, "OUT" if rim else "W5" if x == 1 or y == 1 else "W4" if x < 4 else "W3")
+            thumb.put(x, y, "W5" if rim else "P3" if x == 1 or y == 1 else "O1" if x < 4 else "T5")
     thumb.save("thumb")
 
 
@@ -359,15 +351,19 @@ def build():
     paper("paper", 0, 31)
     paper("paper_b", 0, 47)
     paper("paper_old", 1, 59)
-    for name, base in (("wood", "W3"), ("red", "R2")):
-        slab(name, base)
-        slab(name + "_hover", shift(base, 1) if name == "wood" else "R3")
-        slab(name + "_down", base, pressed=True)
-    slab("off", "T1", pressed=True)
-    field("field", "W3", "P2", "F4")
-    field("field_focus", "R2", "R2", "F4")
-    field("field_wrong", "F1", "F1", "F4")
-    field("tag", "P1", "P2", "P2")
+    slab("wood", "W3", "P3", "O1", "T5")
+    slab("wood_hover", "W3", "E3", "P3", "P2")
+    slab("wood_down", "W3", "O1", "P2", "T5", pressed=True)
+    slab("main", "A1", "A3", "A2", "A1")
+    slab("main_hover", "A1", "C2", "A3", "A2")
+    slab("main_down", "A1", "A2", "A2", "A1", pressed=True)
+    slab("red", "R0", "R3", "R2", "R1")
+    slab("red_hover", "R0", "R4", "R3", "R2")
+    slab("red_down", "R0", "R2", "R2", "R1", pressed=True)
+    field("field", "W5", "E2", "MILK")
+    field("field_focus", "A2", "C2", "MILK")
+    field("field_wrong", "F1", "F1", "MILK")
+    field("tag", "E1", "E2", "E2")
     seal()
     mirror()
     cubby("cubby", "W3", "W1")

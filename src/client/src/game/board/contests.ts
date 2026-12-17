@@ -30,7 +30,7 @@ const isOver = (contest: Period) => phase(contest) === "접수 마감";
 const period = ({ apply_starts_on: from, apply_ends_on: to }: Period) => (from || to ? `${from ?? ""} ~ ${to ?? ""}`.trim() : "-");
 const kindOf = ({ kind }: Pick<ContestSummary, "kind">) => (kind ? KIND[kind] : "");
 
-const recruit = (scene: Phaser.Scene, board: Board, { id, source_title }: ContestSummary | ContestDetail, look: "wood" | "red", width: number) =>
+const recruit = (scene: Phaser.Scene, board: Board, { id, source_title }: ContestSummary | ContestDetail, look: "wood" | "main", width: number) =>
   new Button(scene, "이 공모전으로 모집글 쓰기", () => void board.go(postForm(null, { id, source_title })), { look, width, size: SIZE.small });
 
 export const contestList: Draw = async (board) => {
@@ -90,7 +90,7 @@ const contestDetail =
           inner.text("팀 모으기", { size: SIZE.body, bold: true });
           inner.text(total ? `이 공모전으로 모집 중인 팀이 ${total}곳 있습니다.` : "아직 이 공모전으로 모집하는 팀이 없습니다.", { size: SIZE.small }, 9);
           if (total) inner.put(new Button(scene, "모집글 보기", () => void board.go(postList({ ...anyPost(), contest: ref })), { width: inner.width }), 18);
-          inner.put(recruit(scene, board, contest, "red", inner.width), 12);
+          inner.put(recruit(scene, board, contest, "main", inner.width), 12);
         });
         flow.put(sheet.box);
         flow.box.add(side.box.setPosition(flow.x + SHEET + SPACE, y));

@@ -8,7 +8,7 @@ import { wearName } from "../character/names";
 import { Button } from "../ui/button";
 import { icon, text, trouble, waiting } from "../ui/flow";
 import { SIZE, SOFT } from "../ui/theme";
-import { MAIN, PAD, type App, type WindowScene } from "../ui/window";
+import { LINE, MAIN, PAD, type App, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { drawShelf, dyeShelf } from "./shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
@@ -82,7 +82,7 @@ export class Shop implements App {
           this.stage.draw(box);
           this.purse = shell.make.container({}, false);
           this.label = shell.make.container({}, false).setPosition(LEFT, UNDER);
-          this.deal = new Button(shell, "사기", () => void this.trade(), { look: "red", width: STAGE.w }).setPosition(LEFT, UNDER + 108);
+          this.deal = new Button(shell, "사기", () => void this.trade(), { look: "main", width: STAGE.w }).setPosition(LEFT, UNDER + 108);
           box.add([this.purse, this.label, this.deal]);
           return { x: RACK.x, y: TOP, w: RACK.w, h: MAIN.y + MAIN.h - TOP };
         },
@@ -120,7 +120,7 @@ export class Shop implements App {
     const amount = text(shell, `${world.points}포인트`, { size: SIZE.body, bold: true });
     const coin = icon(shell, "coin");
     const right = MAIN.x + MAIN.w - PAD;
-    this.purse.add([coin.setPosition(right - amount.width - 36, MAIN.y - 48), amount.setPosition(right - amount.width, MAIN.y - 50)]);
+    this.purse.add([coin.setOrigin(0, 0.5).setPosition(right - amount.width - 36, LINE), amount.setOrigin(0, 0.5).setPosition(right - amount.width, LINE)]);
 
     this.label.removeAll(true);
     const name = text(shell, picked ? wearName(slot, picked) : "옷을 골라 보세요", { size: SIZE.body, bold: true, width: STAGE.w });

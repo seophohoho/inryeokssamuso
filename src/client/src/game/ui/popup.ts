@@ -5,7 +5,7 @@ import { icon, text } from "./flow";
 import { ScrollArea } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
-import { ceil3 } from "./theme";
+import { BARK, PALE, ceil3 } from "./theme";
 
 const ROW = 51;
 const ROWS = 9;
@@ -87,7 +87,7 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
       list.box.removeAll(true);
       const found = options.filter(([, label]) => label.toLowerCase().includes(word.trim().toLowerCase()));
       found.forEach(([key, label], i) => {
-        const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, 0xe0cca0).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
+        const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, PALE).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
         const words = text(popup, label, { bold: key === value });
         words.setPosition(44, Math.round(i * ROW + (ROW - words.height) / 2));
         list.box.add([back, words]);
@@ -99,7 +99,7 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
           done(key);
         });
       });
-      if (!found.length) list.box.add(text(popup, "찾는 것이 없습니다.", { color: "#6e4a30" }).setPosition(16, 12));
+      if (!found.length) list.box.add(text(popup, "찾는 것이 없습니다.", { color: BARK }).setPosition(16, 12));
       list.setTall(found.length * ROW);
       const chosen = found.findIndex(([key]) => key === value);
       list.scrollTo(word ? 0 : (chosen - 3) * ROW);

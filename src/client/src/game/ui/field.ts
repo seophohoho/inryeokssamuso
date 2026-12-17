@@ -3,7 +3,7 @@ import * as Phaser from "phaser";
 import CanvasInput from "phaser3-rex-plugins/plugins/canvasinput.js";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
-import { CREAM, fontOf, INK, SIZE, ceil3 } from "./theme";
+import { BARK, CREAM, fontOf, INK, SIZE, ceil3 } from "./theme";
 
 export interface FieldLook {
   width: number;
@@ -51,7 +51,7 @@ export class Field extends Phaser.GameObjects.Container {
     this.inner = inner;
     this.words = value;
     this.skin = new Skin(scene, "field", width, height);
-    this.hint = text(scene, hint, { color: "#6e4a30", width: area ? inner : undefined });
+    this.hint = text(scene, hint, { color: BARK, width: area ? inner : undefined });
     if (!area) clip(this.hint, inner);
     this.hint.setPosition(left, area ? PAD : Math.round((height - this.hint.height) / 2));
     this.editor = new CanvasInput(scene, left, area ? PAD - 4 : 0, inner, height - (area ? PAD * 2 - 8 : 12), {
