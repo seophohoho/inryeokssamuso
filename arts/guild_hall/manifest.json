@@ -48,6 +48,17 @@
     "#404b30",
     "#5c6a3b",
     "#808b50",
+    "#bcad98",
+    "#dbcdb8",
+    "#f1e8d8",
+    "#d2b284",
+    "#3e6c40",
+    "#70a054",
+    "#1c3296",
+    "#2f5bea",
+    "#4882ff",
+    "#7a88aa",
+    "#d6deee",
     "#60362e",
     "#925a44",
     "#bd7f5d",
@@ -434,6 +445,457 @@
         "group": "carpet",
         "dc": 0,
         "dr": 0
+      },
+      {
+        "id": 41,
+        "name": "marble_white_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 42,
+        "name": "marble_white_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 43,
+        "name": "marble_white_c",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 44,
+        "name": "marble_white_d",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 45,
+        "name": "marble_white_e",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 46,
+        "name": "marble_white_f",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 47,
+        "name": "strip_brass",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 48,
+        "name": "marble_white_g",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 49,
+        "name": "marble_white_h",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 50,
+        "name": "marble_white_i",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 51,
+        "name": "crest_c0r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 52,
+        "name": "crest_c1r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 1,
+        "dr": 0
+      },
+      {
+        "id": 53,
+        "name": "crest_c2r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 2,
+        "dr": 0
+      },
+      {
+        "id": 54,
+        "name": "crest_c3r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 3,
+        "dr": 0
+      },
+      {
+        "id": 55,
+        "name": "crest_c4r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 4,
+        "dr": 0
+      },
+      {
+        "id": 56,
+        "name": "crest_c5r0",
+        "connects": [],
+        "group": "crest",
+        "dc": 5,
+        "dr": 0
+      },
+      {
+        "id": 57,
+        "name": "crest_c0r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 0,
+        "dr": 1
+      },
+      {
+        "id": 58,
+        "name": "crest_c1r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 1,
+        "dr": 1
+      },
+      {
+        "id": 59,
+        "name": "crest_c2r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 2,
+        "dr": 1
+      },
+      {
+        "id": 60,
+        "name": "crest_c3r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 3,
+        "dr": 1
+      },
+      {
+        "id": 61,
+        "name": "crest_c4r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 4,
+        "dr": 1
+      },
+      {
+        "id": 62,
+        "name": "crest_c5r1",
+        "connects": [],
+        "group": "crest",
+        "dc": 5,
+        "dr": 1
+      },
+      {
+        "id": 63,
+        "name": "crest_c0r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 0,
+        "dr": 2
+      },
+      {
+        "id": 64,
+        "name": "crest_c1r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 1,
+        "dr": 2
+      },
+      {
+        "id": 65,
+        "name": "crest_c2r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 2,
+        "dr": 2
+      },
+      {
+        "id": 66,
+        "name": "crest_c3r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 3,
+        "dr": 2
+      },
+      {
+        "id": 67,
+        "name": "crest_c4r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 4,
+        "dr": 2
+      },
+      {
+        "id": 68,
+        "name": "crest_c5r2",
+        "connects": [],
+        "group": "crest",
+        "dc": 5,
+        "dr": 2
+      },
+      {
+        "id": 69,
+        "name": "royal_none",
+        "connects": [],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 70,
+        "name": "royal_ul",
+        "connects": [
+          "UL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 71,
+        "name": "royal_ur",
+        "connects": [
+          "UR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 72,
+        "name": "royal_ul_ur",
+        "connects": [
+          "UL",
+          "UR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 73,
+        "name": "royal_dr",
+        "connects": [
+          "DR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 74,
+        "name": "royal_ul_dr",
+        "connects": [
+          "UL",
+          "DR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 75,
+        "name": "royal_ur_dr",
+        "connects": [
+          "UR",
+          "DR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 76,
+        "name": "royal_ul_ur_dr",
+        "connects": [
+          "UL",
+          "UR",
+          "DR"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 77,
+        "name": "royal_dl",
+        "connects": [
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 78,
+        "name": "royal_ul_dl",
+        "connects": [
+          "UL",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 79,
+        "name": "royal_ur_dl",
+        "connects": [
+          "UR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 80,
+        "name": "royal_ul_ur_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 81,
+        "name": "royal_dr_dl",
+        "connects": [
+          "DR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 82,
+        "name": "royal_ul_dr_dl",
+        "connects": [
+          "UL",
+          "DR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 83,
+        "name": "royal_ur_dr_dl",
+        "connects": [
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 84,
+        "name": "royal_ul_ur_dr_dl",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 85,
+        "name": "royal_turn_top",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal_turn",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 86,
+        "name": "royal_turn_right",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal_turn",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 87,
+        "name": "royal_turn_bottom",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal_turn",
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 88,
+        "name": "royal_turn_left",
+        "connects": [
+          "UL",
+          "UR",
+          "DR",
+          "DL"
+        ],
+        "group": "royal_turn",
+        "dc": 0,
+        "dr": 0
       }
     ]
   },
@@ -665,6 +1127,214 @@
         "side": "SE",
         "file": "out/walls/footing_se.png",
         "bodies": []
+      },
+      {
+        "id": 16,
+        "name": "panel_a_nw",
+        "side": "NW",
+        "file": "out/walls/panel_a_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 17,
+        "name": "panel_a_ne",
+        "side": "NE",
+        "file": "out/walls/panel_a_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 18,
+        "name": "panel_b_nw",
+        "side": "NW",
+        "file": "out/walls/panel_b_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 19,
+        "name": "panel_b_ne",
+        "side": "NE",
+        "file": "out/walls/panel_b_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 20,
+        "name": "pilaster_nw",
+        "side": "NW",
+        "file": "out/walls/pilaster_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 21,
+        "name": "pilaster_ne",
+        "side": "NE",
+        "file": "out/walls/pilaster_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 22,
+        "name": "panel_end_nw",
+        "side": "NW",
+        "file": "out/walls/panel_end_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 23,
+        "name": "panel_end_ne",
+        "side": "NE",
+        "file": "out/walls/panel_end_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 24,
+        "name": "panel_corner",
+        "side": "CORNER",
+        "file": "out/walls/panel_corner.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ],
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 25,
+        "name": "balustrade_sw",
+        "side": "SW",
+        "file": "out/walls/balustrade_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 26,
+        "name": "balustrade_post_sw",
+        "side": "SW",
+        "file": "out/walls/balustrade_post_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 27,
+        "name": "balustrade_se",
+        "side": "SE",
+        "file": "out/walls/balustrade_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 28,
+        "name": "balustrade_post_se",
+        "side": "SE",
+        "file": "out/walls/balustrade_post_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 29,
+        "name": "balustrade_corner",
+        "side": "FRONT",
+        "file": "out/walls/balustrade_corner.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ],
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
       }
     ]
   },
@@ -1342,6 +2012,859 @@
       "outline": null
     },
     {
+      "name": "reception_desk_c",
+      "file": "out/props/reception_desk_c.png",
+      "width": 256,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 4
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -128,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reception_desk_c_outline.png"
+    },
+    {
+      "name": "reception_desk_r",
+      "file": "out/props/reception_desk_r.png",
+      "width": 256,
+      "height": 120,
+      "footprint": {
+        "c": 4,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -128,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reception_desk_r_outline.png"
+    },
+    {
+      "name": "reception_wing_left",
+      "file": "out/props/reception_wing_left.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reception_wing_left_outline.png"
+    },
+    {
+      "name": "reception_wing_right",
+      "file": "out/props/reception_wing_right.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reception_wing_right_outline.png"
+    },
+    {
+      "name": "receptionist",
+      "file": "out/props/receptionist.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 60,
+      "outline": "out/outlines/receptionist_outline.png"
+    },
+    {
+      "name": "logo_sign_c",
+      "file": "out/props/logo_sign_c.png",
+      "width": 704,
+      "height": 280,
+      "footprint": {
+        "c": 1,
+        "r": 11
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -352,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/logo_sign_c_outline.png"
+    },
+    {
+      "name": "logo_sign_r",
+      "file": "out/props/logo_sign_r.png",
+      "width": 704,
+      "height": 280,
+      "footprint": {
+        "c": 11,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -352,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/logo_sign_r_outline.png"
+    },
+    {
+      "name": "display_red_c",
+      "file": "out/props/display_red_c.png",
+      "width": 128,
+      "height": 148,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/display_red_c_outline.png"
+    },
+    {
+      "name": "display_red_r",
+      "file": "out/props/display_red_r.png",
+      "width": 128,
+      "height": 148,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/display_red_r_outline.png"
+    },
+    {
+      "name": "display_blue_c",
+      "file": "out/props/display_blue_c.png",
+      "width": 128,
+      "height": 148,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/display_blue_c_outline.png"
+    },
+    {
+      "name": "display_blue_r",
+      "file": "out/props/display_blue_r.png",
+      "width": 128,
+      "height": 148,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/display_blue_r_outline.png"
+    },
+    {
+      "name": "bookcase_c",
+      "file": "out/props/bookcase_c.png",
+      "width": 128,
+      "height": 158,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bookcase_c_outline.png"
+    },
+    {
+      "name": "bookcase_r",
+      "file": "out/props/bookcase_r.png",
+      "width": 128,
+      "height": 158,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/bookcase_r_outline.png"
+    },
+    {
+      "name": "hearth_c",
+      "file": "out/props/hearth_c.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/hearth_c_outline.png"
+    },
+    {
+      "name": "hearth_r",
+      "file": "out/props/hearth_r.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/hearth_r_outline.png"
+    },
+    {
+      "name": "wardrobe_c",
+      "file": "out/props/wardrobe_c.png",
+      "width": 128,
+      "height": 150,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wardrobe_c_outline.png"
+    },
+    {
+      "name": "wardrobe_r",
+      "file": "out/props/wardrobe_r.png",
+      "width": 128,
+      "height": 150,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wardrobe_r_outline.png"
+    },
+    {
+      "name": "grand_table_c",
+      "file": "out/props/grand_table_c.png",
+      "width": 192,
+      "height": 104,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/grand_table_c_outline.png"
+    },
+    {
+      "name": "grand_table_r",
+      "file": "out/props/grand_table_r.png",
+      "width": 192,
+      "height": 104,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/grand_table_r_outline.png"
+    },
+    {
+      "name": "velvet_bench_c",
+      "file": "out/props/velvet_bench_c.png",
+      "width": 128,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/velvet_bench_c_outline.png"
+    },
+    {
+      "name": "velvet_bench_r",
+      "file": "out/props/velvet_bench_r.png",
+      "width": 128,
+      "height": 72,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/velvet_bench_r_outline.png"
+    },
+    {
+      "name": "sofa_c",
+      "file": "out/props/sofa_c.png",
+      "width": 128,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/sofa_c_outline.png"
+    },
+    {
+      "name": "sofa_r",
+      "file": "out/props/sofa_r.png",
+      "width": 128,
+      "height": 80,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/sofa_r_outline.png"
+    },
+    {
+      "name": "armchair_c",
+      "file": "out/props/armchair_c.png",
+      "width": 64,
+      "height": 81,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/armchair_c_outline.png"
+    },
+    {
+      "name": "armchair_r",
+      "file": "out/props/armchair_r.png",
+      "width": 64,
+      "height": 81,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/armchair_r_outline.png"
+    },
+    {
+      "name": "tall_clock_c",
+      "file": "out/props/tall_clock_c.png",
+      "width": 64,
+      "height": 132,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/tall_clock_c_outline.png"
+    },
+    {
+      "name": "tall_clock_r",
+      "file": "out/props/tall_clock_r.png",
+      "width": 64,
+      "height": 132,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/tall_clock_r_outline.png"
+    },
+    {
+      "name": "tea_table",
+      "file": "out/props/tea_table.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/tea_table_outline.png"
+    },
+    {
+      "name": "globe",
+      "file": "out/props/globe.png",
+      "width": 64,
+      "height": 84,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/globe_outline.png"
+    },
+    {
+      "name": "indoor_tree",
+      "file": "out/props/indoor_tree.png",
+      "width": 64,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/indoor_tree_outline.png"
+    },
+    {
+      "name": "globe_lamp",
+      "file": "out/props/globe_lamp.png",
+      "width": 64,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/globe_lamp_outline.png"
+    },
+    {
+      "name": "planter",
+      "file": "out/props/planter.png",
+      "width": 64,
+      "height": 108,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/planter_outline.png"
+    },
+    {
+      "name": "glow_candle",
+      "file": "out/props/glow_candle.png",
+      "width": 176,
+      "height": 88,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "overlay",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "christmas_tree",
+      "file": "out/props/christmas_tree.png",
+      "width": 128,
+      "height": 176,
+      "footprint": {
+        "c": 2,
+        "r": 2
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/christmas_tree_outline.png"
+    },
+    {
+      "name": "gift_red",
+      "file": "out/props/gift_red.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gift_red_outline.png"
+    },
+    {
+      "name": "gift_blue",
+      "file": "out/props/gift_blue.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gift_blue_outline.png"
+    },
+    {
+      "name": "gift_green",
+      "file": "out/props/gift_green.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gift_green_outline.png"
+    },
+    {
+      "name": "gift_pile_c",
+      "file": "out/props/gift_pile_c.png",
+      "width": 128,
+      "height": 110,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gift_pile_c_outline.png"
+    },
+    {
+      "name": "gift_pile_r",
+      "file": "out/props/gift_pile_r.png",
+      "width": 128,
+      "height": 110,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gift_pile_r_outline.png"
+    },
+    {
       "name": "wall_chart_c",
       "file": "out/props/wall_chart_c.png",
       "width": 128,
@@ -1684,6 +3207,270 @@
       "outline": null
     },
     {
+      "name": "wall_grand_board_c",
+      "file": "out/props/wall_grand_board_c.png",
+      "width": 256,
+      "height": 176,
+      "footprint": {
+        "c": 1,
+        "r": 4
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -128,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_grand_board_c_outline.png"
+    },
+    {
+      "name": "wall_grand_board_r",
+      "file": "out/props/wall_grand_board_r.png",
+      "width": 256,
+      "height": 176,
+      "footprint": {
+        "c": 4,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -128,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_grand_board_r_outline.png"
+    },
+    {
+      "name": "wall_canvas_c",
+      "file": "out/props/wall_canvas_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_canvas_c_outline.png"
+    },
+    {
+      "name": "wall_canvas_r",
+      "file": "out/props/wall_canvas_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_canvas_r_outline.png"
+    },
+    {
+      "name": "wall_city_window_c",
+      "file": "out/props/wall_city_window_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_city_window_c_outline.png"
+    },
+    {
+      "name": "wall_city_window_r",
+      "file": "out/props/wall_city_window_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_city_window_r_outline.png"
+    },
+    {
+      "name": "wall_painting_c",
+      "file": "out/props/wall_painting_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_painting_c_outline.png"
+    },
+    {
+      "name": "wall_painting_r",
+      "file": "out/props/wall_painting_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_painting_r_outline.png"
+    },
+    {
+      "name": "wall_glass_door_c",
+      "file": "out/props/wall_glass_door_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_glass_door_c_outline.png"
+    },
+    {
+      "name": "wall_glass_door_r",
+      "file": "out/props/wall_glass_door_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_glass_door_r_outline.png"
+    },
+    {
+      "name": "wall_uplight_c",
+      "file": "out/props/wall_uplight_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_uplight_c_outline.png"
+    },
+    {
+      "name": "wall_uplight_r",
+      "file": "out/props/wall_uplight_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_uplight_r_outline.png"
+    },
+    {
       "name": "item_mug",
       "file": "out/props/item_mug.png",
       "width": 10,
@@ -1820,10 +3607,10 @@
       "outline": "out/outlines/item_bell_outline.png"
     },
     {
-      "name": "item_fire",
-      "file": "out/props/item_fire.png",
+      "name": "item_lamp",
+      "file": "out/props/item_lamp.png",
       "width": 16,
-      "height": 16,
+      "height": 26,
       "footprint": {
         "c": 0,
         "r": 0
@@ -1834,7 +3621,75 @@
       "tall": false,
       "body": null,
       "near": null,
-      "outline": "out/outlines/item_fire_outline.png"
+      "outline": "out/outlines/item_lamp_outline.png"
+    },
+    {
+      "name": "item_cup",
+      "file": "out/props/item_cup.png",
+      "width": 14,
+      "height": 11,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cup_outline.png"
+    },
+    {
+      "name": "item_pen_cup",
+      "file": "out/props/item_pen_cup.png",
+      "width": 10,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_pen_cup_outline.png"
+    },
+    {
+      "name": "item_fruit",
+      "file": "out/props/item_fruit.png",
+      "width": 16,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_fruit_outline.png"
+    },
+    {
+      "name": "item_vase",
+      "file": "out/props/item_vase.png",
+      "width": 16,
+      "height": 27,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_vase_outline.png"
     },
     {
       "name": "item_paper_c",
@@ -1903,6 +3758,40 @@
       "body": null,
       "near": null,
       "outline": "out/outlines/item_ledger_r_outline.png"
+    },
+    {
+      "name": "item_laptop_c",
+      "file": "out/props/item_laptop_c.png",
+      "width": 40,
+      "height": 31,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_laptop_c_outline.png"
+    },
+    {
+      "name": "item_laptop_r",
+      "file": "out/props/item_laptop_r.png",
+      "width": 40,
+      "height": 31,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_laptop_r_outline.png"
     },
     {
       "name": "item_book_c",
@@ -2073,6 +3962,508 @@
       "body": null,
       "near": null,
       "outline": "out/outlines/item_keg_r_outline.png"
+    },
+    {
+      "name": "item_logo_c",
+      "file": "out/props/item_logo_c.png",
+      "width": 172,
+      "height": 64,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_logo_c_outline.png"
+    },
+    {
+      "name": "item_logo_r",
+      "file": "out/props/item_logo_r.png",
+      "width": 172,
+      "height": 66,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_logo_r_outline.png"
+    },
+    {
+      "name": "item_fire",
+      "file": "out/props/item_fire.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire",
+        "item_fire_2",
+        "item_fire_3",
+        "item_fire_4",
+        "item_fire_5",
+        "item_fire_6"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_fire_2",
+      "file": "out/props/item_fire_2.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire_2",
+        "item_fire_3",
+        "item_fire_4",
+        "item_fire_5",
+        "item_fire_6",
+        "item_fire"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_fire_3",
+      "file": "out/props/item_fire_3.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire_3",
+        "item_fire_4",
+        "item_fire_5",
+        "item_fire_6",
+        "item_fire",
+        "item_fire_2"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_fire_4",
+      "file": "out/props/item_fire_4.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire_4",
+        "item_fire_5",
+        "item_fire_6",
+        "item_fire",
+        "item_fire_2",
+        "item_fire_3"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_fire_5",
+      "file": "out/props/item_fire_5.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire_5",
+        "item_fire_6",
+        "item_fire",
+        "item_fire_2",
+        "item_fire_3",
+        "item_fire_4"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "item_fire_6",
+      "file": "out/props/item_fire_6.png",
+      "width": 20,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "item_fire_6",
+        "item_fire",
+        "item_fire_2",
+        "item_fire_3",
+        "item_fire_4",
+        "item_fire_5"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c",
+      "file": "out/props/hearth_fire_c.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c",
+        "hearth_fire_c_2",
+        "hearth_fire_c_3",
+        "hearth_fire_c_4",
+        "hearth_fire_c_5",
+        "hearth_fire_c_6"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c_2",
+      "file": "out/props/hearth_fire_c_2.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c_2",
+        "hearth_fire_c_3",
+        "hearth_fire_c_4",
+        "hearth_fire_c_5",
+        "hearth_fire_c_6",
+        "hearth_fire_c"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c_3",
+      "file": "out/props/hearth_fire_c_3.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c_3",
+        "hearth_fire_c_4",
+        "hearth_fire_c_5",
+        "hearth_fire_c_6",
+        "hearth_fire_c",
+        "hearth_fire_c_2"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c_4",
+      "file": "out/props/hearth_fire_c_4.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c_4",
+        "hearth_fire_c_5",
+        "hearth_fire_c_6",
+        "hearth_fire_c",
+        "hearth_fire_c_2",
+        "hearth_fire_c_3"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c_5",
+      "file": "out/props/hearth_fire_c_5.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c_5",
+        "hearth_fire_c_6",
+        "hearth_fire_c",
+        "hearth_fire_c_2",
+        "hearth_fire_c_3",
+        "hearth_fire_c_4"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_c_6",
+      "file": "out/props/hearth_fire_c_6.png",
+      "width": 80,
+      "height": 51,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_c_6",
+        "hearth_fire_c",
+        "hearth_fire_c_2",
+        "hearth_fire_c_3",
+        "hearth_fire_c_4",
+        "hearth_fire_c_5"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r",
+      "file": "out/props/hearth_fire_r.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r",
+        "hearth_fire_r_2",
+        "hearth_fire_r_3",
+        "hearth_fire_r_4",
+        "hearth_fire_r_5",
+        "hearth_fire_r_6"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r_2",
+      "file": "out/props/hearth_fire_r_2.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r_2",
+        "hearth_fire_r_3",
+        "hearth_fire_r_4",
+        "hearth_fire_r_5",
+        "hearth_fire_r_6",
+        "hearth_fire_r"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r_3",
+      "file": "out/props/hearth_fire_r_3.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r_3",
+        "hearth_fire_r_4",
+        "hearth_fire_r_5",
+        "hearth_fire_r_6",
+        "hearth_fire_r",
+        "hearth_fire_r_2"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r_4",
+      "file": "out/props/hearth_fire_r_4.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r_4",
+        "hearth_fire_r_5",
+        "hearth_fire_r_6",
+        "hearth_fire_r",
+        "hearth_fire_r_2",
+        "hearth_fire_r_3"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r_5",
+      "file": "out/props/hearth_fire_r_5.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r_5",
+        "hearth_fire_r_6",
+        "hearth_fire_r",
+        "hearth_fire_r_2",
+        "hearth_fire_r_3",
+        "hearth_fire_r_4"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
+    },
+    {
+      "name": "hearth_fire_r_6",
+      "file": "out/props/hearth_fire_r_6.png",
+      "width": 80,
+      "height": 49,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "frames": [
+        "hearth_fire_r_6",
+        "hearth_fire_r",
+        "hearth_fire_r_2",
+        "hearth_fire_r_3",
+        "hearth_fire_r_4",
+        "hearth_fire_r_5"
+      ],
+      "ms": 110,
+      "body": null,
+      "near": null,
+      "outline": null
     }
   ],
   "characters": [

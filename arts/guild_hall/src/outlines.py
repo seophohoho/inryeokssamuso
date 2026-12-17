@@ -6,7 +6,7 @@ SIDES = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 
 def wanted(meta):
-    return meta["mount"] != "overlay" and not meta["name"].startswith("glow_")
+    return meta["mount"] != "overlay" and not meta["name"].startswith("glow_") and not meta.get("frames")
 
 
 def gaps(img):

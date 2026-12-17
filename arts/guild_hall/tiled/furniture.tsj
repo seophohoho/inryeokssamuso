@@ -4,11 +4,11 @@
  "type": "tileset",
  "name": "furniture",
  "columns": 0,
- "tilecount": 29,
+ "tilecount": 67,
  "margin": 0,
  "spacing": 0,
- "tilewidth": 192,
- "tileheight": 160,
+ "tilewidth": 704,
+ "tileheight": 280,
  "objectalignment": "bottom",
  "tiles": [
   {
@@ -2872,6 +2872,3768 @@
        {
         "x": 0.0,
         "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 29,
+   "type": "reception_desk",
+   "image": "../out/props/reception_desk_c.png",
+   "imagewidth": 256,
+   "imageheight": 120,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 128
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -128
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reception_desk_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 224.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -96.0,
+        "y": 80.0
+       },
+       {
+        "x": -128.0,
+        "y": 64.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "type": "reception_desk",
+   "image": "../out/props/reception_desk_r.png",
+   "imagewidth": 256,
+   "imageheight": 120,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 128
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -128
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 4
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reception_desk_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 128.0,
+        "y": 64.0
+       },
+       {
+        "x": 96.0,
+        "y": 80.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 31,
+   "type": "reception_wing_left",
+   "image": "../out/props/reception_wing_left.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reception_wing_left_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 32,
+   "type": "reception_wing_right",
+   "image": "../out/props/reception_wing_right.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reception_wing_right_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 33,
+   "type": "receptionist",
+   "image": "../out/props/receptionist.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 60
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "receptionist_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 34,
+   "type": "display_red",
+   "image": "../out/props/display_red_c.png",
+   "imagewidth": 128,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "display_red_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 35,
+   "type": "display_red",
+   "image": "../out/props/display_red_r.png",
+   "imagewidth": 128,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "display_red_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 36,
+   "type": "display_blue",
+   "image": "../out/props/display_blue_c.png",
+   "imagewidth": 128,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "display_blue_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 37,
+   "type": "display_blue",
+   "image": "../out/props/display_blue_r.png",
+   "imagewidth": 128,
+   "imageheight": 148,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "display_blue_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 38,
+   "type": "bookcase",
+   "image": "../out/props/bookcase_c.png",
+   "imagewidth": 128,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "bookcase_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 110.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 39,
+   "type": "bookcase",
+   "image": "../out/props/bookcase_r.png",
+   "imagewidth": 128,
+   "imageheight": 158,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "bookcase_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 110.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 40,
+   "type": "hearth",
+   "image": "../out/props/hearth_c.png",
+   "imagewidth": 192,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "hearth_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 160.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -64.0,
+        "y": 64.0
+       },
+       {
+        "x": -96.0,
+        "y": 48.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 41,
+   "type": "hearth",
+   "image": "../out/props/hearth_r.png",
+   "imagewidth": 192,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "hearth_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 96.0,
+        "y": 48.0
+       },
+       {
+        "x": 64.0,
+        "y": 64.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 42,
+   "type": "wardrobe",
+   "image": "../out/props/wardrobe_c.png",
+   "imagewidth": 128,
+   "imageheight": 150,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wardrobe_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 102.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 43,
+   "type": "wardrobe",
+   "image": "../out/props/wardrobe_r.png",
+   "imagewidth": 128,
+   "imageheight": 150,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wardrobe_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 102.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 44,
+   "type": "grand_table",
+   "image": "../out/props/grand_table_c.png",
+   "imagewidth": 192,
+   "imageheight": 104,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "grand_table_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 160.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -64.0,
+        "y": 64.0
+       },
+       {
+        "x": -96.0,
+        "y": 48.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 45,
+   "type": "grand_table",
+   "image": "../out/props/grand_table_r.png",
+   "imagewidth": 192,
+   "imageheight": 104,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "grand_table_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 96.0,
+        "y": 48.0
+       },
+       {
+        "x": 64.0,
+        "y": 64.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 46,
+   "type": "velvet_bench",
+   "image": "../out/props/velvet_bench_c.png",
+   "imagewidth": 128,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "velvet_bench_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 24.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 47,
+   "type": "velvet_bench",
+   "image": "../out/props/velvet_bench_r.png",
+   "imagewidth": 128,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "velvet_bench_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 24.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 48,
+   "type": "sofa",
+   "image": "../out/props/sofa_c.png",
+   "imagewidth": 128,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "sofa_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 32.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 49,
+   "type": "sofa",
+   "image": "../out/props/sofa_r.png",
+   "imagewidth": 128,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "sofa_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 32.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 50,
+   "type": "armchair",
+   "image": "../out/props/armchair_c.png",
+   "imagewidth": 64,
+   "imageheight": 81,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "armchair_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 49.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 51,
+   "type": "armchair",
+   "image": "../out/props/armchair_r.png",
+   "imagewidth": 64,
+   "imageheight": 81,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "armchair_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 49.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 52,
+   "type": "tall_clock",
+   "image": "../out/props/tall_clock_c.png",
+   "imagewidth": 64,
+   "imageheight": 132,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "tall_clock_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 53,
+   "type": "tall_clock",
+   "image": "../out/props/tall_clock_r.png",
+   "imagewidth": 64,
+   "imageheight": 132,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "tall_clock_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 100.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 54,
+   "type": "tea_table",
+   "image": "../out/props/tea_table.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "tea_table_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 55,
+   "type": "globe",
+   "image": "../out/props/globe.png",
+   "imagewidth": 64,
+   "imageheight": 84,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "globe_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 52.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 56,
+   "type": "indoor_tree",
+   "image": "../out/props/indoor_tree.png",
+   "imagewidth": 64,
+   "imageheight": 120,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "indoor_tree_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 88.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 58,
+   "type": "globe_lamp",
+   "image": "../out/props/globe_lamp.png",
+   "imagewidth": 64,
+   "imageheight": 120,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "globe_lamp_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 88.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 59,
+   "type": "planter",
+   "image": "../out/props/planter.png",
+   "imagewidth": 64,
+   "imageheight": 108,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "planter_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 76.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 60,
+   "type": "logo_sign",
+   "image": "../out/props/logo_sign_c.png",
+   "imagewidth": 704,
+   "imageheight": 280,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 352
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -352
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 11
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "logo_sign_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 672.0,
+      "y": 88.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -320.0,
+        "y": 192.0
+       },
+       {
+        "x": -352.0,
+        "y": 176.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 61,
+   "type": "logo_sign",
+   "image": "../out/props/logo_sign_r.png",
+   "imagewidth": 704,
+   "imageheight": 280,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 352
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -352
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 11
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "logo_sign_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 88.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 352.0,
+        "y": 176.0
+       },
+       {
+        "x": 320.0,
+        "y": 192.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 62,
+   "type": "christmas_tree",
+   "image": "../out/props/christmas_tree.png",
+   "imagewidth": 128,
+   "imageheight": 176,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "christmas_tree_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 64.0,
+      "y": 112.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 0.0,
+        "y": 64.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 63,
+   "type": "gift_red",
+   "image": "../out/props/gift_red.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gift_red_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 64,
+   "type": "gift_blue",
+   "image": "../out/props/gift_blue.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gift_blue_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 65,
+   "type": "gift_green",
+   "image": "../out/props/gift_green.png",
+   "imagewidth": 64,
+   "imageheight": 72,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gift_green_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 66,
+   "type": "gift_pile",
+   "image": "../out/props/gift_pile_c.png",
+   "imagewidth": 128,
+   "imageheight": 110,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gift_pile_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 62.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": -32.0,
+        "y": 48.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 67,
+   "type": "gift_pile",
+   "image": "../out/props/gift_pile_r.png",
+   "imagewidth": 128,
+   "imageheight": 110,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gift_pile_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 62.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 32.0,
+        "y": 48.0
        },
        {
         "x": -32.0,

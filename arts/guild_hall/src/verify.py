@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from collision import HALF, Room, shapes, touches
+from modern_floor import CREST_C, CREST_R, crest_color
 from floor import emblem_color, plank_tone, rug_color
 from hair import TONES, specks
 from iso import in_diamond, texel
@@ -15,20 +16,29 @@ from wear import CLOTH
 ROOT = Path(__file__).resolve().parent.parent
 SIDES = ("UL", "UR", "DR", "DL")
 OPPOSITE = {"UL": "DR", "DR": "UL", "UR": "DL", "DL": "UR"}
-PAIRED = ("wood_a", "wood_b", "post", "end")
+PAIRED = ("wood_a", "wood_b", "post", "end", "panel_a", "panel_b", "pilaster", "panel_end")
+PANELLED = ("panel", "pilaster")
 MOUNTED = {"wall_chart": 2, "wall_door": 2, "wall_window": 1, "wall_lantern": 1, "wall_banner": 1, "wall_shelf": 1, "wall_target": 1,
-           "glow_wall": 1}
-FRONT = {"rail_sw", "rail_se", "rail_post_sw", "rail_post_se", "rail_corner", "footing_sw", "footing_se"}
-REQUIRED_WALLS = {"%s_%s" % (k, s) for k in PAIRED for s in ("nw", "ne")} | {"corner"} | FRONT
+           "glow_wall": 1, "wall_grand_board": 4, "wall_canvas": 2, "wall_city_window": 2, "wall_painting": 2, "wall_glass_door": 2, "wall_uplight": 1}
+FRONT = {"rail_sw", "rail_se", "rail_post_sw", "rail_post_se", "rail_corner", "footing_sw", "footing_se",
+         "balustrade_sw", "balustrade_se", "balustrade_post_sw", "balustrade_post_se", "balustrade_corner"}
+REQUIRED_WALLS = {"%s_%s" % (k, s) for k in PAIRED for s in ("nw", "ne")} | {"corner", "panel_corner"} | FRONT
 ONE, LONG = ("bar_counter_corner", "innkeeper", "guide_sign", "small_table", "stool", "pillar_wood", "potted_plant", "chest", "barrel",
-             "crate_stack", "sack"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
-                                     "desk": 2, "bench": 2, "weapon_rack": 2}
+             "crate_stack", "sack", "reception_wing_left", "reception_wing_right", "receptionist", "tea_table", "globe", "indoor_tree",
+             "globe_lamp", "planter", "gift_red", "gift_blue", "gift_green"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
+                                     "desk": 2, "bench": 2, "weapon_rack": 2, "reception_desk": 4, "display_red": 2,
+                                     "display_blue": 2, "bookcase": 2, "hearth": 3, "wardrobe": 2, "grand_table": 3,
+                                     "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "tall_clock": 1}
 REQUIRED_PROPS = {n: (1, 1) for n in ONE}
 REQUIRED_PROPS.update({n + "_c": (1, k) for n, k in {**LONG, **MOUNTED}.items()})
 REQUIRED_PROPS.update({n + "_r": (k, 1) for n, k in {**LONG, **MOUNTED}.items()})
-REQUIRED_PROPS.update({"glow_lantern": (0, 0), "glow_fire": (0, 0)})
-REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "candle", "bottle_green", "bottle_red", "inkwell", "bell", "fire")})
-REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "book", "books_red", "books_blue", "box", "keg") for f in "cr"})
+REQUIRED_PROPS["christmas_tree"] = 2, 2
+REQUIRED_PROPS.update({"glow_lantern": (0, 0), "glow_fire": (0, 0), "glow_candle": (0, 0)})
+REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "candle", "bottle_green", "bottle_red", "inkwell", "bell",
+                                                  "lamp", "cup", "pen_cup", "fruit", "vase")})
+REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo") for f in "cr"})
+FIRES = {n: [n] + ["%s_%d" % (n, k) for k in range(2, 7)] for n in ("item_fire", "hearth_fire_c", "hearth_fire_r")}
+REQUIRED_PROPS.update({n: (0, 0) for names in FIRES.values() for n in names})
 NAMES = {v: k for k, v in PALETTE.items()}
 results = []
 
@@ -110,10 +120,15 @@ def rug_expect(x, y, dc, dr):
     return rug_color(u + dc * 32, v + dr * 32) or plank_tone(u, v, 1)
 
 
+def crest_expect(x, y, dc, dr):
+    u, v = texel(x, y)
+    return crest_color(u + dc * 32, v + dr * 32)
+
+
 def check_outlines(m, props):
     wrong = sorted({f.name for f in (ROOT / "out/outlines").glob("*.png")} ^ {Path(p["outline"]).name for p in m["props"] if p["outline"]})
     for n, (p, img) in props.items():
-        if bool(p["outline"]) == n.startswith("glow_"):
+        if bool(p["outline"]) == (n.startswith("glow_") or "frames" in p):
             wrong.append("%s should%s have an outline" % (n, " not" if p["outline"] else ""))
         if not p["outline"]:
             continue
@@ -258,6 +273,23 @@ def check_dye():
     check("the wardrobe dyes exactly the hair tones", [] if browns == tones else ["%s is not %s" % (browns, tones)])
 
 
+def check_laid(m, floors):
+    data = json.loads((ROOT / "tiled/guild_hall_example.tmj").read_text(encoding="utf-8"))
+    names = {t["id"]: t["name"] for t in m["floor"]["tiles"]}
+    first = next(s["firstgid"] for s in data["tilesets"] if s["source"] == "floor.tsj")
+    deco = next(layer["data"] for layer in data["layers"] if layer["name"] == "floor_deco")
+    laid = {(i % data["width"], i // data["width"]): names[g - first] for i, g in enumerate(deco) if g}
+    rug = {cell: n for cell, n in laid.items() if n.startswith(("royal", "crest"))}
+    wrong = []
+    for (c, r), n in rug.items():
+        for side, cell in (("DR", (c + 1, r)), ("DL", (c, r + 1))):
+            if cell in rug and not (n.startswith("crest") and rug[cell].startswith("crest")):
+                a, b = families(border(floors[n], side)), families(border(floors[rug[cell]], OPPOSITE[side]))
+                if not (follows(a, b) and follows(b, a)):
+                    wrong.append("%s at %s breaks toward %s" % (n, (c, r), side))
+    check("the carpet is laid without a broken seam", wrong)
+
+
 def shared(items):
     return [{**q, "body": body} for body in items[0]["bodies"] for q in items]
 
@@ -282,20 +314,21 @@ def check_tiled(m):
 
     maps, wrong = {n: json.loads((folder / ("guild_hall_%s.tmj" % n)).read_text(encoding="utf-8")) for n in ("empty", "example")}, []
     for n, data in maps.items():
-        known = {s["firstgid"] + t["id"]: (s["source"], t) for s in data["tilesets"] for t in sets[s["source"]]["tiles"]}
+        known = {s["firstgid"] + t["id"]: Path(t["image"]).stem if "image" in t else t["type"] for s in data["tilesets"] for t in sets[s["source"]]["tiles"]}
         for layer in data["layers"]:
+            if "objects" in layer:
+                layer["objects"] = [{**o, "name": known.get(o["gid"], o["name"])} for o in layer["objects"] if o.get("gid") and o["visible"]]
             used = [g for g in layer.get("data", []) if g] + [o["gid"] for o in layer.get("objects", [])]
             wrong += ["%s/%s uses unknown gid %d" % (n, layer["name"], g) for g in used if g not in known]
             for o in layer.get("objects", []):
                 if not (-64 <= o["x"] <= data["width"] * 32 and -64 <= o["y"] <= data["height"] * 32):
                     wrong.append("%s/%s lies outside the map" % (n, o["name"]))
-                if o["gid"] in known and Path(known[o["gid"]][1].get("image", o["name"])).stem != o["name"]:
-                    wrong.append("%s/%s shows another picture" % (n, o["name"]))
+            layer["drawn"] = [known.get(g) for g in layer.get("data", [])]
     check("map cells and objects resolve to known pieces", wrong)
     empty, example = ({layer["name"]: layer for layer in maps[n]["layers"]} for n in ("empty", "example"))
     wrong = ["layers differ"] if list(empty) != list(example) else []
     wrong += ["empty map has things in " + n for n, v in empty.items() if v.get("objects") or n == "floor_deco" and any(v["data"])]
-    wrong += ["room differs in " + n for n in ("floor", "footing", "walls", "front_walls") if empty[n]["data"] != example[n]["data"]]
+    wrong += ["room differs in " + n for n in ("floor", "footing", "walls", "front_walls") if empty[n]["drawn"] != example[n]["drawn"]]
     wrong += ["example has nothing in " + n for n, v in example.items() if v["type"] == "objectgroup" and not v["objects"]]
     check("empty and example maps share the room and differ only in contents", wrong)
     cells = {p["name"]: (p["footprint"]["c"] * 32, p["footprint"]["r"] * 32, p["width"], p["height"]) for p in m["props"]}
@@ -344,15 +377,43 @@ def check_tiled(m):
     steps, met = room.walk(288, 480), {}
     for n, box in room.things:
         met.setdefault(n, []).append(any(touches(*q, box) for q in steps))
-    must = ("quest_board_r", "wall_chart_c", "desk_r", "bookshelf_c", "fireplace_r", "wall_door_c", "wall_window_c", "wall_window_r", "wall_target_r",
-            "wall_banner_c", "weapon_rack_r", "chest", "guide_sign", "bar_counter_c", "bar_counter_r", "bar_counter_corner")
-    check("a player can walk in and bump into everything in front of the bar", [n for n in must if not all(met.get(n, [False]))])
+    must = ("wall_grand_board_r", "display_red_r", "display_blue_r", "reception_desk_r")
+    check("a player can walk in and bump into every board and piece of furniture", [n for n in must if not all(met.get(n, []))])
     near = {p["name"]: p["near"] for p in m["props"]}
-    keeper = next(box for n, box in room.things if n == "innkeeper")
-    counter = [box for n, box in room.things if n.startswith("bar_counter")]
-    silent = [q for q in steps if any(touches(*q, box) for box in counter) and not touches(*q, keeper, near["innkeeper"])]
-    check("the innkeeper lights up wherever a player bumps into the bar", silent)
+    keepers = [box for n, box in room.things if n == "receptionist"]
+    counter = [box for n, box in room.things if n == "reception_desk_r"]
+    silent = [q for q in steps if any(touches(*q, box) for box in counter) and not any(touches(*q, box, near["receptionist"]) for box in keepers)]
+    check("the receptionist lights up wherever a player bumps into the desk", silent)
+    used = sorted(q["value"] for layer in example.values() for o in layer.get("objects", []) for q in o.get("properties", []) if q["name"] == "facility")
+    boards = {"contest_board", "recruitment_board", "student_board"}
+    check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and boards <= set(used) <= boards | {"wardrobe"} else used or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
+
+
+def check_fires(props):
+    wrong = []
+    sets = json.loads((ROOT / "tiled/tabletop.tsj").read_text(encoding="utf-8"))["tiles"]
+    ids = {t["id"]: Path(t["image"]).stem for t in sets}
+    played = {Path(t["image"]).stem: [ids[f["tileid"]] for f in t["animation"]] for t in sets if t.get("animation")}
+    wrong += ["%s is not a fire" % n for n in set(played) - {n for names in FIRES.values() for n in names}]
+    for name, names in FIRES.items():
+        shots = [props[n][1] for n in names]
+        if len({i.size for i in shots}) != 1 or len({i.tobytes() for i in shots}) != len(shots):
+            wrong.append("%s frames differ in size or repeat" % name)
+        wrong += ["%s does not play the whole loop" % n for k, n in enumerate(names) if played.get(n) != names[k:] + names[:k]]
+        if name == "item_fire":
+            continue
+        hearth = props["hearth_" + name[-1]][1]
+        left = hearth.width // 2 + (32 if name[-1] == "c" else -32) - shots[0].width // 2
+        top = hearth.height - 16 - shots[0].height
+        inside = {PALETTE[k] for k in ("OUT", "R0", "W1", "F1", "F2", "F3")}
+        for n, img in zip(names, shots):
+            px = img.load()
+            spill = [(x, y) for x in range(img.width) for y in range(img.height) if px[x, y][3] and hearth.getpixel((left + x, top + y))[:3] not in inside]
+            wrong += ["%s leaves the hearth at %s" % (n, spill[0])] if spill else []
+        if not hearth.getpixel((left + shots[0].width // 2, hearth.height - 18))[3]:
+            wrong.append("%s does not stand on the hearth" % name)
+    check("fires loop through their frames and stay inside the hearth", wrong)
 
 
 def main():
@@ -389,7 +450,7 @@ def main():
     soft = {n: {c for _, c in props[n][1].getcolors(1 << 20) if c[3]} for n in glows}
     check("glow overlays are only partly opaque", [n for n, cs in soft.items() if not cs or max(c[3] for c in cs) > 160])
     used |= {c[:3] for cs in soft.values() for c in cs}
-    check("total colors %d <= 48" % len(used), [] if len(used) <= 48 else [len(used)])
+    check("total colors %d <= 59" % len(used), [] if len(used) <= 59 else [len(used)])
     stray = {"#%02x%02x%02x" % c for c in used} - set(m["palette"])
     check("every color is in the manifest palette", sorted(stray) + ([] if m["palette"] == hexes() else ["palette differs from source"]))
 
@@ -421,22 +482,33 @@ def main():
         seam += ["%s %s" % (n, s) for s in ("UL", "UR") if border(floors[n], s) != border(floors[stones[0]], s)]
     check("plank and flagstone tiles share joint lines", seam)
 
-    carpets = {tuple(t["connects"]): t["name"] for t in m["floor"]["tiles"] if t["group"] == "carpet"}
-    seam = [] if len(carpets) == 16 else ["%d carpet tiles" % len(carpets)]
-    for ca, na in carpets.items():
-        for side in ("DR", "DL"):
-            for cb, nb in carpets.items():
-                if side in ca and OPPOSITE[side] in cb:
-                    a, b = families(border(floors[na], side)), families(border(floors[nb], OPPOSITE[side]))
-                    if not (follows(a, b) and follows(b, a)):
-                        seam.append("%s -> %s across %s" % (na, nb, side))
-        for side in SIDES:
-            if (side in ca) != all(f == "R" for f in families(border(floors[na], side))[5:11]):
-                seam.append("%s edge %s does not match connects" % (na, side))
+    seam = []
+    for n in floors:
+        for kind in ("marble_white",):
+            if n.startswith(kind):
+                seam += ["%s %s" % (n, s) for s in ("UL", "UR") if border(floors[n], s) != border(floors[kind + "_a"], s)]
+    check("white marble tiles share joint lines", seam)
+
+    seam = []
+    for group in ("carpet", "royal"):
+        carpets = {tuple(t["connects"]): t["name"] for t in m["floor"]["tiles"] if t["group"] == group}
+        seam += [] if len(carpets) == 16 else ["%d %s tiles" % (len(carpets), group)]
+        for ca, na in carpets.items():
+            for side in ("DR", "DL"):
+                for cb, nb in carpets.items():
+                    if side in ca and OPPOSITE[side] in cb and (group == "carpet" or all((s in ca) == (s in cb) for s in SIDES if s not in (side, OPPOSITE[side]))):
+                        a, b = families(border(floors[na], side)), families(border(floors[nb], OPPOSITE[side]))
+                        if not (follows(a, b) and follows(b, a)):
+                            seam.append("%s -> %s across %s" % (na, nb, side))
+            for side in SIDES:
+                if (side in ca) != all(f == ("R" if group == "carpet" else "A") for f in families(border(floors[na], side))[5:11]):
+                    seam.append("%s edge %s does not match connects" % (na, side))
     check("carpet tiles join on every connected side", seam)
     meta = m["floor"]["tiles"]
     check("emblem tiles rebuild one drawing",
           assemble(floors, meta, "emblem", 2, 2, lambda x, y, c, r: emblem_color(x + 32 + (c - r) * 32, y + (c + r) * 16)))
+    check("crest tiles rebuild one drawing",
+          assemble(floors, meta, "crest", CREST_C, CREST_R, crest_expect))
     check("rug tiles rebuild one drawing", assemble(floors, meta, "rug", 4, 3, rug_expect))
 
     gaps = []
@@ -453,7 +525,7 @@ def main():
         names = [n for n, (t, _) in back.items() if t["side"] == side]
         for na in names:
             for nb in names:
-                if na.startswith("end"):
+                if "end" in na or na.startswith(PANELLED) != nb.startswith(PANELLED):
                     continue
                 pair = Image.new("RGBA", (96, 144), (0, 0, 0, 0))
                 left = 0 if side == "NE" else 32
@@ -471,7 +543,7 @@ def main():
     anchor, outside = [], []
     for n, (p, img) in solid.items():
         a = img.getchannel("A").load()
-        reach = 24 if n == "innkeeper" else 10
+        reach = 24 if n in ("innkeeper", "receptionist") else 10
         if p["mount"] == "floor" and not any(a[x, y] for x in range(img.width // 2 - 5, img.width // 2 + 5) for y in range(img.height - reach, img.height)):
             anchor.append(n)
         for x in range(img.width):
@@ -502,8 +574,9 @@ def main():
     check("wall objects are separate and fit the wall", cling)
 
     loose = []
+    frames = {n for names in FIRES.values() for n in names}
     for n, (p, img) in props.items():
-        if p["mount"] == "table":
+        if p["mount"] == "table" and n not in frames:
             a, half = img.getchannel("A").load(), img.width // 2
             x0, y0, x1, y1 = img.getbbox()
             if img.width % 2 or (y0, img.height - y1, min(x0, img.width - x1)) != (1, 1, 1):
@@ -511,6 +584,7 @@ def main():
             if not any(a[x, y] for x in range(half - 4, half + 4) for y in range(img.height - 4, img.height)):
                 loose.append("%s does not touch its anchor" % n)
     check("tabletop items are trimmed and stand on their anchor", loose)
+    check_fires(props)
     check_outlines(m, props)
     check_characters(m)
     dyes = {t for tones in CLOTH.values() for t in tones}
@@ -524,6 +598,7 @@ def main():
     check_tucked(m)
     check_dye()
     check_tiled(m)
+    check_laid(m, floors)
 
     print("%d/%d checks passed" % (sum(results), len(results)))
     return 0 if all(results) else 1

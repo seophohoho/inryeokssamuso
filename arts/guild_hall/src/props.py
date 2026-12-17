@@ -571,11 +571,11 @@ def pool(w, h, core, peak):
 
 
 def glow_lantern():
-    return pool(256, 128, "F2", 84)
+    return pool(256, 128, "F2", 51)
 
 
 def glow_fire():
-    return pool(320, 160, "F1", 102)
+    return pool(320, 160, "F2", 63)
 
 
 CATALOG = [
@@ -599,9 +599,9 @@ CATALOG = [
 ]
 
 
-def build():
+def build(catalog=CATALOG):
     out = []
-    for name, fn, facing, c, r, tall in CATALOG:
+    for name, fn, facing, c, r, tall in catalog:
         img = (fn(facing) if facing else fn()).c.image()
         out.append((img, {"name": name, "file": "out/props/%s.png" % name, "width": img.width, "height": img.height,
                           "footprint": {"c": c, "r": r}, "facing": facing, "mount": "floor" if c else "overlay", "collidable": c > 0, "tall": tall}))

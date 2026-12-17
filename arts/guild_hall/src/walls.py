@@ -179,12 +179,9 @@ def footing(side):
     w = Wall()
 
     def fn(s, z):
-        if z >= 9:
-            return "W3" if z == 13 else ("W1" if z == 9 else "W2")
-        j = (s + (z // 5) * 8) % 16
-        if z % 5 == 4 or j == 0:
-            return "S0"
-        return "S2" if side == "SE" else "S1"
+        if z >= 11:
+            return ("P2", "!E2", "!E3")[z - 11]
+        return "!S4" if z == 10 or z < 1 else "!E1"
 
     if side == "SW":
         w.c.left(0, 0, 32, -14, 0, fn, 0)
@@ -208,8 +205,8 @@ def catalog():
     return out
 
 
-def build():
-    cat = [(name, side, w.c.image()) for name, side, w in catalog()]
+def build(extra=()):
+    cat = [(name, side, w.c.image()) for name, side, w in catalog() + list(extra)]
     rows = -(-len(cat) // COLS)
     sheet = Image.new("RGBA", (TW * COLS, TH * rows), (0, 0, 0, 0))
     meta = []

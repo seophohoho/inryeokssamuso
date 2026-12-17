@@ -304,8 +304,8 @@ def catalog():
     return out
 
 
-def build():
-    cat = catalog()
+def build(extra=()):
+    cat = catalog() + list(extra)
     rows = -(-len(cat) // COLS)
     sheet = Image.new("RGBA", (TW * COLS, TH * rows), (0, 0, 0, 0))
     px = sheet.load()
