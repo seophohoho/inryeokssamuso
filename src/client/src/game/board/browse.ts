@@ -35,9 +35,9 @@ export interface Card {
 interface Tools<S extends Search> {
   fresh: () => S;
   hint: string;
-  filters: (scene: Phaser.Scene, set: Set<S>, sort: Node) => Node[];
+  filters: (scene: Phaser.Scene, set: Set<S>, sort: () => Node) => Node[];
   chips?: (set: Set<S>) => { name: string; erase: () => void }[];
-  sorts: Option[];
+  sorts?: Option[];
   action?: { label: string; done: () => void };
 }
 
@@ -80,7 +80,6 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     if (key !== "page") search.page = 1;
     refill();
   };
-  if (tools && search.sort === "relevance" && !search.keyword) search.sort = tools.sorts[0][0];
 
   let found: Found<T> | null = null;
   let trouble = "";
@@ -95,7 +94,7 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     trouble = describeError(error).message;
   }
 
-  const bar = ({ hint, filters, chips = () => [], sorts, action }: Tools<S>) => (flow: Flow) => {
+  const bar = ({ hint, filters, chips = () => [], sorts = [], action }: Tools<S>) => (flow: Flow) => {
     const { scene } = flow;
     const look = (words: string) => set("keyword", words.trim());
     const button = action && new Button(scene, action.label, action.done, { icon: "plus", look: "main" });
@@ -105,8 +104,7 @@ export async function browse<S extends Search, T>(board: Board, options: Browse<
     flow.row([field, find]);
     if (button) flow.box.add(button.setPosition(flow.x + WIDE - button.width, field.y));
 
-    const sortable = sorts.filter(([key]) => key !== "relevance" || search.keyword);
-    const sort = new Select(scene, board.shell.place, sortable, search.sort, (value) => set("sort", value), { width: 195 });
+    const sort = () => new Select(scene, board.shell.place, sorts, search.sort, (value) => set("sort", value));
     flow.row(filters(scene, set, sort), { gap: 9, space: 9 });
     const picked = chips(set);
     if (picked.length) flow.row(picked.map(({ name, erase }) => new Tag(scene, name, erase)), { gap: 12, space: 9, line: 9 });

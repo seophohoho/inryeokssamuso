@@ -7,13 +7,17 @@ import { INK, SIZE, ceil3 } from "./theme";
 
 type Place = (node: Phaser.GameObjects.Container) => { x: number; y: number };
 
+const FRAME = 54;
+const MOST = 330;
+
 export class Select extends Phaser.GameObjects.Container {
-  constructor(scene: Phaser.Scene, place: Place, options: Option[], value: string, done: (value: string) => void, { width = 180, title }: { width?: number; title?: string } = {}) {
+  constructor(scene: Phaser.Scene, place: Place, options: Option[], value: string, done: (value: string) => void, { width, title }: { width?: number; title?: string } = {}) {
     super(scene);
-    const wide = ceil3(width);
+    const label = text(scene, title ?? options.find(([key]) => key === value)?.[1] ?? "");
+    const wide = ceil3(width ?? Math.min(label.width + FRAME, MOST));
     const tall = 57;
     const skin = new Skin(scene, "field", wide, tall);
-    const label = clip(text(scene, title ?? options.find(([key]) => key === value)?.[1] ?? "", {}), wide - 54);
+    clip(label, wide - FRAME);
     label.setPosition(14, Math.round((tall - label.height) / 2));
     const drop = icon(scene, "drop");
     drop.setPosition(wide - 15 - drop.displayWidth, Math.round((tall - drop.displayHeight) / 2));

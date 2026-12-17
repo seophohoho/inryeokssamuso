@@ -7,16 +7,27 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { letterButton, nameOf, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
-import { allChoices, techSelect } from "./posts";
+import { CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
+import { optionsOf } from "./picker";
+import { allChoices } from "./posts";
 
 const TITLE = "팀원 찾기";
 
 export const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
-const anyStudent = (): StudentSearch => ({ keyword: "", desired_role: "", participation_status: "SEEKING", interest_domain: "", technology_ids: [], sort: "latest", page: 1, size: SIX });
-const options = (all: string, names: string[]): Option[] => [["", all], ...names.map((name): Option => [name, name])];
-const isBusy = ({ participation_status }: Pick<StudentSummary, "participation_status">) => participation_status !== "SEEKING";
+const anyStudent = (): StudentSearch => ({
+  keyword: "",
+  participation_status: "SEEKING",
+  desired_role: "",
+  campus: "",
+  cohort: "",
+  class_no: "",
+  interest_domain: "",
+  technology_ids: [],
+  sort: "",
+  page: 1,
+  size: SIX,
+});
 const listed = (names: string[]) => names.join(", ") || "-";
 
 export const studentList: Draw = async (board) => {
@@ -27,24 +38,29 @@ export const studentList: Draw = async (board) => {
     tools: {
       fresh: anyStudent,
       hint: "닉네임, 소개, 프로젝트로 찾기",
-      filters: (scene, set, sort) => [
-        new Select(scene, board.shell.place, options("모든 직무", roles), search.desired_role, (value) => set("desired_role", value)),
-        new Select(scene, board.shell.place, [["", "모든 상태"], ...Object.entries(JOINING)], search.participation_status, (value) => set("participation_status", value as StudentSearch["participation_status"]), { width: 195 }),
-        new Select(scene, board.shell.place, options("모든 분야", domains), search.interest_domain, (value) => set("interest_domain", value)),
-        techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
-        sort,
-      ],
+      filters: (scene, set) => {
+        const { place } = board.shell;
+        const one = (key: "desired_role" | "campus" | "cohort" | "class_no" | "interest_domain", name: string, options: Option[]) =>
+          new Select(scene, place, [["", `모든 ${name}`], ...options], search[key], (value) => set(key, value));
+        const rest = technologies.filter(({ id }) => !search.technology_ids.includes(id)).map(({ id, name }): Option => [id, name]);
+        return [
+          one("desired_role", "직무", optionsOf(roles)),
+          one("campus", "캠퍼스", CAMPUSES),
+          one("cohort", "기수", COHORTS),
+          one("class_no", "반", CLASSES),
+          one("interest_domain", "분야", optionsOf(domains)),
+          new Select(scene, place, rest, "", (id) => set("technology_ids", [...search.technology_ids, id]), { title: "기술" }),
+        ];
+      },
       chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
-      sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
     },
     load: (wanted) => board.guild.findStudents(wanted),
     none: "조건에 맞는 교육생이 없습니다.",
     card: (scene, student) => ({
       title: student.nickname,
-      old: isBusy(student),
+      old: false,
       open: () => void board.go(studentDetail(student.user_id)),
       fill: (flow) => {
-        stateRow(flow, JOINING[student.participation_status], null, isBusy(student));
         flow.pair("직무", listed(student.desired_roles), { label: 60, size: SIZE.small, gap: 9 });
         flow.pair("관심", listed(student.interest_domains), { label: 60, size: SIZE.small, gap: 3 });
         if (student.technologies.length) flow.put(tagBox(scene, flow.width, techNames(student.technologies)), 15);
@@ -58,7 +74,7 @@ export const studentDetail =
   (id: string): Draw =>
   async (board) => {
     const student = await board.guild.student(id);
-    const busy = isBusy(student);
+    const busy = student.participation_status !== "SEEKING";
     const letter: Letter = { words: "MatterMost 보내기", send: () => board.guild.contactStudent(id), off: busy, state: "fresh" };
     return {
       title: TITLE,

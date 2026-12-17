@@ -1,15 +1,14 @@
 import type * as Phaser from "phaser";
-import type { PostDetail, PostStatus, PostSummary, Technology, UserRef } from "@shared/types/contracts";
+import type { PostDetail, PostStatus, PostSummary, UserRef } from "@shared/types/contracts";
 import type { ContestRef, PostDraft, PostSearch } from "../data/server";
 import { Button, Link } from "../ui/button";
 import { paper, text } from "../ui/flow";
 import { Select } from "../ui/inputs";
-import type { Option } from "../ui/popup";
-import { SIZE, SOFT } from "../ui/theme";
+import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
-import { day, entry, letterButton, nameOf, stateRow, tagBox, techNames, type Letter } from "./parts";
+import { day, entry, letterButton, stateRow, tagBox, techNames, type Letter } from "./parts";
 import { optionsOf, Picker } from "./picker";
 import { studentDetail } from "./students";
 
@@ -18,7 +17,7 @@ const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감
 const NO_LIMIT = 99;
 const MOST_ROLES = 10;
 
-export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", technology_ids: [], contest: null, sort: "latest", page: 1, size: SIX });
+export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", contest: null, sort: "latest", page: 1, size: SIX });
 
 const callName = (board: Board, user: UserRef) => (board.guild.isMe(user) ? `${user.nickname} (나)` : user.nickname);
 
@@ -34,18 +33,15 @@ const postCard =
     old: post.status === "CLOSED",
     open: () => void board.go(postDetail(post.id)),
     fill: (flow) => {
-      stateRow(flow, STATUS[post.status], null, post.status === "CLOSED");
-      if (post.roles.length) flow.text(post.roles.join(", "), { size: SIZE.small }, 6);
-      if (post.technologies.length) flow.put(tagBox(scene, flow.width, techNames(post.technologies)), 12);
-      const when = text(scene, day(post.created_at), { size: SIZE.small, color: SOFT });
-      flow.text(callName(board, post.author), { size: SIZE.small, color: SOFT }, 15);
-      flow.box.add(when.setPosition(flow.x + flow.width - when.width, flow.y - when.height));
+      stateRow(flow, STATUS[post.status], day(post.created_at), post.status === "CLOSED");
+      const roles = post.roles.length ? [`모집 직무 ${post.roles.join(", ")}`] : [];
+      flow.put(tagBox(scene, flow.width, [...roles, `작성자 ${callName(board, post.author)}`]), 12);
     },
   });
 
 export const postList: Draw = async (board) => {
   const search = board.remember("posts", anyPost);
-  const { roles, technologies } = await allChoices(board);
+  const { roles } = await allChoices(board);
   const parts = await browse<PostSearch, PostSummary>(board, {
     search,
     tools: {
@@ -53,12 +49,10 @@ export const postList: Draw = async (board) => {
       hint: "제목이나 설명으로 찾기",
       filters: (scene, set, sort) => [
         new Select(scene, board.shell.place, [["", "모든 직무"], ...optionsOf(roles)], search.role, (value) => set("role", value)),
-        new Select(scene, board.shell.place, Object.entries(STATUS), search.status, (value) => set("status", value as PostStatus), { width: 150 }),
-        techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
-        sort,
+        new Select(scene, board.shell.place, Object.entries(STATUS), search.status, (value) => set("status", value as PostStatus)),
+        sort(),
       ],
-      chips: (set) => search.technology_ids.map((id) => ({ name: nameOf(technologies, id), erase: () => set("technology_ids", search.technology_ids.filter((other) => other !== id)) })),
-      sorts: [["latest", "최신순"], ["relevance", "관련도순"]],
+      sorts: [["latest", "최신순"], ["oldest", "오래된순"]],
       action: { label: "모집글 쓰기", done: () => void board.go(postForm(null)) },
     },
     load: (wanted) => board.guild.findPosts(wanted),
@@ -80,11 +74,6 @@ export const contestPosts = (contest: ContestRef): Draw => {
     return { title: TITLE, calm: "", ...parts };
   };
 };
-
-export function techSelect(scene: Phaser.Scene, board: Board, technologies: Technology[], ids: string[], done: (ids: string[]) => void, width = 180) {
-  const rest = technologies.filter(({ id }) => !ids.includes(id)).map(({ id, name }): Option => [id, name]);
-  return new Select(scene, board.shell.place, rest, "", (id) => done([...ids, id]), { title: "기술 추가", width });
-}
 
 export const postDetail =
   (id: string): Draw =>

@@ -6,6 +6,7 @@ import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
 import { group, text, type Flow } from "../ui/flow";
 import { Tag } from "../ui/inputs";
+import type { Option } from "../ui/popup";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
 
@@ -25,6 +26,10 @@ export const nameOf = (technologies: Technology[], id: string) => technologies.f
 export function openSite(url: string) {
   if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
 }
+
+export const CAMPUSES = affiliations.campuses.map(({ campus_code, name }): Option => [campus_code, name]);
+export const COHORTS = affiliations.cohorts.map((cohort): Option => [String(cohort), `${cohort}기`]);
+export const CLASSES = affiliations.classes.map((class_no): Option => [String(class_no), `${class_no}반`]);
 
 export function placeOf({ campus, cohort, class_no }: Pick<Profile, "campus" | "cohort" | "class_no">) {
   const name = affiliations.campuses.find(({ campus_code }) => campus_code === campus)?.name;

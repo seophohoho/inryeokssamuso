@@ -55,7 +55,6 @@ export interface PostSearch {
   keyword: string;
   role: string;
   status: PostStatus;
-  technology_ids: string[];
   contest: ContestRef | null;
   sort: string;
   page: number;
@@ -64,8 +63,11 @@ export interface PostSearch {
 
 export interface StudentSearch {
   keyword: string;
+  participation_status: ParticipationStatus;
   desired_role: string;
-  participation_status: ParticipationStatus | "";
+  campus: string;
+  cohort: string;
+  class_no: string;
   interest_domain: string;
   technology_ids: string[];
   sort: string;
