@@ -28,7 +28,7 @@
 
 | 파일 | 내용 | 읽는 서비스 |
 |---|---|---|
-| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 이동 속도, 종료 코드 | client, realtime |
+| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 종료 코드 | client, realtime |
 | `config/maps.json` | 맵 크기, 시작 위치, 벽, 시설 | api, client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
 | `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
@@ -71,12 +71,13 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 
 | 방향 | 타입 | 보내는 때 |
 |---|---|---|
-| 화면 → 실시간 | `move_input` | 누른 방향키가 바뀔 때만 |
+| 화면 → 실시간 | `move_input` | 누른 방향키나 뛰기가 바뀔 때만 |
 | 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
 | 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널에만 |
 | 실시간 → 화면 | `chat_failed` | 저장이나 검사에 실패. 보낸 사람에게만 |
 
 - `move_input`은 지금 눌린 키 전체를 담는다. `seq`는 보낼 때마다 1씩 늘린다.
+- `run`은 뛰기를 켰는지만 알린다. 속도 값은 보내지 않고, 실시간 서버가 `config/realtime.json`에서 읽는다.
 - 키를 뗀 신호를 놓치면 캐릭터가 계속 걸어간다. 정지 처리는 실시간 서버를 만들 때 정한다.
 - 좌표는 실시간 서버가 계산한다. 화면은 먼저 움직여 보이고 `input_seq`를 보고 맞춘다.
 - 가득 찬 채널은 Colyseus가 접속을 거절한다. 화면은 채널 목록을 다시 받는다.
