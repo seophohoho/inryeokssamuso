@@ -1,8 +1,18 @@
+from django.core.validators import URLValidator
 from rest_framework import serializers
 
 from profiles import affiliations
+from profiles.models import Profile, ProfileProject
 
 GITHUB_LOGIN_PATTERN = r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
+INTRODUCTION_MAX_LENGTH = 1000
+PROJECT_DESCRIPTION_MAX_LENGTH = 2000
+TAG_MAX_LENGTH = 50
+TAG_MAX_COUNT = 10
+
+
+def _without_duplicates(values):
+    return list(dict.fromkeys(values))
 
 
 class AffiliationSerializer(serializers.Serializer):
@@ -22,4 +32,58 @@ class OnboardingSerializer(AffiliationSerializer):
         return attrs
 
     def validate_technology_ids(self, value):
-        return list(dict.fromkeys(value))
+        return _without_duplicates(value)
+
+
+class TagListField(serializers.ListField):
+    child = serializers.CharField(max_length=TAG_MAX_LENGTH)
+
+
+class ProfileSerializer(AffiliationSerializer):
+    introduction = serializers.CharField(max_length=INTRODUCTION_MAX_LENGTH, allow_null=True, allow_blank=True)
+    participation_status = serializers.ChoiceField(choices=Profile.ParticipationStatus.choices)
+    desired_roles = TagListField(max_length=TAG_MAX_COUNT)
+    interest_domains = TagListField(max_length=TAG_MAX_COUNT)
+    technology_ids = serializers.ListField(child=serializers.UUIDField())
+
+    def validate_introduction(self, value):
+        return value or None
+
+    def validate_desired_roles(self, value):
+        return _without_duplicates(value)
+
+    def validate_interest_domains(self, value):
+        return _without_duplicates(value)
+
+    def validate_technology_ids(self, value):
+        return _without_duplicates(value)
+
+
+class ProjectSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=ProfileProject._meta.get_field("title").max_length)
+    description = serializers.CharField(max_length=PROJECT_DESCRIPTION_MAX_LENGTH, allow_blank=True)
+    role = serializers.CharField(
+        max_length=ProfileProject._meta.get_field("role").max_length, allow_null=True, allow_blank=True, required=False
+    )
+    url = serializers.CharField(
+        validators=[
+            URLValidator(schemes=["http", "https"], message="http:// 또는 https://로 시작하는 주소를 입력해 주세요.")
+        ],
+        allow_null=True,
+        allow_blank=True,
+        required=False,
+    )
+    started_on = serializers.DateField(allow_null=True, required=False)
+    ended_on = serializers.DateField(allow_null=True, required=False)
+
+    def validate_role(self, value):
+        return value or None
+
+    def validate_url(self, value):
+        return value or None
+
+    def validate(self, attrs):
+        started_on, ended_on = attrs.get("started_on"), attrs.get("ended_on")
+        if started_on and ended_on and ended_on < started_on:
+            raise serializers.ValidationError({"ended_on": ["시작일보다 빠릅니다."]})
+        return attrs

@@ -392,7 +392,15 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 ### `PUT /api/v1/me/profile`
 
-프로필이 없으면 만들고 있으면 통째로 바꾼다.
+프로필이 없으면 만들고 있으면 통째로 바꾼다. 새로 만들 때는 `onboarded_at`도 채운다. 프로젝트는 바꾸지 않는다.
+
+- `campus`, `cohort`, `class_no`는 선택이다. **빼면 `null`로 비운다.** 화면은 `GET`으로 받은 값을 함께 보낸다.
+- `introduction`은 1000자까지다. 빈 문자열은 `null`로 저장한다.
+- `desired_roles`, `interest_domains`는 각각 10개, 하나에 50자까지다.
+- `desired_roles`, `interest_domains`, `technology_ids`에서 겹치는 값은 하나만 남긴다.
+- 내용이 같아도 저장하면 `updated_at`이 바뀐다.
+
+글자 수와 개수는 임시값이고 서버만 검사한다. `src/shared`의 스키마에는 없다.
 
 ```json
 {"introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
@@ -412,13 +420,13 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 ### `PATCH /api/v1/me/profile`
 
-보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다.
+보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다. 필드와 제한은 `PUT`과 같다. `technology_ids`를 보내면 목록을 통째로 바꾼다.
 
 ```json
 {"participation_status": "IN_TEAM"}
 ```
 
-현재 구현은 `campus`, `cohort`, `class_no`만 바꾼다. 나머지 필드는 보내도 무시한다. `null`을 보내면 그 값을 비운다. 목록에 없는 값은 `400 VALIDATION_ERROR`다.
+`introduction`, `campus`, `cohort`, `class_no`는 `null`을 보내면 비운다. 소속이 `affiliations.json`의 목록에 없으면 `400 VALIDATION_ERROR`다.
 
 ```json
 {"campus": "DAEJEON", "cohort": 17, "class_no": 4}
@@ -430,7 +438,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "IN_TEAM", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "projects": [], "updated_at": "2026-12-15T15:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `404 NOT_FOUND`
+오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`
 
 ```json
 {"data": null, "error": {"code": "NOT_FOUND", "message": "프로필이 없습니다."}, "meta": {}}
@@ -448,6 +456,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 - `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
 - `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
 - `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
+- 소속, 기술, GitHub 가운데 하나라도 저장하면 프로필의 `updated_at`이 바뀐다.
 
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
@@ -469,6 +478,11 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 
 ### `POST /api/v1/me/profile/projects`
 
+- `title`과 `description`은 필수다. `title`은 100자, `role`은 50자, `description`은 2000자까지다.
+- `url`은 `http://`나 `https://`로 시작해야 한다.
+- `ended_on`은 `started_on`보다 빠를 수 없다.
+- 프로젝트를 만들거나 고치거나 지우면 프로필의 `updated_at`도 바뀐다.
+
 ```json
 {"title": "도서 추천 서비스", "description": "추천 API를 만들었습니다.", "role": "백엔드", "url": "https://github.com/example/books", "started_on": "2026-09-01", "ended_on": "2026-10-20"}
 ```
@@ -487,6 +501,8 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 
 ### `PUT /api/v1/me/profile/projects/{project_id}`
 
+통째로 바꾼다. `role`, `url`, `started_on`, `ended_on`을 빼면 `null`로 비운다.
+
 ```json
 {"title": "도서 추천 서비스", "description": "추천 API와 배치를 만들었습니다.", "role": "백엔드", "url": null, "started_on": "2026-09-01", "ended_on": null}
 ```
@@ -497,7 +513,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 {"data": {"id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "title": "도서 추천 서비스", "description": "추천 API와 배치를 만들었습니다.", "role": "백엔드", "url": null, "started_on": "2026-09-01", "ended_on": null}, "error": null, "meta": {}}
 ```
 
-오류: `404 NOT_FOUND`(없거나 남의 것)
+오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없거나 남의 것)
 
 ```json
 {"data": null, "error": {"code": "NOT_FOUND", "message": "프로젝트가 없습니다."}, "meta": {}}

@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 from common.exceptions import ApiError
 from common.responses import success
 from profiles import selectors, services
-from profiles.serializers import AffiliationSerializer, OnboardingSerializer
+from profiles.serializers import OnboardingSerializer, ProfileSerializer, ProjectSerializer
 
 
 class MyProfileView(APIView):
@@ -16,10 +16,39 @@ class MyProfileView(APIView):
             raise ApiError("NOT_FOUND", "프로필이 없습니다.", 404)
         return success(detail)
 
-    def patch(self, request):
-        serializer = AffiliationSerializer(data=request.data)
+    def put(self, request):
+        serializer = ProfileSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return success(services.update_affiliation(request.user.pk, serializer.validated_data))
+        return success(services.save_profile(request.user.pk, serializer.validated_data))
+
+    def patch(self, request):
+        serializer = ProfileSerializer(data=request.data, partial=True)
+        serializer.is_valid(raise_exception=True)
+        return success(services.update_profile(request.user.pk, serializer.validated_data))
+
+
+class MyProjectsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = ProjectSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        project = services.add_project(request.user.pk, serializer.validated_data)
+        return success(selectors.project_data(project), status=201)
+
+
+class MyProjectView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request, project_id):
+        serializer = ProjectSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        project = services.replace_project(request.user.pk, project_id, serializer.validated_data)
+        return success(selectors.project_data(project))
+
+    def delete(self, request, project_id):
+        services.remove_project(request.user.pk, project_id)
+        return success(None)
 
 
 class MyOnboardingView(APIView):
