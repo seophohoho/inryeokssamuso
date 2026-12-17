@@ -8,7 +8,7 @@ import { wearName } from "../character/names";
 import { Button } from "../ui/button";
 import { icon, text, trouble, waiting } from "../ui/flow";
 import { SIZE, SOFT } from "../ui/theme";
-import { LINE, MAIN, PAD, type App, type WindowScene } from "../ui/window";
+import { LINE, MAIN, SHUT, type App, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { drawShelf, dyeShelf } from "./shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
@@ -119,7 +119,7 @@ export class Shop implements App {
     this.purse.removeAll(true);
     const amount = text(shell, `${world.points}포인트`, { size: SIZE.body, bold: true });
     const coin = icon(shell, "coin");
-    const right = MAIN.x + MAIN.w - PAD;
+    const right = SHUT - 18;
     this.purse.add([coin.setOrigin(0, 0.5).setPosition(right - amount.width - 36, LINE), amount.setOrigin(0, 0.5).setPosition(right - amount.width, LINE)]);
 
     this.label.removeAll(true);
