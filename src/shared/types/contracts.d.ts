@@ -278,6 +278,9 @@ export interface StudentDetail {
   mattermost_username: string | null;
   introduction: string | null;
   participation_status: ParticipationStatus;
+  campus: CampusCode | null;
+  cohort: Cohort | null;
+  class_no: ClassNo | null;
   desired_roles: string[];
   interest_domains: string[];
   technologies: Technology[];

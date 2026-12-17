@@ -585,6 +585,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 | participation_status | |
 | desired_role | |
 | interest_domain | |
+| campus, cohort, class_no | `affiliations.json`에 있는 값. 목록에 없으면 `400 VALIDATION_ERROR` |
 | sort | `latest`, `relevance`. 기본은 `keyword`가 있으면 `relevance`, 없으면 `latest` |
 | page, size | |
 
@@ -614,6 +615,9 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
   "mattermost_username": "kim_backend",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
+  "campus": "DAEJEON",
+  "cohort": 16,
+  "class_no": 2,
   "desired_roles": ["백엔드"],
   "interest_domains": ["교육", "데이터"],
   "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}],
