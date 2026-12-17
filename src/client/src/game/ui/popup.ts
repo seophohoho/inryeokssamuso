@@ -11,6 +11,8 @@ const ROW = 51;
 const ROWS = 9;
 const EDGE = 6;
 const SEARCH = 13;
+const LEFT = 44;
+const RIGHT = 36;
 
 export type Option = readonly [value: string, label: string];
 
@@ -71,11 +73,21 @@ export function placeBeside({ x, y }: Corner, below: number, w: number, h: numbe
   return { x: Phaser.Math.Clamp(x, EDGE, WIDTH - w - EDGE), y: Math.round(top) };
 }
 
+function widest(scene: Phaser.Scene, options: Option[]) {
+  const long = options.map(([, label]) => label).sort((a, b) => b.length - a.length).slice(0, 5);
+  return Math.max(0, ...long.map((label) => {
+    const made = text(scene, label, { bold: true });
+    const { width } = made;
+    made.destroy();
+    return width;
+  }));
+}
+
 export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; below: number }, options: Option[], value: string, done: (value: string) => void) {
   openPopup(scene, (popup) => {
     const searching = options.length > SEARCH;
     const head = searching ? 69 : 0;
-    const width = ceil3(Math.max(at.width, searching ? 330 : 0));
+    const width = ceil3(Math.min(WIDTH - EDGE * 2, Math.max(at.width, searching ? 330 : 0, LEFT + widest(popup, options) + RIGHT)));
     const height = ceil3(Math.min(options.length, ROWS) * ROW + head + EDGE * 2);
     const { x, y } = placeBeside(at, at.below, width, height);
     const skin = new Skin(popup, "field", width, height).setPosition(x, y).setInteractive();
@@ -89,7 +101,7 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
       found.forEach(([key, label], i) => {
         const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, PALE).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
         const words = text(popup, label, { bold: key === value });
-        words.setPosition(44, Math.round(i * ROW + (ROW - words.height) / 2));
+        words.setPosition(LEFT, Math.round(i * ROW + (ROW - words.height) / 2));
         list.box.add([back, words]);
         if (key === value) list.box.add(icon(popup, "tick", 3).setPosition(12, i * ROW + 15));
         back.on("pointerover", () => back.setAlpha(1));
