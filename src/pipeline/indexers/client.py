@@ -61,6 +61,36 @@ def search_versions(index, page_size=1000):
         after = hits[-1]["sort"]
 
 
+def search_states(index, id_field, page_size=1000):
+    states = {}
+    after = None
+    while True:
+        body = {
+            "size": page_size,
+            "_source": False,
+            "docvalue_fields": [
+                {"field": "updated_at", "format": "epoch_millis"},
+                {"field": "embedding_hash"},
+            ],
+            "sort": [{id_field: "asc"}],
+            "query": {"match_all": {}},
+        }
+        if after is not None:
+            body["search_after"] = after
+        hits = _send("POST", f"/{index}/_search", body)["hits"]["hits"]
+        for hit in hits:
+            fields = hit.get("fields", {})
+            versions = fields.get("updated_at")
+            hashes = fields.get("embedding_hash")
+            states[hit["_id"]] = {
+                "version": int(versions[0]) if versions else None,
+                "embedding_hash": hashes[0] if hashes else None,
+            }
+        if len(hits) < page_size:
+            return states
+        after = hits[-1]["sort"]
+
+
 def search_missing_embedding(index, page_size=1000):
     ids = []
     after = None
