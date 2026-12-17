@@ -1,0 +1,67 @@
+from rest_framework import serializers
+
+from recruitment.models import RecruitmentPost
+
+SORT_CHOICES = ("latest", "relevance")
+MAX_PAGE_SIZE = 100
+MAX_RESULT_WINDOW = 10000
+MAX_HEADCOUNT = 32767
+UNKNOWN_VALUE = {"invalid_choice": "알 수 없는 값입니다."}
+
+
+class PageSerializer(serializers.Serializer):
+    page = serializers.IntegerField(required=False, min_value=1, default=1)
+    size = serializers.IntegerField(required=False, min_value=1, max_value=MAX_PAGE_SIZE, default=20)
+
+    def validate(self, attrs):
+        if attrs["page"] * attrs["size"] > MAX_RESULT_WINDOW:
+            raise serializers.ValidationError({"page": ["조회할 수 있는 범위를 넘었습니다."]})
+        return attrs
+
+
+class PostQuerySerializer(PageSerializer):
+    keyword = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    technology_ids = serializers.CharField(required=False, allow_blank=True)
+    role = serializers.CharField(required=False, allow_blank=True)
+    status = serializers.ChoiceField(
+        required=False,
+        choices=RecruitmentPost.Status.choices,
+        default=RecruitmentPost.Status.OPEN.value,
+        error_messages=UNKNOWN_VALUE,
+    )
+    contest_id = serializers.UUIDField(required=False)
+    sort = serializers.ChoiceField(
+        required=False, choices=SORT_CHOICES, default="latest", error_messages=UNKNOWN_VALUE
+    )
+
+    def validate_technology_ids(self, value):
+        field = serializers.UUIDField()
+        try:
+            return [field.to_internal_value(part.strip()) for part in value.split(",") if part.strip()]
+        except serializers.ValidationError as error:
+            raise serializers.ValidationError("UUID를 쉼표로 구분해 주세요.") from error
+
+
+class MyPostQuerySerializer(PageSerializer):
+    status = serializers.ChoiceField(
+        required=False, choices=RecruitmentPost.Status.choices, error_messages=UNKNOWN_VALUE
+    )
+
+
+class PostInputSerializer(serializers.Serializer):
+    title = serializers.CharField(max_length=100)
+    description = serializers.CharField(allow_blank=True)
+    headcount = serializers.IntegerField(min_value=1, max_value=MAX_HEADCOUNT)
+    roles = serializers.ListField(child=serializers.CharField())
+    technology_ids = serializers.ListField(child=serializers.UUIDField())
+    contest_id = serializers.UUIDField(required=False, allow_null=True, default=None)
+
+    def validate_roles(self, value):
+        return list(dict.fromkeys(value))
+
+    def validate_technology_ids(self, value):
+        return list(dict.fromkeys(value))
+
+
+class PostStatusSerializer(serializers.Serializer):
+    status = serializers.ChoiceField(choices=RecruitmentPost.Status.choices, error_messages=UNKNOWN_VALUE)

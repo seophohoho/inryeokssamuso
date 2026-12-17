@@ -350,6 +350,7 @@ export class SampleGuild {
       technologies,
       author: { user_id: author.user_id, nickname: author.nickname },
       contest_id: contest?.id ?? null,
+      contest_title: contest?.source_title ?? null,
       created_at,
     };
   }
