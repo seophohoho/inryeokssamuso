@@ -3,9 +3,10 @@ import affiliations from "@shared/config/affiliations.json";
 import type { Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
+import { Field, type FieldLook } from "../ui/field";
 import { group, text, type Flow } from "../ui/flow";
 import { Tag } from "../ui/inputs";
-import { ACCENT, INK, SIZE, SOFT } from "../ui/theme";
+import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
@@ -21,8 +22,6 @@ export const techNames = (technologies: Technology[]) => technologies.map(({ nam
 
 export const nameOf = (technologies: Technology[], id: string) => technologies.find((one) => one.id === id)?.name ?? "";
 
-export const sorted = (words: string[]) => [...new Set(words)].sort((a, b) => a.localeCompare(b, "ko"));
-
 export function openSite(url: string) {
   if (/^https?:\/\//i.test(url)) window.open(url, "_blank", "noopener,noreferrer");
 }
@@ -30,6 +29,12 @@ export function openSite(url: string) {
 export function placeOf({ campus, cohort, class_no }: Pick<Profile, "campus" | "cohort" | "class_no">) {
   const name = affiliations.campuses.find(({ campus_code }) => campus_code === campus)?.name;
   return [name, cohort && `${cohort}기`, class_no && `${class_no}반`].filter(Boolean).join(" ") || "-";
+}
+
+export function entry(flow: Flow, title: string, look: Omit<FieldLook, "width">, wrong?: string[]) {
+  flow.text(title, { bold: true }, 24);
+  flow.put(new Field(flow.scene, { ...look, width: flow.width }), 6).setWrong(Boolean(wrong));
+  if (wrong) flow.text(wrong[0], { size: SIZE.small, bold: true, color: WINE }, 6);
 }
 
 export interface Letter {

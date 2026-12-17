@@ -7,8 +7,8 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { letterButton, nameOf, placeOf, sorted, stateRow, tagBox, techNames, works, type Letter } from "./parts";
-import { loadChoices, techSelect } from "./posts";
+import { letterButton, nameOf, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
+import { allChoices, techSelect } from "./posts";
 
 const TITLE = "팀원 찾기";
 
@@ -21,16 +21,16 @@ const listed = (names: string[]) => names.join(", ") || "-";
 
 export const studentList: Draw = async (board) => {
   const search = board.remember("students", anyStudent);
-  const [{ student_roles, interest_domains }, technologies] = await loadChoices(board);
+  const { roles, domains, technologies } = await allChoices(board);
   const parts = await browse<StudentSearch, StudentSummary>(board, {
     search,
     tools: {
       fresh: anyStudent,
       hint: "닉네임, 소개, 프로젝트로 찾기",
       filters: (scene, set, sort) => [
-        new Select(scene, board.shell.place, options("모든 직무", sorted(student_roles)), search.desired_role, (value) => set("desired_role", value)),
+        new Select(scene, board.shell.place, options("모든 직무", roles), search.desired_role, (value) => set("desired_role", value)),
         new Select(scene, board.shell.place, [["", "모든 상태"], ...Object.entries(JOINING)], search.participation_status, (value) => set("participation_status", value as StudentSearch["participation_status"]), { width: 195 }),
-        new Select(scene, board.shell.place, options("모든 분야", sorted(interest_domains)), search.interest_domain, (value) => set("interest_domain", value)),
+        new Select(scene, board.shell.place, options("모든 분야", domains), search.interest_domain, (value) => set("interest_domain", value)),
         techSelect(scene, board, technologies, search.technology_ids, (ids) => set("technology_ids", ids)),
         sort,
       ],

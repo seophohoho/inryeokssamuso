@@ -1,11 +1,11 @@
+import { loadChoices } from "./choices";
 import * as server from "./server";
 
 export type Guild = ReturnType<typeof createGuild>;
 
 export const createGuild = (userId: string) => ({
   isMe: (user: { user_id: string }) => user.user_id === userId,
-  choices: server.fetchChoices,
-  technologies: server.fetchTechnologies,
+  choices: loadChoices,
   findContests: server.findContests,
   contest: server.fetchContest,
   findPosts: server.findPosts,
