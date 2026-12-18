@@ -56,8 +56,8 @@ class FakeRepo:
     def load_without_detail(self, conn, limit):
         return self.contests[:limit]
 
-    def save_detail(self, conn, contest_id, eligibility, summary):
-        self.saved.append((contest_id, eligibility, summary))
+    def save_detail(self, conn, contest_id, detail, summary):
+        self.saved.append((contest_id, detail, summary))
 
 
 class FakeConn:
@@ -66,7 +66,7 @@ class FakeConn:
 
 
 def contest(number, organizer="나무서원"):
-    return {"id": number, "source_url": f"https://www.gongmoaview.com/contests/{number}", "organizer": organizer}
+    return {"id": number, "source_url": f"https://www.gongmoaview.com/contests/{number}", "source_title": "교육 데이터 해커톤", "organizer": organizer}
 
 
 class EnrichTest(unittest.TestCase):
@@ -74,13 +74,18 @@ class EnrichTest(unittest.TestCase):
         repo = FakeRepo([contest(1)])
         counts = enrichment.enrich(FakeConn(), repo=repo, fetch=lambda url: PAGE, sleep=lambda s: None)
         self.assertEqual(counts, {"enriched": 1, "empty": 0, "failed": 0})
-        _, eligibility, summary = repo.saved[0]
-        self.assertEqual(eligibility, "대학생, 대학원생")
+        _, detail, summary = repo.saved[0]
+        self.assertEqual(detail["eligibility"], ["대학생", "대학원생"])
+        self.assertEqual(detail["field_raw"], "기획/아이디어")
+        self.assertEqual(detail["field"], ["AI/데이터"])
+        self.assertIsNone(detail["region"])
+        self.assertEqual(detail["activity_period"], "2026.12.01 ~ 2027.02.28")
+        self.assertEqual(detail["prize"], "상금(총상금 : 100만원)")
         self.assertIn("기획/아이디어 분야 공고입니다.", summary)
         self.assertIn("주최는 나무서원입니다.", summary)
         self.assertIn("총상금 : 100만원", summary)
         self.assertIn("활동 기간은 2026.12.01 ~ 2027.02.28입니다.", summary)
-        self.assertIn("진행 방식은 온라인입니다.", summary)
+        self.assertNotIn("진행 방식", summary)
 
     def test_empty_page_saves_nothing_and_failure_does_not_stop_others(self):
         def fetch(url):

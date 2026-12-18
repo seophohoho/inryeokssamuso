@@ -659,7 +659,13 @@ erDiagram
 | organizer | text | | O | 주최. RSS에 없어 추출한다 |
 | apply_starts_on | date | | O | 접수 시작일 |
 | apply_ends_on | date | | O | 접수 마감일 |
-| eligibility | text | | O | 참가 조건 |
+| eligibility | text[] | | | 참가 대상. `누구나`, `일반인`, `대학생`, `대학원생`, `고등학생`, `중학생`, `청소년`, `기타`. 기본 빈 배열 |
+| field_raw | text | | O | 분야 원문(공모아뷰 표기) |
+| field | text[] | | | 분야. `웹`, `모바일`, `AI/데이터`, `게임`, `기타`. 규칙으로 분류한다. 기본 빈 배열 |
+| region_raw | text | | O | 지역 원문 |
+| region | text | | O | 시·도 17곳 짧은 이름 또는 `전국`. 모르면 NULL |
+| activity_period | text | | O | 활동 기간. 원문 그대로 |
+| prize | text | | O | 혜택·상금. 원문 그대로 |
 | processed_at | timestamptz | | O | 가공 전이면 NULL |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |

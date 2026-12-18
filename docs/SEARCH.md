@@ -71,10 +71,13 @@
 | apply_starts_on, apply_ends_on | date | `open_only`, 정렬 `deadline` |
 | technology_ids | keyword | 필터 |
 | organizer, technologies | keyword, 객체 | 목록 응답 |
+| source_url | keyword, 색인 안 함 | 상세 응답 |
+| eligibility, field, region | keyword | 필터 `eligibility`, `field`, `region`. 목록 응답에도 낸다 |
+| field_raw, prize, activity_period, region_raw | text(korean) | `field_raw`, `prize`는 keyword 검색에도 쓴다 |
 | source_published_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
 
-contests는 담당이 달라서 필드만 API.md에 맞췄다. 수집·가공 쪽에서 컬럼이 바뀌면 이 정의도 같이 바꾼다.
+수집·가공 쪽에서 컬럼이 바뀌면 이 정의도 같이 바꾼다. 이미 만든 색인에 새 필드를 더할 때는 아래 "필드를 더하기만 할 때" 방법으로 매핑을 먼저 넣는다.
 
 ## 직접 확인한 것 (ES 9.6.0, nori 플러그인 9.6.0)
 

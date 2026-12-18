@@ -1,3 +1,4 @@
+from django.contrib.postgres.fields import ArrayField
 from django.db import models
 
 from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
@@ -38,7 +39,13 @@ class Contest(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel):
     organizer = models.TextField(null=True, blank=True)
     apply_starts_on = models.DateField(null=True, blank=True)
     apply_ends_on = models.DateField(null=True, blank=True)
-    eligibility = models.TextField(null=True, blank=True)
+    eligibility = ArrayField(models.TextField(), default=list, blank=True)
+    field_raw = models.TextField(null=True, blank=True)
+    field = ArrayField(models.TextField(), default=list, blank=True)
+    region_raw = models.TextField(null=True, blank=True)
+    region = models.TextField(null=True, blank=True)
+    activity_period = models.TextField(null=True, blank=True)
+    prize = models.TextField(null=True, blank=True)
     processed_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:

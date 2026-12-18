@@ -6,7 +6,7 @@ import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchContest } from "./api";
 import PostDetail from "@/shared/ui/PostDetail.vue";
-import { applyPeriod, applyStatus, kindLabel, safeLink } from "./format";
+import { applyPeriod, applyStatus, kindLabel, listLabel, safeLink } from "./format";
 
 const route = useRoute();
 const contest = ref<ContestDetail | null>(null);
@@ -57,7 +57,11 @@ watch(() => route.params.contestId, load, { immediate: true });
       :rows="[
         { label: '주최', value: contest.organizer },
         { label: '접수', value: applyPeriod(contest.apply_starts_on, contest.apply_ends_on) },
-        { label: '참가 조건', value: contest.eligibility },
+        { label: '참가 조건', value: listLabel(contest.eligibility) },
+        { label: '분야', value: contest.field_raw ?? listLabel(contest.field), hideWhenEmpty: true },
+        { label: '지역', value: contest.region_raw ?? contest.region, hideWhenEmpty: true },
+        { label: '활동 기간', value: contest.activity_period, hideWhenEmpty: true },
+        { label: '혜택·상금', value: contest.prize, hideWhenEmpty: true },
         { label: '기술', tags: contest.technologies.map((technology) => technology.name), hideWhenEmpty: true },
       ]"
     >

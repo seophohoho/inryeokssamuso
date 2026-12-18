@@ -11,7 +11,7 @@ from common.exceptions import ApiError
 INDEX = "contests"
 TIMEOUT_SECONDS = 5
 MAX_RESULT_WINDOW = 10000
-KEYWORD_FIELDS = ["source_title^3", "summary^2", "source_description"]
+KEYWORD_FIELDS = ["source_title^3", "summary^2", "source_description", "field_raw", "prize"]
 LIST_FIELDS = [
     "id",
     "source_title",
@@ -21,6 +21,9 @@ LIST_FIELDS = [
     "apply_starts_on",
     "apply_ends_on",
     "technologies",
+    "eligibility",
+    "field",
+    "region",
     "source_published_at",
 ]
 DEADLINE_SCRIPT = (
@@ -33,6 +36,9 @@ def build_query(
     keyword=None,
     kind=None,
     technology_ids=None,
+    eligibility=None,
+    field=None,
+    region=None,
     dev_only=True,
     open_only=False,
     sort="latest",
@@ -48,6 +54,12 @@ def build_query(
         filters.append({"term": {"kind": kind}})
     if technology_ids:
         filters.append({"terms": {"technology_ids": [str(item) for item in technology_ids]}})
+    if eligibility:
+        filters.append({"term": {"eligibility": eligibility}})
+    if field:
+        filters.append({"term": {"field": field}})
+    if region:
+        filters.append({"term": {"region": region}})
     if open_only:
         filters.append({"range": {"apply_ends_on": {"gte": today.isoformat()}}})
     if keyword:
@@ -86,6 +98,8 @@ def _sort(sort, today):
 def to_item(source):
     item = {name: source.get(name) for name in LIST_FIELDS}
     item["technologies"] = source.get("technologies") or []
+    item["eligibility"] = source.get("eligibility") or []
+    item["field"] = source.get("field") or []
     item["source_published_at"] = _to_seoul(source.get("source_published_at"))
     return item
 
