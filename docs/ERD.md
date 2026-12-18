@@ -201,7 +201,8 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | author_id | uuid | FK | | users |
-| contest_id | uuid | FK | O | 공모전 기반 모집글 |
+| contest_id | uuid | FK | O | 공모전·해커톤 모집글이 고른 대회 |
+| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘만 `contest_id`가 있다 |
 | title | varchar(100) | | | |
 | description | text | | | 프로젝트 내용 |
 | roles | text[] | | | 필요한 직무. 자유 입력 |

@@ -48,10 +48,12 @@
 | id | keyword | 문서 ID와 같은 값 |
 | title, description | text(korean) | keyword 검색 |
 | status | keyword | 필터. 기본 `OPEN` |
+| kind | keyword | 목록 응답 |
 | roles | keyword | 필터 `role` |
 | technology_ids | keyword | 필터 |
 | contest_id | keyword | 필터 |
 | contest_title | text(korean) | 표시. 모집글이 바뀔 때만 새로 읽는다(D153) |
+| contest_url | keyword, 색인 안 함 | 목록 응답. 대회의 원문 주소. `contest_title`과 같은 때에 새로 읽는다 |
 | technologies, author | 객체 | 목록 응답. 탈퇴한 작성자의 닉네임은 `탈퇴한 사용자`다 |
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
@@ -101,6 +103,8 @@ contests는 담당이 달라서 필드만 API.md에 맞췄다. 수집·가공 �
 5. 검색이 맞는지 보고 `_backup`을 지운다.
 
 3~4 사이에는 그 인덱스가 없다. 검색 API는 `503 SEARCH_UNAVAILABLE`이다. 별칭을 쓰지 않기로 해서 생기는 비용이다.
+
+필드를 더하기만 할 때는 지우지 않는다. 이미 있는 인덱스에 새 필드만 더한다: `curl -X PUT $ES/<이름>/_mapping -H 'Content-Type: application/json' -d '{"properties": {"<필드>": {…}}}'`. 더하지 않으면 `dynamic: strict`라서 그 필드가 든 문서의 색인이 실패한다.
 
 ## contests 임베딩
 
