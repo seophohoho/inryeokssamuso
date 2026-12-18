@@ -27,15 +27,3 @@ class DailyRecruitmentStat(UUIDModel):
 
     class Meta:
         db_table = "daily_recruitment_stats"
-
-
-class DailyMatchingStat(UUIDModel):
-    stat_date = models.DateField(unique=True)
-    request_count = models.IntegerField()
-    accepted_request_count = models.IntegerField()
-    proposal_count = models.IntegerField()
-    accepted_proposal_count = models.IntegerField()
-    aggregated_at = models.DateTimeField()
-
-    class Meta:
-        db_table = "daily_matching_stats"

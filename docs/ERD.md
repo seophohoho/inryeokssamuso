@@ -687,10 +687,6 @@ erDiagram
         uuid id PK
         date stat_date UK
     }
-    daily_matching_stats {
-        uuid id PK
-        date stat_date UK
-    }
 ```
 
 #### daily_technology_stats
@@ -714,17 +710,6 @@ erDiagram
 | seeking_user_count | integer | | | 팀 구하는 교육생 |
 | aggregated_at | timestamptz | | | |
 
-#### daily_matching_stats
-
-| 컬럼 | 타입 | 키 | NULL | 설명 |
-|---|---|---|---|---|
-| stat_date | date | UK | | |
-| request_count | integer | | | 그날 참여 요청 |
-| accepted_request_count | integer | | | 그날 수락된 요청 |
-| proposal_count | integer | | | 그날 참여 제안 |
-| accepted_proposal_count | integer | | | 그날 수락된 제안 |
-| aggregated_at | timestamptz | | | |
-
 ## 기능별 사용 테이블
 
 | 기능 | 테이블 |
@@ -745,7 +730,7 @@ erDiagram
 | M16 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
 | M17 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
 | M18 실시간 처리 | 활동 로그 테이블, 원천 테이블 |
-| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats, daily_matching_stats |
+| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats |
 | M20 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
 | M21 일반 웹 | 전용 테이블 없음 |
 | S01 메타버스 | characters, character_positions |
@@ -760,7 +745,7 @@ erDiagram
 | S09 팀 추천 | recommendation_requests, recommendation_items |
 | S10 공모전 추천 | recommendation_requests, recommendation_items |
 | S11 Mattermost 알림 | notification_logs |
-| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats, daily_matching_stats |
+| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats |
 
 ## 가정
 

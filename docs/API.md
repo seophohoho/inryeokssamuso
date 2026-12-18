@@ -160,7 +160,6 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S05 | POST | `/api/v1/events/facility-interactions` | PG |
 | S12 | GET | `/api/v1/stats/technologies` | 일별 |
 | S12 | GET | `/api/v1/stats/recruitment` | 일별 |
-| S12 | GET | `/api/v1/stats/matching` | 일별 |
 | 운영 | GET | `/api/v1/health` | PG |
 
 M07~M09(참여 요청, 합류 제안, 응답 관리)는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
@@ -1238,18 +1237,6 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 
 ```json
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"to": ["날짜 형식이 아닙니다."]}}, "meta": {}}
-```
-
-### `GET /api/v1/stats/matching`
-
-```json
-{"data": {"items": [{"stat_date": "2026-12-14", "request_count": 7, "accepted_request_count": 2, "proposal_count": 4, "accepted_proposal_count": 1}]}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"from": ["필수입니다."]}}, "meta": {}}
 ```
 
 ### `GET /api/v1/health`
