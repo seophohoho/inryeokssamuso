@@ -2,20 +2,25 @@ import * as Phaser from "phaser";
 import { PX } from "../size";
 
 const SLICES: Record<string, [number, number, number]> = {
+  window: [24, 5, 5],
   panel: [5, 5, 5],
   tab: [5, 5, 0],
   tab_on: [5, 5, 4],
   card: [2, 2, 2],
   slot: [3, 3, 3],
+  callout: [2, 5, 2],
   stage: [2, 2, 14],
   tip: [4, 4, 4],
+  plate: [15, 2, 2],
   bubble: [5, 5, 5],
   wood: [3, 3, 3],
+  main: [3, 3, 3],
   red: [3, 3, 3],
   off: [3, 3, 3],
   field: [2, 2, 2],
   thumb: [2, 2, 2],
   tag: [1, 1, 1],
+  key: [2, 2, 3],
 };
 
 const PREFIX = "skin:";

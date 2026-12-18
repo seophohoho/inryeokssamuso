@@ -10,7 +10,7 @@
 | `schemas/auth.json` | 가입·로그인·재설정·탈퇴 본문, 내 정보 | api, client |
 | `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약 | api, client |
 | `schemas/recruitment-post.json` | 모집글 | api, client |
-| `schemas/join-request.json` | 참여 요청, 합류 제안 | api, client |
+| `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
 | `schemas/character.json` | 캐릭터와 옷차림 | api, client |
@@ -35,9 +35,11 @@
 | `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
 | `config/points.json` | 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
+| `config/choices.json` | 직무와 관심 분야의 기본 선택지 | client |
 
 - Django는 `avatar_key`, `item_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
+- 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
 - 맵, 시설, 이동 속도, 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
 - 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.

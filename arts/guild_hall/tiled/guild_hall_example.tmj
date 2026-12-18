@@ -171,6 +171,12 @@
                  "id":29,
                  "name":"",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"to",
+                         "type":"string",
+                         "value":"휴게실"
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -184,6 +190,12 @@
                  "id":30,
                  "name":"",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"to",
+                         "type":"string",
+                         "value":"열람실"
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -637,6 +649,12 @@
  "nextlayerid":10,
  "nextobjectid":48,
  "orientation":"isometric",
+ "properties":[
+        {
+         "name":"name",
+         "type":"string",
+         "value":"로비"
+        }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":32,

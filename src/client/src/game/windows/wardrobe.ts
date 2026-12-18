@@ -83,7 +83,7 @@ export class Wardrobe implements App {
       },
       fixed: (box) => {
         this.stage.draw(box);
-        this.wearing = new Button(this.shell, "입기", () => void this.wear(), { look: "red", width: STAGE.w - UNDO - 9 }).setPosition(LEFT, UNDER);
+        this.wearing = new Button(this.shell, "입기", () => void this.wear(), { look: "main", width: STAGE.w - UNDO - 9 }).setPosition(LEFT, UNDER);
         this.undoing = new Button(this.shell, "되돌리기", () => this.undo(), { width: UNDO }).setPosition(LEFT + STAGE.w - UNDO, UNDER);
         box.add([this.wearing, this.undoing]);
         return this.drawRack(box);

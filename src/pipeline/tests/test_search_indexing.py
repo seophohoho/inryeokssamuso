@@ -256,8 +256,8 @@ def student_document():
 def post_document(withdrawn=False):
     return recruitment_posts.build_document(
         (
-            "r1", "제목", "설명", "OPEN", 2, 1, ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
-            MOMENT, MOMENT, [{"id": "t1", "name": "Vue"}],
+            "r1", "제목", "설명", "OPEN", ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
+            MOMENT, MOMENT, "HACKATHON", "https://example.com/c1", None, [{"id": "t1", "name": "Vue"}],
         )
     )
 
@@ -267,6 +267,12 @@ class DocumentTest(unittest.TestCase):
         document = student_document()
         self.assertEqual(document["technology_ids"], ["t1"])
         self.assertEqual(document["updated_at"], "2026-12-17T01:02:03.456Z")
+
+    def test_post_carries_its_kind_and_the_contest_link(self):
+        document = post_document()
+        self.assertEqual((document["kind"], document["contest_url"]), ("HACKATHON", "https://example.com/c1"))
+        self.assertIsNone(document["external_url"])
+        self.assertEqual(document["technology_ids"], ["t1"])
 
     def test_post_author_is_hidden_after_withdrawal(self):
         self.assertEqual(post_document()["author"], {"user_id": "u1", "nickname": "vue_lee"})

@@ -20,6 +20,9 @@ SUMMARY_FIELDS = {
     "user_id",
     "nickname",
     "participation_status",
+    "campus",
+    "cohort",
+    "class_no",
     "desired_roles",
     "interest_domains",
     "technologies",
@@ -198,13 +201,19 @@ class StudentListApiTest(APITestCase):
                 expected = student_search.build_query(viewer_id=self.viewer.pk, **params)
                 self.assertEqual(fake.call_args.args[1]["sort"], expected["sort"])
 
-    def test_affiliation_is_not_an_http_filter(self):
+    def test_affiliation_filters(self):
         _, fake = self.get({"campus": "DAEJEON", "cohort": 16, "class_no": 2})
-        self.assertEqual(fake.call_args.args[1]["query"]["bool"]["filter"], [])
+        self.assertEqual(
+            fake.call_args.args[1]["query"]["bool"]["filter"],
+            [{"term": {"campus": "DAEJEON"}}, {"term": {"cohort": 16}}, {"term": {"class_no": 2}}],
+        )
 
     def test_invalid_parameters(self):
         for field, params in [
             ("participation_status", {"participation_status": "WRONG"}),
+            ("campus", {"campus": "MOON"}),
+            ("cohort", {"cohort": 1}),
+            ("class_no", {"class_no": "x"}),
             ("sort", {"sort": "popular"}),
             ("page", {"page": 0}),
             ("size", {"size": 101}),
@@ -262,7 +271,7 @@ class StudentDetailApiTest(APITestCase):
         self.assertEqual(response.data["error"], {"code": "NOT_FOUND", "message": "교육생이 없습니다."})
 
     def test_detail_follows_the_contract(self):
-        technology = Technology.objects.create(name="Django")
+        technology = Technology.objects.get(name="Django")
         ProfileTechnology.objects.create(profile=self.student.profile, technology=technology)
         project = ProfileProject.objects.create(
             profile=self.student.profile, title="도서 추천", description="API", started_on=date(2026, 9, 1)
@@ -278,6 +287,9 @@ class StudentDetailApiTest(APITestCase):
                 "mattermost_username": "api_kim",
                 "introduction": "API 설계를 좋아합니다.",
                 "participation_status": "SEEKING",
+                "campus": "DAEJEON",
+                "cohort": None,
+                "class_no": None,
                 "desired_roles": ["백엔드"],
                 "interest_domains": ["교육", "데이터"],
                 "technologies": [{"id": str(technology.pk), "name": "Django"}],

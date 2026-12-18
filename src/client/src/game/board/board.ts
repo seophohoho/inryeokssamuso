@@ -1,16 +1,17 @@
 import { describeError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
 import type { Guild } from "../data/guild";
 import { trouble, waiting } from "../ui/flow";
-import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
+import type { App, Page, WindowScene } from "../ui/window";
 
 export const SPACE = 24;
-export const SIDE = 330;
-export const SHEET = WIDE - SIDE - SPACE;
 
+export type Shell = Pick<WindowScene, "show" | "say" | "place" | "at">;
+export type Wrong = Record<string, string[]>;
 export type Draw = (board: Board) => Page | Promise<Page>;
 
 export class Board implements App {
-  shell!: WindowScene;
+  shell!: Shell;
   dirty = false;
   private trail: Draw[] = [];
   private page: Page | null = null;
@@ -24,7 +25,7 @@ export class Board implements App {
     readonly guild: Guild,
   ) {}
 
-  open(shell: WindowScene) {
+  open(shell: Shell) {
     this.shell = shell;
     if (this.dirty && this.page) {
       shell.show(this.page);
@@ -92,12 +93,15 @@ export class Board implements App {
     }
   }
 
-  async act(work: () => Promise<unknown>, done: string, next: () => Promise<unknown> = () => this.render(this.shell.at)) {
+  async act(work: () => Promise<unknown>, done: string, next: () => Promise<unknown> = () => this.render(this.shell.at), refuse?: (wrong: Wrong) => void) {
     const turn = this.turn;
     try {
       await work();
     } catch (error) {
-      if (turn === this.turn) this.shell.say(describeError(error).message);
+      refuse?.((error instanceof ApiRequestError && error.body.fields) || {});
+      if (turn !== this.turn) return;
+      this.redraw();
+      this.shell.say(describeError(error).message);
       return;
     }
     this.dirty = false;

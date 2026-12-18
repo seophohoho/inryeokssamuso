@@ -7,7 +7,7 @@ import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
 import type { PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ceil3, DARK, PARCHMENT, SIZE, SOFT } from "../ui/theme";
+import { ceil3, SIZE, SOFT } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
@@ -19,6 +19,8 @@ import { Wardrobe } from "../windows/wardrobe";
 import { openChannels } from "./channels";
 import { Chat } from "./chat";
 import { Overhead } from "./overhead";
+import { Signs, type Sign } from "./signs";
+import { Status } from "./status";
 
 const EDGE = 24;
 const BUTTON = 60;
@@ -31,10 +33,10 @@ const TOAST = 4000;
 
 export class HudScene extends Phaser.Scene {
   private frame!: Phaser.GameObjects.Container;
-  private bubble!: Phaser.GameObjects.Container;
+  private signs!: Signs;
   private talking: Phaser.GameObjects.Container | null = null;
-  private said: string | null = null;
   private overhead!: Overhead;
+  private status!: Status;
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
@@ -58,9 +60,9 @@ export class HudScene extends Phaser.Scene {
     this.hall = this.scene.get("hall") as HallScene;
     this.frame = this.add.container();
     const { me, channel, study, events } = this.world;
+    this.signs = new Signs(this, this.frame);
     this.overhead = new Overhead(this, this.frame, me.mattermost_username, () => study.since);
-    this.bubble = new Phaser.GameObjects.Container(this).setVisible(false);
-    this.frame.add(this.bubble);
+    this.status = new Status(this, this.frame);
     this.menu();
     this.chat = new Chat(
       this,
@@ -84,6 +86,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
+    this.status.show(this.hall.roomName, this.world.points);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("study")!.setOn(this.world.study.since !== null);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
@@ -99,22 +102,8 @@ export class HudScene extends Phaser.Scene {
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
 
-  prompt(title: string | null, at?: Spot) {
-    this.bubble.setVisible(title !== null);
-    if (title === null || !at) return;
-    const letter = this.world.keys.name("use");
-    if (title + letter !== this.said) {
-      this.said = title + letter;
-      this.bubble.removeAll(true);
-      const key = new Keycap(this, letter).setPosition(9, 8);
-      const name = text(this, title, { size: SIZE.small, color: PARCHMENT }).setPosition(key.width + 21, 10);
-      const wide = name.x + name.width + 15;
-      const back = new Phaser.GameObjects.Rectangle(this, 0, 0, wide, 48, DARK).setOrigin(0).setStrokeStyle(3, 0x6e4a30);
-      this.bubble.add([back, key, name]).setSize(wide, 48);
-    }
-    const x = Phaser.Math.Clamp(Math.round(at.x - this.bubble.width / 2), 12, WIDTH - this.bubble.width - 12);
-    const y = Phaser.Math.Clamp(Math.round(at.y - 48 - 9), 12, HEIGHT - 60);
-    this.bubble.setPosition(x, y);
+  label(signs: Sign[]) {
+    this.signs.show(signs, this.world.keys.name("use"));
   }
 
   private show(app: App) {
@@ -195,7 +184,7 @@ export class HudScene extends Phaser.Scene {
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
     else if (action === "study") world.study.toggle();
-    else if (action === "settings") this.show(new Settings(world, this.hall));
+    else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
     else if (action === "wardrobe") this.show(new Wardrobe(world));
     else {
@@ -213,20 +202,31 @@ export class HudScene extends Phaser.Scene {
       event.preventDefault();
       return keys.listening(event);
     }
+    const closing = keys.is("close", event.code);
+    const sending = keys.is("send", event.code);
     const field = openedField();
-    if (field) return field.press(event);
-    if (this.chat.isOpen) return event.code === "Escape" ? this.chat.close() : undefined;
+    if (field) {
+      if (closing) field.close();
+      if (closing || (sending && field.enter())) event.preventDefault();
+      return;
+    }
+    if (this.chat.isOpen) {
+      if (!closing) return;
+      event.preventDefault();
+      return this.chat.close();
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (this.popup.isOpen || this.window.isOpen) {
-      if (event.code !== "Escape") return;
+      if (!closing) return;
+      event.preventDefault();
       if (this.popup.isOpen) this.popup.close();
       else this.window.close();
       return;
     }
     const action = keys.actionOf(event.code);
-    if (action) event.preventDefault();
+    if (action || (this.talking && (sending || closing))) event.preventDefault();
     if (this.talking) {
-      if (!event.repeat && (action === "use" || event.code === "Enter" || event.code === "Escape")) this.hush();
+      if (!event.repeat && (action === "use" || sending || closing)) this.hush();
     } else if (action && isMenuKey(action)) {
       if (!event.repeat) this.run(action);
     } else if (action) {

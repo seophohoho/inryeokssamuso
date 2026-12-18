@@ -1,5 +1,6 @@
 from rest_framework import serializers
 
+from profiles import affiliations
 from profiles.models import Profile
 
 SORT_CHOICES = ("latest", "relevance")
@@ -13,6 +14,9 @@ class StudentQuerySerializer(serializers.Serializer):
     participation_status = serializers.ChoiceField(required=False, choices=Profile.ParticipationStatus.choices)
     desired_role = serializers.CharField(required=False, allow_blank=True, max_length=100)
     interest_domain = serializers.CharField(required=False, allow_blank=True, max_length=100)
+    campus = serializers.ChoiceField(required=False, choices=affiliations.campus_codes())
+    cohort = serializers.ChoiceField(required=False, choices=affiliations.cohorts())
+    class_no = serializers.ChoiceField(required=False, choices=affiliations.classes())
     sort = serializers.ChoiceField(required=False, choices=SORT_CHOICES)
     page = serializers.IntegerField(required=False, min_value=1, default=1)
     size = serializers.IntegerField(required=False, min_value=1, max_value=MAX_PAGE_SIZE, default=20)

@@ -7,7 +7,7 @@ import { hintOver } from "./hint";
 import { ScrollArea, type Area } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
-import { EMBER, SHADE, SIZE, SOFT, ceil3 } from "./theme";
+import { ACCENT, SHADE, SIZE, SOFT, ceil3 } from "./theme";
 
 const W = 1080;
 const H = 738;
@@ -23,6 +23,8 @@ const BACK = 48;
 
 export const MAIN: Area = { x: X + EDGE, y: Y + EDGE + HEAD, w: W - EDGE * 2, h: H - EDGE * 2 - HEAD - FOOT };
 export const PAD = 33;
+export const LINE = Y + 36;
+export const SHUT = X + W - EDGE - BACK;
 export const WIDE = MAIN.w - 18 - PAD * 2;
 
 export interface Tabs {
@@ -75,10 +77,10 @@ export class WindowScene extends Phaser.Scene {
     this.frame = this.add.container();
     const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0).setInteractive();
     cover.on("pointerdown", () => this.close());
-    const body = new Skin(this, "panel", W, H).setPosition(X, Y).setInteractive({ cursor: "default" });
-    this.title = text(this, "", { size: SIZE.title, bold: true }).setPosition(MAIN.x + PAD, Y + EDGE + 15);
+    const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" });
+    this.title = text(this, "", { size: SIZE.title, bold: true }).setOrigin(0, 0.5).setPosition(MAIN.x + PAD, LINE);
     this.note = text(this, "", { size: SIZE.small, color: SOFT }).setPosition(MAIN.x + PAD, MAIN.y + MAIN.h + 12);
-    const shut = new Button(this, "", () => this.close(), { icon: "close", look: "red", width: 51, height: 51 }).setPosition(X + W + 12, Y);
+    const shut = new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2);
     this.fixed = new Phaser.GameObjects.Container(this);
     this.frame.add([cover, body, this.title, this.note, shut, this.fixed]);
     this.scroll = new ScrollArea(this, this.frame, MAIN);
@@ -104,7 +106,7 @@ export class WindowScene extends Phaser.Scene {
     this.calm = page.calm;
     this.hush();
     if (page.tabs) this.drawTabs(page.tabs);
-    if (page.back) this.fixed.add(new Button(this, "", page.back, { icon: "back", width: BACK, height: BACK }).setPosition(MAIN.x + PAD, Y + EDGE + 12));
+    if (page.back) this.fixed.add(new Button(this, "", page.back, { icon: "back", width: BACK, height: BACK }).setPosition(MAIN.x + PAD, LINE - BACK / 2));
     if (page.foot) this.drawFoot(page.foot(this));
     const top = page.head ? this.drawHead(page.head) : MAIN.y;
     const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: MAIN.y + MAIN.h - top };
@@ -141,7 +143,7 @@ export class WindowScene extends Phaser.Scene {
   say(words: string) {
     if (!this.isOpen || !this.note?.scene) return;
     this.quiet?.remove();
-    this.note.setText(words).setColor(EMBER).setFontStyle("bold");
+    this.note.setText(words).setColor(ACCENT).setFontStyle("bold");
     this.quiet = this.time.delayedCall(FRESH, () => this.hush());
   }
 

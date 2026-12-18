@@ -23,7 +23,7 @@ class RejoinTest(TestCase):
             privacy_consented_at=now,
         )
         self.post = RecruitmentPost.objects.create(
-            author=self.user, title="프론트 구합니다", description="설명", headcount=2, roles=[], status="OPEN"
+            author=self.user, kind="OTHER", title="프론트 구합니다", description="설명", roles=[], status="OPEN"
         )
         self.user.delete()
         RecruitmentPost.objects.filter(pk=self.post.pk).update(updated_at=now - timedelta(days=1))

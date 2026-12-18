@@ -110,6 +110,9 @@ def export_rooms():
     for room in ROOMS:
         tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
         cell = tmj["tileheight"]
+        name = extras(tmj).get("name")
+        if not name:
+            raise SystemExit("%s.tmj has no name property" % room)
         known = {}
         for ref in tmj["tilesets"]:
             for n, (key, piece) in pieces_of(ref["source"], pictures).items():
@@ -120,21 +123,22 @@ def export_rooms():
             if not layer["visible"]:
                 continue
             if layer["type"] == "tilelayer":
-                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, None) for i, gid in enumerate(layer["data"])]
+                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, {}) for i, gid in enumerate(layer["data"])]
             else:
-                spots = [(o["gid"], o["x"], o["y"], extras(o).get("facility")) for o in layer["objects"] if o.get("gid") and o["visible"]]
+                spots = [(o["gid"], o["x"], o["y"], extras(o)) for o in layer["objects"] if o.get("gid") and o["visible"]]
             things = []
-            for gid, x, y, facility in spots:
+            for gid, x, y, props in spots:
                 if gid:
                     thing = {"piece": known[gid & GID], "x": x, "y": y}
                     if gid >= FLIP:
                         thing["flip"] = True
-                    if facility:
-                        thing["facility"] = facility
+                    for key in ("facility", "to"):
+                        if props.get(key):
+                            thing[key] = props[key]
                     things.append(thing)
             layers.append({"name": layer["name"], "sorted": layer.get("draworder") == "topdown", "things": things})
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
-        rooms[room] = {"cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
+        rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
     pieces = {key: piece for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}

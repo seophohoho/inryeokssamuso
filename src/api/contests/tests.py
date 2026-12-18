@@ -175,8 +175,8 @@ class ContestListApiTest(APITestCase):
 class ContestDetailApiTest(APITestCase):
     def setUp(self):
         self.client = authenticated_client()
-        self.python = Technology.objects.create(name="Python")
-        self.vue = Technology.objects.create(name="Vue")
+        self.python = Technology.objects.get(name="Python")
+        self.vue = Technology.objects.get(name="Vue")
         self.contest = self.make("백엔드 경진대회", "CONTEST", True, [self.python, self.vue])
         self.unclassified = self.make("미분류 공고", None, None, [])
 

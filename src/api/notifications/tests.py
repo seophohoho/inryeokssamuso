@@ -1,14 +1,18 @@
 import http.client
 import io
 import urllib.error
+import uuid
 from unittest import mock
 
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
+from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from notifications import mattermost, messages, services
 from notifications.models import NotificationLog
+from profiles.models import Profile
+from recruitment.models import RecruitmentPost
 
 WEBHOOK = "http://mattermost.test/hooks/secret-key"
 
@@ -26,28 +30,17 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
-    def test_body_is_kept_inside_a_code_block(self):
-        text = messages.join_request_arrived("kim", "교육 서비스", "첫 줄\n[링크](http://evil.test) @channel")
+    def test_names_cannot_leave_their_code_marks(self):
         self.assertEqual(
-            text,
-            "[인력싸무소] `kim` 님이 `교육 서비스` 글에 참여를 요청했습니다."
-            "\n```\n첫 줄\n[링크](http://evil.test) @channel\n```",
+            messages.post_contact("k`im", "kim_mm", "제목`\n@all"),
+            "[인력싸무소] `k'im` 님이 `제목' @all` 모집글을 보고 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
         )
 
-    def test_backticks_cannot_close_the_block(self):
-        text = messages.join_proposal_arrived("k`im", "제목`\n@all", "```\n@all\n````")
-        self.assertEqual(text.count("```"), 2)
-        self.assertTrue(text.startswith("[인력싸무소] `k'im` 님이 `제목' @all` 팀에"))
-        self.assertTrue(text.endswith("\n```"))
-
-    def test_empty_message_adds_no_block(self):
-        self.assertNotIn("```", messages.join_request_arrived("kim", "제목", None))
-
-    def test_answers_say_the_result(self):
-        self.assertIn("참여 요청을 수락했습니다", messages.join_request_answered("kim", "제목", True))
-        self.assertIn("참여 요청을 거절했습니다", messages.join_request_answered("kim", "제목", False))
-        self.assertIn("합류 제안을 수락했습니다", messages.join_proposal_answered("kim", "제목", True))
-        self.assertIn("합류 제안을 거절했습니다", messages.join_proposal_answered("kim", "제목", False))
+    def test_student_message_says_who_to_answer(self):
+        self.assertEqual(
+            messages.student_contact("kim", "kim_mm"),
+            "[인력싸무소] `kim` 님이 함께할 팀원을 찾다가 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
+        )
 
 
 @override_settings(MATTERMOST_WEBHOOK_URL=WEBHOOK)
@@ -88,7 +81,7 @@ class MattermostTest(SimpleTestCase):
 
 class DeliverTest(TestCase):
     def open(self, user):
-        return services.open_log(NotificationLog.Kind.JOIN_REQUEST, user)
+        return services.open_log(NotificationLog.Kind.CONTACT, user)
 
     def test_log_starts_pending(self):
         log = self.open(make_user())
@@ -122,3 +115,108 @@ class DeliverTest(TestCase):
         log.refresh_from_db()
         self.assertEqual((log.status, log.attempt_count), ("FAILED", 0))
         self.assertEqual(log.error_message, "recipient has withdrawn")
+
+
+class ContactCase(APITestCase):
+    def setUp(self):
+        patcher = mock.patch.object(mattermost, "send_direct_message")
+        self.send = patcher.start()
+        self.addCleanup(patcher.stop)
+        self.sender = make_user("sender")
+        self.receiver = make_user("receiver")
+        self.profile = Profile.objects.create(user=self.receiver, participation_status="SEEKING")
+        self.post = self.make_post()
+
+    def make_post(self, **values):
+        defaults = {"author": self.receiver, "kind": "OTHER", "title": "교육 서비스", "description": "", "status": "OPEN"}
+        return RecruitmentPost.objects.create(**{**defaults, **values})
+
+    def contact(self, path, user=None):
+        client = APIClient()
+        client.force_authenticate(user=user or self.sender)
+        return client.post(f"/api/v1/{path}/contacts")
+
+    def contact_post(self, post=None, user=None):
+        return self.contact(f"recruitment-posts/{(post or self.post).pk}", user)
+
+    def contact_student(self, student=None, user=None):
+        return self.contact(f"students/{(student or self.receiver).pk}", user)
+
+    def assert_error(self, response, status, code):
+        self.assertEqual((response.status_code, response.data["error"]["code"]), (status, code))
+        self.assertIsNone(response.data["data"])
+
+
+class PostContactTest(ContactCase):
+    def test_author_gets_a_message_that_says_who_to_answer(self):
+        response = self.contact_post()
+        self.assertEqual((response.status_code, response.data["data"]), (201, {"notification_status": "SENT"}))
+        username, text = self.send.call_args.args
+        self.assertEqual(username, "receiver")
+        for part in ("`sender`", "`교육 서비스`", "@sender "):
+            self.assertIn(part, text)
+        log = NotificationLog.objects.get()
+        self.assertEqual(
+            (log.kind, log.status, log.sender, log.recipient, log.recruitment_post),
+            ("CONTACT", "SENT", self.sender, self.receiver, self.post),
+        )
+
+    def test_one_message_for_each_post(self):
+        self.contact_post()
+        self.assert_error(self.contact_post(), 409, "ALREADY_CONTACTED")
+        self.assertEqual(self.contact_post(self.make_post(title="다른 글")).status_code, 201)
+        self.assertEqual(self.contact_post(user=make_user("other")).status_code, 201)
+        self.assertEqual(self.send.call_count, 3)
+
+    def test_failed_message_is_recorded_and_can_be_sent_again(self):
+        self.send.side_effect = mattermost.MattermostUnavailable("timed out")
+        self.assert_error(self.contact_post(), 503, "MATTERMOST_UNAVAILABLE")
+        self.assertEqual(NotificationLog.objects.get().status, "FAILED")
+        self.send.side_effect = None
+        self.assertEqual(self.contact_post().status_code, 201)
+
+    def test_message_left_pending_still_counts(self):
+        services.open_log("CONTACT", self.receiver, sender=self.sender, recruitment_post=self.post)
+        self.assert_error(self.contact_post(), 409, "ALREADY_CONTACTED")
+
+    def test_refused_posts(self):
+        deleted = self.make_post()
+        deleted.delete()
+        orphan = self.make_post(author=make_user("gone", deleted_at=timezone.now()))
+        for post, user, status, code in [
+            (self.post, self.receiver, 400, "OWN_POST"),
+            (self.make_post(status="CLOSED"), None, 409, "POST_CLOSED"),
+            (deleted, None, 404, "NOT_FOUND"),
+            (orphan, None, 404, "NOT_FOUND"),
+        ]:
+            with self.subTest(code=code):
+                self.assert_error(self.contact_post(post, user), status, code)
+        self.send.assert_not_called()
+        self.assertFalse(NotificationLog.objects.exists())
+
+
+class StudentContactTest(ContactCase):
+    def test_student_gets_one_message_apart_from_posts(self):
+        self.contact_post()
+        self.assertEqual(self.contact_student().status_code, 201)
+        self.assertIn("@sender ", self.send.call_args.args[1])
+        self.assertIsNone(NotificationLog.objects.latest("created_at").recruitment_post)
+        self.assert_error(self.contact_student(), 409, "ALREADY_CONTACTED")
+        self.assertEqual(self.contact_student(user=make_user("other")).status_code, 201)
+
+    def test_students_who_turned_proposals_off_are_left_alone(self):
+        for status in ("IN_TEAM", "NOT_SEEKING"):
+            Profile.objects.filter(pk=self.profile.pk).update(participation_status=status)
+            self.assert_error(self.contact_student(), 409, "NOT_SEEKING")
+        self.send.assert_not_called()
+
+    def test_refused_students(self):
+        self.assert_error(self.contact_student(self.sender), 400, "OWN_PROFILE")
+        self.assert_error(self.contact_student(make_user("newcomer")), 404, "NOT_FOUND")
+        self.assert_error(self.contact_student(make_user("gone", deleted_at=timezone.now())), 404, "NOT_FOUND")
+        self.send.assert_not_called()
+
+    def test_login_is_required(self):
+        for path in ("recruitment-posts", "students"):
+            response = APIClient().post(f"/api/v1/{path}/{uuid.uuid4()}/contacts")
+            self.assertEqual((response.status_code, response.data["error"]["code"]), (401, "AUTH_REQUIRED"))

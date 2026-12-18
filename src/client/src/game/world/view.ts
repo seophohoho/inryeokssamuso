@@ -106,20 +106,6 @@ export class View {
     this.anchor = { world, screen: point };
   }
 
-  showAll() {
-    const { left, right, top, bottom } = this.bounds;
-    const spot = { x: (left + right) / 2, y: (top + bottom) / 2 };
-    this.gesture = null;
-    this.goal = this.levels[0];
-    this.lookAt(() => spot);
-  }
-
-  showPlayer(focus: () => Spot) {
-    this.gesture = null;
-    this.goal = Math.max(this.goal, FIRST);
-    this.lookAt(focus);
-  }
-
   private settle(start: number) {
     const { levels, goal } = this;
     this.gesture = null;

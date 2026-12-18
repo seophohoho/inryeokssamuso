@@ -10,13 +10,20 @@ class RecruitmentPost(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel):
         OPEN = "OPEN"
         CLOSED = "CLOSED"
 
+    class Kind(models.TextChoices):
+        CONTEST = "CONTEST"
+        HACKATHON = "HACKATHON"
+        PROJECT = "PROJECT"
+        OTHER = "OTHER"
+
     author = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="recruitment_posts")
     contest = models.ForeignKey(
         "contests.Contest", models.PROTECT, null=True, blank=True, related_name="recruitment_posts"
     )
+    external_url = models.TextField(null=True, blank=True)
+    kind = models.CharField(max_length=20, choices=Kind.choices)
     title = models.CharField(max_length=100)
     description = models.TextField()
-    headcount = models.SmallIntegerField()
     roles = ArrayField(models.TextField(), default=list, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices)
     closed_at = models.DateTimeField(null=True, blank=True)

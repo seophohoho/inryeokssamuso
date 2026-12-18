@@ -9,6 +9,9 @@ from profiles import selectors, student_search
 PROFILE_FIELDS = (
     "introduction",
     "participation_status",
+    "campus",
+    "cohort",
+    "class_no",
     "desired_roles",
     "interest_domains",
     "technologies",

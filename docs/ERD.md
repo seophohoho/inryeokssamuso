@@ -8,8 +8,8 @@ PostgreSQL 스키마의 설계 문서다. 결정 이유는 [DECISIONS.md](DECISI
 - 시각은 모두 `timestamptz`다.
 - 상태값은 `varchar`에 저장한다. 허용 값 검증은 애플리케이션이 하고 DB `CHECK`는 두지 않는다.
 - 삭제는 soft delete다. `deleted_at`이 있는 테이블은 행을 지우지 않는다. 조회할 때 `deleted_at IS NULL` 조건을 붙인다.
-- 검색 색인 배치는 `updated_at`으로 바뀐 행을 찾는다. 연결 행, 하위 항목, 팀원 수가 바뀌면 부모 행의 `updated_at`을 갱신한다.
-- 팀 테이블은 없다. 모집글이 곧 팀이다. 팀원은 모집글 작성자, 수락된 참여 요청의 신청자, 수락된 참여 제안의 대상자다.
+- 검색 색인 배치는 `updated_at`으로 바뀐 행을 찾는다. 연결 행이나 하위 항목이 바뀌면 부모 행의 `updated_at`을 갱신한다.
+- 팀 테이블은 없다. 누가 팀원이 되었는지는 저장하지 않는다. 작성자와 교육생이 Mattermost로 직접 정한다(D196).
 - 임베딩 벡터는 Elasticsearch에만 둔다.
 - 스키마는 Django Migration으로만 바꾼다. Django 내장 테이블은 이 문서에서 뺀다.
 - NULL 열의 `O`는 NULL 허용, 빈칸은 NOT NULL이다.
@@ -167,7 +167,7 @@ erDiagram
 | profile_id | uuid | FK, UK | | (profile_id, technology_id) 유일 |
 | technology_id | uuid | FK, UK | | technologies |
 
-### A-2. 모집·매칭·알림
+### A-2. 모집·알림
 
 ```mermaid
 erDiagram
@@ -175,13 +175,9 @@ erDiagram
     contests |o--o{ recruitment_posts : "기반 활동"
     recruitment_posts ||--o{ recruitment_post_technologies : "필요 기술"
     technologies ||--o{ recruitment_post_technologies : ""
-    recruitment_posts ||--o{ join_requests : "받은 요청"
-    users ||--o{ join_requests : "신청"
-    recruitment_posts ||--o{ join_proposals : "보낸 제안"
-    users ||--o{ join_proposals : "받음"
     users ||--o{ notification_logs : "수신"
-    join_requests |o--o{ notification_logs : ""
-    join_proposals |o--o{ notification_logs : ""
+    users |o--o{ notification_logs : "발신"
+    recruitment_posts |o--o{ notification_logs : ""
     recruitment_posts {
         uuid id PK
         uuid author_id FK
@@ -192,21 +188,11 @@ erDiagram
         uuid post_id FK, UK
         uuid technology_id FK, UK
     }
-    join_requests {
-        uuid id PK
-        uuid post_id FK
-        uuid applicant_id FK
-    }
-    join_proposals {
-        uuid id PK
-        uuid post_id FK
-        uuid invitee_id FK
-    }
     notification_logs {
         uuid id PK
         uuid recipient_id FK
-        uuid join_request_id FK
-        uuid join_proposal_id FK
+        uuid sender_id FK
+        uuid recruitment_post_id FK
     }
 ```
 
@@ -215,10 +201,11 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | author_id | uuid | FK | | users |
-| contest_id | uuid | FK | O | 공모전 기반 모집글 |
+| contest_id | uuid | FK | O | 공모전·해커톤 모집글이 고른 대회 |
+| external_url | text | | O | 작성자가 직접 적은 대회 주소. `contest_id`와 함께 두지 않는다 |
+| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘만 `contest_id`나 `external_url` 가운데 하나가 있다 |
 | title | varchar(100) | | | |
 | description | text | | | 프로젝트 내용 |
-| headcount | smallint | | | 모집 인원(작성자 제외) |
 | roles | text[] | | | 필요한 직무. 자유 입력 |
 | status | varchar(20) | | | `OPEN`, `CLOSED` |
 | closed_at | timestamptz | | O | |
@@ -233,47 +220,24 @@ erDiagram
 | post_id | uuid | FK, UK | | (post_id, technology_id) 유일 |
 | technology_id | uuid | FK, UK | | technologies |
 
-#### join_requests (학생 → 모집글)
-
-| 컬럼 | 타입 | 키 | NULL | 설명 |
-|---|---|---|---|---|
-| post_id | uuid | FK | | recruitment_posts |
-| applicant_id | uuid | FK | | users |
-| message | text | | O | |
-| status | varchar(20) | | | `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED` |
-| responded_at | timestamptz | | O | |
-| created_at | timestamptz | | | |
-| updated_at | timestamptz | | | |
-
-부분 유니크: (post_id, applicant_id), `status = 'PENDING'`인 행만.
-
-#### join_proposals (모집글 → 학생)
-
-| 컬럼 | 타입 | 키 | NULL | 설명 |
-|---|---|---|---|---|
-| post_id | uuid | FK | | recruitment_posts. 제안자는 작성자다 |
-| invitee_id | uuid | FK | | users |
-| message | text | | O | |
-| status | varchar(20) | | | `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED` |
-| responded_at | timestamptz | | O | |
-| created_at | timestamptz | | | |
-| updated_at | timestamptz | | | |
-
-부분 유니크: (post_id, invitee_id), `status = 'PENDING'`인 행만.
-
 #### notification_logs
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | recipient_id | uuid | FK | | users |
-| kind | varchar(30) | | | `JOIN_REQUEST`, `JOIN_PROPOSAL`, `REQUEST_RESPONSE`, `PROPOSAL_RESPONSE` |
-| join_request_id | uuid | FK | O | 요청 알림일 때 |
-| join_proposal_id | uuid | FK | O | 제안 알림일 때 |
+| kind | varchar(30) | | | `CONTACT` |
+| sender_id | uuid | FK | O | users. 보낸 사람 |
+| recruitment_post_id | uuid | FK | O | 모집글을 보고 연락했을 때 |
 | status | varchar(20) | | | `PENDING`, `SENT`, `FAILED` |
 | attempt_count | smallint | | | |
 | error_message | text | | O | |
 | sent_at | timestamptz | | O | |
 | created_at | timestamptz | | | |
+
+부분 유니크: `kind = 'CONTACT'`이고 `status`가 `FAILED`가 아닌 행만.
+
+- (sender_id, recruitment_post_id)
+- (sender_id, recipient_id), `recruitment_post_id`가 `NULL`인 행만
 
 ### A-3. 메타버스
 
@@ -453,7 +417,7 @@ erDiagram
 
 ### A-5. 활동 로그
 
-이벤트 종류마다 테이블을 둔다. 매칭 이벤트(요청, 제안, 응답)는 A-2의 시각 컬럼을 그대로 쓰고 따로 쌓지 않는다.
+이벤트 종류마다 테이블을 둔다.
 
 ```mermaid
 erDiagram
@@ -724,10 +688,6 @@ erDiagram
         uuid id PK
         date stat_date UK
     }
-    daily_matching_stats {
-        uuid id PK
-        date stat_date UK
-    }
 ```
 
 #### daily_technology_stats
@@ -751,17 +711,6 @@ erDiagram
 | seeking_user_count | integer | | | 팀 구하는 교육생 |
 | aggregated_at | timestamptz | | | |
 
-#### daily_matching_stats
-
-| 컬럼 | 타입 | 키 | NULL | 설명 |
-|---|---|---|---|---|
-| stat_date | date | UK | | |
-| request_count | integer | | | 그날 참여 요청 |
-| accepted_request_count | integer | | | 그날 수락된 요청 |
-| proposal_count | integer | | | 그날 참여 제안 |
-| accepted_proposal_count | integer | | | 그날 수락된 제안 |
-| aggregated_at | timestamptz | | | |
-
 ## 기능별 사용 테이블
 
 | 기능 | 테이블 |
@@ -772,9 +721,7 @@ erDiagram
 | M04 모집글 | recruitment_posts, recruitment_post_technologies |
 | M05 팀 탐색 | recruitment_posts, recruitment_post_technologies, search_events |
 | M06 교육생 탐색 | users, profiles, profile_technologies, search_events |
-| M07 참여 요청 | join_requests |
-| M08 합류 제안 | join_proposals |
-| M09 요청·응답 관리 | join_requests, join_proposals |
+| M07 참여 요청, M08 합류 제안, M09 요청·응답 관리 | 없앴다. 연락은 notification_logs에 남는다(D196) |
 | M10 Mattermost 연동 | users, notification_logs |
 | M11 공모전 수집 | contest_raw_items, collection_runs |
 | M12 데이터 가공 | contests, contest_technologies |
@@ -784,7 +731,7 @@ erDiagram
 | M16 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
 | M17 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
 | M18 실시간 처리 | 활동 로그 테이블, 원천 테이블 |
-| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats, daily_matching_stats |
+| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats |
 | M20 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
 | M21 일반 웹 | 전용 테이블 없음 |
 | S01 메타버스 | characters, character_positions |
@@ -794,24 +741,21 @@ erDiagram
 | 공부 모드 | study_sessions, point_transactions |
 | S04 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
 | S05 시설 상호작용 | facility_interaction_events. 시설 목록은 정적 설정 |
-| S06 사용자 상호작용 | profile_view_events, join_proposals |
+| S06 사용자 상호작용 | profile_view_events, notification_logs |
 | S07 실시간 채팅 | chat_messages |
 | S09 팀 추천 | recommendation_requests, recommendation_items |
 | S10 공모전 추천 | recommendation_requests, recommendation_items |
 | S11 Mattermost 알림 | notification_logs |
-| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats, daily_matching_stats |
+| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats |
 
 ## 가정
 
 결정 질문 없이 채운 항목이다. 틀리면 고친다.
 
-1. 같은 모집글에 대기 중인 요청(또는 제안)은 사용자당 1건이다. 거절된 뒤에는 다시 보낼 수 있다.
-2. `headcount`는 작성자를 뺀 모집 인원이다.
-3. 희망 직무, 관심 분야, 모집 직무는 자유 입력 문자열을 여러 개 담는 `text[]`다.
-4. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
-5. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
-6. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
-7. 채팅은 같은 맵의 같은 채널에만 보인다. 1:1 대화는 없다.
-8. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
-9. 일별 집계의 날짜는 한국 시간 기준이다.
-10. 팀에서 나가는 기능은 범위에 없다.
+1. 희망 직무, 관심 분야, 모집 직무는 자유 입력 문자열을 여러 개 담는 `text[]`다.
+2. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
+3. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
+4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
+5. 채팅은 같은 맵의 같은 채널에만 보인다. 1:1 대화는 없다.
+6. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
+7. 일별 집계의 날짜는 한국 시간 기준이다.

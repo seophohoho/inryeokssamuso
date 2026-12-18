@@ -8,7 +8,7 @@ from palette import PALETTE, shift
 OUT = Path(__file__).resolve().parent.parent / "out" / "hud"
 
 TABS = {
-    "tab_body": ({"h": "P3", "H": "F4", "s": "P2", "d": "P1"}, [
+    "tab_body": ({"h": "E2", "H": "E3", "s": "E1", "d": "T5"}, [
         "................",
         "......oooo......",
         ".....oHHhho.....",
@@ -44,7 +44,7 @@ TABS = {
         "...oo......oo...",
         "................",
     ]),
-    "tab_hat": ({"a": "R4", "b": "R3", "c": "R2", "d": "R1", "w": "F4", "W": "P2"}, [
+    "tab_hat": ({"a": "C2", "b": "A3", "c": "A2", "d": "A1", "w": "L3", "W": "C2"}, [
         "................",
         "................",
         "......ooo.......",
@@ -116,7 +116,7 @@ TABS = {
         "..oooooo.oooooo.",
         "................",
     ]),
-    "tab_shoes": ({"a": "L3", "b": "L2", "c": "L1", "r": "R2", "R": "R3", "s": "P3"}, [
+    "tab_shoes": ({"a": "L3", "b": "L2", "c": "L1", "r": "A2", "R": "A3", "s": "E2"}, [
         "................",
         "................",
         "................",
@@ -170,7 +170,7 @@ TABS = {
         ".oooooooooeeeeeo",
         "..........ooooo.",
     ]),
-    "tab_profile": ({"p": "P3", "q": "F4", "m": "P2", "l": "W3", "c": "B2", "C": "L1", "h": "W4", "k": "K3", "s": "K2", "t": "R2", "T": "R3", "g": "G3", "G": "F3"}, [
+    "tab_profile": ({"p": "E3", "q": "L3", "m": "E1", "l": "C1", "c": "B2", "C": "L1", "h": "W4", "k": "K3", "s": "K2", "t": "A2", "T": "A3", "g": "S3", "G": "S4"}, [
         "......oooo......",
         "......oGgo......",
         ".oooooooooooooo.",
@@ -209,7 +209,7 @@ TABS = {
 }
 
 MENU = {
-    "menu_chat": ({"p": "P3", "q": "F4", "m": "P2", "r": "R2", "d": "R1"}, [
+    "menu_chat": ({"p": "L3", "q": "L3", "m": "C2", "r": "A2", "d": "A1"}, [
         "....................",
         "..oooooooooooooooo..",
         ".oqqqqqqqqqqqqqqqpo.",
@@ -231,7 +231,7 @@ MENU = {
         "....................",
         "....................",
     ]),
-    "menu_study": ({"p": "P3", "q": "F4", "l": "P1", "m": "P2", "r": "R2", "R": "R3", "d": "R1", "g": "G3"}, [
+    "menu_study": ({"p": "E3", "q": "L3", "l": "C1", "m": "E1", "r": "A2", "R": "A3", "d": "A1", "g": "G3"}, [
         "....................",
         "....................",
         "....................",
@@ -253,29 +253,29 @@ MENU = {
         ".........gg.........",
         ".........g..........",
     ]),
-    "menu_run": ({"r": "R2", "R": "R3", "d": "R1", "g": "G3", "G": "F3", "w": "F4", "v": "P2", "s": "W4", "S": "W3", "e": "G2"}, [
+    "menu_run": ({"a": "L3", "b": "C2", "c": "C1", "r": "A2", "R": "A3", "w": "L3", "s": "E2"}, [
         "....................",
-        "........oooooooo....",
-        "........oGGGGGgo....",
-        "........ogggggeo....",
-        ".oooooo.oooooooo....",
-        "owwwwwvo.oRrrrdo....",
-        ".oooooo..oRrrrdo....",
-        ".........oRrrrdo....",
-        "...oooo..oRrrrdo....",
-        "..owwwvo.oRrrrrdoo..",
-        "...oooo..oRrrrrrrdo.",
-        ".........oRrrrrrrrdo",
-        ".oooooo..oRrrrrrrrdo",
-        "owwwwwvo.orrrrrrrddo",
-        ".oooooo..odddddddddo",
-        ".........ooooooooooo",
-        ".........osssssssSSo",
-        ".........ooooooooooo",
+        "....................",
+        "....................",
+        "......ooooo.........",
+        ".ooo.orRRrao........",
+        "owwwoorRRraao.......",
+        ".ooo.orrraaaoo......",
+        ".....oaaaaoaaao.....",
+        "oooo.oaaaaaoaaaoo...",
+        "wwwwooaaRRaaoaaaao..",
+        "oooo.oaaaRRaaaaaabo.",
+        ".....oaaaaRRaaaaabbo",
+        ".ooo.obaaaaRRaaabbbo",
+        "owwwoobbbbbbRRbbbbco",
+        ".ooo.occccccccccccco",
+        ".....ossssssssssssso",
+        "......ooooooooooooo.",
+        "....................",
         "....................",
         "....................",
     ]),
-    "menu_shop": ({"r": "R2", "R": "R3", "d": "R1", "w": "F4", "W": "P3", "v": "P2", "b": "W5", "c": "W4", "e": "W3", "k": "W1", "g": "G3", "G": "F3"}, [
+    "menu_shop": ({"r": "A2", "R": "A3", "d": "A1", "w": "L3", "W": "C2", "v": "C1", "b": "P3", "c": "O1", "e": "T5", "k": "W4", "t": "L3", "T": "C2"}, [
         "....................",
         "..oooooooooooooooo..",
         ".oRRRwwwRRRwwwRRRwo.",
@@ -285,41 +285,41 @@ MENU = {
         "orrrrWWWrrrWWWrrrrWo",
         "oddddvvvdddvvvddddvo",
         ".oooooooooooooooooo.",
-        "..oboookkkkkkoooco..",
-        "..obokkkkGGkkkkoco..",
-        "..obokkkGGggkkkoco..",
-        "..obokkkGgggkkkoco..",
-        "..obokkkkggkkkkoco..",
+        "..obokttkkkkttkoco..",
+        "..obotttttttttToco..",
+        "..obottkttttkTToco..",
+        "..obokkkttttkkkoco..",
+        "..obokkkttTTkkkoco..",
         ".oooooooooooooooooo.",
         ".obbbbbbbbbbbbbbbbo.",
-        ".occceccceccceccceo.",
-        ".occceccceccceccceo.",
+        ".occceccccecccceceo.",
+        ".occceccccecccceceo.",
         ".oeeeeeeeeeeeeeeeeo.",
         ".oooooooooooooooooo.",
     ]),
-    "menu_channel": ({"a": "W6", "b": "W5", "c": "W4", "d": "W3", "e": "W2", "g": "V3", "G": "V2", "k": "W1"}, [
+    "menu_channel": ({"a": "P3", "b": "O1", "c": "P2", "d": "T5", "k": "W3", "x": "A3", "y": "A2", "z": "A1", "w": "L3", "g": "N2", "G": "N1"}, [
         "........oooo........",
         "........obdo........",
         "..oooooooooooooo....",
-        "..oaaaaaaaaaaaabo...",
-        "..obkkbkkkbkkbbcbo..",
-        "..obbbbbbbbbbbbccdo.",
-        "..obkkkbkkbkkkbcdo..",
-        "..occcccccccccddo...",
+        "..oxxxxxxxxxxxxyo...",
+        "..oywwywwwywwyyyyo..",
+        "..oyyyyyyyyyyyyyyzo.",
+        "..oywwwywwywwwyyzo..",
+        "..ozzzzzzzzzzzzzo...",
         "..oooooooooooooo....",
         "........obdo........",
         "....oooooooooooooo..",
-        "...obaaaaaaaaaaaao..",
-        "..obcbkkbkkkbkkbco..",
-        ".odccbbbbbbbbbbbco..",
-        "..odcbkkkbkkbkkbco..",
-        "...oddccccccccccco..",
+        "...oaaaaaaaaaaaaao..",
+        "..obbkkbkkkbkkbbco..",
+        ".obbbbbbbbbbbbbbco..",
+        "..obbkkkbkkbkkbbco..",
+        "...oddddddddddddco..",
         "....oooooooooooooo..",
         "........obdo........",
         "....ooggobdoggoo....",
         "...oGGGGGGGGGGGGo...",
     ]),
-    "menu_wardrobe": ({"a": "W6", "b": "W5", "c": "W4", "d": "W3", "e": "W2", "g": "F3", "G": "G3"}, [
+    "menu_wardrobe": ({"a": "E3", "b": "P3", "c": "O1", "d": "T5", "e": "W5", "g": "S4", "G": "S2"}, [
         "..oooooooooooooooo..",
         ".oaaaaaaaaaaaaaabbo.",
         ".obbbbbbbbbbbbbbcco.",

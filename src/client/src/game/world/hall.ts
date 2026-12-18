@@ -4,23 +4,24 @@ import { closetFile, roomsFile } from "../assets";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
+import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
-import type { OptionKey } from "./options";
 import { advance, buildRoom, project, type Box, type Placed, type Room, type Spot, type Walker } from "./room";
-import { canUse, lightUp, pickTarget, type Usable } from "./rules";
+import { lightUp, pickTarget, type Usable } from "./rules";
+import { entryOf, gather, type Member } from "./usables";
 import { View } from "./view";
 import type { World } from "./world";
 
+const ROOM = "guild_hall_example";
 const ENTRANCE = { x: 288, y: 480 };
 const WALK = realtime.move_speed_px_per_s;
 const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
-const YELLOW = 0xf0c24a;
 const RELEASE = 90;
 const HEAD = 54;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -28,8 +29,16 @@ const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 
-export interface Thing extends Usable {
+interface Unit {
+  title: string;
+  things: Thing[];
+  top: Spot;
+}
+
+export interface Thing extends Usable, Member {
   name: string;
+  to: string | null;
+  unit: Unit | null;
   facility: string | null;
   image: Picture;
   outline: Phaser.GameObjects.Image | null;
@@ -47,6 +56,8 @@ export class HallScene extends Phaser.Scene {
   private bodies!: Phaser.GameObjects.Graphics;
   private things: Thing[] = [];
   private furniture: Thing[] = [];
+  private units: Unit[] = [];
+  private usables: Thing[] = [];
   private readonly held = new Map<string, [number, number]>();
   private dragging = false;
   private grabbing = false;
@@ -66,6 +77,8 @@ export class HallScene extends Phaser.Scene {
   init() {
     this.things = [];
     this.furniture = [];
+    this.units = [];
+    this.usables = [];
     this.target = null;
     this.dragging = this.grabbing = this.walking = false;
     this.facing = "N";
@@ -80,7 +93,7 @@ export class HallScene extends Phaser.Scene {
   create() {
     const closet = closetFile(this);
     this.hud = this.scene.get("hud") as HudScene;
-    this.room = buildRoom(roomsFile(this), this.world.options.map);
+    this.room = buildRoom(roomsFile(this), ROOM);
     this.at = { ...ENTRANCE, half: closet.shape.half };
     this.placeRoom();
     this.figure = new Figure(this, closet, this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
@@ -109,10 +122,10 @@ export class HallScene extends Phaser.Scene {
         this.view.zoomBy(factor, now, before);
       },
       wheel: (factor, p) => this.view.zoomBy(factor, this.walking ? null : p),
-      tap: (p) => this.click(this.pick(p)),
+      tap: (p) => this.click(this.aim(p)),
     });
 
-    const change = (key: OptionKey) => (key === "map" ? this.scene.restart() : this.drawBodies());
+    const change = () => this.drawBodies();
     const wear = () => void this.wear();
     const blur = () => this.held.clear();
     this.world.events.on("option", change).on("wear", wear);
@@ -137,12 +150,8 @@ export class HallScene extends Phaser.Scene {
     this.held.clear();
   }
 
-  showAll() {
-    this.view.showAll();
-  }
-
-  showPlayer() {
-    this.view.showPlayer(this.onPlayer);
+  get roomName() {
+    return this.room.name;
   }
 
   update(_: number, ms: number) {
@@ -176,15 +185,16 @@ export class HallScene extends Phaser.Scene {
     if (look === this.world.look && !this.hud.isBusy) dropSheets(this, closetFile(this), [look]);
   }
 
-  private place({ key, piece, flip, x, y, boxes, facility }: Placed): Thing {
+  private place({ key, piece, flip, x, y, boxes, facility, to }: Placed): Thing {
     const spot = project(x, y);
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
     const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
     const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
-    const outline = piece.outline ? add(piece.outline).setVisible(false) : null;
-    const thing: Thing = { name: piece.name, facility, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN };
-    if (outline) this.things.push(thing);
+    const entry = piece.outline ? entryOf(piece.name) : null;
+    const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE) : null;
+    const thing: Thing = { name: piece.name, facility, to, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null };
+    if (piece.outline) this.things.push(thing);
     return thing;
   }
 
@@ -220,6 +230,21 @@ export class HallScene extends Phaser.Scene {
         this.furniture.push(thing);
       }
     }
+    this.units = gather(this.things).map((things) => this.unite(things));
+    this.usables = this.units.flatMap(({ things }) => things);
+  }
+
+  private unite(things: Thing[]) {
+    const left = Math.min(...things.map(({ image }) => image.x));
+    const right = Math.max(...things.map(({ image }) => image.x + image.width));
+    const tops = things.map(({ image, crown }) => {
+      const middle = image.x + image.width / 2;
+      for (let y = image.y + crown; y < image.y + image.height; y++) if (this.isSolid(image, middle, y)) return y;
+      return image.y + crown;
+    });
+    const unit: Unit = { title: this.titleOf(things.find(({ facility, to }) => facility || to) ?? things[0]), things, top: { x: (left + right) / 2, y: Math.min(...tops) } };
+    for (const thing of things) thing.unit = unit;
+    return unit;
   }
 
   private sorted(things: Thing[]) {
@@ -258,8 +283,14 @@ export class HallScene extends Phaser.Scene {
     return top;
   }
 
+  private aim(point: Spot) {
+    const top = this.pick(point);
+    if (top?.unit) return top;
+    return top?.host?.unit ? top.host : null;
+  }
+
   private click(thing: Thing | null) {
-    if (thing && canUse(this.at, thing, this.world.options.hover)) this.use(thing);
+    if (thing) this.use(thing);
   }
 
   private use(thing: Thing) {
@@ -267,8 +298,8 @@ export class HallScene extends Phaser.Scene {
     this.hud.use(thing.facility, this.titleOf(thing));
   }
 
-  private titleOf({ facility, name }: Thing) {
-    return (facility && FACILITIES[facility]) || nameOf(name);
+  private titleOf({ facility, to, name }: Thing) {
+    return to || (facility && FACILITIES[facility]) || nameOf(name);
   }
 
   private heading() {
@@ -290,22 +321,23 @@ export class HallScene extends Phaser.Scene {
   }
 
   private light() {
-    const { options } = this.world;
     const [x, y] = COMPASS[this.facing];
     const size = Math.hypot(x + y, y - x);
     const { activePointer: mouse, manager } = this.input;
     const aimed = mouse.event && !mouse.wasTouch && manager.isOver && !this.dragging && !this.hud.isBusy && !this.hud.covers(mouse);
-    const hovered = aimed ? this.pick(mouse) : null;
-    const lit = lightUp(this.things, this.at, hovered, options.hover);
-    for (const thing of this.things) {
-      const color = lit.get(thing);
-      thing.outline!.setVisible(color !== undefined).setTint(color === "yellow" ? YELLOW : 0xffffff);
+    const hovered = aimed ? this.aim(mouse) : null;
+    const lit = lightUp(this.usables, this.at, hovered);
+    for (const { things } of this.units) {
+      const on = things.some((thing) => lit.has(thing));
+      for (const thing of things) {
+        if (on) lit.add(thing);
+        thing.outline!.setVisible(on);
+      }
     }
-    this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered, options.target);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && lit.get(hovered) === "white" ? "pointer" : "grab");
-    if (!this.target || this.hud.isBusy) return this.hud.prompt(null);
-    const { image, crown } = this.target;
-    this.hud.prompt(this.titleOf(this.target), this.view.toScreen({ x: image.x + image.width / 2, y: image.y + crown }));
+    this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered);
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered ? "pointer" : "grab");
+    const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
+    this.hud.label(this.units.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), keyed: unit === keyed })));
   }
 
   private point(cursor: string) {
@@ -320,7 +352,7 @@ export class HallScene extends Phaser.Scene {
       [[x0 - gap, y0 - gap], [x1 + gap, y0 - gap], [x1 + gap, y1 + gap], [x0 - gap, y1 + gap]].map(([x, y]) => new Phaser.Math.Vector2(project(x, y)));
     this.bodies.clear().setVisible(this.world.options.bodies === "on");
     this.bodies.lineStyle(1, 0x50dc82, 0.8);
-    for (const { box, near, host } of this.things) if (box && !host) this.bodies.strokePoints(shape(box, near + this.at.half), true);
+    for (const { box, near, host } of this.usables) if (box && !host) this.bodies.strokePoints(shape(box, near + this.at.half), true);
     this.bodies.fillStyle(0xd23c32, 0.45);
     for (const box of this.room.solids) this.bodies.fillPoints(shape(box), true);
   }

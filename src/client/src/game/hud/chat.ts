@@ -1,12 +1,12 @@
 import * as Phaser from "phaser";
 import realtime from "@shared/config/realtime.json";
 import { SAMPLE_CHAT, type ChatLine } from "./sample";
-import { HEIGHT } from "../size";
+import { HEIGHT, PX } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { text } from "../ui/flow";
 import { ScrollArea } from "../ui/scroll";
-import { DARK, DUST, PARCHMENT, SIZE } from "../ui/theme";
+import { BARK, IVORY, OAK, RIM, SEAM, SIZE, TRACK } from "../ui/theme";
 import { Feed } from "./feed";
 import { saying } from "./saying";
 
@@ -15,7 +15,7 @@ const W = 570;
 const HEAD = 45;
 const LOG = 216;
 const FOOT = 57;
-const EDGE = 3;
+const EDGE = 6;
 const PAD = 15;
 const BAR = FOOT + EDGE * 2;
 const TALL = HEAD + LOG + BAR;
@@ -52,10 +52,10 @@ export class Chat {
     private readonly opened: () => void,
   ) {
     this.feed = new Feed(scene, frame, X, BOTTOM - BAR, W);
-    this.back = new Phaser.GameObjects.Rectangle(scene, X, BOTTOM - TALL, W, TALL, DARK, 0.8).setOrigin(0).setInteractive({ cursor: "default" });
+    this.back = new Phaser.GameObjects.Rectangle(scene, X, BOTTOM - TALL, W, TALL, IVORY).setOrigin(0).setInteractive({ cursor: "default" });
     this.rim = new Phaser.GameObjects.Graphics(scene);
-    this.title = text(scene, "", { size: SIZE.small, color: PARCHMENT });
-    this.mark = text(scene, "견본: 아직 나에게만 보입니다", { size: SIZE.small, color: DUST });
+    this.title = text(scene, "", { size: SIZE.small, bold: true });
+    this.mark = text(scene, "견본: 아직 나에게만 보입니다", { size: SIZE.small, color: BARK });
     this.field = new Field(scene, {
       width: W - EDGE * 2 - SEND,
       max: realtime.chat_max_length,
@@ -77,7 +77,7 @@ export class Chat {
       button.setPosition(X + W - EDGE - SEND, FLOOR),
     ]);
     frame.add(this.panel);
-    this.log = new ScrollArea(scene, this.panel, { x: X + EDGE, y: FLOOR - LOG, w: W - EDGE * 2, h: LOG }, DARK);
+    this.log = new ScrollArea(scene, this.panel, { x: X + EDGE, y: FLOOR - LOG, w: W - EDGE * 2, h: LOG }, TRACK);
     this.unfold(0);
 
     scene.input.on("pointerdown", (pointer: Phaser.Input.Pointer) => {
@@ -157,7 +157,16 @@ export class Chat {
     const roof = Math.round(top + EDGE + HEAD * part);
     const clear = Phaser.Math.Clamp(part * 3 - 2, 0, 1);
     this.back.setPosition(X, top).setSize(W, tall);
-    this.rim.clear().lineStyle(EDGE, 0x6e4a30).strokeRect(X + EDGE / 2, top + EDGE / 2, W - EDGE, tall - EDGE);
+    this.rim
+      .clear()
+      .fillStyle(OAK)
+      .fillRect(X + EDGE, top + EDGE, W - EDGE * 2, roof - top - EDGE)
+      .fillStyle(SEAM)
+      .fillRect(X + EDGE, Math.max(top + EDGE, roof - PX), W - EDGE * 2, Math.min(PX, roof - top - EDGE))
+      .lineStyle(PX, OAK)
+      .strokeRect(X + PX * 1.5, top + PX * 1.5, W - PX * 3, tall - PX * 3)
+      .lineStyle(PX, RIM)
+      .strokeRect(X + PX / 2, top + PX / 2, W - PX, tall - PX);
     this.title.setPosition(X + PAD, top + 12).setAlpha(clear);
     this.mark.setPosition(X + W - PAD - this.mark.width, top + 12).setAlpha(clear);
     this.log.setShown(FLOOR > roof, part === 1);

@@ -14,6 +14,7 @@ const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
 const YELLOW = 0xf0c24a;
+const BLUE = 0x2f5bea;
 const RELEASE = 90;
 const KEYS = {
   KeyW: [0, -1], ArrowUp: [0, -1],
@@ -278,11 +279,11 @@ class Hall extends Phaser.Scene {
     for (const thing of this.things) {
       const color = lit.get(thing);
       thing.outline.setVisible(Boolean(color));
-      if (color) thing.outline.setTint(color === 'yellow' ? YELLOW : 0xffffff);
+      if (color) thing.outline.setTint(color === 'yellow' ? YELLOW : BLUE);
     }
     this.lit = lit;
     this.target = pickTarget(lit, this.at, ahead, hovered, rules.target);
-    const ready = !isOpen() && lit.get(hovered) === 'white';
+    const ready = !isOpen() && lit.get(hovered) === 'blue';
     this.game.canvas.style.cursor = this.dragging ? 'grabbing' : ready ? 'pointer' : 'grab';
     this.showPrompt();
   }

@@ -10,6 +10,6 @@ export class Keycap extends Phaser.GameObjects.Container {
     const label = clip(text(scene, words, { size: SIZE.small, bold: true }), most - pad * 2);
     const wide = Math.max(tall + 3, ceil3(label.width + pad * 2));
     label.setPosition(Math.round((wide - label.width) / 2), Math.round((tall - label.height) / 2));
-    this.add([new Skin(scene, "tag", wide, tall), label]).setSize(wide, tall);
+    this.add([new Skin(scene, "key", wide, tall), label]).setSize(wide, tall);
   }
 }

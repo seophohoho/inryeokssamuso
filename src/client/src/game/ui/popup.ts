@@ -5,12 +5,14 @@ import { icon, text } from "./flow";
 import { ScrollArea } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
-import { ceil3 } from "./theme";
+import { BARK, PALE, ceil3 } from "./theme";
 
 const ROW = 51;
 const ROWS = 9;
 const EDGE = 6;
 const SEARCH = 13;
+const LEFT = 44;
+const RIGHT = 36;
 
 export type Option = readonly [value: string, label: string];
 
@@ -71,11 +73,21 @@ export function placeBeside({ x, y }: Corner, below: number, w: number, h: numbe
   return { x: Phaser.Math.Clamp(x, EDGE, WIDTH - w - EDGE), y: Math.round(top) };
 }
 
+function widest(scene: Phaser.Scene, options: Option[]) {
+  const long = options.map(([, label]) => label).sort((a, b) => b.length - a.length).slice(0, 5);
+  return Math.max(0, ...long.map((label) => {
+    const made = text(scene, label, { bold: true });
+    const { width } = made;
+    made.destroy();
+    return width;
+  }));
+}
+
 export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; below: number }, options: Option[], value: string, done: (value: string) => void) {
   openPopup(scene, (popup) => {
     const searching = options.length > SEARCH;
     const head = searching ? 69 : 0;
-    const width = ceil3(Math.max(at.width, searching ? 330 : 0));
+    const width = ceil3(Math.min(WIDTH - EDGE * 2, Math.max(at.width, searching ? 330 : 0, LEFT + widest(popup, options) + RIGHT)));
     const height = ceil3(Math.min(options.length, ROWS) * ROW + head + EDGE * 2);
     const { x, y } = placeBeside(at, at.below, width, height);
     const skin = new Skin(popup, "field", width, height).setPosition(x, y).setInteractive();
@@ -87,9 +99,9 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
       list.box.removeAll(true);
       const found = options.filter(([, label]) => label.toLowerCase().includes(word.trim().toLowerCase()));
       found.forEach(([key, label], i) => {
-        const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, 0xe0cca0).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
+        const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, PALE).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
         const words = text(popup, label, { bold: key === value });
-        words.setPosition(44, Math.round(i * ROW + (ROW - words.height) / 2));
+        words.setPosition(LEFT, Math.round(i * ROW + (ROW - words.height) / 2));
         list.box.add([back, words]);
         if (key === value) list.box.add(icon(popup, "tick", 3).setPosition(12, i * ROW + 15));
         back.on("pointerover", () => back.setAlpha(1));
@@ -99,7 +111,7 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
           done(key);
         });
       });
-      if (!found.length) list.box.add(text(popup, "찾는 것이 없습니다.", { color: "#6e4a30" }).setPosition(16, 12));
+      if (!found.length) list.box.add(text(popup, "찾는 것이 없습니다.", { color: BARK }).setPosition(16, 12));
       list.setTall(found.length * ROW);
       const chosen = found.findIndex(([key]) => key === value);
       list.scrollTo(word ? 0 : (chosen - 3) * ROW);

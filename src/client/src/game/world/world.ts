@@ -3,6 +3,7 @@ import type { Me } from "@shared/types/contracts";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
+import { profilePage } from "../board/profile";
 import { studentList } from "../board/students";
 import { itemKey, priceOf } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
@@ -18,6 +19,7 @@ export class World {
   readonly keys = new Keys();
   readonly events = new Phaser.Events.EventEmitter();
   readonly boards: Record<string, Board>;
+  readonly profile: Board;
   readonly study = new Study(
     (words) => this.events.emit("say", words),
     (points) => (this.points = points),
@@ -35,10 +37,11 @@ export class World {
   ) {
     const guild = createGuild(me.user_id);
     this.boards = {
-      recruitment_board: new Board("팀원 모집", postList(), guild),
+      recruitment_board: new Board("팀원 모집", postList, guild),
       contest_board: new Board("공모전 게시판", contestList, guild),
       student_board: new Board("팀원 찾기", studentList, guild),
     };
+    this.profile = new Board("설정", profilePage(me), guild);
   }
 
   async load(closet: ClosetFile) {

@@ -25,9 +25,11 @@ interface ThingData extends Spot {
   piece: string;
   flip?: boolean;
   facility?: string;
+  to?: string;
 }
 
 interface RoomData {
+  name: string;
   cols: number;
   rows: number;
   cell: number;
@@ -45,6 +47,7 @@ export interface Placed extends Spot {
   piece: Piece;
   flip: boolean;
   facility: string | null;
+  to: string | null;
   boxes: Box[];
 }
 
@@ -55,6 +58,7 @@ export interface Layer {
 }
 
 export interface Room {
+  name: string;
   cols: number;
   rows: number;
   layers: Layer[];
@@ -68,17 +72,18 @@ export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) /
 export const unproject = (x: number, y: number): Spot => ({ x: y + x / 2, y: y - x / 2 });
 
 export function buildRoom(file: RoomsFile, name: string): Room {
-  const { cols, rows, cell, ground, layers: raw } = file.rooms[name];
+  const { name: title, cols, rows, cell, ground, layers: raw } = file.rooms[name];
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
-    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null }): Placed => {
+    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null }): Placed => {
       const piece = file.pieces[key];
       const boxes = piece.bodies.map(([a, b, c, d]): Box => (flip ? [x + b, y + a, x + d, y + c] : [x + a, y + b, x + c, y + d]));
-      return { key, piece, flip, x, y, facility, boxes };
+      return { key, piece, flip, x, y, facility, to, boxes };
     }),
   }));
   return {
+    name: title,
     cols,
     rows,
     layers,

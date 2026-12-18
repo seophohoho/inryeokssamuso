@@ -81,6 +81,12 @@ export class Flow {
     return node;
   }
 
+  right<T extends Node>(node: T, gap = 0) {
+    this.put(node, gap);
+    node.x = Math.round(this.x + this.width - node.displayWidth);
+    return node;
+  }
+
   text(words: string, look: TextLook = {}, gap = 0) {
     return this.put(text(this.scene, words, { width: this.width, ...look }), gap);
   }
@@ -111,9 +117,10 @@ export class Flow {
     if (rows.length) this.y = y - line;
   }
 
-  pair(name: string, value: string | Node, { label = 144, size = SIZE.body, gap = 12 }: { label?: number; size?: number; gap?: number } = {}) {
+  pair(name: string, value: string | Node, { label = 144, size = SIZE.body, gap = 12, line = 0 }: { label?: number; size?: number; gap?: number; line?: number } = {}) {
     const top = Math.round(this.y + gap);
-    const title = text(this.scene, name, { size, color: SOFT }).setPosition(this.x, top);
+    const title = text(this.scene, name, { size, color: SOFT });
+    title.setPosition(this.x, top + Math.max(0, Math.round((line - title.height) / 2)));
     const body = typeof value === "string" ? text(this.scene, value, { size, width: this.width - label }) : value;
     body.setPosition(this.x + label, top);
     this.box.add([title, body]);

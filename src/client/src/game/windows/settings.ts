@@ -1,20 +1,21 @@
+import type { Shell } from "../board/board";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
-import { Select } from "../ui/inputs";
-import type { Option } from "../ui/popup";
-import { SIZE, SOFT } from "../ui/theme";
-import { WIDE, type App, type WindowScene } from "../ui/window";
-import type { HallScene } from "../world/hall";
-import { ACTIONS, BODY_KEYS, isUsable, MENU_KEYS, type Action } from "../world/keys";
+import { SIZE, SOFT, WINE } from "../ui/theme";
+import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
+import { ACTIONS, BODY_KEYS, canBind, isPanelKey, MENU_KEYS, PANEL_KEYS, plain, type Action } from "../world/keys";
 import { OPTIONS, type OptionKey, type Options } from "../world/options";
 import type { World } from "../world/world";
-import { Profile } from "./profile";
 
 const SPACE = 36;
 const COLUMNS = 3;
 const KEY = 132;
-const ROW = 45;
+const ROW = 39;
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
+const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
+const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
+const PANEL_WRONG = "그 키는 창 닫기와 채팅 보내기에 등록할 수 없습니다.";
+const WRONG = "그 키는 등록할 수 없습니다.";
 
 const TABS = [
   { key: "keys", title: "키 입력", icon: "tab_keys" },
@@ -24,35 +25,34 @@ const TABS = [
 ];
 const CALM: Record<string, string> = {
   keys: "바꿀 칸을 누른 뒤 새 키를 누르세요. 이 브라우저에만 저장됩니다.",
-  profile: "프로필을 고치는 화면은 준비 중입니다.",
   account: "",
   display: "이 브라우저에만 저장됩니다.",
 };
 
 export class Settings implements App {
   private shell!: WindowScene;
+  private framed!: Shell;
   private tab = "keys";
   private waiting: Action | null = null;
-  private isShut = false;
-  private readonly profile: Profile;
 
-  constructor(
-    private readonly world: World,
-    private readonly hall: HallScene,
-  ) {
-    this.profile = new Profile(world.me, () => {
-      if (!this.isShut && this.tab === "profile") this.draw();
-    });
-  }
+  constructor(private readonly world: World) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
+    this.framed = {
+      show: (page, at) => shell.show({ ...page, tabs: this.tabs() }, at),
+      say: (words) => shell.say(words),
+      place: shell.place,
+      get at() {
+        return shell.at;
+      },
+    };
     this.draw();
   }
 
   shut() {
-    this.isShut = true;
     this.hush();
+    this.world.profile.shut();
   }
 
   private hush() {
@@ -60,19 +60,24 @@ export class Settings implements App {
     this.world.keys.listening = null;
   }
 
-  private draw(at = 0) {
-    const bodies: Record<string, (flow: Flow) => void> = {
-      keys: (flow) => this.keys(flow),
-      profile: (flow) => this.profile.draw(flow),
-      account: (flow) => this.account(flow),
-      display: (flow) => this.display(flow),
-    };
+  private tabs(): Tabs {
     const pick = (key: string) => {
       this.hush();
+      this.world.profile.shut();
       this.tab = key;
       this.draw();
     };
-    this.shell.show({ title: "설정", calm: CALM[this.tab], tabs: { items: TABS, at: this.tab, pick }, body: bodies[this.tab] }, at);
+    return { items: TABS, at: this.tab, pick };
+  }
+
+  private draw(at = 0) {
+    if (this.tab === "profile") return this.world.profile.open(this.framed);
+    const bodies: Record<string, (flow: Flow) => void> = {
+      keys: (flow) => this.keys(flow),
+      account: (flow) => this.account(flow),
+      display: (flow) => this.display(flow),
+    };
+    this.shell.show({ title: "설정", calm: CALM[this.tab], tabs: this.tabs(), body: bodies[this.tab] }, at);
   }
 
   private redraw(words: string) {
@@ -82,33 +87,26 @@ export class Settings implements App {
 
   private keys(flow: Flow) {
     const { scene } = flow;
-    const sheet = paper(scene, "card", WIDE, 27, (inner) => {
+    const sheet = paper(scene, "card", WIDE, 24, (inner) => {
       inner.text("키 입력", { size: SIZE.body, bold: true });
       const wide = Math.floor((inner.width - SPACE * (COLUMNS - 1)) / COLUMNS);
       const column = (i: number, title: string) => {
-        const made = inner.column(i * (wide + SPACE), wide, 12);
+        const made = inner.column(i * (wide + SPACE), wide, 9);
         made.text(title, { size: SIZE.small, color: SOFT, bold: true });
         return made;
       };
-      const body = column(0, "움직임");
+      const body = column(0, "이동");
       const menu = column(1, "화면 메뉴");
-      const rest = column(2, "바꿀 수 없는 조작");
+      const panel = column(2, "시스템");
       for (const action of BODY_KEYS) this.key(body, action);
-      body.put(new Button(scene, "처음 키로", () => this.reset()), 24);
       for (const action of MENU_KEYS) this.key(menu, action);
-      for (const [name, keys] of [["창 닫기", "Esc"], ["채팅 보내기", "Enter"], ["화면 옮기기", "끌기"], ["확대와 축소", "휠"]]) rest.pair(name, keys, { label: 138, size: SIZE.small, gap: 9 });
-      this.choice(rest, "target");
-      this.choice(rest, "hover");
-      inner.y = Math.max(body.y, menu.y, rest.y);
+      for (const action of PANEL_KEYS) this.key(panel, action);
+      inner.y = Math.max(body.y, menu.y, panel.y);
+      inner.text(BARRED, { size: SIZE.small, bold: true, color: WINE }, 12);
+      inner.text(PANEL_ONLY, { size: SIZE.small, bold: true, color: WINE }, 6);
+      inner.middle(new Button(scene, "키 리셋", () => this.reset(), { height: 45 }), 12);
     });
     flow.put(sheet.box);
-  }
-
-  private choice<K extends OptionKey>(flow: Flow, key: K) {
-    const { title, choices } = OPTIONS[key];
-    flow.text(title, { size: SIZE.small, color: SOFT, bold: true }, 18);
-    const pick = (value: string) => this.redraw(this.world.choose(key, value as Options[K]) ? "" : UNSAVED);
-    flow.put(new Select(flow.scene, this.shell.place, choices as readonly Option[] as Option[], this.world.options[key], pick, { width: flow.width }), 6);
   }
 
   private key(flow: Flow, action: Action) {
@@ -123,22 +121,26 @@ export class Settings implements App {
 
   private listen(action: Action) {
     const { keys } = this.world;
-    this.waiting = action;
-    keys.listening = ({ code }) => {
+    if (this.waiting === action) {
       this.hush();
-      if (code === "Escape") return this.redraw("");
-      if (!isUsable(code)) return this.redraw("그 키는 쓸 수 없습니다. 글자, 숫자, 방향키를 써 주세요.");
+      return this.redraw("");
+    }
+    this.waiting = action;
+    keys.listening = (event) => {
+      const code = isPanelKey(action) ? plain(event.code) : event.code;
+      this.hush();
+      if (!canBind(action, code)) return this.redraw(isPanelKey(action) ? PANEL_WRONG : WRONG);
       const other = keys.bind(action, code);
       const title = other && ACTIONS[other].title;
       this.keep(other ? `‘${title}’ 키와 맞바꿨습니다. 이제 ‘${title}’ 키는 ${keys.name(other)}입니다.` : "");
     };
-    this.redraw("누를 키를 기다립니다. Esc를 누르면 그만둡니다.");
+    this.redraw("누를 키를 기다립니다. 칸을 다시 누르면 그만둡니다.");
   }
 
   private reset() {
     this.hush();
     this.world.keys.reset();
-    this.keep("처음 키로 돌렸습니다.");
+    this.keep("키를 리셋했습니다.");
   }
 
   private keep(words: string) {
@@ -160,16 +162,8 @@ export class Settings implements App {
   }
 
   private display(flow: Flow) {
-    const { scene } = flow;
-    const look = (move: () => void) => () => {
-      move();
-      this.shell.close();
-    };
-    const sheet = paper(scene, "card", WIDE, 36, (inner) => {
+    const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("디스플레이", { size: SIZE.body, bold: true });
-      inner.text("화면 보기", { size: SIZE.small, color: SOFT, bold: true }, 27);
-      inner.row([new Button(scene, "맵 전체 보기", look(() => this.hall.showAll())), new Button(scene, "내 캐릭터로", look(() => this.hall.showPlayer()))], { gap: 9 });
-      this.option(inner, "map");
       this.option(inner, "bodies");
     });
     flow.put(sheet.box);
