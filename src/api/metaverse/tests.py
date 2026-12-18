@@ -1,6 +1,7 @@
 import threading
 import uuid
 from datetime import timedelta
+from unittest import mock
 
 from django.db import connection
 from django.test import SimpleTestCase, TransactionTestCase
@@ -9,6 +10,8 @@ from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common.exceptions import ApiError
+from github_data import github
+from github_data.models import GithubAccount
 from metaverse import catalog, selectors, services
 from metaverse.models import Character, PointTransaction, StudySession
 from profiles.models import Profile
@@ -169,6 +172,71 @@ class NicknameTest(ApiCase):
     def test_blank_and_long_nicknames_are_refused(self):
         self.assert_error(self.put(nickname="   "), 400, "VALIDATION_ERROR")
         self.assert_error(self.put(nickname="가" * 31), 400, "VALIDATION_ERROR")
+
+
+class OnboardingCompletionTest(ApiCase):
+    path = "/api/v1/me/onboarding/completion"
+
+    def setUp(self):
+        super().setUp()
+        Profile.objects.create(user=self.user, participation_status="SEEKING")
+
+    def post(self, answers, **character):
+        body = {"answers": answers, "character": {"avatar_key": "base", "outfit": OUTFIT, **character}}
+        return self.client.post(self.path, body, format="json")
+
+    def assert_nothing_saved(self):
+        profile = Profile.objects.get(user=self.user)
+        self.assertIsNone(profile.onboarded_at)
+        self.assertIsNone(profile.campus)
+        self.assertFalse(Character.objects.exists())
+        self.assertFalse(GithubAccount.objects.exists())
+
+    def test_answers_and_character_are_saved_together(self):
+        answers = {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}
+        found = {"login": "octocat", "github_user_id": 1}
+        with mock.patch("profiles.services.github.fetch_user", return_value=found):
+            self.assertEqual(self.post(answers, nickname="새 이름").status_code, 200)
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.campus, "DAEJEON")
+        self.assertIsNotNone(profile.onboarded_at)
+        self.assertEqual(GithubAccount.objects.get(user=self.user).login, "octocat")
+        self.assertEqual(Character.objects.get(user=self.user).avatar_key, "base")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "새 이름")
+
+    def test_empty_answers_finish_onboarding(self):
+        self.assertEqual(self.post({}, nickname="새 이름").status_code, 200)
+        self.assertIsNotNone(Profile.objects.get(user=self.user).onboarded_at)
+
+    def test_taken_nickname_saves_nothing(self):
+        make_user("seller")
+        found = {"login": "octocat", "github_user_id": 1}
+        with mock.patch("profiles.services.github.fetch_user", return_value=found):
+            response = self.post(
+                {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}, nickname="seller"
+            )
+        self.assert_error(response, 409, "NICKNAME_TAKEN")
+        self.assert_nothing_saved()
+
+    def test_unknown_github_user_saves_nothing(self):
+        with mock.patch("profiles.services.github.fetch_user", side_effect=github.GithubUserNotFound):
+            response = self.post({"github_login": "nobody", "github_consent": True}, nickname="새 이름")
+        self.assert_error(response, 400, "GITHUB_USER_NOT_FOUND")
+        self.assert_nothing_saved()
+
+    def test_failed_answers_roll_back_the_character_and_nickname(self):
+        with mock.patch("profiles.services.apply_onboarding", side_effect=ApiError("NOT_FOUND", "프로필이 없습니다.", 404)):
+            self.assert_error(self.post({}, nickname="새 이름"), 404, "NOT_FOUND")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "buyer")
+        self.assert_nothing_saved()
+
+    def test_answer_errors_name_the_field(self):
+        response = self.post({"campus": "MARS"}, nickname="새 이름")
+        self.assert_error(response, 400, "VALIDATION_ERROR")
+        self.assertIn("answers.campus", response.data["error"]["fields"])
+        self.assert_nothing_saved()
 
 
 class ShopTest(ApiCase):

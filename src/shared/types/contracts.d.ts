@@ -285,6 +285,10 @@ export interface OnboardingInput {
   desired_roles?: string[];
   interest_domains?: string[];
 }
+export interface OnboardingCompletion {
+  answers: OnboardingInput;
+  character: CharacterSave;
+}
 export interface GithubRepository {
   name: string;
   description: string | null;

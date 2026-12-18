@@ -3,6 +3,7 @@ from rest_framework import serializers
 
 from accounts.models import NICKNAME_MAX_LENGTH
 from metaverse import catalog
+from profiles.serializers import OnboardingSerializer
 
 
 class OutfitSerializer(serializers.Serializer):
@@ -19,6 +20,11 @@ class CharacterSerializer(serializers.Serializer):
     avatar_key = serializers.CharField(max_length=50)
     outfit = OutfitSerializer()
     nickname = serializers.CharField(max_length=NICKNAME_MAX_LENGTH, required=False)
+
+
+class OnboardingCompletionSerializer(serializers.Serializer):
+    answers = OnboardingSerializer()
+    character = CharacterSerializer()
 
 
 class ItemPurchaseSerializer(serializers.Serializer):

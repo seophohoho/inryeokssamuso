@@ -6,6 +6,15 @@ from accounts.models import User
 from common.exceptions import ApiError
 from metaverse import catalog, selectors
 from metaverse.models import Character, PointTransaction, StudySession
+from profiles import services as profile_services
+
+
+def finish_onboarding(user, answers, character):
+    github_user = profile_services.prepare_onboarding(user, answers)
+    with transaction.atomic():
+        saved = save_character(user.pk, **character)
+        profile_services.apply_onboarding(user, answers, github_user)
+    return saved
 
 
 def save_character(user_id, avatar_key, outfit, nickname=None):
