@@ -326,7 +326,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim", "mattermost_username": "kim_backend", "is_staff": false, "has_profile": true, "needs_onboarding": false, "has_character": true}, "error": null, "meta": {}}
 ```
 
-`needs_onboarding`는 프로필이 있고 `onboarded_at`이 비어 있을 때 `true`다. 화면은 이 값이 `true`면 어느 화면에서든 `/onboarding`으로 보낸다.
+`needs_onboarding`는 프로필이 있고 `onboarded_at`이 비어 있을 때 `true`다. 화면은 이 값이 `true`면 게임(`/`)에 들어올 때 게임 안 온보딩을 띄운다. 다른 화면은 막지 않는다.
 
 오류: `401 AUTH_REQUIRED`
 
