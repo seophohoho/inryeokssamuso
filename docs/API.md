@@ -115,6 +115,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M01 | POST | `/api/v1/auth/password-resets` | PG |
 | M01 | GET | `/api/v1/me` | PG |
 | M01 | DELETE | `/api/v1/me` | PG |
+| M01 | GET | `/api/v1/me/nickname-availability` | PG |
 | M02 | GET | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/profile` | PG |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
@@ -212,7 +213,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 `privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
 
-닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 인게임에서 바꿀 수 있게 할 예정이다.
+닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`PUT /api/v1/me/character`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
 
@@ -334,6 +335,22 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": null, "error": {"code": "AUTH_REQUIRED", "message": "로그인이 필요합니다."}, "meta": {}}
 ```
 
+### `GET /api/v1/me/nickname-availability`
+
+`nickname`(1~30자)을 다른 사용자가 쓰는지 알려 준다. 자기 닉네임은 쓸 수 있는 이름으로 본다. 대소문자가 다르면 다른 이름이다.
+
+```
+GET /api/v1/me/nickname-availability?nickname=api_kim
+```
+
+```json
+{"data": {"available": true}, "error": null, "meta": {}}
+```
+
+확인한 뒤 저장하기 전에 다른 사람이 가져갈 수 있다. 저장할 때 `409 NICKNAME_TAKEN`으로 다시 막는다.
+
+오류: `400 VALIDATION_ERROR`, `401 AUTH_REQUIRED`
+
 ### `DELETE /api/v1/me`
 
 탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다.
@@ -443,14 +460,16 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 가입 직후 NPC 질문의 답을 한 번에 저장한다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
 
 ```json
-{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
+{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["교육"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
 ```
 
 - `github_login`은 GitHub에 실제로 있는지 서버가 확인한다. 확인은 DB 저장 전에 하며, 못 하면 아무것도 저장하지 않는다(fail-closed).
 - `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
 - `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
 - `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
-- 소속, 기술, GitHub 가운데 하나라도 저장하면 프로필의 `updated_at`이 바뀐다.
+- `desired_roles`, `interest_domains`는 `choices.json`의 목록에 있는 값만 각각 10개까지 받는다. 프로필 `PUT`, `PATCH`의 자유 입력은 그대로다.
+- 직무, 관심 분야를 보내면 목록을 통째로 바꾼다. 보내지 않으면 그대로 둔다.
+- 소속, 직무, 관심 분야, 기술, GitHub 가운데 하나라도 저장하면 프로필의 `updated_at`이 바뀐다.
 
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
@@ -1068,12 +1087,16 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `PUT /api/v1/me/character`
 
 ```json
-{"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}}
+{"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}
 ```
+
+- `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
+- 캐릭터가 있으면 `nickname`을 보낼 수 없다.
+- 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
-오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음)
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄)
 
 ```json
 {"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "아직 사지 않은 옷이 있습니다."}, "meta": {}}
