@@ -16,15 +16,15 @@ export const canUse = (p, thing, rule) => rule === 'use' || isNear(p, thing);
 export function lightUp(things, player, hovered, rule) {
   const lit = new Map();
   for (const thing of things) {
-    if (!thing.host && isNear(player, thing)) lit.set(thing, 'white');
-    else if (thing === hovered && canUse(player, thing, rule)) lit.set(thing, 'white');
+    if (!thing.host && isNear(player, thing)) lit.set(thing, 'blue');
+    else if (thing === hovered && canUse(player, thing, rule)) lit.set(thing, 'blue');
     else if (thing === hovered && rule === 'color') lit.set(thing, 'yellow');
   }
   return lit;
 }
 
 export function pickTarget(lit, player, facing, hovered, rule) {
-  const usable = [...lit].filter(([, color]) => color === 'white').map(([thing]) => thing);
+  const usable = [...lit].filter(([, color]) => color === 'blue').map(([thing]) => thing);
   if (rule === 'mouse') return usable.includes(hovered) ? hovered : null;
   const rank = thing => {
     if (!thing.box) return [Infinity, 0];

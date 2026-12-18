@@ -7,7 +7,7 @@ export interface Usable {
   host: unknown;
 }
 
-export type Light = "white" | "yellow";
+export type Light = "blue" | "yellow";
 
 const clamp = (v: number, low: number, high: number) => Math.max(low, Math.min(high, v));
 
@@ -24,15 +24,15 @@ export const canUse = (p: Walker, thing: Usable, rule: Options["hover"]) => rule
 export function lightUp<T extends Usable>(things: T[], player: Walker, hovered: T | null, rule: Options["hover"]) {
   const lit = new Map<T, Light>();
   for (const thing of things) {
-    if (!thing.host && isNear(player, thing)) lit.set(thing, "white");
-    else if (thing === hovered && canUse(player, thing, rule)) lit.set(thing, "white");
+    if (!thing.host && isNear(player, thing)) lit.set(thing, "blue");
+    else if (thing === hovered && canUse(player, thing, rule)) lit.set(thing, "blue");
     else if (thing === hovered && rule === "color") lit.set(thing, "yellow");
   }
   return lit;
 }
 
 export function pickTarget<T extends Usable>(lit: Map<T, Light>, player: Spot, facing: Spot, hovered: T | null, rule: Options["target"]): T | null {
-  const usable = [...lit].filter(([, color]) => color === "white").map(([thing]) => thing);
+  const usable = [...lit].filter(([, color]) => color === "blue").map(([thing]) => thing);
   if (rule === "mouse") return hovered && usable.includes(hovered) ? hovered : null;
   const rank = (thing: T) => {
     if (!thing.box) return [Infinity, 0];

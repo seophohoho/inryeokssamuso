@@ -4,6 +4,7 @@ import { closetFile, roomsFile } from "../assets";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
+import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
@@ -303,10 +304,10 @@ export class HallScene extends Phaser.Scene {
     const lit = lightUp(this.things, this.at, hovered, options.hover);
     for (const thing of this.things) {
       const color = lit.get(thing);
-      thing.outline!.setVisible(color !== undefined).setTint(color === "yellow" ? YELLOW : 0xffffff);
+      thing.outline!.setVisible(color !== undefined).setTint(color === "yellow" ? YELLOW : BLUE);
     }
     this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered, options.target);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && lit.get(hovered) === "white" ? "pointer" : "grab");
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && lit.get(hovered) === "blue" ? "pointer" : "grab");
     if (!this.target || this.hud.isBusy) return this.hud.prompt(null);
     const { image, crown } = this.target;
     this.hud.prompt(this.titleOf(this.target), this.view.toScreen({ x: image.x + image.width / 2, y: image.y + crown }));
