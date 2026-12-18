@@ -76,6 +76,15 @@ def strip(seed):
     return fn
 
 
+def felt(seed):
+    def fn(x, y):
+        iu, iv = texel(x, y)
+        k = h2(iu // 2, iv, seed)
+        return "S3" if k < 0.05 else ("E1" if k > 0.97 else "S4")
+
+    return fn
+
+
 def trim(d):
     return ("P2", "P2", "A1", "A1", "E3", "E3", "A1", "A1")[d] if d < 8 else None
 
@@ -140,4 +149,5 @@ def catalog():
         out.append({"name": name, "fn": royal(con), "connects": con, "group": "royal", "dc": 0, "dr": 0})
     for name, *turn in CORNERS:
         out.append({"name": "royal_turn_" + name, "fn": royal(SIDES, tuple(turn)), "connects": list(SIDES), "group": "royal_turn", "dc": 0, "dr": 0})
+    out += [{"name": "felt_" + n, "fn": felt(k), "connects": [], "group": None, "dc": 0, "dr": 0} for n, k in zip("abc", (61, 67, 73))]
     return out

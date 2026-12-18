@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "wall_objects",
  "columns": 0,
- "tilecount": 28,
+ "tilecount": 30,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 256,
@@ -2600,6 +2600,204 @@
      "name": "outline",
      "type": "string",
      "value": "wall_uplight_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 24.0,
+        "y": 20.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 28,
+   "type": "wall_clock",
+   "image": "../out/props/wall_clock_c.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_clock_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -24.0,
+        "y": 20.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 29,
+   "type": "wall_clock",
+   "image": "../out/props/wall_clock_r.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_clock_r_outline"
     }
    ],
    "objectgroup": {

@@ -15,6 +15,7 @@ LINES = {"open": ((3, 5), (2, 2)), "open_2": ((3, 5), (2, 4)), "open_3": ((3, 5)
 FACES = {("c", False): "SE", ("r", False): "SW", ("c", True): "NW", ("r", True): "NE"}
 OPENING = ("closed", "half")
 TYPING = {False: ("open",), True: ("open", "open_2", "open_3")}
+LEATHER = ("E3", "E2", "E1", "P1", "T1")
 
 
 def spot(facing, l, d):
@@ -34,24 +35,26 @@ def chair(facing, away=False):
     ahead, flank = lit_face(p), lit_face(p, False)
     l0, l1 = WIDE
 
+    glint, top, face, shade, band = LEATHER
+
     def tone(lit, low=False):
-        return "!" + (("B0" if low else "B1") if lit else "B0")
+        return "!" + ((shade if low else face) if lit else shade)
 
     def padded(lit, tall):
-        return lambda l, z: ("!B2" if lit else "!B1") if z == tall - 1 else tone(lit, z == 0)
+        return lambda l, z: "!" + (top if lit else face) if z == tall - 1 else tone(lit, z == 0)
 
-    def part(a, b, s0, s1, z0, z1, top, front=None, side=None):
-        p.box(a, b, *span(away, s0, s1), z0, z1, top, front or tone(ahead), side or tone(flank))
+    def part(a, b, s0, s1, z0, z1, cap, front=None, side=None):
+        p.box(a, b, *span(away, s0, s1), z0, z1, cap, front or tone(ahead), side or tone(flank))
 
     for l in (l0, l1 - 2):
         for s in (1, DEEP - 2):
             part(l, l + 2, s, s + 2, 0, 4, None, "!G3" if ahead else "!G2", "!G3" if flank else "!G2")
-    part(l0, l1, 1, DEEP, 4, 5, None, "!B0", "!B0")
-    part(l0 + 1, l1 - 1, 3, DEEP, 5, SEAT_TOP, "!B2", padded(ahead, 2), padded(flank, 2))
+    part(l0, l1, 1, DEEP, 4, 5, None, "!" + band, "!" + band)
+    part(l0 + 1, l1 - 1, 3, DEEP, 5, SEAT_TOP, "!" + top, padded(ahead, 2), padded(flank, 2))
     for l in (l0, l1 - 2):
-        part(l, l + 2, 3, 11, 5, SEAT_TOP + 3, "!L1", padded(ahead, 5), padded(flank, 5))
-    part(l0, l1, 0, 3, 5, 18, "!L1", padded(ahead, 13), padded(flank, 13))
-    part(l0 + 1, l1 - 1, 0, 3, 18, 19, "!L1", "!B2" if ahead else "!B1", "!B2" if flank else "!B1")
+        part(l, l + 2, 3, 11, 5, SEAT_TOP + 3, "!" + glint, padded(ahead, 5), padded(flank, 5))
+    part(l0, l1, 0, 3, 5, 18, "!" + glint, padded(ahead, 13), padded(flank, 13))
+    part(l0 + 1, l1 - 1, 0, 3, 18, 19, "!" + glint, "!" + (top if ahead else face), "!" + (top if flank else face))
     d0, d1 = span(away, 0, DEEP)
     a, b = spot(facing, l0, d0), spot(facing, l1, d1)
     at = spot(facing, CELL // 2, span(away, HIP, HIP)[0])
@@ -62,7 +65,7 @@ def chair(facing, away=False):
                  "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "opening": [laptop_name(stage, away, facing) for stage in OPENING],
                             "typing": [laptop_name(stage, away, facing) for stage in TYPING[away]]}},
     }
-    return p.finish(outer=True, ink="OUT")
+    return p.finish(outer=True, ink="T1")
 
 
 def desk(facing):

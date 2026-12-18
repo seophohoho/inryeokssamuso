@@ -121,7 +121,7 @@ def painting(facing):
     return p.finish(outer=True, ink="S2")
 
 
-def glass_door(facing):
+def glass_door(facing, d=0):
     p = mount(2, facing)
     frame = slats(lit_face(p))
 
@@ -139,9 +139,9 @@ def glass_door(facing):
         bush = 8 + 3 * math.sin(x * 0.5) + 2 * math.sin(x * 1.1)
         return "!L3" if k < 8 or 11 <= k < 13 else (("!N1" if (x + z) % 3 else "!N2") if z < bush else "!L2")
 
-    p.box(10, 54, 0, 3, 0, 70, "!P3", face, oak(lit_face(p, False), 2, True))
-    p.box(8, 56, 0, 7, 0, 2, "!E2", *steps(p, ("S4", "S3"), ("E1", "S4")))
-    p.box(22, 42, 0, 5, 73, 79, "!N2", lambda l, z: "!L3" if z in (2, 3) and 5 <= l < 15 else "!N1", "!V1")
+    p.box(10, 54, d, d + 3, 0, 70, "!P3", face, oak(lit_face(p, False), 2, True))
+    p.box(8, 56, d, d + 7, 0, 2, "!E2", *steps(p, ("S4", "S3"), ("E1", "S4")))
+    p.box(22, 42, d, d + 5, 73, 79, "!N2", lambda l, z: "!L3" if z in (2, 3) and 5 <= l < 15 else "!N1", "!V1")
     return p.finish(outer=True, ink="W2")
 
 

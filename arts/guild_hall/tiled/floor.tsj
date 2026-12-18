@@ -992,6 +992,39 @@
      "value": "royal_turn"
     }
    ]
+  },
+  {
+   "id": 89,
+   "type": "felt_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "type": "felt_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "type": "felt_c",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
   }
  ]
 }

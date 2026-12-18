@@ -19,17 +19,18 @@ OPPOSITE = {"UL": "DR", "DR": "UL", "UR": "DL", "DL": "UR"}
 PAIRED = ("wood_a", "wood_b", "post", "end", "panel_a", "panel_b", "pilaster", "panel_end")
 PANELLED = ("panel", "pilaster")
 MOUNTED = {"wall_chart": 2, "wall_door": 2, "wall_window": 1, "wall_lantern": 1, "wall_banner": 1, "wall_shelf": 1, "wall_target": 1,
-           "glow_wall": 1, "wall_grand_board": 4, "wall_canvas": 2, "wall_city_window": 2, "wall_painting": 2, "wall_glass_door": 2, "wall_uplight": 1}
+           "glow_wall": 1, "wall_grand_board": 4, "wall_canvas": 2, "wall_city_window": 2, "wall_painting": 2, "wall_glass_door": 2, "wall_uplight": 1,
+           "wall_clock": 1}
 FRONT = {"rail_sw", "rail_se", "rail_post_sw", "rail_post_se", "rail_corner", "footing_sw", "footing_se",
          "balustrade_sw", "balustrade_se", "balustrade_post_sw", "balustrade_post_se", "balustrade_corner"}
 REQUIRED_WALLS = {"%s_%s" % (k, s) for k in PAIRED for s in ("nw", "ne")} | {"corner", "panel_corner"} | FRONT
 ONE, LONG = ("bar_counter_corner", "innkeeper", "guide_sign", "small_table", "stool", "pillar_wood", "potted_plant", "chest", "barrel",
              "crate_stack", "sack", "reception_wing_left", "reception_wing_right", "receptionist", "tea_table", "globe", "indoor_tree",
-             "globe_lamp", "planter", "gift_red", "gift_blue", "gift_green"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
+             "globe_lamp", "planter", "gift_red", "gift_blue", "gift_green", "water_purifier"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
                                      "desk": 2, "bench": 2, "weapon_rack": 2, "reception_desk": 4, "display_red": 2,
                                      "display_blue": 2, "bookcase": 2, "hearth": 3, "wardrobe": 2, "grand_table": 3,
                                      "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "tall_clock": 1,
-                                     "reading_desk": 3, "reading_chair": 1, "reading_chair_back": 1}
+                                     "reading_desk": 3, "reading_chair": 1, "reading_chair_back": 1, "long_planter": 3, "locker": 2, "front_glass_door": 2}
 REQUIRED_PROPS = {n: (1, 1) for n in ONE}
 REQUIRED_PROPS.update({n + "_c": (1, k) for n, k in {**LONG, **MOUNTED}.items()})
 REQUIRED_PROPS.update({n + "_r": (k, 1) for n, k in {**LONG, **MOUNTED}.items()})
@@ -49,6 +50,11 @@ results = []
 
 def drawn(direction, frame):
     return not frame.startswith("sit") or direction in SEATED
+
+
+EMPTY, LOBBY, STUDY, CHAIRS = "guild_hall_empty", "guild_hall_example", "reading_room", 60
+GAME = ROOT.parent.parent / "src" / "client" / "public" / "game"
+SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 
 
 def check(label, problems):
@@ -326,7 +332,7 @@ def check_tiled(m):
     every = [t["name"] for t in m["floor"]["tiles"] + m["walls"]["tiles"] + m["props"]]
     check("every piece is in exactly one Tiled tileset", sorted(set(every) ^ set(seen)) + sorted(n for n in set(seen) if seen.count(n) > 1))
 
-    maps, wrong = {n: json.loads((folder / ("guild_hall_%s.tmj" % n)).read_text(encoding="utf-8")) for n in ("empty", "example")}, []
+    maps, wrong = {n: json.loads((folder / (n + ".tmj")).read_text(encoding="utf-8")) for n in (EMPTY, LOBBY, STUDY)}, []
     for n, data in maps.items():
         known = {s["firstgid"] + t["id"]: Path(t["image"]).stem if "image" in t else t["type"] for s in data["tilesets"] for t in sets[s["source"]]["tiles"]}
         for layer in data["layers"]:
@@ -339,7 +345,7 @@ def check_tiled(m):
                     wrong.append("%s/%s lies outside the map" % (n, o["name"]))
             layer["drawn"] = [known.get(g) for g in layer.get("data", [])]
     check("map cells and objects resolve to known pieces", wrong)
-    empty, example = ({layer["name"]: layer for layer in maps[n]["layers"]} for n in ("empty", "example"))
+    empty, example, study = ({layer["name"]: layer for layer in maps[n]["layers"]} for n in (EMPTY, LOBBY, STUDY))
     wrong = ["layers differ"] if list(empty) != list(example) else []
     wrong += ["empty map has things in " + n for n, v in empty.items() if v.get("objects") or n == "floor_deco" and any(v["data"])]
     wrong += ["room differs in " + n for n in ("floor", "footing", "walls", "front_walls") if empty[n]["drawn"] != example[n]["drawn"]]
@@ -347,20 +353,22 @@ def check_tiled(m):
     check("empty and example maps share the room and differ only in contents", wrong)
     cells = {p["name"]: (p["footprint"]["c"] * 32, p["footprint"]["r"] * 32, p["width"], p["height"]) for p in m["props"]}
     seats = {p["name"] for p in m["props"] if "seat" in p}
-    spots, wrong = [], []
-    for o in example["furniture"]["objects"]:
-        fc, fr, w, h = cells[o["name"]]
-        x, y = o["x"] - o["y"], (o["x"] + o["y"]) / 2
-        spots.append((o["name"], o["x"] - fc, o["x"], o["y"] - fr, o["y"], (x - w / 2, y - h, x + w / 2, y)))
-    for i, (n, a0, a1, b0, b1, s) in enumerate(spots):
-        for k, c0, c1, d0, d1, t in spots[i + 1:]:
-            if s[0] < t[2] and t[0] < s[2] and s[1] < t[3] and t[1] < s[3]:
-                before, after = a1 <= c0 or b1 <= d0, c1 <= a0 or d1 <= b0
-                if not before and not after:
-                    wrong.append("%s and %s stand in the same place" % (n, k))
-                elif before != after and (after and s[3] <= t[3] or before and s[3] >= t[3]) and not {n, k} & seats:
-                    wrong.append("%s and %s are drawn in the wrong order" % (n, k))
-    check("example furniture does not collide and sorts by its anchor", wrong)
+    wrong = []
+    for layers in (example, study):
+        spots = []
+        for o in layers["furniture"]["objects"]:
+            fc, fr, w, h = cells[o["name"]]
+            x, y = o["x"] - o["y"], (o["x"] + o["y"]) / 2
+            spots.append((o["name"], o["x"] - fc, o["x"], o["y"] - fr, o["y"], (x - w / 2, y - h, x + w / 2, y)))
+        for i, (n, a0, a1, b0, b1, s) in enumerate(spots):
+            for k, c0, c1, d0, d1, t in spots[i + 1:]:
+                if s[0] < t[2] and t[0] < s[2] and s[1] < t[3] and t[1] < s[3]:
+                    before, after = a1 <= c0 or b1 <= d0, c1 <= a0 or d1 <= b0
+                    if not before and not after:
+                        wrong.append("%s and %s stand in the same place" % (n, k))
+                    elif before != after and (after and s[3] <= t[3] or before and s[3] >= t[3]) and not {n, k} & seats:
+                        wrong.append("%s and %s are drawn in the wrong order" % (n, k))
+    check("furniture does not collide and sorts by its anchor", wrong)
 
     wrong, carried = [], {}
     for data in sets.values():
@@ -388,7 +396,7 @@ def check_tiled(m):
             if box[0] - p["width"] / 2 < -c or box[2] - p["width"] / 2 > r:
                 wrong.append("%s is wider than its floor area" % n)
     check("collision shapes match and furniture blocks exactly its floor area", wrong)
-    room = Room(maps["example"], sets)
+    room = Room(maps[LOBBY], sets)
     steps, met = room.walk(288, 480), {}
     for n, box in room.things:
         met.setdefault(n, []).append(any(touches(*q, box) for q in steps))
@@ -403,6 +411,61 @@ def check_tiled(m):
     needed = {"contest_board", "recruitment_board", "student_board", "reception"}
     check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and needed <= set(used) <= needed | {"wardrobe"} else used or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
+    check_travel(m, maps, sets)
+
+
+def placed(data, names):
+    return [o for layer in data["layers"] for o in layer.get("objects", []) if o["name"] in names]
+
+
+def shows(o, img, x, y):
+    u = int(x // 1) - int((o["x"] - o["y"] - img.width / 2) // 1)
+    v = int(y // 1) - int(((o["x"] + o["y"]) / 2 - img.height) // 1)
+    return 0 <= u < img.width and 0 <= v < img.height and img.getpixel((u, v))[3] > 0
+
+
+def check_travel(m, maps, sets):
+    game = json.loads((GAME / "rooms.json").read_text(encoding="utf-8"))
+    made, pieces = game["rooms"], game["pieces"]
+    listed = {q["map_key"]: q["seat_ids"] for q in json.loads(SEATS.read_text(encoding="utf-8"))["maps"]}
+    seats = {p["name"]: p for p in m["props"] if "seat" in p}
+    keys, wrong = {}, sorted(set(made) ^ {LOBBY, STUDY})
+    for key, room in made.items():
+        wrong += ["%s and %s share a name" % (keys[room["name"]], key)] if room["name"] in keys else []
+        keys[room["name"]] = key
+    built = {key: Room(maps[key], sets) for key in made if key in maps}
+    doors = [(key, thing) for key, room in made.items() for layer in room["layers"] for thing in layer["things"] if thing.get("to")]
+    for key, door in doors:
+        target, trip = keys.get(door["to"]), door.get("trip")
+        if (trip or {}).get("room") != target:
+            wrong.append("%s door to %s goes to %s" % (key, door["to"], trip and trip["room"]))
+        elif trip:
+            back = [(t["x"] + a, t["y"] + b, t["x"] + c, t["y"] + d) for k, t in doors if k == target and t["to"] == made[key]["name"] for a, b, c, d in pieces[t["piece"]]["bodies"]]
+            if not built[target].free(trip["x"], trip["y"]) or not any(touches(trip["x"], trip["y"], box) for box in back):
+                wrong.append("%s door to %s does not land in front of a door" % (key, door["to"]))
+    check("every door to a drawn room lands in front of the door back", wrong or ([] if len(built) == 2 else ["rooms.json is stale"]))
+    wrong = []
+    for key, room in built.items():
+        ids = sorted((str(o["id"]) for layer in maps[key]["layers"] for o in layer.get("objects", []) if o["name"] in seats), key=int)
+        wrong += [] if listed.get(key) == ids else ["%s lists %d seats for %d chairs" % (key, len(listed.get(key, [])), len(ids))]
+    check("seats.json lists exactly the chairs of each drawn room", wrong + sorted(set(listed) ^ set(built)))
+
+    start = next(((thing["trip"]["x"], thing["trip"]["y"]) for key, thing in doors if key == LOBBY and thing.get("trip", {}).get("room") == STUDY), None)
+    chairs = placed(maps[STUDY], seats)
+    desks = [(o, load(p["file"])) for p in m["props"] if p["name"].startswith("reading_desk") for o in placed(maps[STUDY], {p["name"]})]
+    steps = built[STUDY].walk(*start) if start and STUDY in built else set()
+    wrong = [] if len(chairs) == CHAIRS else ["%d chairs" % len(chairs)]
+    for o in chairs:
+        seat, (a, b, c, d) = seats[o["name"]]["seat"], seats[o["name"]]["body"]
+        x, y = o["x"] + seat["laptop"]["x"], o["y"] + seat["laptop"]["y"]
+        box = (o["x"] + a, o["y"] + b, o["x"] + c, o["y"] + d)
+        if not any(shows(desk, img, x - y, (x + y) / 2 - 2) for desk, img in desks):
+            wrong.append("chair %d has no desk under its laptop" % o["id"])
+        if not any(touches(*q, box, seats[o["name"]]["near"]) for q in steps):
+            wrong.append("chair %d cannot be reached from the door" % o["id"])
+    cols, rows = (maps[STUDY]["width"] - 1) * 32, (maps[STUDY]["height"] - 1) * 32
+    wrong += ["reached %s" % (q,) for q in steps if not (0 < q[0] < cols and 0 < q[1] < rows)]
+    check("the reading room seats %d and every chair has a desk and a way in" % CHAIRS, wrong)
 
 
 def check_fires(props):

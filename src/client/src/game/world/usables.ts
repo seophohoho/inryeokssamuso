@@ -3,6 +3,7 @@ import type { Box } from "./room";
 interface Entry {
   on: boolean;
   pictures: string[];
+  under?: boolean;
 }
 
 const ENTRIES: Entry[] = [
@@ -11,6 +12,7 @@ const ENTRIES: Entry[] = [
   { on: true, pictures: ["display_blue"] },
   { on: true, pictures: ["receptionist"] },
   { on: true, pictures: ["wall_glass_door"] },
+  { on: true, pictures: ["front_glass_door"], under: true },
   { on: false, pictures: ["reception_desk", "reception_wing_left", "reception_wing_right"] },
   { on: false, pictures: ["wardrobe"] },
   { on: false, pictures: ["bookcase"] },
@@ -22,6 +24,10 @@ const ENTRIES: Entry[] = [
   { on: false, pictures: ["hearth"] },
   { on: false, pictures: ["indoor_tree"] },
   { on: false, pictures: ["planter"] },
+  { on: false, pictures: ["long_planter"] },
+  { on: false, pictures: ["locker"] },
+  { on: false, pictures: ["water_purifier"] },
+  { on: false, pictures: ["wall_clock"] },
   { on: true, pictures: ["reading_chair", "reading_chair_back"] },
   { on: false, pictures: ["reading_desk"] },
   { on: false, pictures: ["tall_clock"] },
@@ -41,6 +47,8 @@ ENTRIES.forEach(({ on, pictures }, entry) => {
 });
 
 export const entryOf = (picture: string) => ENTRY.get(picture) ?? ENTRY.get(picture.replace(/_[cr]$/, "")) ?? null;
+
+export const signsUnder = (entry: number | null) => entry !== null && ENTRIES[entry].under === true;
 
 export interface Member {
   entry: number | null;

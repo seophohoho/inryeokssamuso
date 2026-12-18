@@ -15,6 +15,7 @@ import items
 import modern_fire
 import modern_floor
 import modern_props
+import modern_reading
 import modern_study
 import modern_wallprops
 import modern_walls
@@ -46,7 +47,8 @@ def main():
         meta["bodies"] = collision.wall_bodies(meta)
     prop_meta = []
     for img, meta in (props.build() + props.build(modern_props.CATALOG) + props.build(modern_xmas.CATALOG) + props.build(modern_study.CATALOG)
-                      + wallprops.build() + wallprops.build(modern_wallprops.PIECES) + items.build() + modern_study.laptops() + modern_fire.build()):
+                      + props.build(modern_reading.CATALOG) + wallprops.build() + wallprops.build(modern_wallprops.PIECES)
+                      + wallprops.build(modern_reading.PIECES) + items.build() + modern_study.laptops() + modern_fire.build()):
         img.save(ROOT / meta["file"])
         body = collision.prop_body(meta)
         near = collision.NEAR_OVER_BAR.get(meta["name"], collision.NEAR) if body else None
