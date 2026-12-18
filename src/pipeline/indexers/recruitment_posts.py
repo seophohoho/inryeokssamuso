@@ -7,7 +7,7 @@ WITHDRAWN_NICKNAME = "탈퇴한 사용자"
 VERSION_QUERY = "SELECT id::text, updated_at FROM recruitment_posts WHERE deleted_at IS NULL"
 
 DOCUMENT_QUERY = (
-    "SELECT p.id::text, p.title, p.description, p.status, p.headcount, "
+    "SELECT p.id::text, p.title, p.description, p.status, "
     "p.roles, p.author_id::text, u.nickname, u.deleted_at IS NOT NULL, "
     "p.contest_id::text, c.source_title, p.created_at, p.updated_at, "
     "COALESCE(("
@@ -38,19 +38,18 @@ def load_documents(conn, ids):
 
 
 def build_document(row):
-    technologies = row[13]
+    technologies = row[12]
     return {
         "id": row[0],
         "title": row[1],
         "description": row[2],
         "status": row[3],
-        "headcount": row[4],
-        "roles": row[5],
-        "author": {"user_id": row[6], "nickname": WITHDRAWN_NICKNAME if row[8] else row[7]},
-        "contest_id": row[9],
-        "contest_title": row[10],
-        "created_at": to_iso(row[11]),
-        "updated_at": to_iso(row[12]),
+        "roles": row[4],
+        "author": {"user_id": row[5], "nickname": WITHDRAWN_NICKNAME if row[7] else row[6]},
+        "contest_id": row[8],
+        "contest_title": row[9],
+        "created_at": to_iso(row[10]),
+        "updated_at": to_iso(row[11]),
         "technology_ids": [item["id"] for item in technologies],
         "technologies": technologies,
     }

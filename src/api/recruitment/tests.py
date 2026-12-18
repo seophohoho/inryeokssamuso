@@ -38,7 +38,7 @@ def make_contest(title="교육 데이터 해커톤"):
 
 
 def make_post(author, **changes):
-    values = {"title": "프론트 구합니다", "description": "설명", "headcount": 2, "roles": [], "status": "OPEN"}
+    values = {"title": "프론트 구합니다", "description": "설명", "roles": [], "status": "OPEN"}
     return RecruitmentPost.objects.create(author=author, **{**values, **changes})
 
 
@@ -113,7 +113,6 @@ class ApiCase(APITestCase):
         return {
             "title": "교육 데이터 서비스 프론트 구합니다",
             "description": "학습 기록을 분석합니다.",
-            "headcount": 2,
             "roles": ["프론트엔드"],
             "technology_ids": [str(self.vue.pk)],
             "contest_id": None,
@@ -170,7 +169,6 @@ class SearchApiTest(ApiCase):
         "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b",
         "title": "프론트 구합니다",
         "status": "OPEN",
-        "headcount": 2,
         "roles": ["프론트엔드"],
         "technologies": [{"id": "t1", "name": "Vue"}],
         "author": {"user_id": "u1", "nickname": "vue_lee"},
@@ -258,7 +256,7 @@ class CreateTest(ApiCase):
         data = response.data["data"]
         author = {"user_id": str(self.author.pk), "nickname": "author", "mattermost_username": "mm_author"}
         self.assertEqual(data["author"], author)
-        self.assertEqual((data["status"], data["headcount"]), ("OPEN", 2))
+        self.assertEqual(data["status"], "OPEN")
         self.assertEqual(data["roles"], ["프론트엔드", "백엔드"])
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django", "Test Vue"])
         self.assertEqual(data["contest"], {"id": str(contest.pk), "source_title": "교육 데이터 해커톤"})
@@ -269,8 +267,6 @@ class CreateTest(ApiCase):
         for changes in [
             {"title": " "},
             {"title": "가" * 101},
-            {"headcount": 0},
-            {"headcount": 32768},
             {"roles": None},
             {"technology_ids": ["x"]},
             {"technology_ids": [str(uuid.uuid4())]},
@@ -304,8 +300,8 @@ class DetailTest(ApiCase):
         self.assertEqual(
             set(mine),
             {
-                "id", "title", "description", "status", "headcount", "roles", "technologies", "author", "contest",
-                "closed_at", "created_at", "updated_at",
+                "id", "title", "description", "status", "roles", "technologies", "author", "contest", "closed_at",
+                "created_at", "updated_at",
             },
         )
 
@@ -333,10 +329,10 @@ class UpdateTest(ApiCase):
         return (client or self.client).put(f"{PATH}/{self.post.pk}", self.body(**changes), format="json")
 
     def test_update_replaces_everything(self):
-        response = self.put(title="새 제목", headcount=3, roles=[], technology_ids=[str(self.django.pk)])
+        response = self.put(title="새 제목", roles=[], technology_ids=[str(self.django.pk)])
         self.assertEqual(response.status_code, 200, response.data)
         data = response.data["data"]
-        self.assertEqual((data["title"], data["headcount"], data["roles"]), ("새 제목", 3, []))
+        self.assertEqual((data["title"], data["roles"]), ("새 제목", []))
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django"])
 
     def test_changing_only_technologies_moves_updated_at(self):
@@ -418,7 +414,7 @@ class MyPostsTest(ApiCase):
         self.assertEqual(data["meta"], {"page": 1, "size": 20, "total": 1})
         item = data["data"]["items"][0]
         self.assertEqual((item["id"], item["title"], item["status"]), (str(post.pk), "프론트 구합니다", "OPEN"))
-        self.assertEqual(set(item), {"id", "title", "status", "headcount", "created_at"})
+        self.assertEqual(set(item), {"id", "title", "status", "created_at"})
 
     def test_latest_first_with_status_and_pages(self):
         now = timezone.now()

@@ -377,7 +377,6 @@ export interface PostSummary {
   id: Uuid;
   title: string;
   status: PostStatus;
-  headcount: number;
   roles: string[];
   technologies: Technology[];
   author: UserRef;
@@ -415,7 +414,6 @@ export interface PostDetail {
   title: string;
   description: string;
   status: PostStatus;
-  headcount: number;
   roles: string[];
   technologies: Technology[];
   author: UserContact;
@@ -430,7 +428,6 @@ export interface PostDetail {
 export interface PostInput {
   title: string;
   description: string;
-  headcount: number;
   roles: string[];
   technology_ids: Uuid[];
   contest_id?: Uuid | null;
@@ -447,7 +444,6 @@ export interface MyPostSummary {
   id: Uuid;
   title: string;
   status: PostStatus;
-  headcount: number;
   created_at: Timestamp;
 }
 export interface MyItems {

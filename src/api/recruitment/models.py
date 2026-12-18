@@ -16,7 +16,6 @@ class RecruitmentPost(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel):
     )
     title = models.CharField(max_length=100)
     description = models.TextField()
-    headcount = models.SmallIntegerField()
     roles = ArrayField(models.TextField(), default=list, blank=True)
     status = models.CharField(max_length=20, choices=Status.choices)
     closed_at = models.DateTimeField(null=True, blank=True)

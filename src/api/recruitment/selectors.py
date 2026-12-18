@@ -25,7 +25,6 @@ def get_post_detail(post_id):
         "title": post.title,
         "description": post.description,
         "status": post.status,
-        "headcount": post.headcount,
         "roles": post.roles,
         "technologies": [{"id": str(link.technology_id), "name": link.technology.name} for link in links],
         "author": _contact(post.author),
@@ -47,7 +46,6 @@ def list_my_posts(author_id, status=None, page=1, size=20):
             "id": str(post.pk),
             "title": post.title,
             "status": post.status,
-            "headcount": post.headcount,
             "created_at": _iso(post.created_at),
         }
         for post in rows

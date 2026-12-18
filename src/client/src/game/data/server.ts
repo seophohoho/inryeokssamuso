@@ -48,7 +48,6 @@ export interface ContestRef {
 export interface PostDraft {
   title: string;
   description: string;
-  headcount: number;
   roles: string[];
   technology_ids: string[];
   contest: ContestRef | null;

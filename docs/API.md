@@ -22,7 +22,7 @@
 ```
 
 ```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"headcount": ["1 이상이어야 합니다."]}}, "meta": {}}
+{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"title": ["이 필드는 필수 항목입니다."]}}, "meta": {}}
 ```
 
 - `fields`는 입력값 오류일 때만 있다.
@@ -627,7 +627,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 `status`: `OPEN`(모집 중), `CLOSED`(마감)
 
-정원이 차도 자동으로 마감하지 않는다. 작성자가 직접 마감한다.
+자동으로 마감하지 않는다. 작성자가 직접 마감한다.
 
 ### `GET /api/v1/recruitment-posts`
 
@@ -642,10 +642,10 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | page, size | |
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-`headcount`, `contest_title`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
+`contest_title`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
 
 오류: `400 VALIDATION_ERROR`, `503 SEARCH_UNAVAILABLE`
 
@@ -658,13 +658,13 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 `contest_id`를 넣으면 공모전 기반 모집글이다.
 
 ```json
-{"title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "headcount": 2, "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null}
+{"title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null}
 ```
 
 응답 `201`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전)
@@ -676,7 +676,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 ### `GET /api/v1/recruitment-posts/{post_id}`
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤"}, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤"}, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`
@@ -690,13 +690,13 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 작성자만.
 
 ```json
-{"title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "headcount": 3, "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null}
+{"title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null}
 ```
 
 응답 `200`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 3, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -744,7 +744,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 `?status=OPEN&page=1&size=20`. `status`를 빼면 전부다.
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`

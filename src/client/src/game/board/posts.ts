@@ -14,7 +14,6 @@ import { studentDetail } from "./students";
 
 const TITLE = "팀원 모집";
 const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감" };
-const NO_LIMIT = 99;
 const MOST_ROLES = 10;
 
 export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", contest: null, sort: "latest", page: 1, size: SIX });
@@ -124,7 +123,6 @@ export const postForm =
     const draft: PostDraft = {
       title: post?.title ?? "",
       description: post?.description ?? "",
-      headcount: post?.headcount ?? NO_LIMIT,
       roles: post?.roles ?? [],
       technology_ids: post?.technologies.map(({ id }) => id) ?? [],
       contest: fixed,

@@ -5,7 +5,6 @@ from recruitment.models import RecruitmentPost
 SORT_CHOICES = ("latest", "oldest", "relevance")
 MAX_PAGE_SIZE = 100
 MAX_RESULT_WINDOW = 10000
-MAX_HEADCOUNT = 32767
 UNKNOWN_VALUE = {"invalid_choice": "알 수 없는 값입니다."}
 
 
@@ -51,7 +50,6 @@ class MyPostQuerySerializer(PageSerializer):
 class PostInputSerializer(serializers.Serializer):
     title = serializers.CharField(max_length=100)
     description = serializers.CharField(allow_blank=True)
-    headcount = serializers.IntegerField(min_value=1, max_value=MAX_HEADCOUNT)
     roles = serializers.ListField(child=serializers.CharField())
     technology_ids = serializers.ListField(child=serializers.UUIDField())
     contest_id = serializers.UUIDField(required=False, allow_null=True, default=None)

@@ -33,7 +33,7 @@
       },
       "required": ["code", "message"],
       "examples": [
-        { "code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": { "headcount": ["1 이상이어야 합니다."] } }
+        { "code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": { "title": ["이 필드는 필수 항목입니다."] } }
       ]
     },
     "envelope": {

@@ -256,7 +256,7 @@ def student_document():
 def post_document(withdrawn=False):
     return recruitment_posts.build_document(
         (
-            "r1", "제목", "설명", "OPEN", 2, ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
+            "r1", "제목", "설명", "OPEN", ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
             MOMENT, MOMENT, [{"id": "t1", "name": "Vue"}],
         )
     )
