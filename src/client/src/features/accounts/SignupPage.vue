@@ -53,7 +53,7 @@ async function submit() {
       privacy_consent: true,
     });
     await auth.reload();
-    await router.replace("/onboarding");
+    await router.replace("/");
   } catch (caught) {
     error.value = describeError(caught);
   } finally {
