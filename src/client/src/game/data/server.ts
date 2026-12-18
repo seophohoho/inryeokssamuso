@@ -7,6 +7,7 @@ import type {
   ContestSummary,
   ItemPurchaseResult,
   MyItems,
+  OnboardingInput,
   PageMeta,
   ParticipationStatus,
   PostDetail,
@@ -111,6 +112,7 @@ export const saveProject = (id: string | null, value: ProjectInput) =>
 export const removeProject = (id: string) => write("DELETE", `/me/profile/projects/${id}`);
 export const fetchCharacter = () => readOrNull<Character>("/me/character");
 export const saveCharacter = (value: CharacterSave) => write<Character>("PUT", "/me/character", value);
+export const saveOnboarding = (value: OnboardingInput) => write<Profile>("PUT", "/me/onboarding", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
 export const startStudy = () => write<StudySession>("POST", "/me/study-sessions");

@@ -1,0 +1,254 @@
+import type * as Phaser from "phaser";
+import profileSchema from "@shared/schemas/profile.json";
+import type { OnboardingInput, Technology } from "@shared/types/contracts";
+import { describeError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
+import { CAMPUSES, CLASSES, COHORTS, warn } from "../board/parts";
+import { fetchTechnologies, saveOnboarding } from "../data/server";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { paper, type Flow, type Node } from "../ui/flow";
+import { Select, Toggle } from "../ui/inputs";
+import type { Option } from "../ui/popup";
+import { SIZE, SOFT } from "../ui/theme";
+import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
+import { Wardrobe } from "../windows/wardrobe";
+import type { World } from "../world/world";
+import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
+
+const LABEL = 162;
+const SPACE = 30;
+const QUESTIONS: Step[] = ["github", "affiliation", "tech"];
+
+const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
+
+export interface Stage {
+  say: (words: string) => void;
+  saved: () => void;
+  leave: () => void;
+}
+
+export class Onboarding implements App {
+  readonly locked = true;
+  private shell!: WindowScene;
+  private wardrobe: Wardrobe | null = null;
+  private step: Step = "intro";
+  private login = "";
+  private consent = false;
+  private campus = "";
+  private cohort = "";
+  private classNo = "";
+  private picked: string[] = [];
+  private technologies: Technology[] | "loading" | "failed" = "loading";
+  private wrong: { login?: string[]; consent?: string[] } = {};
+  private isSaving = false;
+
+  constructor(
+    private readonly world: World,
+    private readonly stage: Stage,
+  ) {}
+
+  open(shell: WindowScene) {
+    this.shell = shell;
+    void this.loadTechnologies();
+    this.go("intro");
+  }
+
+  shut() {
+    this.wardrobe?.shut();
+    this.wardrobe = null;
+  }
+
+  private go(step: Step) {
+    this.shut();
+    this.step = step;
+    this.stage.say(LINES[step]);
+    if (step !== "wardrobe") return this.draw();
+    this.wardrobe = new Wardrobe(this.world, { back: () => this.go("tech"), skip: this.stage.leave, worn: this.stage.leave });
+    this.wardrobe.open(this.shell);
+  }
+
+  private draw(at = 0) {
+    this.shell.show(this.page(), at);
+  }
+
+  private page(): Page {
+    const asked = QUESTIONS.indexOf(this.step);
+    const calm = asked < 0 ? "" : `질문 ${asked + 1} / ${QUESTIONS.length}`;
+    if (this.step === "github") return { title: "GitHub", calm, back: () => this.go("intro"), foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
+    if (this.step === "affiliation") return { title: "소속", calm, back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("tech")), body: (flow) => this.drawAffiliation(flow) };
+    if (this.step === "tech") {
+      const back = () => {
+        if (!this.isSaving) this.go("affiliation");
+      };
+      return { title: "기술", calm, back, foot: (scene) => this.foot(scene, () => this.skipTech(), () => void this.save(), "저장하고 다음"), body: (flow) => this.drawTech(flow) };
+    }
+    return {
+      title: `${this.world.me.nickname}님, 반갑습니다`,
+      calm,
+      foot: (scene) => [new Button(scene, "좋아요", () => this.go("github"), { look: "main" })],
+      body: (flow) => {
+        flow.text("GitHub, 소속, 기술을 묻고 마지막에 모습을 고릅니다.", {}, 120);
+        flow.text("단계마다 건너뛸 수 있습니다. 소속, 기술, 모습은 나중에 고칠 수 있습니다.", {}, 12);
+      },
+    };
+  }
+
+  private foot(scene: Phaser.Scene, skip: () => void, next: () => void, words = "다음"): Node[] {
+    const off = this.isSaving;
+    return [new Button(scene, "건너뛰기", skip, { off }), new Button(scene, words, next, { look: "main", off })];
+  }
+
+  private drawGithub(flow: Flow) {
+    const { scene } = flow;
+    const field = new Field(scene, {
+      width: 480,
+      hint: "예: octocat",
+      max: 39,
+      value: this.login,
+      onChange: (words) => (this.login = words),
+      onEnter: () => this.leaveGithub(),
+    });
+    flow.pair("GitHub 아이디", field, { label: 195, gap: 0, line: 57 });
+    warn(flow, this.wrong.login);
+    flow.text("저장할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT }, 6);
+    const card = paper(scene, "card", WIDE, 24, (inner) => {
+      const half = (inner.width - SPACE) / 2;
+      const ends = CONSENT.columns.map((sections, i) => {
+        const column = inner.column(i * (half + SPACE), half);
+        sections.forEach(({ heading, items }, j) => {
+          column.text(heading, { size: SIZE.small, bold: true }, j ? 9 : 0);
+          for (const item of items) column.text(`· ${item}`, { size: SIZE.small, spacing: 3 });
+        });
+        return column.y;
+      });
+      inner.y = Math.max(...ends);
+      inner.text(CONSENT.refusal, { size: SIZE.small, color: SOFT }, 9);
+    });
+    flow.put(card.box, 12);
+    const agree = (consent: boolean) => {
+      this.consent = consent;
+      this.wrong.consent = undefined;
+      this.draw(this.shell.at);
+    };
+    flow.put(new Toggle(scene, CONSENT.label, this.consent, agree), 6);
+    warn(flow, this.wrong.consent);
+  }
+
+  private leaveGithub() {
+    const login = this.login.trim();
+    this.wrong = {};
+    if (login && !githubPattern.test(login)) this.wrong.login = ["GitHub 아이디 형식이 올바르지 않습니다."];
+    else if (login && !this.consent) this.wrong.consent = ["GitHub 아이디를 저장하려면 수집에 동의해 주세요."];
+    else return this.go("affiliation");
+    this.shell.say((this.wrong.login ?? this.wrong.consent)![0]);
+    this.draw(this.shell.at);
+  }
+
+  private skipGithub() {
+    this.login = "";
+    this.consent = false;
+    this.wrong = {};
+    this.go("affiliation");
+  }
+
+  private drawAffiliation(flow: Flow) {
+    const { scene } = flow;
+    const ask = (name: string, options: Option[], value: string, keep: (value: string) => void) => {
+      const pick = (chosen: string) => {
+        keep(chosen);
+        this.draw(this.shell.at);
+      };
+      flow.pair(name, new Select(scene, this.shell.place, [["", "선택 안 함"], ...options], value, pick, { width: 330 }), { label: LABEL, gap: 24, line: 57 });
+    };
+    ask("캠퍼스", CAMPUSES, this.campus, (value) => (this.campus = value));
+    ask("기수", COHORTS, this.cohort, (value) => (this.cohort = value));
+    ask("반", CLASSES, this.classNo, (value) => (this.classNo = value));
+  }
+
+  private skipAffiliation() {
+    this.campus = this.cohort = this.classNo = "";
+    this.go("tech");
+  }
+
+  private drawTech(flow: Flow) {
+    const { scene } = flow;
+    const { technologies } = this;
+    if (technologies === "loading") return void flow.text("기술 목록을 불러오는 중입니다.");
+    if (technologies === "failed") {
+      flow.text("기술 목록을 불러오지 못했습니다. 건너뛰어도 됩니다.");
+      flow.put(new Button(scene, "다시 시도", () => void this.loadTechnologies()), 18);
+      return;
+    }
+    if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.");
+    const chips = technologies.map(({ id, name }) => {
+      const chip: Button = new Button(
+        scene,
+        `#${name}`,
+        () => {
+          this.picked = this.picked.includes(id) ? this.picked.filter((other) => other !== id) : [...this.picked, id];
+          chip.setOn(this.picked.includes(id));
+        },
+        { size: SIZE.small, height: 45, on: this.picked.includes(id) },
+      );
+      return chip;
+    });
+    flow.row(chips, { space: 9, line: 9 });
+  }
+
+  private skipTech() {
+    this.picked = [];
+    void this.save();
+  }
+
+  private async loadTechnologies() {
+    this.technologies = "loading";
+    if (this.step === "tech") this.draw();
+    try {
+      this.technologies = await fetchTechnologies();
+    } catch {
+      this.technologies = "failed";
+    }
+    if (this.shell.sys.isActive() && this.step === "tech") this.draw();
+  }
+
+  private body() {
+    const body: OnboardingInput = {};
+    const login = this.login.trim();
+    if (login) {
+      body.github_login = login;
+      body.github_consent = true;
+    }
+    if (this.campus) body.campus = this.campus as OnboardingInput["campus"];
+    if (this.cohort) body.cohort = Number(this.cohort) as OnboardingInput["cohort"];
+    if (this.classNo) body.class_no = Number(this.classNo) as OnboardingInput["class_no"];
+    if (this.picked.length) body.technology_ids = [...this.picked];
+    return body;
+  }
+
+  private async save() {
+    if (this.isSaving) return;
+    this.isSaving = true;
+    this.draw(this.shell.at);
+    try {
+      await saveOnboarding(this.body());
+    } catch (error) {
+      this.isSaving = false;
+      if (this.shell.sys.isActive()) this.reject(error);
+      return;
+    }
+    this.isSaving = false;
+    this.stage.saved();
+    if (this.shell.sys.isActive()) this.go("wardrobe");
+  }
+
+  private reject(error: unknown) {
+    const { message, fields } = describeError(error);
+    const code = error instanceof ApiRequestError ? error.body.code : "";
+    const field = Object.keys(fields).find((name) => name in FIELD_STEPS);
+    const step = GITHUB_CODES.includes(code) ? "github" : field ? FIELD_STEPS[field] : null;
+    if (step) this.go(step);
+    else this.draw(this.shell.at);
+    this.shell.say(field ? fields[field][0] : message);
+  }
+}
