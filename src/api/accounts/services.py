@@ -231,6 +231,20 @@ def reset_password(*, username, code, new_password):
         _revoke_all_tokens(user.pk, now)
 
 
+def change_nickname(user, nickname):
+    if user.nickname == nickname:
+        return
+    user.nickname = nickname
+    try:
+        with transaction.atomic():
+            user.save(update_fields=["nickname", "updated_at"])
+    except IntegrityError as error:
+        raise ApiError("NICKNAME_TAKEN", "이미 사용 중인 닉네임입니다.", 409) from error
+    now = timezone.now()
+    profile_services.mark_updated(user.pk, now)
+    RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
+
+
 def withdraw(user, password):
     if not user.check_password(password):
         raise ApiError("INVALID_CREDENTIALS", "비밀번호가 맞지 않습니다.", 400)

@@ -1,20 +1,33 @@
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
+from accounts import services as account_services
 from accounts.models import User
 from common.exceptions import ApiError
 from metaverse import catalog, selectors
 from metaverse.models import Character, PointTransaction, StudySession
 
 
-def save_character(user_id, avatar_key, outfit):
+def save_character(user_id, avatar_key, outfit, nickname=None):
     if avatar_key not in catalog.avatar_keys():
         raise ApiError("UNKNOWN_AVATAR", "없는 캐릭터입니다.", 400)
     _check_outfit(user_id, avatar_key, outfit)
-    character, _ = Character.objects.update_or_create(
-        user_id=user_id, defaults={"avatar_key": avatar_key, "outfit": outfit}
-    )
+    with transaction.atomic():
+        user = User.objects.select_for_update(no_key=True).get(pk=user_id)
+        _apply_nickname(user, nickname)
+        character, _ = Character.objects.update_or_create(
+            user_id=user_id, defaults={"avatar_key": avatar_key, "outfit": outfit}
+        )
     return character
+
+
+def _apply_nickname(user, nickname):
+    if selectors.get_character(user.pk) is None:
+        if nickname is None:
+            raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 400)
+        account_services.change_nickname(user, nickname)
+    elif nickname is not None:
+        raise ApiError("NICKNAME_LOCKED", "닉네임은 아바타를 처음 만들 때만 정할 수 있습니다.", 409)
 
 
 def _check_outfit(user_id, avatar_key, outfit):

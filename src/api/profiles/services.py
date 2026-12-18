@@ -11,6 +11,7 @@ from technologies import selectors as technology_selectors
 
 AFFILIATION_FIELDS = ("campus", "cohort", "class_no")
 PROFILE_FIELDS = (*AFFILIATION_FIELDS, "introduction", "participation_status", "desired_roles", "interest_domains")
+ONBOARDING_FIELDS = (*AFFILIATION_FIELDS, "desired_roles", "interest_domains")
 PROJECT_FIELDS = ("title", "description", "role", "url", "started_on", "ended_on")
 
 
@@ -51,6 +52,10 @@ def update_profile(user_id, changes):
     return selectors.get_profile_detail(user_id)
 
 
+def mark_updated(user_id, at):
+    Profile.objects.filter(user_id=user_id).update(updated_at=at)
+
+
 def add_project(user_id, data):
     with transaction.atomic():
         profile = _lock_profile(user_id)
@@ -87,7 +92,7 @@ def complete_onboarding(user, data):
     github_user = _lookup_github(data.get("github_login"))
     with transaction.atomic():
         profile = _lock_profile(user.pk)
-        fields = [field for field in AFFILIATION_FIELDS if field in data]
+        fields = [field for field in ONBOARDING_FIELDS if field in data]
         for field in fields:
             setattr(profile, field, data[field])
         if profile.onboarded_at is None:

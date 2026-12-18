@@ -21,11 +21,13 @@
       "type": "object",
       "properties": {
         "avatar_key": { "type": "string", "maxLength": 50 },
-        "outfit": { "$ref": "#/$defs/outfit" }
+        "outfit": { "$ref": "#/$defs/outfit" },
+        "nickname": { "type": "string", "minLength": 1, "maxLength": 30 }
       },
       "required": ["avatar_key", "outfit"],
       "examples": [
-        { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" } }
+        { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" } },
+        { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" }, "nickname": "api_kim" }
       ]
     },
     "character": {

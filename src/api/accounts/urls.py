@@ -12,4 +12,5 @@ urlpatterns = [
     path("auth/password-reset-codes", views.PasswordResetCodeView.as_view()),
     path("auth/password-resets", views.PasswordResetView.as_view()),
     path("me", views.MeView.as_view()),
+    path("me/nickname-availability", views.NicknameAvailabilityView.as_view()),
 ]
