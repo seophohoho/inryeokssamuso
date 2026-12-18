@@ -388,6 +388,7 @@ export interface PostSummary {
   contest_id: Uuid | null;
   contest_title: string | null;
   contest_url: string | null;
+  external_url: string | null;
   created_at: Timestamp;
 }
 export interface ContestItem {
@@ -429,6 +430,7 @@ export interface PostDetail {
     source_title: string;
     source_url: string;
   } | null;
+  external_url: string | null;
   closed_at: Timestamp | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -440,6 +442,7 @@ export interface PostInput {
   roles: string[];
   technology_ids: Uuid[];
   contest_id?: Uuid | null;
+  external_url?: string | null;
 }
 export interface PostStatusPatch {
   status: PostStatus;

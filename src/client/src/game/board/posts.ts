@@ -2,10 +2,11 @@ import type * as Phaser from "phaser";
 import type { PostDetail, PostKind, PostStatus, PostSummary, UserRef } from "@shared/types/contracts";
 import type { ContestRef, PostDraft, PostSearch } from "../data/server";
 import { Button, Link } from "../ui/button";
-import { clip, paper, text } from "../ui/flow";
-import { Select, TAG_TALL } from "../ui/inputs";
+import { Field } from "../ui/field";
+import { clip, group, paper, text } from "../ui/flow";
+import { Select, TAG_TALL, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
-import { SIZE } from "../ui/theme";
+import { SIZE, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
@@ -19,6 +20,9 @@ const KIND: Record<PostKind, string> = { CONTEST: "공모전", HACKATHON: "해�
 const KINDS = Object.keys(KIND) as PostKind[];
 const MOST_CONTESTS = 100;
 const MOST_ROLES = 10;
+const MOST_ADDRESS = 500;
+const TYPED = "직접 입력";
+const TYPED_NOTE = "작성자가 직접 적은 주소입니다. 서비스가 확인한 주소가 아닙니다.";
 const ROLES = "모집 직무";
 const NAME = 105;
 
@@ -33,6 +37,20 @@ const hasContest = (kind: PostKind | null) => kind === "CONTEST" || kind === "HA
 
 const site = (scene: Phaser.Scene, title: string, url: string | null, width: number, size: number = SIZE.body) =>
   url ? new Link(scene, title, () => openSite(url), { width, size }) : clip(text(scene, title, { size }), width);
+
+const bare = (url: string) => url.replace(/^https?:\/\//i, "");
+
+const typedSite = (scene: Phaser.Scene, url: string, width: number) =>
+  group(scene, width, (flow) => {
+    const mark = text(scene, TYPED, { size: SIZE.small, color: WINE });
+    flow.row([mark, new Link(scene, bare(url), () => openSite(url), { width: width - mark.width - 9, size: SIZE.small })], { space: 9 });
+  });
+
+const typedSiteNote = (scene: Phaser.Scene, url: string, width: number) =>
+  group(scene, width, (flow) => {
+    flow.put(new Link(scene, bare(url), () => openSite(url), { width }));
+    flow.text(TYPED_NOTE, { size: SIZE.small, color: WINE }, 3);
+  });
 
 const pickable = (board: Board) =>
   board.once("pickable", async () => {
@@ -51,7 +69,8 @@ const postCard =
       const wide = flow.width - NAME;
       stateRow(flow, STATUS[post.status], day(post.created_at), post.status === "CLOSED");
       flow.pair("종류", post.kind ? KIND[post.kind] : "-", { ...look, gap: 9 });
-      flow.pair("대회", post.contest_title ? site(scene, post.contest_title, post.contest_url, wide, SIZE.small) : "-", { ...look, gap: 3 });
+      const contest = post.contest_title ? site(scene, post.contest_title, post.contest_url, wide, SIZE.small) : post.external_url ? typedSite(scene, post.external_url, wide) : "-";
+      flow.pair("대회", contest, { ...look, gap: 3 });
       flow.pair(ROLES, tagBox(scene, wide, post.roles, SIZE.small), { ...look, gap: 6, line: TAG_TALL });
       flow.pair("작성자", callName(board, post.author), { ...look, gap: 6 });
     },
@@ -114,8 +133,9 @@ export const postDetail =
           inner.pair("작성자", person(scene, board, post.author));
           inner.pair("올린 날", day(post.created_at));
           inner.pair("종류", KIND[post.kind]);
-          inner.pair("대회", post.contest ? site(scene, post.contest.source_title, post.contest.source_url, inner.width - 144) : "-");
-          inner.pair(ROLES, post.roles.length ? tagBox(scene, inner.width - 144, post.roles) : "-");
+          const wide = inner.width - 144;
+          inner.pair("대회", post.contest ? site(scene, post.contest.source_title, post.contest.source_url, wide) : post.external_url ? typedSiteNote(scene, post.external_url, wide) : "-");
+          inner.pair(ROLES, post.roles.length ? tagBox(scene, wide, post.roles) : "-");
           inner.row(mine ? controls(scene, board, post, state) : [letterButton(scene, board, letter)], { gap: 36, align: "center" });
         });
         flow.put(sheet.box);
@@ -148,7 +168,9 @@ export const postForm =
       roles: post?.roles ?? [],
       technology_ids: post?.technologies.map(({ id }) => id) ?? [],
       contest: post?.contest ?? contest,
+      external_url: post?.external_url ?? "",
     };
+    let typed = Boolean(draft.external_url);
     const [choices, listed] = await Promise.all([allChoices(board), locked ? [] : pickable(board)]);
     const contests = draft.contest && !listed.some(([id]) => id === draft.contest?.id) ? [[draft.contest.id, draft.contest.source_title] as const, ...listed] : listed;
     let wrong: Wrong = {};
@@ -161,11 +183,23 @@ export const postForm =
       change("roles", roles);
       board.redraw();
     };
+    const clear = (direct: boolean) => {
+      typed = direct;
+      draft.contest = null;
+      draft.external_url = "";
+      delete wrong.contest_id;
+      delete wrong.external_url;
+    };
     const choose = (kind: PostKind) => {
       if (locked || kind === draft.kind) return;
       change("kind", kind);
-      if (!hasContest(kind)) draft.contest = null;
+      if (!hasContest(kind)) clear(false);
       delete wrong.kind;
+      board.redraw();
+    };
+    const flip = (direct: boolean) => {
+      clear(direct);
+      board.dirty = true;
       board.redraw();
     };
     const link = (id: string) => {
@@ -200,8 +234,10 @@ export const postForm =
           if (hasContest(draft.kind)) {
             inner.text("대회", { bold: true }, 24);
             if (locked) inner.text(draft.contest?.source_title ?? "", {}, 6);
+            else if (typed) inner.put(new Field(scene, { width: inner.width, hint: "https://로 시작하는 대회 주소", max: MOST_ADDRESS, value: draft.external_url, onChange: (words) => change("external_url", words) }), 6).setWrong(Boolean(wrong.external_url ?? wrong.contest_id));
             else inner.put(new Select(scene, board.shell.place, contests, draft.contest?.id ?? "", link, { width: inner.width, ...(draft.contest ? {} : { title: "대회 고르기" }) }), 6);
-            warn(inner, wrong.contest_id);
+            warn(inner, (typed ? wrong.external_url : undefined) ?? wrong.contest_id);
+            if (!locked) inner.put(new Toggle(scene, "목록에 없으면 주소 직접 적기", typed, flip));
           }
           roles.draw(inner, board.shell);
           inner.row([new Button(scene, post ? "고치기" : "게시판에 붙이기", submit, { look: "main" }), new Button(scene, "취소", () => void board.back())], { gap: 36, align: "center" });

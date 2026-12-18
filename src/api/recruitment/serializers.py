@@ -1,3 +1,4 @@
+from django.core.validators import URLValidator
 from rest_framework import serializers
 
 from recruitment.models import RecruitmentPost
@@ -8,6 +9,8 @@ MAX_RESULT_WINDOW = 10000
 UNKNOWN_VALUE = {"invalid_choice": "알 수 없는 값입니다."}
 KIND_MESSAGES = {**UNKNOWN_VALUE, "required": "종류를 골라 주세요.", "null": "종류를 골라 주세요."}
 CONTEST_KINDS = (RecruitmentPost.Kind.CONTEST.value, RecruitmentPost.Kind.HACKATHON.value)
+EXTERNAL_URL_MAX_LENGTH = 500
+URL_MESSAGE = "http:// 또는 https://로 시작하는 주소를 입력해 주세요."
 
 
 class PageSerializer(serializers.Serializer):
@@ -56,6 +59,14 @@ class PostInputSerializer(serializers.Serializer):
     roles = serializers.ListField(child=serializers.CharField())
     technology_ids = serializers.ListField(child=serializers.UUIDField())
     contest_id = serializers.UUIDField(required=False, allow_null=True, default=None)
+    external_url = serializers.CharField(
+        max_length=EXTERNAL_URL_MAX_LENGTH,
+        validators=[URLValidator(schemes=["http", "https"], message=URL_MESSAGE)],
+        required=False,
+        allow_null=True,
+        allow_blank=True,
+        default=None,
+    )
 
     def validate_roles(self, value):
         return list(dict.fromkeys(value))
@@ -67,10 +78,22 @@ class PostInputSerializer(serializers.Serializer):
         kind = self.initial_data.get("kind")
         if kind not in RecruitmentPost.Kind.values:
             return value
-        if kind in CONTEST_KINDS and value is None:
-            raise serializers.ValidationError("대회를 골라 주세요.")
+        if kind in CONTEST_KINDS and value is None and not str(self.initial_data.get("external_url") or "").strip():
+            raise serializers.ValidationError("대회를 고르거나 주소를 적어 주세요.")
         if kind not in CONTEST_KINDS and value is not None:
             raise serializers.ValidationError("공모전과 해커톤 글에만 대회를 붙일 수 있습니다.")
+        return value
+
+    def validate_external_url(self, value):
+        kind = self.initial_data.get("kind")
+        if not value:
+            return None
+        if kind not in RecruitmentPost.Kind.values:
+            return value
+        if kind not in CONTEST_KINDS:
+            raise serializers.ValidationError("공모전과 해커톤 글에만 대회 주소를 적을 수 있습니다.")
+        if self.initial_data.get("contest_id") is not None:
+            raise serializers.ValidationError("목록에서 대회를 골랐으면 주소는 비워 주세요.")
         return value
 
 

@@ -52,6 +52,7 @@ export interface PostDraft {
   roles: string[];
   technology_ids: string[];
   contest: ContestRef | null;
+  external_url: string;
 }
 
 export interface PostSearch {
@@ -121,7 +122,7 @@ export const fetchTechnologies = async () => (await read<Technology[]>("/technol
 export const findPosts = ({ contest, ...search }: PostSearch) => findPage<PostSummary>("/recruitment-posts", { ...search, contest_id: contest?.id ?? "" });
 export const fetchPost = async (id: string) => (await read<PostDetail>(`/recruitment-posts/${id}`)).data;
 
-const inputOf = ({ contest, ...draft }: PostDraft) => ({ ...draft, contest_id: contest?.id ?? null });
+const inputOf = ({ contest, external_url, ...draft }: PostDraft) => ({ ...draft, contest_id: contest?.id ?? null, external_url: external_url.trim() || null });
 
 export const createPost = async (draft: PostDraft) => (await write<PostDetail>("POST", "/recruitment-posts", inputOf(draft))).id;
 export const updatePost = (id: string, draft: PostDraft) => write<PostDetail>("PUT", `/recruitment-posts/${id}`, inputOf(draft));

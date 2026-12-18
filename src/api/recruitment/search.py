@@ -24,6 +24,7 @@ LIST_FIELDS = [
     "contest_id",
     "contest_title",
     "contest_url",
+    "external_url",
     "created_at",
 ]
 LATEST = [{"created_at": {"order": "desc", "missing": "_last"}}, {"id": "asc"}]

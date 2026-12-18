@@ -39,6 +39,7 @@
       "contest_id": {"type": "keyword"},
       "contest_title": {"type": "text", "analyzer": "korean"},
       "contest_url": {"type": "keyword", "index": false, "doc_values": false},
+      "external_url": {"type": "keyword", "index": false, "doc_values": false},
       "created_at": {"type": "date"},
       "updated_at": {"type": "date"},
       "embedding": {"type": "dense_vector", "dims": 1536, "similarity": "cosine"},

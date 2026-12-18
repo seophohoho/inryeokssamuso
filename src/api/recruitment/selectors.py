@@ -30,6 +30,7 @@ def get_post_detail(post_id):
         "technologies": [{"id": str(link.technology_id), "name": link.technology.name} for link in links],
         "author": _contact(post.author),
         "contest": _contest(post.contest),
+        "external_url": post.external_url,
         "closed_at": _iso(post.closed_at),
         "created_at": _iso(post.created_at),
         "updated_at": _iso(post.updated_at),

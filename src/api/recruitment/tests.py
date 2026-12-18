@@ -185,7 +185,15 @@ class SearchApiTest(ApiCase):
         self.assertEqual(response.data["meta"], {"page": 2, "size": 5, "total": 11})
         self.assertEqual(
             response.data["data"]["items"],
-            [{**self.source, "contest_title": None, "contest_url": None, "created_at": "2026-12-15T14:30:00+09:00"}],
+            [
+                {
+                    **self.source,
+                    "contest_title": None,
+                    "contest_url": None,
+                    "external_url": None,
+                    "created_at": "2026-12-15T14:30:00+09:00",
+                }
+            ],
         )
 
     def test_contest_link_comes_with_the_item(self):
@@ -194,7 +202,7 @@ class SearchApiTest(ApiCase):
         with mock.patch.object(search, "search", return_value=es_response([linked])) as fake:
             item = self.client.get(PATH).data["data"]["items"][0]
         self.assertEqual((item["kind"], item["contest_url"]), ("HACKATHON", "https://example.com"))
-        self.assertLessEqual({"kind", "contest_url"}, set(fake.call_args.args[0]["_source"]))
+        self.assertLessEqual({"kind", "contest_url", "external_url"}, set(fake.call_args.args[0]["_source"]))
 
     def test_empty_result(self):
         with mock.patch.object(search, "search", return_value=es_response([])):
@@ -314,6 +322,33 @@ class CreateTest(ApiCase):
         self.assertEqual(set(both.data["error"]["fields"]), {"title", "contest_id"})
         self.assertFalse(RecruitmentPost.objects.exists())
 
+    def test_contest_post_can_carry_a_typed_address(self):
+        address = "https://example.com/contests/1?from=board"
+        for kind in ("CONTEST", "HACKATHON"):
+            data = self.create(kind=kind, external_url=f"  {address} ").data["data"]
+            self.assertEqual((data["kind"], data["contest"], data["external_url"]), (kind, None, address))
+        self.assertIsNone(self.create(kind="OTHER", external_url="").data["data"]["external_url"])
+        self.assertIsNone(self.create().data["data"]["external_url"])
+
+    def test_typed_address_is_checked(self):
+        contest = str(make_contest().pk)
+        for changes in [
+            {"kind": "CONTEST", "external_url": "javascript:alert(1)"},
+            {"kind": "CONTEST", "external_url": "example.com/contest"},
+            {"kind": "CONTEST", "external_url": "ftp://example.com/contest"},
+            {"kind": "CONTEST", "external_url": "https://example.com/" + "a" * 500},
+            {"kind": "CONTEST", "external_url": "https://example.com", "contest_id": contest},
+            {"kind": "PROJECT", "external_url": "https://example.com"},
+            {"kind": "OTHER", "external_url": "https://example.com"},
+        ]:
+            self.assert_error(self.create(**changes), 400, "VALIDATION_ERROR", ["external_url"])
+        self.assertFalse(RecruitmentPost.objects.exists())
+
+    def test_typed_address_may_repeat_a_collected_contest(self):
+        contest = make_contest()
+        data = self.create(kind="CONTEST", external_url=contest.source_url).data["data"]
+        self.assertEqual((data["contest"], data["external_url"]), (None, contest.source_url))
+
     def test_every_kind_can_be_written(self):
         contest = str(make_contest().pk)
         for kind, contest_id in [("CONTEST", contest), ("HACKATHON", contest), ("PROJECT", None), ("OTHER", None)]:
@@ -339,7 +374,7 @@ class DetailTest(ApiCase):
             set(mine),
             {
                 "id", "kind", "title", "description", "status", "roles", "technologies", "author", "contest",
-                "closed_at", "created_at", "updated_at",
+                "external_url", "closed_at", "created_at", "updated_at",
             },
         )
 
@@ -399,7 +434,17 @@ class UpdateTest(ApiCase):
         contest = str(make_contest().pk)
         self.assert_error(self.put(kind="CONTEST"), 400, "VALIDATION_ERROR", ["contest_id"])
         self.assert_error(self.put(contest_id=contest), 400, "VALIDATION_ERROR", ["contest_id"])
+        self.assert_error(self.put(external_url="https://example.com"), 400, "VALIDATION_ERROR", ["external_url"])
         self.assertEqual(RecruitmentPost.objects.get(pk=self.post.pk).kind, "OTHER")
+
+    def test_typed_address_and_picked_contest_replace_each_other(self):
+        contest = str(make_contest().pk)
+        typed = self.put(kind="CONTEST", external_url="https://example.com/a").data["data"]
+        self.assertEqual((typed["contest"], typed["external_url"]), (None, "https://example.com/a"))
+        picked = self.put(kind="CONTEST", contest_id=contest).data["data"]
+        self.assertEqual((picked["contest"]["id"], picked["external_url"]), (contest, None))
+        cleared = self.put().data["data"]
+        self.assertEqual((cleared["kind"], cleared["contest"], cleared["external_url"]), ("PROJECT", None, None))
 
     def test_failed_technologies_roll_back_the_post(self):
         with mock.patch.object(services, "_add_technologies", side_effect=RuntimeError):

@@ -10,7 +10,7 @@ DOCUMENT_QUERY = (
     "SELECT p.id::text, p.title, p.description, p.status, "
     "p.roles, p.author_id::text, u.nickname, u.deleted_at IS NOT NULL, "
     "p.contest_id::text, c.source_title, p.created_at, p.updated_at, "
-    "p.kind, c.source_url, "
+    "p.kind, c.source_url, p.external_url, "
     "COALESCE(("
     "SELECT json_agg(json_build_object('id', t.id, 'name', t.name) ORDER BY t.name) "
     "FROM recruitment_post_technologies rt "
@@ -39,7 +39,7 @@ def load_documents(conn, ids):
 
 
 def build_document(row):
-    technologies = row[14]
+    technologies = row[15]
     return {
         "id": row[0],
         "kind": row[12],
@@ -51,6 +51,7 @@ def build_document(row):
         "contest_id": row[8],
         "contest_title": row[9],
         "contest_url": row[13],
+        "external_url": row[14],
         "created_at": to_iso(row[10]),
         "updated_at": to_iso(row[11]),
         "technology_ids": [item["id"] for item in technologies],
