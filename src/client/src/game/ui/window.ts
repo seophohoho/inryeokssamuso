@@ -59,6 +59,7 @@ export class WindowScene extends Phaser.Scene {
   private title!: Phaser.GameObjects.Text;
   private note!: Phaser.GameObjects.Text;
   private calm = "";
+  private fill = () => {};
   private quiet?: Phaser.Time.TimerEvent;
 
   constructor() {
@@ -112,10 +113,20 @@ export class WindowScene extends Phaser.Scene {
     const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: MAIN.y + MAIN.h - top };
     this.scroll.place(area);
     const inner = page.fixed ? { x: 0, y: 0, w: area.w - 18 } : { x: PAD, y: 6, w: area.w - 18 - PAD * 2 };
-    const flow = new Flow(this, this.scroll.box, inner.x, inner.y, inner.w);
-    page.body(flow);
-    this.scroll.setTall(flow.y + 12);
+    this.fill = () => {
+      const flow = new Flow(this, this.scroll.box, inner.x, inner.y, inner.w);
+      page.body(flow);
+      this.scroll.setTall(flow.y + 12);
+    };
+    this.fill();
     this.scroll.scrollTo(at);
+  }
+
+  redraw() {
+    this.tip(null);
+    this.scroll.box.removeAll(true);
+    this.fill();
+    this.scroll.scrollTo(Infinity);
   }
 
   get at() {

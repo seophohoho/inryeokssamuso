@@ -1,0 +1,174 @@
+import * as Phaser from "phaser";
+import { createConversation, sendMessage } from "../data/agent";
+import { sampleAnswer } from "../data/sample";
+import { PX } from "../size";
+import { Button } from "../ui/button";
+import { Field } from "../ui/field";
+import { group, paper, text, type Flow } from "../ui/flow";
+import { BARK, ceil3, CREAM, INK, SIZE, SOFT } from "../ui/theme";
+import { MAIN, PAD, WIDE, type App, type WindowScene } from "../ui/window";
+
+const TITLE = "안내원";
+const CALM = "공모전, 교육생, 모집 중인 팀을 물어보세요.";
+const ROW = 57;
+const SPACE = 9;
+const CHIP = 54;
+const BETWEEN = 12;
+const INSIDE = 18;
+const MINE = 660;
+const THEIRS = 780;
+const FACE = { x: 64, y: 11, h: 44 };
+const LONGEST = 300;
+const HEADLINE = 100;
+
+const WAITING = "답을 만드는 중입니다.";
+const EMPTY = "답을 만들지 못했습니다.";
+const CUT = "답을 끝까지 만들지 못했습니다.";
+const SAMPLE = "견본: 서버 연결 전 예시입니다.";
+
+const SUGGESTIONS = [
+  { icon: "search", words: "마감이 가까운 공모전 알려줘" },
+  { icon: "team", words: "Django 할 줄 아는 백엔드 팀원 찾아줘" },
+  { icon: "pin", words: "지금 모집 중인 팀 보여줘", paint: BARK },
+];
+
+const TOOLS = [
+  ["contest", "공모전"],
+  ["teammate", "교육생"],
+  ["team", "모집 팀"],
+  ["post", "모집글"],
+];
+
+const searching = (tool: string) => `${TOOLS.find(([key]) => tool.includes(key))?.[1] ?? "자료"} 찾는 중입니다.`;
+
+interface Line {
+  mine: boolean;
+  words: string;
+  status?: string;
+  note?: string;
+}
+
+export class Reception implements App {
+  private shell!: WindowScene;
+  private field!: Field;
+  private send!: Button;
+  private fresh!: Button;
+  private lines: Line[] = [];
+  private conversation: string | null = null;
+  private pending: AbortController | null = null;
+  private tall = 0;
+
+  open(shell: WindowScene) {
+    this.shell = shell;
+    shell.show({ title: TITLE, calm: CALM, fixed: (box) => this.desk(box), body: (flow) => this.draw(flow) });
+  }
+
+  shut() {
+    this.pending?.abort();
+  }
+
+  private desk(box: Phaser.GameObjects.Container) {
+    const { shell } = this;
+    const left = MAIN.x + PAD;
+    const top = MAIN.y + MAIN.h - ROW;
+    const size = { width: ROW, height: ROW };
+    this.fresh = new Button(shell, "", () => this.restart(), { ...size, icon: "plus", paint: INK }).setPosition(left, top);
+    this.field = new Field(shell, {
+      width: WIDE - (ROW + SPACE) * 2,
+      hint: "질문을 입력해 주세요",
+      max: LONGEST,
+      onEnter: (words) => void this.ask(words),
+    }).setPosition(left + ROW + SPACE, top);
+    this.send = new Button(shell, "", () => void this.ask(this.field.value), { ...size, icon: "next", look: "main", paint: CREAM }).setPosition(left + WIDE - ROW, top);
+    box.add([this.fresh, this.field, this.send]);
+    this.tall = top - BETWEEN - MAIN.y;
+    return { ...MAIN, h: this.tall };
+  }
+
+  private draw(flow: Flow) {
+    const column = flow.column(PAD, WIDE, 6);
+    if (this.lines.length) this.lines.forEach((line, i) => this.bubble(column, line, i ? BETWEEN : 0));
+    else this.welcome(column);
+    flow.y = column.y;
+  }
+
+  private welcome(flow: Flow) {
+    const { scene } = flow;
+    const hello = group(scene, flow.width, (inner) => {
+      const face = new Phaser.GameObjects.Image(scene, 0, -FACE.y * PX, "hall", "receptionist").setOrigin(0).setScale(PX);
+      inner.middle(new Phaser.GameObjects.Container(scene, 0, 0, [face]).setSize(FACE.x * PX, FACE.h * PX));
+      inner.text("안녕하세요, 안내원입니다.", { size: SIZE.title, bold: true, align: "center" }, BETWEEN);
+      inner.text("무엇을 도와드릴까요?", { size: SIZE.small, color: SOFT, align: "center" }, 6);
+    });
+    const low = this.tall - SUGGESTIONS.length * (CHIP + BETWEEN) - 6;
+    flow.put(hello, Math.max(0, (low - hello.height) / 2));
+    flow.y = Math.max(flow.y + BETWEEN, low);
+    SUGGESTIONS.forEach(({ icon, words, paint }, i) => flow.middle(new Button(scene, words, () => void this.ask(words), { icon, paint }), i ? BETWEEN : 0));
+  }
+
+  private bubble(flow: Flow, { mine, words, status, note }: Line, gap: number) {
+    const { scene } = flow;
+    if (mine) {
+      const said = text(scene, words, { width: MINE - INSIDE * 2 });
+      const { box } = paper(scene, "card_old", ceil3(said.width + INSIDE * 2), INSIDE, (inner) => inner.put(said));
+      flow.right(box, gap);
+      return;
+    }
+    const { box } = paper(scene, "card", THEIRS, INSIDE, (inner) => {
+      if (words) inner.text(words);
+      if (status) inner.text(status, { size: SIZE.small, color: SOFT }, words ? SPACE : 0);
+      if (note) inner.text(note, { size: SIZE.small, color: SOFT }, SPACE);
+    });
+    flow.put(box, gap);
+  }
+
+  private restart() {
+    this.lines = [];
+    this.conversation = null;
+    this.field.setValue("");
+    this.shell.redraw();
+  }
+
+  private hold(pending: AbortController | null) {
+    this.pending = pending;
+    this.fresh.setOff(pending !== null);
+    this.send.setOff(pending !== null);
+    this.shell.redraw();
+  }
+
+  private async ask(question: string) {
+    const content = question.trim();
+    if (!content || this.pending) return;
+    const abort = new AbortController();
+    const reply: Line = { mine: false, words: "", status: WAITING };
+    this.lines.push({ mine: true, words: content }, reply);
+    this.field.setValue("");
+    this.hold(abort);
+    try {
+      this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
+      await sendMessage(
+        this.conversation,
+        content,
+        {
+          text: (words) => {
+            reply.words += words;
+            reply.status = undefined;
+            this.shell.redraw();
+          },
+          tool: (name) => {
+            reply.status = searching(name);
+            this.shell.redraw();
+          },
+        },
+        abort.signal,
+      );
+      if (!reply.words) reply.note = EMPTY;
+    } catch {
+      if (reply.words) reply.note = CUT;
+      else Object.assign(reply, { words: sampleAnswer(content), note: SAMPLE });
+    }
+    if (abort.signal.aborted) return;
+    reply.status = undefined;
+    this.hold(null);
+  }
+}

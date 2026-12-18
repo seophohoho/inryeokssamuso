@@ -16,6 +16,7 @@ export interface ButtonLook {
   size?: number;
   on?: boolean;
   off?: boolean;
+  paint?: string;
 }
 
 const tint = (color: string) => Phaser.Display.Color.HexStringToColor(color).color;
@@ -32,12 +33,13 @@ export class Button extends Phaser.GameObjects.Container {
 
   constructor(scene: Phaser.Scene, words: string, done: (pointer: Phaser.Input.Pointer) => void, options: ButtonLook = {}) {
     super(scene);
-    const { look = "wood", icon: name, scale = PX, size = SIZE.body, on = false, off = false } = options;
+    const { look = "wood", icon: name, scale = PX, size = SIZE.body, on = false, off = false, paint } = options;
     this.look = look;
     this.chosen = on;
     this.disabled = off;
     this.label = words ? text(scene, words, { size, bold: true }) : null;
     this.sign = name ? icon(scene, name, scale) : null;
+    if (paint) this.sign?.setTintFill(tint(paint));
     const inner = (this.label?.width ?? 0) + (this.sign?.displayWidth ?? 0) + (this.label && this.sign ? 12 : 0);
     const width = ceil3(options.width ?? inner + 42);
     const height = ceil3(options.height ?? 54);
