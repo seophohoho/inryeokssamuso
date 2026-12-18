@@ -1,3 +1,5 @@
+export type Uuid = string;
+export type Timestamp = string;
 export type MattermostUsername = string;
 export type VerificationCode = string;
 export type LoginId = string;
@@ -5,8 +7,6 @@ export type Password = string;
 export type CampusCode = "DAEJEON";
 export type Cohort = 16 | 17;
 export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
-export type Uuid = string;
-export type Timestamp = string;
 export type DateString = string;
 export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
@@ -16,6 +16,46 @@ export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
+export interface ConversationCreate {
+  title: string;
+}
+export interface Conversation {
+  id: Uuid;
+  title: string;
+  updated_at: Timestamp;
+}
+export interface AgentMessageCreate {
+  content: string;
+}
+export interface AgentMessage {
+  id: Uuid;
+  role: "USER" | "ASSISTANT" | "TOOL";
+  content: string;
+  tool_name: string | null;
+  tool_payload: {} | null;
+  created_at: Timestamp;
+}
+export interface AgentMessageStart {
+  message_id: Uuid;
+}
+export interface AgentToolCall {
+  tool_name: string;
+  arguments: {};
+}
+export interface AgentToolResult {
+  tool_name: string;
+  recommendation_id?: Uuid;
+}
+export interface AgentDelta {
+  text: string;
+}
+export interface AgentDone {
+  message_id: Uuid;
+}
+export interface AgentStreamError {
+  code: string;
+  message: string;
+}
 export interface CsrfToken {
   csrf_token: string;
 }
