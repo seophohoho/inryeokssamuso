@@ -202,7 +202,8 @@ erDiagram
 |---|---|---|---|---|
 | author_id | uuid | FK | | users |
 | contest_id | uuid | FK | O | 공모전·해커톤 모집글이 고른 대회 |
-| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘만 `contest_id`가 있다 |
+| external_url | text | | O | 작성자가 직접 적은 대회 주소. `contest_id`와 함께 두지 않는다 |
+| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘만 `contest_id`나 `external_url` 가운데 하나가 있다 |
 | title | varchar(100) | | | |
 | description | text | | | 프로젝트 내용 |
 | roles | text[] | | | 필요한 직무. 자유 입력 |

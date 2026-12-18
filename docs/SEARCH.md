@@ -54,6 +54,7 @@
 | contest_id | keyword | 필터 |
 | contest_title | text(korean) | 표시. 모집글이 바뀔 때만 새로 읽는다(D153) |
 | contest_url | keyword, 색인 안 함 | 목록 응답. 대회의 원문 주소. `contest_title`과 같은 때에 새로 읽는다 |
+| external_url | keyword, 색인 안 함 | 목록 응답. 작성자가 직접 적은 대회 주소 |
 | technologies, author | 객체 | 목록 응답. 탈퇴한 작성자의 닉네임은 `탈퇴한 사용자`다 |
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
