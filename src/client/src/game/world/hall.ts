@@ -38,6 +38,7 @@ interface Unit {
 
 export interface Thing extends Usable, Member {
   name: string;
+  to: string | null;
   unit: Unit | null;
   facility: string | null;
   image: Picture;
@@ -193,7 +194,7 @@ export class HallScene extends Phaser.Scene {
     if (look === this.world.look && !this.hud.isBusy) dropSheets(this, closetFile(this), [look]);
   }
 
-  private place({ key, piece, flip, x, y, boxes, facility }: Placed): Thing {
+  private place({ key, piece, flip, x, y, boxes, facility, to }: Placed): Thing {
     const spot = project(x, y);
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
@@ -201,7 +202,7 @@ export class HallScene extends Phaser.Scene {
     const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
     const entry = piece.outline ? entryOf(piece.name) : null;
     const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false) : null;
-    const thing: Thing = { name: piece.name, facility, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null };
+    const thing: Thing = { name: piece.name, facility, to, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null };
     if (piece.outline) this.things.push(thing);
     return thing;
   }
@@ -250,7 +251,7 @@ export class HallScene extends Phaser.Scene {
       for (let y = image.y + crown; y < image.y + image.height; y++) if (this.isSolid(image, middle, y)) return y;
       return image.y + crown;
     });
-    const unit: Unit = { title: this.titleOf(things.find(({ facility }) => facility) ?? things[0]), things, top: { x: (left + right) / 2, y: Math.min(...tops) } };
+    const unit: Unit = { title: this.titleOf(things.find(({ facility, to }) => facility || to) ?? things[0]), things, top: { x: (left + right) / 2, y: Math.min(...tops) } };
     for (const thing of things) thing.unit = unit;
     return unit;
   }
@@ -306,8 +307,8 @@ export class HallScene extends Phaser.Scene {
     this.hud.use(thing.facility, this.titleOf(thing));
   }
 
-  private titleOf({ facility, name }: Thing) {
-    return (facility && FACILITIES[facility]) || nameOf(name);
+  private titleOf({ facility, to, name }: Thing) {
+    return to || (facility && FACILITIES[facility]) || nameOf(name);
   }
 
   private heading() {

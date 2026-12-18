@@ -123,17 +123,18 @@ def export_rooms():
             if not layer["visible"]:
                 continue
             if layer["type"] == "tilelayer":
-                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, None) for i, gid in enumerate(layer["data"])]
+                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, {}) for i, gid in enumerate(layer["data"])]
             else:
-                spots = [(o["gid"], o["x"], o["y"], extras(o).get("facility")) for o in layer["objects"] if o.get("gid") and o["visible"]]
+                spots = [(o["gid"], o["x"], o["y"], extras(o)) for o in layer["objects"] if o.get("gid") and o["visible"]]
             things = []
-            for gid, x, y, facility in spots:
+            for gid, x, y, props in spots:
                 if gid:
                     thing = {"piece": known[gid & GID], "x": x, "y": y}
                     if gid >= FLIP:
                         thing["flip"] = True
-                    if facility:
-                        thing["facility"] = facility
+                    for key in ("facility", "to"):
+                        if props.get(key):
+                            thing[key] = props[key]
                     things.append(thing)
             layers.append({"name": layer["name"], "sorted": layer.get("draworder") == "topdown", "things": things})
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")

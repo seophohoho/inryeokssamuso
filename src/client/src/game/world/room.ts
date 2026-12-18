@@ -25,6 +25,7 @@ interface ThingData extends Spot {
   piece: string;
   flip?: boolean;
   facility?: string;
+  to?: string;
 }
 
 interface RoomData {
@@ -46,6 +47,7 @@ export interface Placed extends Spot {
   piece: Piece;
   flip: boolean;
   facility: string | null;
+  to: string | null;
   boxes: Box[];
 }
 
@@ -74,10 +76,10 @@ export function buildRoom(file: RoomsFile, name: string): Room {
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
-    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null }): Placed => {
+    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null }): Placed => {
       const piece = file.pieces[key];
       const boxes = piece.bodies.map(([a, b, c, d]): Box => (flip ? [x + b, y + a, x + d, y + c] : [x + a, y + b, x + c, y + d]));
-      return { key, piece, flip, x, y, facility, boxes };
+      return { key, piece, flip, x, y, facility, to, boxes };
     }),
   }));
   return {
