@@ -131,7 +131,6 @@ export class AvatarForm implements App {
       hint: "닉네임 입력",
       max: NAME_MAX,
       value: this.nickname,
-      center: true,
       onChange: (words) => {
         this.nickname = words;
         this.mark(false);
