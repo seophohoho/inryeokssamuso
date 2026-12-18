@@ -1264,6 +1264,8 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 |---|---|---|---|
 | S04 | PUT | `/internal/v1/positions` | 10초마다, 퇴장할 때 |
 | S07 | POST | `/internal/v1/chat-messages` | 채팅 메시지마다 |
+| 공부 모드 | POST | `/internal/v1/study-sessions` | 의자에 앉을 때 |
+| 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 접속이 끊길 때 |
 
 파이프라인(Airflow)은 내부 API를 거치지 않고 PostgreSQL에 직접 쓴다.
 
@@ -1306,6 +1308,40 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 ```json
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"content": ["500자 이하여야 합니다."]}}, "meta": {}}
 ```
+
+### `POST /internal/v1/study-sessions`
+
+앉은 사람의 공부 모드를 시작한다. 하는 일은 `POST /api/v1/me/study-sessions`와 같다. 실시간 서버는 성공한 뒤에 룸 상태의 `seats`에 앉힌다. 실패하면 앉히지 않고 그 사람에게만 `seat_failed`(`STUDY_FAILED`)를 보낸다.
+
+```json
+{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f"}
+```
+
+응답 `201`
+
+```json
+{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+```
+
+오류: `401 INTERNAL_AUTH_FAILED`, `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 사용자), `409 STUDY_ALREADY_STARTED`(같은 순간에 두 번 시작)
+
+### `PATCH /internal/v1/study-sessions/{session_id}`
+
+공부 모드를 끝내고 포인트를 준다. 하는 일과 응답은 `PATCH /api/v1/me/study-sessions/{session_id}`와 같다. `session_id`는 시작할 때 받은 `id`다. 시간은 Django가 시작과 끝의 차이로 잰다. 실시간 서버는 응답을 일어난 사람에게만 `study_ended`로 보낸다.
+
+```json
+{"status": "ENDED"}
+```
+
+응답 `200`
+
+```json
+{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145}, "error": null, "meta": {}}
+```
+
+오류: `401 INTERNAL_AUTH_FAILED`, `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
+
+실시간 서버를 만들기 전에는 화면이 `/api/v1/me/study-sessions`를 직접 부른다.
 
 ## Django가 바깥을 부르는 곳
 

@@ -2,7 +2,7 @@ import math
 
 from PIL import Image
 
-from character import DIRECTIONS, FOOT, FRAMES, H, HEAD, LIGHT, MALE, SOFT, TILT, W, cast, facing, pose
+from character import DIRECTIONS, FOOT, FRAMES, H, HEAD, LIGHT, MALE, SOFT, TILT, W, WALKS, bounce, cast, cells, facing, pose
 from palette import PALETTE
 
 CENTER, SKULL = HEAD
@@ -86,10 +86,10 @@ def streak(style, spot):
     return style.depth * math.cos(turn * style.turns) * (1 if style.grain == "comb" else min(1, math.hypot(x, y) / 0.8) ** 2)
 
 
-def trace(style, right, ahead, drop, swing):
+def trace(style, right, ahead, drop, swing, bob):
     depth, normal, owner, bias = {}, {}, {}, {}
     for (cx, cy, cz), (rx, ry, rz), part, line, lean, loose in style.solids:
-        cx, cz = cx + swing * loose, cz + (drop * min(1, loose) if loose else 0)
+        cx, cz = cx + swing * loose, cz + (bob * min(1, loose) if loose else 0)
         gx, gy = cx * right[0] + cy * ahead[0], cx * right[1] + cy * ahead[1]
         reach = max(rx, ry)
         mid, tall = FOOT[1] + gy * TILT - cz + drop, rz + reach * TILT
@@ -184,9 +184,9 @@ def tidy(level, least=3):
     return level
 
 
-def paint(style, body, right, ahead, drop, swing):
+def paint(style, body, right, ahead, drop, swing, bob):
     skin, owned = body
-    depth, normal, owner, bias = trace(style, right, ahead, drop, swing)
+    depth, normal, owner, bias = trace(style, right, ahead, drop, swing, bob)
     seen = {q for q, d in depth.items() if d > skin.get(q, -1e9) - 0.25}
     trim(seen, style.sharp)
     level = {}
@@ -217,9 +217,8 @@ def paint(style, body, right, ahead, drop, swing):
 
 def draw(style, body, direction, frame, drop):
     right, ahead = facing(direction)
-    step = FRAMES.index(frame) - 1
-    swing = math.cos(step * math.pi / 2) * 0.8 if step >= 0 else 0
-    seen, level, skin = paint(style, body, right, ahead, drop, swing)
+    swing = math.cos(WALKS.index(frame) * math.pi / 2) * 0.8 if frame in WALKS else 0
+    seen, level, skin = paint(style, body, right, ahead, drop, swing, bounce(frame))
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
     px = img.load()
     for x, y in seen:
@@ -236,21 +235,18 @@ def draw(style, body, direction, frame, drop):
 
 def bodies(figure=MALE):
     out = {}
-    for d in DIRECTIONS:
-        right, ahead = facing(d)
-        for f in FRAMES:
-            parts, drop = pose(f, figure)
-            depth, _, owner = cast(parts, right, ahead)
-            out[d, f] = (depth, owner), drop
+    for _, _, d, f in cells():
+        parts, drop = pose(f, figure)
+        depth, _, owner = cast(parts, *facing(d))
+        out[d, f] = (depth, owner), drop
     return out
 
 
 def sheet(style, known):
     out = Image.new("RGBA", (W * len(FRAMES), H * len(DIRECTIONS)), (0, 0, 0, 0))
-    for j, d in enumerate(DIRECTIONS):
-        for i, f in enumerate(FRAMES):
-            body, drop = known[d, f]
-            out.paste(draw(style, body, d, f, drop), (i * W, j * H))
+    for i, j, d, f in cells():
+        body, drop = known[d, f]
+        out.paste(draw(style, body, d, f, drop), (i * W, j * H))
     return out
 
 

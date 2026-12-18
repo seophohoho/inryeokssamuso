@@ -9,6 +9,12 @@ export interface Walker extends Spot {
   half: number;
 }
 
+export interface Seat extends Spot {
+  id: string;
+  facing: string;
+  laptop: Spot & { opening: string[]; typing: string[] };
+}
+
 export interface Piece {
   name: string;
   w: number;
@@ -19,11 +25,13 @@ export interface Piece {
   crown: number;
   bodies: Box[];
   frames?: [string, number][];
+  seat?: Omit<Seat, "id">;
 }
 
 interface ThingData extends Spot {
   piece: string;
   flip?: boolean;
+  seat_id?: string;
   facility?: string;
   to?: string;
 }
@@ -49,6 +57,7 @@ export interface Placed extends Spot {
   facility: string | null;
   to: string | null;
   boxes: Box[];
+  seat: Seat | null;
 }
 
 export interface Layer {
@@ -67,6 +76,12 @@ export interface Room {
 }
 
 const INSIDE = 0.5;
+const MIRROR: Record<string, string> = { SE: "SW", SW: "SE", NE: "NW", NW: "NE" };
+
+function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: number, y: number, flip: boolean): Seat {
+  const move = (p: Spot): Spot => (flip ? { x: x + p.y, y: y + p.x } : { x: x + p.x, y: y + p.y });
+  return { id, ...move(spot), facing: flip ? MIRROR[facing] : facing, laptop: { ...laptop, ...move(laptop) } };
+}
 
 export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) / 2 });
 export const unproject = (x: number, y: number): Spot => ({ x: y + x / 2, y: y - x / 2 });
@@ -76,10 +91,10 @@ export function buildRoom(file: RoomsFile, name: string): Room {
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
-    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null }): Placed => {
+    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null, seat_id }): Placed => {
       const piece = file.pieces[key];
       const boxes = piece.bodies.map(([a, b, c, d]): Box => (flip ? [x + b, y + a, x + d, y + c] : [x + a, y + b, x + c, y + d]));
-      return { key, piece, flip, x, y, facility, to, boxes };
+      return { key, piece, flip, x, y, facility, to, boxes, seat: piece.seat && seat_id ? seatAt(piece.seat, seat_id, x, y, flip) : null };
     }),
   }));
   return {

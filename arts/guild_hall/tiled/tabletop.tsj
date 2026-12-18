@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "tabletop",
  "columns": 0,
- "tilecount": 49,
+ "tilecount": 65,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 172,
@@ -2052,6 +2052,550 @@
     {
      "duration": 110,
      "tileid": 47
+    }
+   ]
+  },
+  {
+   "id": 49,
+   "type": "reading_laptop_closed",
+   "image": "../out/props/reading_laptop_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 50,
+   "type": "reading_laptop_closed",
+   "image": "../out/props/reading_laptop_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 51,
+   "type": "reading_laptop_half",
+   "image": "../out/props/reading_laptop_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 52,
+   "type": "reading_laptop_half",
+   "image": "../out/props/reading_laptop_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 53,
+   "type": "reading_laptop_open",
+   "image": "../out/props/reading_laptop_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 54,
+   "type": "reading_laptop_open",
+   "image": "../out/props/reading_laptop_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 55,
+   "type": "reading_laptop_back_closed",
+   "image": "../out/props/reading_laptop_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 56,
+   "type": "reading_laptop_back_closed",
+   "image": "../out/props/reading_laptop_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 57,
+   "type": "reading_laptop_back_half",
+   "image": "../out/props/reading_laptop_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 58,
+   "type": "reading_laptop_back_half",
+   "image": "../out/props/reading_laptop_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 59,
+   "type": "reading_laptop_back_open",
+   "image": "../out/props/reading_laptop_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 60,
+   "type": "reading_laptop_back_open",
+   "image": "../out/props/reading_laptop_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 61,
+   "type": "reading_laptop_back_open_2",
+   "image": "../out/props/reading_laptop_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 62,
+   "type": "reading_laptop_back_open_2",
+   "image": "../out/props/reading_laptop_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 63,
+   "type": "reading_laptop_back_open_3",
+   "image": "../out/props/reading_laptop_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 64,
+   "type": "reading_laptop_back_open_3",
+   "image": "../out/props/reading_laptop_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "reading_laptop_back_open_3_r_outline"
     }
    ]
   }

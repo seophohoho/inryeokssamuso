@@ -2865,6 +2865,206 @@
       "outline": "out/outlines/gift_pile_r_outline.png"
     },
     {
+      "name": "reading_desk_c",
+      "file": "out/props/reading_desk_c.png",
+      "width": 192,
+      "height": 82,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reading_desk_c_outline.png"
+    },
+    {
+      "name": "reading_desk_r",
+      "file": "out/props/reading_desk_r.png",
+      "width": 192,
+      "height": 82,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/reading_desk_r_outline.png"
+    },
+    {
+      "name": "reading_chair_c",
+      "file": "out/props/reading_chair_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -16,
+        -23,
+        -1,
+        -9
+      ],
+      "seat": {
+        "x": -5,
+        "y": -16,
+        "facing": "SE",
+        "laptop": {
+          "x": -5,
+          "y": -25,
+          "opening": [
+            "reading_laptop_closed_c",
+            "reading_laptop_half_c"
+          ],
+          "typing": [
+            "reading_laptop_open_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/reading_chair_c_outline.png"
+    },
+    {
+      "name": "reading_chair_r",
+      "file": "out/props/reading_chair_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -16,
+        -9,
+        -1
+      ],
+      "seat": {
+        "x": -16,
+        "y": -5,
+        "facing": "SW",
+        "laptop": {
+          "x": -25,
+          "y": -5,
+          "opening": [
+            "reading_laptop_closed_r",
+            "reading_laptop_half_r"
+          ],
+          "typing": [
+            "reading_laptop_open_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/reading_chair_r_outline.png"
+    },
+    {
+      "name": "reading_chair_back_c",
+      "file": "out/props/reading_chair_back_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -31,
+        -23,
+        -16,
+        -9
+      ],
+      "seat": {
+        "x": -27,
+        "y": -16,
+        "facing": "NW",
+        "laptop": {
+          "x": -48,
+          "y": -25,
+          "opening": [
+            "reading_laptop_back_closed_c",
+            "reading_laptop_back_half_c"
+          ],
+          "typing": [
+            "reading_laptop_back_open_c",
+            "reading_laptop_back_open_2_c",
+            "reading_laptop_back_open_3_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/reading_chair_back_c_outline.png"
+    },
+    {
+      "name": "reading_chair_back_r",
+      "file": "out/props/reading_chair_back_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -31,
+        -9,
+        -16
+      ],
+      "seat": {
+        "x": -16,
+        "y": -27,
+        "facing": "NE",
+        "laptop": {
+          "x": -25,
+          "y": -48,
+          "opening": [
+            "reading_laptop_back_closed_r",
+            "reading_laptop_back_half_r"
+          ],
+          "typing": [
+            "reading_laptop_back_open_r",
+            "reading_laptop_back_open_2_r",
+            "reading_laptop_back_open_3_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/reading_chair_back_r_outline.png"
+    },
+    {
       "name": "wall_chart_c",
       "file": "out/props/wall_chart_c.png",
       "width": 128,
@@ -3998,6 +4198,278 @@
       "outline": "out/outlines/item_logo_r_outline.png"
     },
     {
+      "name": "reading_laptop_closed_c",
+      "file": "out/props/reading_laptop_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_closed_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_closed_r",
+      "file": "out/props/reading_laptop_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_closed_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_half_c",
+      "file": "out/props/reading_laptop_half_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_half_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_half_r",
+      "file": "out/props/reading_laptop_half_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_half_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_open_c",
+      "file": "out/props/reading_laptop_open_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_open_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_open_r",
+      "file": "out/props/reading_laptop_open_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_open_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_closed_c",
+      "file": "out/props/reading_laptop_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_closed_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_closed_r",
+      "file": "out/props/reading_laptop_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_closed_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_half_c",
+      "file": "out/props/reading_laptop_back_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_half_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_half_r",
+      "file": "out/props/reading_laptop_back_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_half_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_c",
+      "file": "out/props/reading_laptop_back_open_c.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_r",
+      "file": "out/props/reading_laptop_back_open_r.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_2_c",
+      "file": "out/props/reading_laptop_back_open_2_c.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_2_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_2_r",
+      "file": "out/props/reading_laptop_back_open_2_r.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_2_r_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_3_c",
+      "file": "out/props/reading_laptop_back_open_3_c.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_3_c_outline.png"
+    },
+    {
+      "name": "reading_laptop_back_open_3_r",
+      "file": "out/props/reading_laptop_back_open_3_r.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/reading_laptop_back_open_3_r_outline.png"
+    },
+    {
       "name": "item_fire",
       "file": "out/props/item_fire.png",
       "width": 20,
@@ -4472,7 +4944,7 @@
       "file": "out/characters/base.png",
       "frame_width": 48,
       "frame_height": 64,
-      "columns": 5,
+      "columns": 8,
       "anchor": {
         "x": 24,
         "y": 56
@@ -4492,7 +4964,10 @@
         "walk_1",
         "walk_2",
         "walk_3",
-        "walk_4"
+        "walk_4",
+        "sit_1",
+        "sit_2",
+        "sit_3"
       ],
       "animations": {
         "idle_S": {
@@ -4503,43 +4978,43 @@
         },
         "idle_SW": {
           "frames": [
-            5
+            8
           ],
           "fps": 1
         },
         "idle_W": {
           "frames": [
-            10
+            16
           ],
           "fps": 1
         },
         "idle_NW": {
           "frames": [
-            15
+            24
           ],
           "fps": 1
         },
         "idle_N": {
           "frames": [
-            20
+            32
           ],
           "fps": 1
         },
         "idle_NE": {
           "frames": [
-            25
+            40
           ],
           "fps": 1
         },
         "idle_E": {
           "frames": [
-            30
+            48
           ],
           "fps": 1
         },
         "idle_SE": {
           "frames": [
-            35
+            56
           ],
           "fps": 1
         },
@@ -4554,66 +5029,102 @@
         },
         "walk_SW": {
           "frames": [
-            6,
-            7,
-            8,
-            9
+            9,
+            10,
+            11,
+            12
           ],
           "fps": 8
         },
         "walk_W": {
           "frames": [
-            11,
-            12,
-            13,
-            14
+            17,
+            18,
+            19,
+            20
           ],
           "fps": 8
         },
         "walk_NW": {
           "frames": [
-            16,
-            17,
-            18,
-            19
+            25,
+            26,
+            27,
+            28
           ],
           "fps": 8
         },
         "walk_N": {
           "frames": [
-            21,
-            22,
-            23,
-            24
+            33,
+            34,
+            35,
+            36
           ],
           "fps": 8
         },
         "walk_NE": {
           "frames": [
-            26,
-            27,
-            28,
-            29
+            41,
+            42,
+            43,
+            44
           ],
           "fps": 8
         },
         "walk_E": {
           "frames": [
-            31,
-            32,
-            33,
-            34
+            49,
+            50,
+            51,
+            52
           ],
           "fps": 8
         },
         "walk_SE": {
           "frames": [
-            36,
-            37,
-            38,
-            39
+            57,
+            58,
+            59,
+            60
           ],
           "fps": 8
+        },
+        "sit_SW": {
+          "frames": [
+            13,
+            14,
+            13,
+            15
+          ],
+          "fps": 7
+        },
+        "sit_NW": {
+          "frames": [
+            29,
+            30,
+            29,
+            31
+          ],
+          "fps": 7
+        },
+        "sit_NE": {
+          "frames": [
+            45,
+            46,
+            45,
+            47
+          ],
+          "fps": 7
+        },
+        "sit_SE": {
+          "frames": [
+            61,
+            62,
+            61,
+            63
+          ],
+          "fps": 7
         }
       },
       "body_half": 6
@@ -4623,7 +5134,7 @@
       "file": "out/characters/base_female.png",
       "frame_width": 48,
       "frame_height": 64,
-      "columns": 5,
+      "columns": 8,
       "anchor": {
         "x": 24,
         "y": 56
@@ -4643,7 +5154,10 @@
         "walk_1",
         "walk_2",
         "walk_3",
-        "walk_4"
+        "walk_4",
+        "sit_1",
+        "sit_2",
+        "sit_3"
       ],
       "animations": {
         "idle_S": {
@@ -4654,43 +5168,43 @@
         },
         "idle_SW": {
           "frames": [
-            5
+            8
           ],
           "fps": 1
         },
         "idle_W": {
           "frames": [
-            10
+            16
           ],
           "fps": 1
         },
         "idle_NW": {
           "frames": [
-            15
+            24
           ],
           "fps": 1
         },
         "idle_N": {
           "frames": [
-            20
+            32
           ],
           "fps": 1
         },
         "idle_NE": {
           "frames": [
-            25
+            40
           ],
           "fps": 1
         },
         "idle_E": {
           "frames": [
-            30
+            48
           ],
           "fps": 1
         },
         "idle_SE": {
           "frames": [
-            35
+            56
           ],
           "fps": 1
         },
@@ -4705,66 +5219,102 @@
         },
         "walk_SW": {
           "frames": [
-            6,
-            7,
-            8,
-            9
+            9,
+            10,
+            11,
+            12
           ],
           "fps": 8
         },
         "walk_W": {
           "frames": [
-            11,
-            12,
-            13,
-            14
+            17,
+            18,
+            19,
+            20
           ],
           "fps": 8
         },
         "walk_NW": {
           "frames": [
-            16,
-            17,
-            18,
-            19
+            25,
+            26,
+            27,
+            28
           ],
           "fps": 8
         },
         "walk_N": {
           "frames": [
-            21,
-            22,
-            23,
-            24
+            33,
+            34,
+            35,
+            36
           ],
           "fps": 8
         },
         "walk_NE": {
           "frames": [
-            26,
-            27,
-            28,
-            29
+            41,
+            42,
+            43,
+            44
           ],
           "fps": 8
         },
         "walk_E": {
           "frames": [
-            31,
-            32,
-            33,
-            34
+            49,
+            50,
+            51,
+            52
           ],
           "fps": 8
         },
         "walk_SE": {
           "frames": [
-            36,
-            37,
-            38,
-            39
+            57,
+            58,
+            59,
+            60
           ],
           "fps": 8
+        },
+        "sit_SW": {
+          "frames": [
+            13,
+            14,
+            13,
+            15
+          ],
+          "fps": 7
+        },
+        "sit_NW": {
+          "frames": [
+            29,
+            30,
+            29,
+            31
+          ],
+          "fps": 7
+        },
+        "sit_NE": {
+          "frames": [
+            45,
+            46,
+            45,
+            47
+          ],
+          "fps": 7
+        },
+        "sit_SE": {
+          "frames": [
+            61,
+            62,
+            61,
+            63
+          ],
+          "fps": 7
         }
       },
       "body_half": 6

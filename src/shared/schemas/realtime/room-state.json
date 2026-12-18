@@ -21,10 +21,11 @@
       "properties": {
         "map_key": { "type": "string" },
         "channel_no": { "type": "integer", "minimum": 1 },
-        "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } }
+        "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } },
+        "seats": { "type": "object", "additionalProperties": { "$ref": "../common.json#/$defs/uuid" } }
       },
-      "required": ["map_key", "channel_no", "players"],
-      "examples": [{ "map_key": "plaza", "channel_no": 1, "players": {} }]
+      "required": ["map_key", "channel_no", "players", "seats"],
+      "examples": [{ "map_key": "plaza", "channel_no": 1, "players": {}, "seats": {} }]
     }
   }
 }

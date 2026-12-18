@@ -12,6 +12,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
+SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 
 ROOMS = ("guild_hall_example", "guild_hall_empty")
 WIDE, GAP = 2048, 2
@@ -105,8 +106,9 @@ def pieces_of(source, pictures):
     return pieces
 
 
-def export_rooms():
+def export_rooms(manifest):
     pictures, pieces, rooms = {}, {}, {}
+    seats = {p["name"]: p["seat"] for p in manifest["props"] if "seat" in p}
     for room in ROOMS:
         tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
         cell = tmj["tileheight"]
@@ -123,15 +125,19 @@ def export_rooms():
             if not layer["visible"]:
                 continue
             if layer["type"] == "tilelayer":
-                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, {}) for i, gid in enumerate(layer["data"])]
+                spots = [(gid, (i % tmj["width"] + 1) * cell, (i // tmj["width"] + 1) * cell, {}, None) for i, gid in enumerate(layer["data"])]
             else:
-                spots = [(o["gid"], o["x"], o["y"], extras(o)) for o in layer["objects"] if o.get("gid") and o["visible"]]
+                spots = [(o["gid"], o["x"], o["y"], extras(o), o["id"]) for o in layer["objects"] if o.get("gid") and o["visible"]]
             things = []
-            for gid, x, y, props in spots:
+            for gid, x, y, props, number in spots:
                 if gid:
                     thing = {"piece": known[gid & GID], "x": x, "y": y}
                     if gid >= FLIP:
                         thing["flip"] = True
+                    if thing["piece"] in seats:
+                        if number is None:
+                            raise SystemExit("%s: %s must be an object, not a tile" % (room, thing["piece"]))
+                        thing["seat_id"] = str(number)
                     for key in ("facility", "to"):
                         if props.get(key):
                             thing[key] = props[key]
@@ -140,10 +146,14 @@ def export_rooms():
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
         rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
-    pieces = {key: piece for key, piece in pieces.items() if key in used}
+    pieces = {key: {**piece, **({"seat": seats[key]} if key in seats else {})} for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
+    keep |= {key for piece in pieces.values() if "seat" in piece for stage in ("opening", "typing") for key in piece["seat"]["laptop"][stage]}
     dump("rooms", {"pieces": pieces, "rooms": rooms})
+    listed = [{"map_key": key, "seat_ids": sorted((thing["seat_id"] for layer in room["layers"] for thing in layer["things"] if "seat_id" in thing), key=int)}
+              for key, room in rooms.items()]
+    SEATS.write_text(json.dumps({"maps": listed}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return pack("hall", {key: img for key, img in pictures.items() if key in keep})
 
 
@@ -217,7 +227,7 @@ def main():
     hud.build()
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
-    print("hall", export_rooms())
+    print("hall", export_rooms(manifest))
     print("shelf", export_closet(manifest))
     print("ui", export_ui())
 

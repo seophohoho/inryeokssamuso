@@ -28,7 +28,8 @@ ONE, LONG = ("bar_counter_corner", "innkeeper", "guide_sign", "small_table", "st
              "globe_lamp", "planter", "gift_red", "gift_blue", "gift_green"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
                                      "desk": 2, "bench": 2, "weapon_rack": 2, "reception_desk": 4, "display_red": 2,
                                      "display_blue": 2, "bookcase": 2, "hearth": 3, "wardrobe": 2, "grand_table": 3,
-                                     "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "tall_clock": 1}
+                                     "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "tall_clock": 1,
+                                     "reading_desk": 3, "reading_chair": 1, "reading_chair_back": 1}
 REQUIRED_PROPS = {n: (1, 1) for n in ONE}
 REQUIRED_PROPS.update({n + "_c": (1, k) for n, k in {**LONG, **MOUNTED}.items()})
 REQUIRED_PROPS.update({n + "_r": (k, 1) for n, k in {**LONG, **MOUNTED}.items()})
@@ -37,10 +38,17 @@ REQUIRED_PROPS.update({"glow_lantern": (0, 0), "glow_fire": (0, 0), "glow_candle
 REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "candle", "bottle_green", "bottle_red", "inkwell", "bell",
                                                   "lamp", "cup", "pen_cup", "fruit", "vase")})
 REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo") for f in "cr"})
+REQUIRED_PROPS.update({"reading_laptop_%s%s_%s" % (turn, stage, f): (0, 0) for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
+REQUIRED_PROPS.update({"reading_laptop_back_open_%d_%s" % (k, f): (0, 0) for k in (2, 3) for f in "cr"})
+SEATED = ("SW", "NW", "NE", "SE")
 FIRES = {n: [n] + ["%s_%d" % (n, k) for k in range(2, 7)] for n in ("item_fire", "hearth_fire_c", "hearth_fire_r")}
 REQUIRED_PROPS.update({n: (0, 0) for names in FIRES.values() for n in names})
 NAMES = {v: k for k, v in PALETTE.items()}
 results = []
+
+
+def drawn(direction, frame):
+    return not frame.startswith("sit") or direction in SEATED
 
 
 def check(label, problems):
@@ -168,6 +176,9 @@ def check_characters(m):
                 name = "%s %s %s" % (c["name"], d, f)
                 img = sheet.crop((i * w, j * h, i * w + w, j * h + h))
                 box, a = img.getbbox(), img.getchannel("A").load()
+                if not drawn(d, f):
+                    wrong += [name + " should be empty"] if box else []
+                    continue
                 if not box:
                     wrong.append(name + " is empty")
                     continue
@@ -189,10 +200,10 @@ def check_characters(m):
                 if joined != filled:
                     wrong.append(name + " has loose pixels")
                 key = img.tobytes()
-                if key in seen:
+                if key in seen and not (f.startswith("sit") and seen[key].startswith("%s %s sit" % (c["name"], d))):
                     wrong.append("%s equals %s" % (name, seen[key]))
                 seen[key] = name
-        planned = {"%s_%s" % (k, d) for k in ("idle", "walk") for d in c["directions"]}
+        planned = {"%s_%s" % (k, d) for k in ("idle", "walk", "sit") for d in c["directions"] if drawn(d, k)}
         if set(c["animations"]) != planned:
             wrong.append("%s animations differ" % c["name"])
         for key, anim in c["animations"].items():
@@ -226,6 +237,9 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
                 name, cell = "%s %s %s" % (h["name"], d, f), (i * w, j * hh, i * w + w, j * hh + hh)
                 img, under = sheet.crop(cell), body.crop(cell)
                 box = img.getbbox()
+                if not drawn(d, f):
+                    wrong += [name + " should be empty"] if box else []
+                    continue
                 if not box and d in blank:
                     continue
                 if not box or min(box[0], box[1], w - box[2], hh - box[3]) < 1:
@@ -332,6 +346,7 @@ def check_tiled(m):
     wrong += ["example has nothing in " + n for n, v in example.items() if v["type"] == "objectgroup" and not v["objects"]]
     check("empty and example maps share the room and differ only in contents", wrong)
     cells = {p["name"]: (p["footprint"]["c"] * 32, p["footprint"]["r"] * 32, p["width"], p["height"]) for p in m["props"]}
+    seats = {p["name"] for p in m["props"] if "seat" in p}
     spots, wrong = [], []
     for o in example["furniture"]["objects"]:
         fc, fr, w, h = cells[o["name"]]
@@ -343,7 +358,7 @@ def check_tiled(m):
                 before, after = a1 <= c0 or b1 <= d0, c1 <= a0 or d1 <= b0
                 if not before and not after:
                     wrong.append("%s and %s stand in the same place" % (n, k))
-                elif before != after and (after and s[3] <= t[3] or before and s[3] >= t[3]):
+                elif before != after and (after and s[3] <= t[3] or before and s[3] >= t[3]) and not {n, k} & seats:
                     wrong.append("%s and %s are drawn in the wrong order" % (n, k))
     check("example furniture does not collide and sorts by its anchor", wrong)
 
@@ -368,7 +383,7 @@ def check_tiled(m):
         if p["mount"] == "floor" and body:
             c, r = p["footprint"]["c"] * 32, p["footprint"]["r"] * 32
             box = load(p["file"]).getbbox()
-            if tuple(body) != (-c, -r, 0, 0):
+            if not (-c <= body[0] < body[2] <= 0 and -r <= body[1] < body[3] <= 0) if "seat" in p else tuple(body) != (-c, -r, 0, 0):
                 wrong.append("%s body is not its floor area" % n)
             if box[0] - p["width"] / 2 < -c or box[2] - p["width"] / 2 > r:
                 wrong.append("%s is wider than its floor area" % n)
@@ -544,7 +559,7 @@ def main():
     for n, (p, img) in solid.items():
         a = img.getchannel("A").load()
         reach = 24 if n in ("innkeeper", "receptionist") else 10
-        if p["mount"] == "floor" and not any(a[x, y] for x in range(img.width // 2 - 5, img.width // 2 + 5) for y in range(img.height - reach, img.height)):
+        if p["mount"] == "floor" and "seat" not in p and not any(a[x, y] for x in range(img.width // 2 - 5, img.width // 2 + 5) for y in range(img.height - reach, img.height)):
             anchor.append(n)
         for x in range(img.width):
             lowest = img.height - abs(x + 0.5 - img.width / 2) / 2

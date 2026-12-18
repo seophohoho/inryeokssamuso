@@ -89,7 +89,7 @@ export class HudScene extends Phaser.Scene {
     this.overhead.follow(spot);
     this.status.show(this.hall.roomName, this.world.points);
     this.buttons.get("run")!.setOn(this.world.running);
-    this.buttons.get("study")!.setOn(this.world.study.since !== null);
+    this.buttons.get("study")!.setOn(this.world.study.since !== null).setOff(!this.hall.canSit);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
   }
 
@@ -185,8 +185,9 @@ export class HudScene extends Phaser.Scene {
     const { world } = this;
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
-    else if (action === "study") world.study.toggle();
-    else if (action === "settings") this.show(new Settings(world));
+    else if (action === "study") {
+      if (!this.hall.sitOrRise()) this.say("열람실 의자 가까이에서만 공부할 수 있습니다.");
+    } else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
     else if (action === "wardrobe") this.show(new Wardrobe(world));
     else {

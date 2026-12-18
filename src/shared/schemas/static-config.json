@@ -124,6 +124,23 @@
       },
       "required": ["study_points_per_minute", "study_max_minutes"]
     },
+    "seats_config": {
+      "type": "object",
+      "properties": {
+        "maps": {
+          "type": "array",
+          "items": {
+            "type": "object",
+            "properties": {
+              "map_key": { "type": "string", "maxLength": 50 },
+              "seat_ids": { "type": "array", "uniqueItems": true, "items": { "type": "string", "maxLength": 20 } }
+            },
+            "required": ["map_key", "seat_ids"]
+          }
+        }
+      },
+      "required": ["maps"]
+    },
     "realtime_config": {
       "type": "object",
       "properties": {

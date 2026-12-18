@@ -22,6 +22,21 @@
       },
       "required": ["client_message_id", "code"],
       "examples": [{ "client_message_id": "local-1", "code": "SAVE_FAILED" }]
+    },
+    "seat_failed": {
+      "type": "object",
+      "properties": {
+        "seat_id": { "type": "string" },
+        "code": { "type": "string", "enum": ["SEAT_TAKEN", "INVALID_SEAT", "STUDY_FAILED"] }
+      },
+      "required": ["seat_id", "code"],
+      "examples": [{ "seat_id": "50", "code": "SEAT_TAKEN" }]
+    },
+    "study_ended": {
+      "allOf": [{ "$ref": "../study.json#/$defs/study_end_result" }],
+      "examples": [
+        { "id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145 }
+      ]
     }
   }
 }

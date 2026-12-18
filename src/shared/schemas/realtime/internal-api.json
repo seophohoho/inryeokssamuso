@@ -60,6 +60,14 @@
       },
       "required": ["id"],
       "examples": [{ "id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1" }]
+    },
+    "study_start_request": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "../common.json#/$defs/uuid" }
+      },
+      "required": ["user_id"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f" }]
     }
   }
 }
