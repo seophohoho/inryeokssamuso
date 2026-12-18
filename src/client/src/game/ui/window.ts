@@ -26,6 +26,8 @@ export const PAD = 33;
 export const LINE = Y + 36;
 export const SHUT = X + W - EDGE - BACK;
 export const WIDE = MAIN.w - 18 - PAD * 2;
+export const MIDDLE_FOOT = Y + H - 90;
+export const MIDDLE_BODY = MIDDLE_FOOT - 12 - MAIN.y;
 
 export interface Tabs {
   items: { key: string; title: string; icon: string }[];
@@ -40,6 +42,7 @@ export interface Page {
   back?: () => void;
   head?: (flow: Flow) => void;
   foot?: (scene: Phaser.Scene) => Node[];
+  centered?: boolean;
   fixed?: (box: Phaser.GameObjects.Container) => Area;
   body: (flow: Flow) => void;
 }
@@ -110,9 +113,9 @@ export class WindowScene extends Phaser.Scene {
     this.hush();
     if (page.tabs) this.drawTabs(page.tabs);
     if (page.back) this.fixed.add(new Button(this, "", page.back, { icon: "back", width: BACK, height: BACK }).setPosition(MAIN.x + PAD, LINE - BACK / 2));
-    if (page.foot) this.drawFoot(page.foot(this));
+    if (page.foot) this.drawFoot(page.foot(this), page.centered);
     const top = page.head ? this.drawHead(page.head) : MAIN.y;
-    const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: MAIN.y + MAIN.h - top };
+    const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: (page.centered ? MIDDLE_FOOT - 12 : MAIN.y + MAIN.h) - top };
     this.scroll.place(area);
     const inner = page.fixed ? { x: 0, y: 0, w: area.w - 18 } : { x: PAD, y: 6, w: area.w - 18 - PAD * 2 };
     this.fill = () => {
@@ -179,11 +182,12 @@ export class WindowScene extends Phaser.Scene {
     return flow.y + 12;
   }
 
-  private drawFoot(nodes: Node[]) {
-    let x = MAIN.x + PAD + WIDE;
+  private drawFoot(nodes: Node[], centered = false) {
+    const total = nodes.reduce((sum, node) => sum + node.displayWidth + 6, -6);
+    let x = centered ? Math.round((WIDTH + total) / 2) : MAIN.x + PAD + WIDE;
     for (const node of nodes.reverse()) {
       x -= node.displayWidth;
-      this.fixed.add(node.setPosition(x, MAIN.y + MAIN.h + 6));
+      this.fixed.add(node.setPosition(x, centered ? MIDDLE_FOOT : MAIN.y + MAIN.h + 6));
       x -= 6;
     }
   }
