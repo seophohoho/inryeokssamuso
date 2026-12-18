@@ -10,6 +10,7 @@ export interface Sign {
   title: string;
   at: Spot;
   keyed: boolean;
+  click: boolean;
 }
 
 interface Slot {
@@ -55,10 +56,10 @@ export class Signs {
     const placed: Rect[] = [];
     const order = signs.map((sign, i) => ({ sign, slot: this.slots[i] })).sort((a, b) => b.sign.at.y - a.sign.at.y);
     for (const { sign, slot } of order) {
-      const made = sign.keyed ? `${letter}\n${sign.title}` : sign.title;
+      const made = sign.keyed ? `${letter}\n${sign.click}\n${sign.title}` : sign.title;
       if (made !== slot.made) {
         slot.made = made;
-        this.draw(slot.tag, sign.title, sign.keyed ? letter : null);
+        this.draw(slot.tag, sign.title, sign.keyed ? letter : null, sign.click);
       }
       const { width: wide, height: tall } = slot.tag;
       const rect = { x: Math.round(sign.at.x - wide / 2), y: Math.round(sign.at.y - tall - LIFT), wide, tall };
@@ -73,11 +74,11 @@ export class Signs {
     }
   }
 
-  private draw(tag: Phaser.GameObjects.Container, title: string, letter: string | null) {
+  private draw(tag: Phaser.GameObjects.Container, title: string, letter: string | null, click: boolean) {
     const { scene } = this;
     const quiet = { size: SIZE.small, color: SOFT };
     const name = text(scene, title, { size: SIZE.small });
-    const parts = letter === null ? [] : [text(scene, "가까이서", quiet), new Keycap(scene, letter, { tall: ROW, pad: 6 }), text(scene, "또는 클릭", quiet)];
+    const parts = letter === null ? [] : [text(scene, "가까이서", quiet), new Keycap(scene, letter, { tall: ROW, pad: 6 }), ...(click ? [text(scene, "또는 클릭", quiet)] : [])];
     const long = parts.reduce((sum, part) => sum + part.width + SPACE, -SPACE);
     const wide = ceil3(Math.max(name.width, long) + 30);
     const tall = parts.length ? PLAIN + ROW + SPACE : PLAIN;

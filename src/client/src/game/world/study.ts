@@ -15,11 +15,6 @@ export class Study {
     return this.last;
   }
 
-  toggle() {
-    if (this.since === null) this.start();
-    else this.stop();
-  }
-
   start() {
     if (this.since !== null) return;
     const since = Date.now();

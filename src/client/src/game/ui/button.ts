@@ -70,6 +70,7 @@ export class Button extends Phaser.GameObjects.Container {
   }
 
   setOff(off: boolean) {
+    if (off === this.disabled) return this;
     this.disabled = off;
     this.refresh();
     return this;

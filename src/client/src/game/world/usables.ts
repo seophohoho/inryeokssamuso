@@ -22,6 +22,8 @@ const ENTRIES: Entry[] = [
   { on: false, pictures: ["hearth"] },
   { on: false, pictures: ["indoor_tree"] },
   { on: false, pictures: ["planter"] },
+  { on: true, pictures: ["reading_chair", "reading_chair_back"] },
+  { on: false, pictures: ["reading_desk"] },
   { on: false, pictures: ["tall_clock"] },
   { on: false, pictures: ["wall_uplight"] },
   { on: false, pictures: ["item_bell"] },

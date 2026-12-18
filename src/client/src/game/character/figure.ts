@@ -67,7 +67,7 @@ export class Figure {
     this.action = action;
     const { frames, fps } = this.closet.shape.animations[action];
     this.frame = frames[Math.floor((this.clock * fps) / 1000) % frames.length];
-    this.shadow.setPosition(x, y);
+    this.shadow.setPosition(x, y).setVisible(!action.startsWith("sit_"));
     for (const image of this.images) image.setPosition(x, y).setFrame(this.frame);
   }
 }
