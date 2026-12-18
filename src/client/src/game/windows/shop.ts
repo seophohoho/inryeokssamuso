@@ -63,7 +63,7 @@ export class Shop implements App {
 
   private draw(at = 0) {
     const { shell, world, slot } = this;
-    const goods = fitting(this.closet, slot, world.look.body).filter(({ name }) => priceOf(slot, name) > 0);
+    const goods = fitting(this.closet, slot, world.look.body);
     let refresh = () => {};
     this.shell.show(
       {
