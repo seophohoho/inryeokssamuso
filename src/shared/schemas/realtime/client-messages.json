@@ -22,6 +22,19 @@
       },
       "required": ["client_message_id", "content"],
       "examples": [{ "client_message_id": "local-1", "content": "안녕하세요" }]
+    },
+    "seat_take": {
+      "type": "object",
+      "properties": {
+        "seat_id": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["seat_id"],
+      "examples": [{ "seat_id": "50" }]
+    },
+    "seat_leave": {
+      "type": "object",
+      "properties": {},
+      "examples": [{}]
     }
   }
 }

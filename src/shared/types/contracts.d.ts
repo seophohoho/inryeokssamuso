@@ -11,6 +11,7 @@ export type DateString = string;
 export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
@@ -309,6 +310,10 @@ export interface ChatSend {
   client_message_id: string;
   content: string;
 }
+export interface SeatTake {
+  seat_id: string;
+}
+export interface SeatLeave {}
 export interface PositionRecord {
   user_id: Uuid;
   map_key: string;
@@ -337,6 +342,9 @@ export interface ChatCreateRequest {
 export interface ChatCreateResult {
   id: Uuid;
 }
+export interface StudyStartRequest {
+  user_id: Uuid;
+}
 export interface Player {
   user_id: Uuid;
   nickname: string;
@@ -353,6 +361,9 @@ export interface RoomState {
   players: {
     [k: string]: Player;
   };
+  seats: {
+    [k: string]: Uuid;
+  };
 }
 export interface ChatMessage {
   id: Uuid;
@@ -365,6 +376,18 @@ export interface ChatMessage {
 export interface ChatFailed {
   client_message_id: string;
   code: "SAVE_FAILED" | "INVALID_CONTENT";
+}
+export interface SeatFailed {
+  seat_id: string;
+  code: "SEAT_TAKEN" | "INVALID_SEAT" | "STUDY_FAILED";
+}
+export interface StudyEndResult {
+  id: Uuid;
+  started_at: Timestamp;
+  ended_at: Timestamp;
+  minutes: number;
+  earned_points: number;
+  points: number;
 }
 export interface Position {
   map_key: string;
@@ -567,6 +590,12 @@ export interface PointsConfig {
   study_points_per_minute: number;
   study_max_minutes: number;
 }
+export interface SeatsConfig {
+  maps: {
+    map_key: string;
+    seat_ids: string[];
+  }[];
+}
 export interface RealtimeConfig {
   room_name: string;
   channel_count: number;
@@ -590,12 +619,4 @@ export interface StudySession {
 }
 export interface StudyEnd {
   status: "ENDED";
-}
-export interface StudyEndResult {
-  id: Uuid;
-  started_at: Timestamp;
-  ended_at: Timestamp;
-  minutes: number;
-  earned_points: number;
-  points: number;
 }
