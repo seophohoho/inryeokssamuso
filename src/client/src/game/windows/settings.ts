@@ -10,7 +10,7 @@ import type { World } from "../world/world";
 const SPACE = 36;
 const COLUMNS = 3;
 const KEY = 132;
-const ROW = 45;
+const ROW = 39;
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
 const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
 const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
@@ -87,24 +87,24 @@ export class Settings implements App {
 
   private keys(flow: Flow) {
     const { scene } = flow;
-    const sheet = paper(scene, "card", WIDE, 27, (inner) => {
+    const sheet = paper(scene, "card", WIDE, 24, (inner) => {
       inner.text("키 입력", { size: SIZE.body, bold: true });
       const wide = Math.floor((inner.width - SPACE * (COLUMNS - 1)) / COLUMNS);
       const column = (i: number, title: string) => {
-        const made = inner.column(i * (wide + SPACE), wide, 12);
+        const made = inner.column(i * (wide + SPACE), wide, 9);
         made.text(title, { size: SIZE.small, color: SOFT, bold: true });
         return made;
       };
-      const body = column(0, "움직임");
+      const body = column(0, "이동");
       const menu = column(1, "화면 메뉴");
-      const panel = column(2, "창과 채팅");
+      const panel = column(2, "시스템");
       for (const action of BODY_KEYS) this.key(body, action);
-      body.put(new Button(scene, "처음 키로", () => this.reset()), 24);
       for (const action of MENU_KEYS) this.key(menu, action);
       for (const action of PANEL_KEYS) this.key(panel, action);
       inner.y = Math.max(body.y, menu.y, panel.y);
-      inner.text(BARRED, { size: SIZE.small, bold: true, color: WINE }, 21);
+      inner.text(BARRED, { size: SIZE.small, bold: true, color: WINE }, 12);
       inner.text(PANEL_ONLY, { size: SIZE.small, bold: true, color: WINE }, 6);
+      inner.middle(new Button(scene, "키 리셋", () => this.reset(), { height: 45 }), 12);
     });
     flow.put(sheet.box);
   }
@@ -140,7 +140,7 @@ export class Settings implements App {
   private reset() {
     this.hush();
     this.world.keys.reset();
-    this.keep("처음 키로 돌렸습니다.");
+    this.keep("키를 리셋했습니다.");
   }
 
   private keep(words: string) {
