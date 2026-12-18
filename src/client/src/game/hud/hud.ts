@@ -184,7 +184,7 @@ export class HudScene extends Phaser.Scene {
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
     else if (action === "study") world.study.toggle();
-    else if (action === "settings") this.show(new Settings(world, this.hall));
+    else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
     else if (action === "wardrobe") this.show(new Wardrobe(world));
     else {

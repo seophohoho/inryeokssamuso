@@ -9,20 +9,19 @@ import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
-import type { OptionKey } from "./options";
 import { advance, buildRoom, project, type Box, type Placed, type Room, type Spot, type Walker } from "./room";
-import { canUse, lightUp, pickTarget, type Usable } from "./rules";
+import { lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, type Member } from "./usables";
 import { View } from "./view";
 import type { World } from "./world";
 
+const ROOM = "guild_hall_example";
 const ENTRANCE = { x: 288, y: 480 };
 const WALK = realtime.move_speed_px_per_s;
 const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
-const YELLOW = 0xf0c24a;
 const RELEASE = 90;
 const HEAD = 54;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
@@ -94,7 +93,7 @@ export class HallScene extends Phaser.Scene {
   create() {
     const closet = closetFile(this);
     this.hud = this.scene.get("hud") as HudScene;
-    this.room = buildRoom(roomsFile(this), this.world.options.map);
+    this.room = buildRoom(roomsFile(this), ROOM);
     this.at = { ...ENTRANCE, half: closet.shape.half };
     this.placeRoom();
     this.figure = new Figure(this, closet, this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
@@ -126,7 +125,7 @@ export class HallScene extends Phaser.Scene {
       tap: (p) => this.click(this.aim(p)),
     });
 
-    const change = (key: OptionKey) => (key === "map" ? this.scene.restart() : this.drawBodies());
+    const change = () => this.drawBodies();
     const wear = () => void this.wear();
     const blur = () => this.held.clear();
     this.world.events.on("option", change).on("wear", wear);
@@ -153,14 +152,6 @@ export class HallScene extends Phaser.Scene {
 
   get roomName() {
     return this.room.name;
-  }
-
-  showAll() {
-    this.view.showAll();
-  }
-
-  showPlayer() {
-    this.view.showPlayer(this.onPlayer);
   }
 
   update(_: number, ms: number) {
@@ -201,7 +192,7 @@ export class HallScene extends Phaser.Scene {
     const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
     const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
     const entry = piece.outline ? entryOf(piece.name) : null;
-    const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false) : null;
+    const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE) : null;
     const thing: Thing = { name: piece.name, facility, to, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null };
     if (piece.outline) this.things.push(thing);
     return thing;
@@ -299,7 +290,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private click(thing: Thing | null) {
-    if (thing && canUse(this.at, thing, this.world.options.hover)) this.use(thing);
+    if (thing) this.use(thing);
   }
 
   private use(thing: Thing) {
@@ -330,22 +321,21 @@ export class HallScene extends Phaser.Scene {
   }
 
   private light() {
-    const { options } = this.world;
     const [x, y] = COMPASS[this.facing];
     const size = Math.hypot(x + y, y - x);
     const { activePointer: mouse, manager } = this.input;
     const aimed = mouse.event && !mouse.wasTouch && manager.isOver && !this.dragging && !this.hud.isBusy && !this.hud.covers(mouse);
     const hovered = aimed ? this.aim(mouse) : null;
-    const lit = lightUp(this.usables, this.at, hovered, options.hover);
+    const lit = lightUp(this.usables, this.at, hovered);
     for (const { things } of this.units) {
-      const color = things.some((thing) => lit.get(thing) === "blue") ? "blue" : things.some((thing) => lit.has(thing)) ? "yellow" : null;
+      const on = things.some((thing) => lit.has(thing));
       for (const thing of things) {
-        if (color) lit.set(thing, color);
-        thing.outline!.setVisible(color !== null).setTint(color === "yellow" ? YELLOW : BLUE);
+        if (on) lit.add(thing);
+        thing.outline!.setVisible(on);
       }
     }
-    this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered, options.target);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && lit.get(hovered) === "blue" ? "pointer" : "grab");
+    this.target = pickTarget(lit, this.at, { x: (x + y) / size, y: (y - x) / size }, hovered);
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     this.hud.label(this.units.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), keyed: unit === keyed })));
   }

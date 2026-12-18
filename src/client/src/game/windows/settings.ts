@@ -1,11 +1,8 @@
 import type { Shell } from "../board/board";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
-import { Select } from "../ui/inputs";
-import type { Option } from "../ui/popup";
 import { SIZE, SOFT } from "../ui/theme";
 import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
-import type { HallScene } from "../world/hall";
 import { ACTIONS, BODY_KEYS, isUsable, MENU_KEYS, type Action } from "../world/keys";
 import { OPTIONS, type OptionKey, type Options } from "../world/options";
 import type { World } from "../world/world";
@@ -34,10 +31,7 @@ export class Settings implements App {
   private tab = "keys";
   private waiting: Action | null = null;
 
-  constructor(
-    private readonly world: World,
-    private readonly hall: HallScene,
-  ) {}
+  constructor(private readonly world: World) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
@@ -104,18 +98,9 @@ export class Settings implements App {
       body.put(new Button(scene, "처음 키로", () => this.reset()), 24);
       for (const action of MENU_KEYS) this.key(menu, action);
       for (const [name, keys] of [["창 닫기", "Esc"], ["채팅 보내기", "Enter"], ["화면 옮기기", "끌기"], ["확대와 축소", "휠"]]) rest.pair(name, keys, { label: 138, size: SIZE.small, gap: 9 });
-      this.choice(rest, "target");
-      this.choice(rest, "hover");
       inner.y = Math.max(body.y, menu.y, rest.y);
     });
     flow.put(sheet.box);
-  }
-
-  private choice<K extends OptionKey>(flow: Flow, key: K) {
-    const { title, choices } = OPTIONS[key];
-    flow.text(title, { size: SIZE.small, color: SOFT, bold: true }, 18);
-    const pick = (value: string) => this.redraw(this.world.choose(key, value as Options[K]) ? "" : UNSAVED);
-    flow.put(new Select(flow.scene, this.shell.place, choices as readonly Option[] as Option[], this.world.options[key], pick, { width: flow.width }), 6);
   }
 
   private key(flow: Flow, action: Action) {
@@ -167,16 +152,8 @@ export class Settings implements App {
   }
 
   private display(flow: Flow) {
-    const { scene } = flow;
-    const look = (move: () => void) => () => {
-      move();
-      this.shell.close();
-    };
-    const sheet = paper(scene, "card", WIDE, 36, (inner) => {
+    const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("디스플레이", { size: SIZE.body, bold: true });
-      inner.text("화면 보기", { size: SIZE.small, color: SOFT, bold: true }, 27);
-      inner.row([new Button(scene, "맵 전체 보기", look(() => this.hall.showAll())), new Button(scene, "내 캐릭터로", look(() => this.hall.showPlayer()))], { gap: 9 });
-      this.option(inner, "map");
       this.option(inner, "bodies");
     });
     flow.put(sheet.box);
