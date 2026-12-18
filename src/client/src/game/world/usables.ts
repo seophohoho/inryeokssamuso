@@ -10,7 +10,7 @@ const ENTRIES: Entry[] = [
   { on: true, pictures: ["wall_grand_board"] },
   { on: true, pictures: ["display_blue"] },
   { on: true, pictures: ["receptionist"] },
-  { on: true, pictures: ["reception_desk", "reception_wing_left", "reception_wing_right"] },
+  { on: false, pictures: ["reception_desk", "reception_wing_left", "reception_wing_right"] },
   { on: false, pictures: ["wardrobe"] },
   { on: false, pictures: ["bookcase"] },
   { on: false, pictures: ["christmas_tree"] },
