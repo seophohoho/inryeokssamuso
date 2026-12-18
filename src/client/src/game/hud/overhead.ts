@@ -10,6 +10,10 @@ const TAG = 33;
 const WIDE = 300;
 const LINES = 4;
 const FADE = 250;
+const MARK = 36;
+const LIFT = MARK + 9;
+const BOB = [0, -3, -6, -3];
+const STEP = 180;
 
 export const bubbleTime = (words: string) => Phaser.Math.Clamp(2000 + words.length * 80, 3000, 10000);
 
@@ -30,6 +34,7 @@ export class Overhead {
   private readonly box: Phaser.GameObjects.Container;
   private readonly timer: Phaser.GameObjects.Container;
   private readonly time: Phaser.GameObjects.Text;
+  private readonly mark: Phaser.GameObjects.Image;
   private bubble: Phaser.GameObjects.Container | null = null;
 
   constructor(
@@ -39,13 +44,16 @@ export class Overhead {
     private readonly since: () => number | null,
   ) {
     this.time = this.label("00:00");
-    this.timer = this.tag([icon(scene, "clock", 2), this.time]).setY(-TAG * 2 - GAP).setVisible(false);
-    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [this.tag([this.label(name)]).setY(-TAG), this.timer]);
+    this.timer = this.tag([icon(scene, "clock", 2), this.time]).setY(-TAG * 2 - GAP - LIFT).setVisible(false);
+    this.mark = icon(scene, "marker");
+    this.mark.setX(-Math.round(this.mark.displayWidth / 2));
+    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [this.mark, this.tag([this.label(name)]).setY(-TAG - LIFT), this.timer]);
     frame.add(this.box);
   }
 
   follow({ x, y }: Spot) {
     this.box.setPosition(Math.round(x), Math.round(y));
+    this.mark.setY(-3 - MARK + BOB[Math.floor(this.scene.time.now / STEP) % BOB.length]);
     const since = this.since();
     this.timer.setVisible(since !== null);
     if (since !== null) {
@@ -82,7 +90,7 @@ export class Overhead {
   }
 
   private top() {
-    return -(this.timer.visible ? TAG * 2 + GAP : TAG) - GAP - 9;
+    return -(this.timer.visible ? TAG * 2 + GAP : TAG) - GAP - 9 - LIFT;
   }
 
   private label(words: string) {
