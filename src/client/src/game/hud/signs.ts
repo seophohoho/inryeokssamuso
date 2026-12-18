@@ -9,6 +9,7 @@ import type { Spot } from "../world/room";
 export interface Sign {
   title: string;
   at: Spot;
+  under: Spot | null;
   keyed: boolean;
   click: boolean;
 }
@@ -31,6 +32,7 @@ const SPACE = 6;
 const LIFT = 9;
 const GAP = 3;
 const EDGE = 12;
+const BAR = 102;
 
 const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.wide + GAP && b.x < a.x + a.wide + GAP && a.y < b.y + b.tall + GAP && b.y < a.y + a.tall + GAP;
 
@@ -62,7 +64,8 @@ export class Signs {
         this.draw(slot.tag, sign.title, sign.keyed ? letter : null, sign.click);
       }
       const { width: wide, height: tall } = slot.tag;
-      const rect = { x: Math.round(sign.at.x - wide / 2), y: Math.round(sign.at.y - tall - LIFT), wide, tall };
+      const y = sign.under ? Math.min(sign.under.y + LIFT, HEIGHT - BAR - tall) : sign.at.y - tall - LIFT;
+      const rect = { x: Math.round(sign.at.x - wide / 2), y: Math.round(y), wide, tall };
       if (sign.keyed) {
         rect.x = Phaser.Math.Clamp(rect.x, EDGE, WIDTH - wide - EDGE);
         rect.y = Phaser.Math.Clamp(rect.y, EDGE, HEIGHT - tall - EDGE);

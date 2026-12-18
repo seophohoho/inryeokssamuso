@@ -23,8 +23,8 @@ const still = () => ({ x: 0, y: 0 });
 export class View {
   held = false;
   focus: (() => Spot) | null;
-  private zoom = FIRST;
-  private goal = FIRST;
+  private zoom: number;
+  private goal: number;
   private center: Spot;
   private drift = still();
   private speed = still();
@@ -37,14 +37,20 @@ export class View {
     private readonly camera: Phaser.Cameras.Scene2D.Camera,
     private readonly bounds: Bounds,
     focus: () => Spot,
+    zoom: number | null = FIRST,
   ) {
     camera.setRoundPixels(false);
     const { left, right, top, bottom } = bounds;
     const whole = Math.min(camera.width / (right - left), camera.height / (bottom - top));
     this.middle = { x: camera.width / 2, y: camera.height / 2 };
     this.levels = [whole, ...Array.from({ length: LARGEST }, (_, i) => i + 1).filter((z) => z > whole)];
+    this.zoom = this.goal = zoom === null ? whole : this.levels.reduce((a, b) => (Math.abs(b - zoom) < Math.abs(a - zoom) ? b : a));
     this.focus = focus;
     this.center = this.framed(focus());
+  }
+
+  get scale() {
+    return this.goal > this.levels[0] ? this.goal : null;
   }
 
   toWorld(p: Spot): Spot {

@@ -9,14 +9,15 @@ import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
-import { advance, buildRoom, project, type Box, type Placed, type Room, type Seat, type Spot, type Walker } from "./room";
+import { advance, buildRoom, project, type Box, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "./room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
-import { entryOf, gather, type Member } from "./usables";
+import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
 import type { World } from "./world";
 
-const ROOM = "guild_hall_example";
-const ENTRANCE = { x: 288, y: 480 };
+const ENTRANCE: Trip = { room: "guild_hall_example", x: 288, y: 480, facing: "N" };
+const FADE = 160;
+const DARK = [0x2e, 0x2e, 0x30] as const;
 const WALK = realtime.move_speed_px_per_s;
 const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
@@ -35,12 +36,14 @@ interface Unit {
   title: string;
   things: Thing[];
   top: Spot;
+  foot: Spot | null;
   seat: boolean;
 }
 
 export interface Thing extends Usable, Member {
   name: string;
   to: string | null;
+  trip: Trip | null;
   unit: Unit | null;
   facility: string | null;
   image: Picture;
@@ -75,6 +78,9 @@ export class HallScene extends Phaser.Scene {
   private walking = false;
   private target: Thing | null = null;
   private seated: Seated | null = null;
+  private trip = ENTRANCE;
+  private zoom?: number | null;
+  private leaving = false;
   private facing = "N";
   private turning = 0;
   private cursor = "";
@@ -86,7 +92,10 @@ export class HallScene extends Phaser.Scene {
     super("hall");
   }
 
-  init() {
+  init({ trip = ENTRANCE, zoom }: { trip?: Trip; zoom?: number | null }) {
+    this.trip = trip;
+    this.zoom = zoom;
+    this.leaving = false;
     this.things = [];
     this.furniture = [];
     this.units = [];
@@ -94,7 +103,7 @@ export class HallScene extends Phaser.Scene {
     this.target = null;
     this.seated = null;
     this.dragging = this.grabbing = this.walking = false;
-    this.facing = "N";
+    this.facing = this.trip.facing;
     this.cursor = "";
     this.held.clear();
   }
@@ -106,8 +115,9 @@ export class HallScene extends Phaser.Scene {
   create() {
     const closet = closetFile(this);
     this.hud = this.scene.get("hud") as HudScene;
-    this.room = buildRoom(roomsFile(this), ROOM);
-    this.at = { ...ENTRANCE, half: closet.shape.half };
+    const { room, x, y } = this.trip;
+    this.room = buildRoom(roomsFile(this), room);
+    this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
     this.figure = new Figure(this, closet, this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
     this.figure.dress(this.world.look);
@@ -116,7 +126,8 @@ export class HallScene extends Phaser.Scene {
     this.drawBodies();
 
     const { cols, rows } = this.room;
-    this.view = new View(this.cameras.main, { left: -rows * 32, right: cols * 32, top: -WALL, bottom: (cols + rows) * 16 }, this.onPlayer);
+    if (this.trip !== ENTRANCE) this.cameras.main.fadeIn(FADE, ...DARK);
+    this.view = new View(this.cameras.main, { left: -rows * 32, right: cols * 32, top: -WALL, bottom: (cols + rows) * 16 }, this.onPlayer, this.zoom);
     this.release = listen(this, {
       hold: () => {
         this.grabbing = this.view.held = true;
@@ -150,6 +161,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   press(action: Action, { code, repeat }: KeyboardEvent) {
+    if (this.leaving) return;
     const way = WAYS[action];
     if (way && !(repeat && this.seated)) this.held.set(code, way);
     if (action !== "use" || repeat) return;
@@ -171,7 +183,7 @@ export class HallScene extends Phaser.Scene {
 
   update(_: number, ms: number) {
     this.release();
-    const [x, y] = this.hud.isBusy ? [0, 0] : this.heading();
+    const [x, y] = this.hud.isBusy || this.leaving ? [0, 0] : this.heading();
     const speed = this.world.running ? RUN : WALK;
     const before = this.walking;
     this.walking = false;
@@ -192,7 +204,7 @@ export class HallScene extends Phaser.Scene {
     this.view.update(ms);
     const { spot } = this.figure;
     this.hud.follow(this.view.toScreen({ x: spot.x, y: spot.y - HEAD }));
-    this.light();
+    if (!this.leaving) this.light();
   }
 
   private async wear() {
@@ -201,7 +213,7 @@ export class HallScene extends Phaser.Scene {
     if (look === this.world.look && !this.hud.isBusy) dropSheets(this, closetFile(this), [look]);
   }
 
-  private place({ key, piece, flip, x, y, boxes, facility, to, seat }: Placed): Thing {
+  private place({ key, piece, flip, x, y, boxes, facility, to, trip, seat }: Placed): Thing {
     const spot = project(x, y);
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
@@ -209,7 +221,7 @@ export class HallScene extends Phaser.Scene {
     const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
     const entry = piece.outline ? entryOf(piece.name) : null;
     const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE) : null;
-    const thing: Thing = { name: piece.name, facility, to, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seat };
+    const thing: Thing = { name: piece.name, facility, to, trip, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seat };
     if (piece.outline) this.things.push(thing);
     return thing;
   }
@@ -258,10 +270,13 @@ export class HallScene extends Phaser.Scene {
       for (let y = image.y + crown; y < image.y + image.height; y++) if (this.isSolid(image, middle, y)) return y;
       return image.y + crown;
     });
+    const centre = (left + right) / 2;
+    const under = things.some(({ entry }) => signsUnder(entry));
     const unit: Unit = {
       title: this.titleOf(things.find(({ facility, to }) => facility || to) ?? things[0]),
       things,
-      top: { x: (left + right) / 2, y: Math.min(...tops) },
+      top: { x: centre, y: Math.min(...tops) },
+      foot: under ? { x: centre, y: Math.max(...things.map(({ image }) => image.y + image.height)) } : null,
       seat: things.some(({ seat }) => seat),
     };
     for (const thing of things) thing.unit = unit;
@@ -340,13 +355,27 @@ export class HallScene extends Phaser.Scene {
   }
 
   private click(thing: Thing | null) {
-    if (thing && !thing.seat) this.use(thing);
+    if (thing && !thing.seat && !this.leaving) this.use(thing);
   }
 
   private use(thing: Thing) {
     this.held.clear();
-    if (!thing.seat) this.hud.use(thing.facility, this.titleOf(thing));
-    else if (isNear(this.at, thing)) this.sit(thing);
+    if (thing.seat) {
+      if (isNear(this.at, thing)) this.sit(thing);
+    } else if (thing.trip) {
+      this.travel(thing.trip);
+    } else {
+      this.hud.use(thing.facility, this.titleOf(thing));
+    }
+  }
+
+  private travel(trip: Trip) {
+    this.rise();
+    this.leaving = true;
+    this.hud.label([]);
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ trip, zoom: this.view.scale }));
+    camera.fadeOut(FADE, ...DARK);
   }
 
   private titleOf({ facility, to, name }: Thing) {
@@ -390,7 +419,7 @@ export class HallScene extends Phaser.Scene {
     this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seat ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
-    this.hud.label(shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), keyed: unit === keyed, click: !unit.seat })));
+    this.hud.label(shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), under: unit.foot && this.view.toScreen(unit.foot), keyed: unit === keyed, click: !unit.seat })));
   }
 
   private point(cursor: string) {
