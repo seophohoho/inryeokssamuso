@@ -224,6 +224,9 @@ export interface StudentSummary {
   user_id: Uuid;
   nickname: string;
   participation_status: ParticipationStatus;
+  campus: CampusCode | null;
+  cohort: Cohort | null;
+  class_no: ClassNo | null;
   desired_roles: string[];
   interest_domains: string[];
   technologies: Technology[];

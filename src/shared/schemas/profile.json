@@ -153,13 +153,16 @@
         "user_id": { "$ref": "common.json#/$defs/uuid" },
         "nickname": { "type": "string" },
         "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } }
       },
-      "required": ["user_id", "nickname", "participation_status", "desired_roles", "interest_domains", "technologies"],
+      "required": ["user_id", "nickname", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }] }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }] }
       ]
     },
     "student_detail": {

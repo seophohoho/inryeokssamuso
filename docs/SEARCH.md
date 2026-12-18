@@ -30,8 +30,8 @@
 | projects.role | text(korean) | 표시 |
 | projects.url, projects.started_on, projects.ended_on | keyword, date, date | 표시 |
 | participation_status | keyword | 필터 |
-| campus | keyword | 필터. 강제하지 않는다 |
-| cohort, class_no | integer | 필터. 강제하지 않는다 |
+| campus | keyword | 필터, 목록 응답. 강제하지 않는다 |
+| cohort, class_no | integer | 필터, 목록 응답. 강제하지 않는다 |
 | desired_roles | keyword | 필터 `desired_role` |
 | interest_domains | keyword | 필터 `interest_domain` |
 | technology_ids | keyword | 필터 `technology_ids` |
