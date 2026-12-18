@@ -7,7 +7,7 @@ import { Skin } from "../ui/skin";
 import { ceil3 } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
 import type { World } from "../world/world";
-import { LINES, type Step } from "./script";
+import { ABOUT, LINES, type Step } from "./script";
 import { Onboarding } from "./steps";
 
 const NPC = { scale: 7, width: 64, height: 72, footX: 32, footY: 55, tall: 44 };
@@ -26,6 +26,7 @@ export class OnboardingScene extends Phaser.Scene {
   private spot = SIDE;
   private whole = "";
   private isGreeting = false;
+  private waiting: string[] = [];
   private readonly heard = new WeakSet<KeyboardEvent>();
 
   constructor(
@@ -46,6 +47,7 @@ export class OnboardingScene extends Phaser.Scene {
     this.isGreeting = step === "intro";
     if (!this.isGreeting) return this.ask(step);
     this.stand(MIDDLE);
+    this.waiting = [ABOUT];
     this.say(LINES.intro);
   }
 
@@ -66,6 +68,8 @@ export class OnboardingScene extends Phaser.Scene {
   private advance() {
     if (!this.isGreeting) return;
     if (this.words.text !== this.whole) return this.reveal();
+    const next = this.waiting.shift();
+    if (next) return this.say(next);
     this.ask("github");
   }
 

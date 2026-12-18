@@ -1,13 +1,15 @@
 export type Step = "intro" | "github" | "affiliation" | "interest" | "tech" | "avatar";
 
 export const LINES: Record<Step, string> = {
-  intro: "인력싸무소에 오신 것을 환영합니다! 당신에 대해서 알고 싶어요. 몇 가지만 여쭤보겠습니다.",
+  intro: "인력싸무소에 오신 것을 환영합니다!",
   github: "GitHub 아이디가 있다면 알려 주세요. 없으면 비워 두고 다음으로 넘어가도 괜찮아요.",
   affiliation: "어느 캠퍼스, 몇 기, 몇 반이세요? 거짓없이 작성해주시면 감사하겠습니다.",
   interest: "어떤 일을 하고 싶은지, 어떤 분야에 관심이 있는지 골라 주세요.",
   tech: "자주 쓰거나 관심 있는 기술을 해시태그처럼 골라 주세요.",
   avatar: "이제 함께 지낼 아바타를 만들 차례예요. 머리와 옷을 고르고, 함께 쓸 닉네임도 알려 주세요.",
 };
+
+export const ABOUT = "당신에 대해서 알고 싶어요. 몇 가지만 여쭤보겠습니다.";
 
 export const CONSENT = {
   label: "GitHub 공개 활동 수집에 동의합니다. (선택)",
