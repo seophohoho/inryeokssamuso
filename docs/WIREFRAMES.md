@@ -18,11 +18,11 @@
 | 4 | 비밀번호 재설정 | M01 |
 | 5 | 내 프로필·참여 상태·GitHub | M02, M03, M13 |
 | 6 | 교육생 목록 | M06 |
-| 7 | 교육생 상세 | M06, M08 |
+| 7 | 교육생 상세 | M06, M10 |
 | 8 | 모집글 목록 | M05 |
-| 9 | 모집글 상세 | M05, M07, M08, M09 |
+| 9 | 모집글 상세 | M05, M10 |
 | 10 | 모집글 작성·수정 | M04, M15 |
-| 11 | 요청·제안함 | M07, M08, M09 |
+| 11 | 내 모집글 | M04 |
 | 12 | 공모전 목록·상세 | M14, M15 |
 | 13 | AI 추천 | M16 |
 | 14 | Agent | M17 |
@@ -36,7 +36,7 @@
   로고   교육생  모집글  공모전  AI 추천  Agent  통계
                           [웹 | 메타버스]  닉네임 ▾
                                           ├ 내 프로필
-                                          ├ 요청·제안함
+                                          ├ 내 모집글
                                           └ 로그아웃
 ├────────────────────────────────────────────────────┤
   본문
@@ -140,7 +140,7 @@
 
 ```
   api_kim · 팀 구하는 중
-  Mattermost: kim_backend                     [합류 제안]
+  Mattermost: kim_backend              [MatterMost 보내기]
   소개 …
   희망 직무 · 관심 분야 · 기술
   프로젝트 경험 …
@@ -148,7 +148,7 @@
 ```
 
 - `GET /api/v1/students/{user_id}`
-- `합류 제안`은 내 모집글 중 하나를 고르고 메시지를 쓴다. `POST /api/v1/recruitment-posts/{post_id}/join-proposals`. 모집글이 없으면 작성 화면으로 안내한다.
+- `MatterMost 보내기`: `POST /api/v1/students/{user_id}/contacts`. 정해진 문구가 나가고 같은 교육생에게 한 번만 보낼 수 있다. 팀 제안을 받지 않는 교육생에게는 막힌다.
 - Mattermost 아이디는 로그인한 사람에게 항상 보인다(D36).
 
 ## 8. 모집글 목록
@@ -158,7 +158,7 @@
   [검색어________] 직무 [전체 ▾]  상태 [모집 중 ▾]  기술 [+]  정렬 [최신 ▾]
   ┌ 카드 ───────────────────────────┐
     교육 데이터 서비스 프론트 구합니다
-    모집 중 · 0/2명 · 프론트엔드 · [Vue]
+    모집 중 · 2명 · 프론트엔드 · [Vue]
     작성자 api_kim · 공모전: 교육 데이터 해커톤
   └─────────────────────────────────┘
 ```
@@ -169,22 +169,18 @@
 ## 9. 모집글 상세
 
 ```
-  교육 데이터 서비스 프론트 구합니다          모집 중 · 0/2명
+  교육 데이터 서비스 프론트 구합니다          모집 중 · 2명
   작성자 api_kim · 2026-12-15
   설명 …
   직무 [프론트엔드]  기술 [Vue]  공모전 [교육 데이터 해커톤]
 
-  (남의 글)   [참여 요청 보내기]  메시지 [____________]
+  (남의 글)   [작성자에게 MatterMost 보내기]
   (내 글)     [수정] [마감] [삭제]
-              받은 요청                       제안한 교육생
-              ├ api_kim "백엔드로…" [수락][거절]   ├ lee_front · 대기 중 [취소]
 ```
 
 - `GET /api/v1/recruitment-posts/{post_id}`
-- 참여 요청: `POST …/join-requests`. 정원이 차도 보낼 수 있다. 작성자의 수락 버튼은 정원이 차면 막힌다.
-- 작성자 목록: `GET …/join-requests`, `GET …/join-proposals`. 수락·거절: `PATCH /api/v1/join-requests/{request_id}`.
+- 연락: `POST …/contacts`. 정해진 문구가 나가고 글마다 한 번만 보낼 수 있다. 마감된 글에는 막힌다.
 - 수정·마감: `PATCH`·`PUT /api/v1/recruitment-posts/{post_id}`. 삭제: `DELETE`.
-- 마감·삭제된 글에는 새 요청과 제안, 수락이 안 된다. 대기 건은 거절·취소만 된다.
 - 탈퇴한 사람은 `탈퇴한 사용자`로 보인다.
 
 ## 10. 모집글 작성·수정
@@ -202,19 +198,14 @@
 - `POST /api/v1/recruitment-posts`, 수정은 `PUT`.
 - 공모전 선택 목록: `GET /api/v1/contests`.
 
-## 11. 요청·제안함
+## 11. 내 모집글
 
 ```
-  [내가 보낸 요청] [받은 제안] [내 모집글]
   상태 [전체 ▾]
-  ├ 교육 데이터 서비스 프론트 구합니다 · 대기 중 · "백엔드로…"   [취소]
-  ├ (삭제된 글) · 대기 중                                          [취소]
+  ├ 교육 데이터 서비스 프론트 구합니다 · 모집 중 · 2026-12-15
 ```
 
-- `GET /api/v1/me/join-requests`, `GET /api/v1/me/join-proposals`, `GET /api/v1/me/recruitment-posts`
-- 요청 취소: `PATCH /api/v1/join-requests/{request_id}`에 `CANCELED`. 제안 수락·거절: `PATCH /api/v1/join-proposals/{proposal_id}`.
-- 내 모집글 탭에는 대기 중인 요청 수(`pending_join_request_count`)를 보인다.
-- 요청·제안 알림은 Mattermost DM으로 간다. DM 보내기에 실패해도 요청은 성공이다(D34).
+- `GET /api/v1/me/recruitment-posts`
 
 ## 12. 공모전 목록·상세
 
@@ -244,7 +235,7 @@
   1위 api_kim · 점수 0.87
      Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.
      근거: [저장소] books: 도서 추천   [프로필] …
-     [상세 보기] [합류 제안]
+     [상세 보기] [MatterMost 보내기]
 ```
 
 - `POST /api/v1/recommendations`, 다시 보기 `GET /api/v1/recommendations/{recommendation_id}`

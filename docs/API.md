@@ -133,14 +133,6 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M04 | PATCH | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | DELETE | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | GET | `/api/v1/me/recruitment-posts` | PG |
-| M07 | POST | `/api/v1/recruitment-posts/{post_id}/join-requests` | PG |
-| M09 | GET | `/api/v1/recruitment-posts/{post_id}/join-requests` | PG |
-| M09 | GET | `/api/v1/me/join-requests` | PG |
-| M09 | PATCH | `/api/v1/join-requests/{request_id}` | PG |
-| M08, S06 | POST | `/api/v1/recruitment-posts/{post_id}/join-proposals` | PG |
-| M09 | GET | `/api/v1/recruitment-posts/{post_id}/join-proposals` | PG |
-| M09 | GET | `/api/v1/me/join-proposals` | PG |
-| M09 | PATCH | `/api/v1/join-proposals/{proposal_id}` | PG |
 | M10 | POST | `/api/v1/recruitment-posts/{post_id}/contacts` | PG, Mattermost |
 | M10 | POST | `/api/v1/students/{user_id}/contacts` | PG, Mattermost |
 | M14 | GET | `/api/v1/contests` | ES |
@@ -171,7 +163,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S12 | GET | `/api/v1/stats/matching` | 일별 |
 | 운영 | GET | `/api/v1/health` | PG |
 
-M10과 S11의 요청·제안 알림은 요청·제안 API 안에서 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
+M07~M09(참여 요청, 합류 제안, 응답 관리)는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
 
 ## 1. 인증·계정
 
@@ -345,7 +337,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 ### `DELETE /api/v1/me`
 
-탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글, 요청, 제안은 그대로 둔다. 탈퇴자가 걸린 대기 건의 수락과 탈퇴자의 글에 보내는 새 요청도 막지 않는다.
+탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다.
 
 탈퇴자는 모든 응답에서 `nickname`이 `탈퇴한 사용자`, `mattermost_username`이 `null`이다. 검색 색인의 작성자 표시도 바뀌도록 그 사람 모집글의 `updated_at`을 갱신한다.
 
@@ -651,10 +643,10 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | page, size | |
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-`headcount`, `accepted_count`, `contest_title`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
+`headcount`, `contest_title`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
 
 오류: `400 VALIDATION_ERROR`, `503 SEARCH_UNAVAILABLE`
 
@@ -673,7 +665,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 응답 `201`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "members": [{"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front", "joined_via": "AUTHOR"}], "my_join_request": null, "my_join_proposal": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전)
@@ -684,10 +676,8 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `GET /api/v1/recruitment-posts/{post_id}`
 
-`accepted_count`는 작성자를 뺀 팀원 수다. `joined_via`는 `AUTHOR`, `REQUEST`, `PROPOSAL`이다.
-
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "accepted_count": 1, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤"}, "members": [{"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front", "joined_via": "AUTHOR"}, {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend", "joined_via": "REQUEST"}], "my_join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED"}, "my_join_proposal": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤"}, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`
@@ -698,7 +688,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PUT /api/v1/recruitment-posts/{post_id}`
 
-작성자만. `headcount`는 이미 수락한 인원보다 작게 줄일 수 없다.
+작성자만.
 
 ```json
 {"title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "headcount": 3, "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null}
@@ -707,18 +697,18 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 응답 `200`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 3, "accepted_count": 1, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "members": [{"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front", "joined_via": "AUTHOR"}, {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend", "joined_via": "REQUEST"}], "my_join_request": null, "my_join_proposal": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 3, "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 HEADCOUNT_BELOW_ACCEPTED`, `403 FORBIDDEN`, `404 NOT_FOUND`
+오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`
 
 ```json
-{"data": null, "error": {"code": "HEADCOUNT_BELOW_ACCEPTED", "message": "이미 수락한 인원보다 적게 설정할 수 없습니다."}, "meta": {}}
+{"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 수정할 수 있습니다."}, "meta": {}}
 ```
 
 ### `PATCH /api/v1/recruitment-posts/{post_id}`
 
-작성자만. 마감하거나 다시 연다. 대기 중인 요청과 제안은 바꾸지 않는다. 작성자가 직접 거절하거나 취소한다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다.
+작성자만. 마감하거나 다시 연다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다.
 
 ```json
 {"status": "CLOSED"}
@@ -738,7 +728,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `DELETE /api/v1/recruitment-posts/{post_id}`
 
-작성자만. soft delete한다. 대기 중인 요청과 제안은 바꾸지 않는다. 삭제한 뒤에는 작성자가 그 목록을 볼 수 없고, 신청자와 제안받은 사람이 취소·거절할 수 있다.
+작성자만. soft delete한다.
 
 ```json
 {"data": null, "error": null, "meta": {}}
@@ -755,7 +745,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 `?status=OPEN&page=1&size=20`. `status`를 빼면 전부다.
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 1, "pending_join_request_count": 2, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -764,158 +754,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"status": ["알 수 없는 값입니다."]}}, "meta": {}}
 ```
 
-## 5. 참여 요청·제안
-
-`status`: `PENDING`, `ACCEPTED`, `REJECTED`, `CANCELED`
-
-`message`는 선택이고 500자까지다. 넘으면 `400 VALIDATION_ERROR`다.
-
-수락 처리 순서:
-
-1. 모집글 행을 잠근다(비관적 락).
-2. 마감 여부와 남은 자리를 확인한다.
-3. 상태를 바꾸고 커밋한다.
-4. 커밋한 뒤 Mattermost DM을 보낸다.
-
-DM이 실패해도 요청은 성공이다. `notification_status`가 `FAILED`가 되고 `notification_logs`에 남는다. 취소는 DM을 보내지 않고 `notification_status`가 `null`이다.
-
-마감하거나 삭제한 글의 대기 건은 그대로 남는다. 거절·취소는 되고 수락은 안 된다(`409 POST_CLOSED`). 삭제한 글은 `post.is_deleted`가 `true`다.
-
-### `POST /api/v1/recruitment-posts/{post_id}/join-requests`
-
-모집 중이면 정원이 차 있어도 보낼 수 있다.
-
-```json
-{"message": "백엔드로 참여하고 싶습니다."}
-```
-
-응답 `201`
-
-```json
-{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
-```
-
-오류: `400 OWN_POST`, `404 NOT_FOUND`, `409 POST_CLOSED`, `409 DUPLICATE_REQUEST`, `409 ALREADY_MEMBER`
-
-```json
-{"data": null, "error": {"code": "DUPLICATE_REQUEST", "message": "이미 대기 중인 요청이 있습니다."}, "meta": {}}
-```
-
-### `GET /api/v1/recruitment-posts/{post_id}/join-requests`
-
-작성자만. `?status=PENDING&page=1&size=20`
-
-```json
-{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "PENDING", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
-```
-
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`
-
-```json
-{"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 볼 수 있습니다."}, "meta": {}}
-```
-
-### `GET /api/v1/me/join-requests`
-
-내가 보낸 요청. `?status=ACCEPTED&page=1&size=20`
-
-```json
-{"data": {"items": [{"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"status": ["알 수 없는 값입니다."]}}, "meta": {}}
-```
-
-### `PATCH /api/v1/join-requests/{request_id}`
-
-작성자는 `ACCEPTED`, `REJECTED`. 신청자는 `CANCELED`.
-
-```json
-{"status": "ACCEPTED"}
-```
-
-응답 `200`
-
-```json
-{"data": {"join_request": {"id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED", "message": "백엔드로 참여하고 싶습니다.", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "applicant": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:00:00+09:00", "responded_at": "2026-12-15T16:00:00+09:00"}, "notification_status": "FAILED"}, "error": null, "meta": {}}
-```
-
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_FULL`, `409 POST_CLOSED`, `409 ALREADY_RESPONDED`, `409 ALREADY_MEMBER`
-
-```json
-{"data": null, "error": {"code": "POST_FULL", "message": "모집 인원이 가득 찼습니다."}, "meta": {}}
-```
-
-### `POST /api/v1/recruitment-posts/{post_id}/join-proposals`
-
-작성자만.
-
-```json
-{"invitee_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "message": "함께하실래요?"}
-```
-
-응답 `201`
-
-```json
-{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}, "notification_status": "SENT"}, "error": null, "meta": {}}
-```
-
-오류: `400 OWN_POST`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_CLOSED`, `409 DUPLICATE_PROPOSAL`, `409 ALREADY_MEMBER`
-
-```json
-{"data": null, "error": {"code": "ALREADY_MEMBER", "message": "이미 팀원입니다."}, "meta": {}}
-```
-
-### `GET /api/v1/recruitment-posts/{post_id}/join-proposals`
-
-작성자만. `?status=PENDING&page=1&size=20`
-
-```json
-{"data": {"items": [{"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "PENDING", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": null}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
-```
-
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`
-
-```json
-{"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 볼 수 있습니다."}, "meta": {}}
-```
-
-### `GET /api/v1/me/join-proposals`
-
-내가 받은 제안. `?status=PENDING&page=1&size=20`
-
-```json
-{"data": {"items": []}, "error": null, "meta": {"page": 1, "size": 20, "total": 0}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"page": ["1 이상이어야 합니다."]}}, "meta": {}}
-```
-
-### `PATCH /api/v1/join-proposals/{proposal_id}`
-
-받은 사람은 `ACCEPTED`, `REJECTED`. 작성자는 `CANCELED`.
-
-```json
-{"status": "REJECTED"}
-```
-
-응답 `200`
-
-```json
-{"data": {"join_proposal": {"id": "9e0f1a2b-3c4d-4e5f-a6b7-c8d9e0f1a2b3", "status": "REJECTED", "message": "함께하실래요?", "post": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "is_deleted": false}, "invitee": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend"}, "created_at": "2026-12-15T15:10:00+09:00", "responded_at": "2026-12-15T15:30:00+09:00"}, "notification_status": "SENT"}, "error": null, "meta": {}}
-```
-
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 POST_FULL`, `409 POST_CLOSED`, `409 ALREADY_RESPONDED`, `409 ALREADY_MEMBER`
-
-```json
-{"data": null, "error": {"code": "ALREADY_RESPONDED", "message": "이미 처리된 제안입니다."}, "meta": {}}
-```
+## 5. 연락
 
 ### `POST /api/v1/recruitment-posts/{post_id}/contacts`
 
@@ -1483,7 +1322,6 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 | 대상 | 내용 | 제한 시간 | 실패하면 |
 |---|---|---|---|
 | Mattermost | 사용자 확인, 가입·재설정 코드 DM | 5초 | `503` |
-| Mattermost | 요청·제안 알림 DM | 5초 | 요청은 성공, 실패 기록 |
 | Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
 | AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
@@ -1500,26 +1338,23 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 1. 필드 이름은 `snake_case`다.
 2. 재발급 토큰 14일, 입장권 60초, 인증 코드 5분·5회·재요청 60초, 로그인 차단 5회·5분이다.
 3. 바깥 호출 제한 시간은 위 표와 같다.
-4. 요청·제안·내 모집글·대화 목록은 offset, 채팅 기록과 Agent 메시지는 cursor다. `size`는 기본 20(cursor는 50), 최대 100이다.
-5. 모집 중이면 정원이 차도 요청·제안은 받고 수락만 막는다.
-6. 마감한 글에는 새 요청, 제안, 수락이 안 된다.
-7. 마감·삭제한 글의 대기 건은 거절·취소만 된다. 탈퇴자는 `탈퇴한 사용자`로 표시한다. 비밀번호를 재설정하면 로그인 차단이 풀린다.
-8. 취소는 알림을 보내지 않는다.
-9. 기술 목록 추가는 관리자만 한다.
-10. Agent 스트리밍은 SSE 형식이다.
-11. 공모전 목록은 기본으로 개발 관련만 보여 준다.
-12. 가입하면 바로 로그인한다.
-13. 생성은 `201`을 쓴다. SPEC의 상태 코드에 `201`, `401`, `403`, `409`, `429`를 더했다.
-14. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
-15. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
-16. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
-17. 맵은 `plaza` 하나, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
-18. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
-19. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
-20. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-21. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
-22. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
-23. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
+4. 내 모집글·대화 목록은 offset, 채팅 기록과 Agent 메시지는 cursor다. `size`는 기본 20(cursor는 50), 최대 100이다.
+5. 탈퇴자는 `탈퇴한 사용자`로 표시한다. 비밀번호를 재설정하면 로그인 차단이 풀린다.
+6. 기술 목록 추가는 관리자만 한다.
+7. Agent 스트리밍은 SSE 형식이다.
+8. 공모전 목록은 기본으로 개발 관련만 보여 준다.
+9. 가입하면 바로 로그인한다.
+10. 생성은 `201`을 쓴다. SPEC의 상태 코드에 `201`, `401`, `403`, `409`, `429`를 더했다.
+11. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
+12. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
+13. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
+14. 맵은 `plaza` 하나, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
+15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
+16. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
+17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
+18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
+20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 
 ## 아직 정하지 않은 것
 

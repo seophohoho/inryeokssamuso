@@ -10,11 +10,9 @@ export type Timestamp = string;
 export type DateString = string;
 export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
-export type MatchStatus = "PENDING" | "ACCEPTED" | "REJECTED" | "CANCELED";
-export type NotificationStatus = "SENT" | "FAILED" | null;
-export type PostStatus = "OPEN" | "CLOSED";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
+export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
 export interface CsrfToken {
@@ -149,48 +147,6 @@ export interface ContestDetail {
   apply_ends_on: DateString | null;
   eligibility: string | null;
   technologies: Technology[];
-}
-export interface PostRef {
-  id: Uuid;
-  title: string;
-  status: PostStatus;
-  is_deleted: boolean;
-}
-export interface JoinRequest {
-  id: Uuid;
-  status: MatchStatus;
-  message: string | null;
-  post: PostRef;
-  applicant: UserContact;
-  created_at: Timestamp;
-  responded_at: Timestamp | null;
-}
-export interface JoinProposal {
-  id: Uuid;
-  status: MatchStatus;
-  message: string | null;
-  post: PostRef;
-  invitee: UserContact;
-  created_at: Timestamp;
-  responded_at: Timestamp | null;
-}
-export interface JoinRequestInput {
-  message?: string | null;
-}
-export interface JoinProposalInput {
-  invitee_id: Uuid;
-  message?: string | null;
-}
-export interface MatchStatusPatch {
-  status: "ACCEPTED" | "REJECTED" | "CANCELED";
-}
-export interface JoinRequestResult {
-  join_request: JoinRequest;
-  notification_status: NotificationStatus;
-}
-export interface JoinProposalResult {
-  join_proposal: JoinProposal;
-  notification_status: NotificationStatus;
 }
 export interface Project {
   id: Uuid;
@@ -422,7 +378,6 @@ export interface PostSummary {
   title: string;
   status: PostStatus;
   headcount: number;
-  accepted_count: number;
   roles: string[];
   technologies: Technology[];
   author: UserRef;
@@ -455,23 +410,12 @@ export interface ContestRecommendation {
   items: ContestItem[];
   created_at: Timestamp;
 }
-export interface Member {
-  user_id: Uuid;
-  nickname: string;
-  mattermost_username: string | null;
-  joined_via: "AUTHOR" | "REQUEST" | "PROPOSAL";
-}
-export interface MyMatch {
-  id: Uuid;
-  status: MatchStatus;
-}
 export interface PostDetail {
   id: Uuid;
   title: string;
   description: string;
   status: PostStatus;
   headcount: number;
-  accepted_count: number;
   roles: string[];
   technologies: Technology[];
   author: UserContact;
@@ -479,9 +423,6 @@ export interface PostDetail {
     id: Uuid;
     source_title: string;
   } | null;
-  members: Member[];
-  my_join_request: MyMatch | null;
-  my_join_proposal: MyMatch | null;
   closed_at: Timestamp | null;
   created_at: Timestamp;
   updated_at: Timestamp;
@@ -507,8 +448,6 @@ export interface MyPostSummary {
   title: string;
   status: PostStatus;
   headcount: number;
-  accepted_count: number;
-  pending_join_request_count: number;
   created_at: Timestamp;
 }
 export interface MyItems {

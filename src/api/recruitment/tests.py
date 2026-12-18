@@ -1,19 +1,15 @@
-import threading
 import urllib.error
 import uuid
 from datetime import timedelta
 from unittest import mock
 
-from django.db import connection, transaction
-from django.test import SimpleTestCase, TransactionTestCase
+from django.test import SimpleTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common import search as elasticsearch
-from common.exceptions import ApiError
 from contests.models import Contest, ContestRawItem
-from matching.models import JoinProposal, JoinRequest, MatchStatus
 from recruitment import search, selectors, services
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
@@ -44,18 +40,6 @@ def make_contest(title="교육 데이터 해커톤"):
 def make_post(author, **changes):
     values = {"title": "프론트 구합니다", "description": "설명", "headcount": 2, "roles": [], "status": "OPEN"}
     return RecruitmentPost.objects.create(author=author, **{**values, **changes})
-
-
-def ask(post, user, status, minutes=0):
-    return JoinRequest.objects.create(
-        post=post, applicant=user, status=status, responded_at=timezone.now() + timedelta(minutes=minutes)
-    )
-
-
-def propose(post, user, status, minutes=0):
-    return JoinProposal.objects.create(
-        post=post, invitee=user, status=status, responded_at=timezone.now() + timedelta(minutes=minutes)
-    )
 
 
 def es_response(sources, total=None):
@@ -187,7 +171,6 @@ class SearchApiTest(ApiCase):
         "title": "프론트 구합니다",
         "status": "OPEN",
         "headcount": 2,
-        "accepted_count": 1,
         "roles": ["프론트엔드"],
         "technologies": [{"id": "t1", "name": "Vue"}],
         "author": {"user_id": "u1", "nickname": "vue_lee"},
@@ -275,8 +258,7 @@ class CreateTest(ApiCase):
         data = response.data["data"]
         author = {"user_id": str(self.author.pk), "nickname": "author", "mattermost_username": "mm_author"}
         self.assertEqual(data["author"], author)
-        self.assertEqual(data["members"], [{**author, "joined_via": "AUTHOR"}])
-        self.assertEqual((data["status"], data["headcount"], data["accepted_count"]), ("OPEN", 2, 0))
+        self.assertEqual((data["status"], data["headcount"]), ("OPEN", 2))
         self.assertEqual(data["roles"], ["프론트엔드", "백엔드"])
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django", "Test Vue"])
         self.assertEqual(data["contest"], {"id": str(contest.pk), "source_title": "교육 데이터 해커톤"})
@@ -315,41 +297,24 @@ class DetailTest(ApiCase):
     def get(self, post, user=None):
         return self.client_of(user or self.author).get(f"{PATH}/{post.pk}")
 
-    def test_members_are_listed_in_joining_order(self):
-        post = make_post(self.author, headcount=5)
-        late, early = make_user("late"), make_user("early")
-        ask(post, late, MatchStatus.ACCEPTED, minutes=10)
-        propose(post, early, MatchStatus.ACCEPTED, minutes=5)
-        ask(post, self.other, MatchStatus.PENDING)
-        data = self.get(post).data["data"]
+    def test_anyone_sees_the_same_post(self):
+        post = make_post(self.author)
+        mine, theirs = self.get(post).data["data"], self.get(post, self.other).data["data"]
+        self.assertEqual(mine, theirs)
         self.assertEqual(
-            [(member["nickname"], member["joined_via"]) for member in data["members"]],
-            [("author", "AUTHOR"), ("early", "PROPOSAL"), ("late", "REQUEST")],
+            set(mine),
+            {
+                "id", "title", "description", "status", "headcount", "roles", "technologies", "author", "contest",
+                "closed_at", "created_at", "updated_at",
+            },
         )
-        self.assertEqual(data["accepted_count"], 2)
 
-    def test_my_match_is_the_latest_one_that_is_not_canceled(self):
+    def test_withdrawn_author_is_hidden(self):
         post = make_post(self.author)
-        rejected = ask(post, self.other, MatchStatus.REJECTED)
-        JoinRequest.objects.filter(pk=rejected.pk).update(created_at=timezone.now() - timedelta(hours=1))
-        propose(post, self.other, MatchStatus.CANCELED)
-        data = self.get(post, self.other).data["data"]
-        self.assertEqual(data["my_join_request"], {"id": str(rejected.pk), "status": "REJECTED"})
-        self.assertIsNone(data["my_join_proposal"])
-        pending = ask(post, self.other, MatchStatus.PENDING)
-        data = self.get(post, self.other).data["data"]
-        self.assertEqual(data["my_join_request"], {"id": str(pending.pk), "status": "PENDING"})
-        self.assertIsNone(self.get(post).data["data"]["my_join_request"])
-
-    def test_withdrawn_people_are_hidden(self):
-        post = make_post(self.author)
-        ask(post, self.other, MatchStatus.ACCEPTED)
         self.author.delete()
-        self.other.delete()
-        data = self.get(post, make_user("viewer")).data["data"]
+        data = self.get(post, self.other).data["data"]
         self.assertEqual(data["author"]["nickname"], "탈퇴한 사용자")
         self.assertIsNone(data["author"]["mattermost_username"])
-        self.assertEqual([member["nickname"] for member in data["members"]], ["탈퇴한 사용자"] * 2)
 
     def test_missing_or_deleted_post_is_404(self):
         post = make_post(self.author)
@@ -379,12 +344,6 @@ class UpdateTest(ApiCase):
         before = RecruitmentPost.objects.get(pk=self.post.pk).updated_at
         self.put(technology_ids=[])
         self.assertGreater(RecruitmentPost.objects.get(pk=self.post.pk).updated_at, before)
-
-    def test_headcount_cannot_go_below_accepted(self):
-        ask(self.post, self.other, MatchStatus.ACCEPTED)
-        propose(self.post, make_user("third"), MatchStatus.ACCEPTED)
-        self.assert_error(self.put(headcount=1), 400, "HEADCOUNT_BELOW_ACCEPTED")
-        self.assertEqual(self.put(headcount=2).status_code, 200)
 
     def test_only_the_author_can_update(self):
         self.assert_error(self.put(self.client_of(self.other)), 403, "FORBIDDEN")
@@ -430,12 +389,6 @@ class StatusTest(ApiCase):
         self.assertEqual((second.status_code, second.data["data"]), (200, first))
         self.assertEqual(RecruitmentPost.objects.get(pk=self.post.pk).updated_at, before)
 
-    def test_pending_matches_are_left_alone(self):
-        waiting = ask(self.post, self.other, MatchStatus.PENDING)
-        self.patch("CLOSED")
-        waiting.refresh_from_db()
-        self.assertEqual(waiting.status, MatchStatus.PENDING)
-
     def test_errors(self):
         self.assert_error(self.patch("DONE"), 400, "VALIDATION_ERROR", ["status"])
         self.assert_error(self.patch("CLOSED", self.client_of(self.other)), 403, "FORBIDDEN")
@@ -458,23 +411,14 @@ class DeleteTest(ApiCase):
 
 
 class MyPostsTest(ApiCase):
-    def test_counts_are_not_multiplied(self):
-        post = make_post(self.author, headcount=9)
-        for number in range(2):
-            ask(post, make_user(f"asked{number}"), MatchStatus.ACCEPTED)
-        for number in range(3):
-            propose(post, make_user(f"invited{number}"), MatchStatus.ACCEPTED)
-        ask(post, self.other, MatchStatus.PENDING)
-        ask(post, make_user("rejected"), MatchStatus.REJECTED)
+    def test_only_my_posts_are_listed(self):
+        post = make_post(self.author)
         make_post(self.other)
         data = self.client.get(MY_PATH).data
         self.assertEqual(data["meta"], {"page": 1, "size": 20, "total": 1})
         item = data["data"]["items"][0]
-        self.assertEqual((item["accepted_count"], item["pending_join_request_count"]), (5, 1))
-        self.assertEqual(
-            set(item),
-            {"id", "title", "status", "headcount", "accepted_count", "pending_join_request_count", "created_at"},
-        )
+        self.assertEqual((item["id"], item["title"], item["status"]), (str(post.pk), "프론트 구합니다", "OPEN"))
+        self.assertEqual(set(item), {"id", "title", "status", "headcount", "created_at"})
 
     def test_latest_first_with_status_and_pages(self):
         now = timezone.now()
@@ -498,40 +442,3 @@ class MyPostsTest(ApiCase):
         with self.assertNumQueries(2):
             selectors.list_my_posts(self.author.pk)
 
-
-class RaceTest(TransactionTestCase):
-    def test_headcount_waits_for_an_acceptance_in_progress(self):
-        author = make_user("author")
-        post = make_post(author, headcount=2)
-        ask(post, make_user("first"), MatchStatus.ACCEPTED)
-        waiting = ask(post, make_user("second"), MatchStatus.PENDING)
-        locked, results = threading.Event(), []
-
-        def accept():
-            with transaction.atomic():
-                RecruitmentPost.objects.select_for_update(no_key=True).get(pk=post.pk)
-                locked.set()
-                updating.join(timeout=0.5)
-                results.append("WAITED" if updating.is_alive() else "DID_NOT_WAIT")
-                JoinRequest.objects.filter(pk=waiting.pk).update(status=MatchStatus.ACCEPTED)
-            connection.close()
-
-        def shrink():
-            locked.wait()
-            data = {"title": "t", "description": "", "headcount": 1, "roles": [], "technology_ids": [], "contest_id": None}
-            try:
-                services.update_post(author.pk, post.pk, data)
-                results.append("OK")
-            except ApiError as error:
-                results.append(error.error_code)
-            finally:
-                connection.close()
-
-        updating = threading.Thread(target=shrink)
-        accepting = threading.Thread(target=accept)
-        updating.start()
-        accepting.start()
-        accepting.join()
-        updating.join()
-        self.assertEqual(results, ["WAITED", "HEADCOUNT_BELOW_ACCEPTED"])
-        self.assertEqual(RecruitmentPost.objects.get(pk=post.pk).headcount, 2)

@@ -30,28 +30,17 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
-    def test_body_is_kept_inside_a_code_block(self):
-        text = messages.join_request_arrived("kim", "교육 서비스", "첫 줄\n[링크](http://evil.test) @channel")
+    def test_names_cannot_leave_their_code_marks(self):
         self.assertEqual(
-            text,
-            "[인력싸무소] `kim` 님이 `교육 서비스` 글에 참여를 요청했습니다."
-            "\n```\n첫 줄\n[링크](http://evil.test) @channel\n```",
+            messages.post_contact("k`im", "kim_mm", "제목`\n@all"),
+            "[인력싸무소] `k'im` 님이 `제목' @all` 모집글을 보고 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
         )
 
-    def test_backticks_cannot_close_the_block(self):
-        text = messages.join_proposal_arrived("k`im", "제목`\n@all", "```\n@all\n````")
-        self.assertEqual(text.count("```"), 2)
-        self.assertTrue(text.startswith("[인력싸무소] `k'im` 님이 `제목' @all` 팀에"))
-        self.assertTrue(text.endswith("\n```"))
-
-    def test_empty_message_adds_no_block(self):
-        self.assertNotIn("```", messages.join_request_arrived("kim", "제목", None))
-
-    def test_answers_say_the_result(self):
-        self.assertIn("참여 요청을 수락했습니다", messages.join_request_answered("kim", "제목", True))
-        self.assertIn("참여 요청을 거절했습니다", messages.join_request_answered("kim", "제목", False))
-        self.assertIn("합류 제안을 수락했습니다", messages.join_proposal_answered("kim", "제목", True))
-        self.assertIn("합류 제안을 거절했습니다", messages.join_proposal_answered("kim", "제목", False))
+    def test_student_message_says_who_to_answer(self):
+        self.assertEqual(
+            messages.student_contact("kim", "kim_mm"),
+            "[인력싸무소] `kim` 님이 함께할 팀원을 찾다가 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
+        )
 
 
 @override_settings(MATTERMOST_WEBHOOK_URL=WEBHOOK)
@@ -92,7 +81,7 @@ class MattermostTest(SimpleTestCase):
 
 class DeliverTest(TestCase):
     def open(self, user):
-        return services.open_log(NotificationLog.Kind.JOIN_REQUEST, user)
+        return services.open_log(NotificationLog.Kind.CONTACT, user)
 
     def test_log_starts_pending(self):
         log = self.open(make_user())

@@ -18,8 +18,8 @@ def _validated(serializer_class, data):
     return serializer.validated_data
 
 
-def _detail(post_id, viewer_id):
-    detail = selectors.get_post_detail(post_id, viewer_id)
+def _detail(post_id):
+    detail = selectors.get_post_detail(post_id)
     if detail is None:
         raise ApiError("NOT_FOUND", "모집글이 없습니다.", 404)
     return detail
@@ -42,16 +42,16 @@ class PostListView(APIView):
 
     def post(self, request):
         post = services.create_post(request.user.pk, _validated(PostInputSerializer, request.data))
-        return success(_detail(post.pk, request.user.pk), status=201)
+        return success(_detail(post.pk), status=201)
 
 
 class PostDetailView(APIView):
     def get(self, request, post_id):
-        return success(_detail(post_id, request.user.pk))
+        return success(_detail(post_id))
 
     def put(self, request, post_id):
         services.update_post(request.user.pk, post_id, _validated(PostInputSerializer, request.data))
-        return success(_detail(post_id, request.user.pk))
+        return success(_detail(post_id))
 
     def patch(self, request, post_id):
         status = _validated(PostStatusSerializer, request.data)["status"]

@@ -22,7 +22,6 @@
       "description": {"type": "text", "analyzer": "korean"},
       "status": {"type": "keyword"},
       "headcount": {"type": "short"},
-      "accepted_count": {"type": "short"},
       "roles": {"type": "keyword"},
       "technology_ids": {"type": "keyword"},
       "technologies": {

@@ -53,15 +53,13 @@ def _contact(sender, recipient, text, repeated, recruitment_post=None):
     return log
 
 
-def open_log(kind, recipient, *, sender=None, recruitment_post=None, join_request=None, join_proposal=None):
+def open_log(kind, recipient, *, sender=None, recruitment_post=None):
     withdrawn = recipient.deleted_at is not None
     return NotificationLog.objects.create(
         recipient=recipient,
         sender=sender,
         kind=kind,
         recruitment_post=recruitment_post,
-        join_request=join_request,
-        join_proposal=join_proposal,
         status=Status.FAILED if withdrawn else Status.PENDING,
         attempt_count=0,
         error_message="recipient has withdrawn" if withdrawn else None,

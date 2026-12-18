@@ -6,28 +6,6 @@
       "enum": ["OPEN", "CLOSED"],
       "examples": ["OPEN"]
     },
-    "member": {
-      "type": "object",
-      "properties": {
-        "user_id": { "$ref": "common.json#/$defs/uuid" },
-        "nickname": { "type": "string" },
-        "mattermost_username": { "type": ["string", "null"] },
-        "joined_via": { "type": "string", "enum": ["AUTHOR", "REQUEST", "PROPOSAL"] }
-      },
-      "required": ["user_id", "nickname", "mattermost_username", "joined_via"],
-      "examples": [
-        { "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front", "joined_via": "AUTHOR" }
-      ]
-    },
-    "my_match": {
-      "type": "object",
-      "properties": {
-        "id": { "$ref": "common.json#/$defs/uuid" },
-        "status": { "$ref": "join-request.json#/$defs/match_status" }
-      },
-      "required": ["id", "status"],
-      "examples": [{ "id": "7c8d9e0f-1a2b-4c3d-9e4f-5a6b7c8d9e0f", "status": "ACCEPTED" }]
-    },
     "post_summary": {
       "type": "object",
       "properties": {
@@ -35,7 +13,6 @@
         "title": { "type": "string", "maxLength": 100 },
         "status": { "$ref": "#/$defs/post_status" },
         "headcount": { "type": "integer", "minimum": 1 },
-        "accepted_count": { "type": "integer", "minimum": 0 },
         "roles": { "type": "array", "items": { "type": "string" } },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
         "author": { "$ref": "common.json#/$defs/user_ref" },
@@ -43,9 +20,9 @@
         "contest_title": { "type": ["string", "null"] },
         "created_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["id", "title", "status", "headcount", "accepted_count", "roles", "technologies", "author", "contest_id", "contest_title", "created_at"],
+      "required": ["id", "title", "status", "headcount", "roles", "technologies", "author", "contest_id", "contest_title", "created_at"],
       "examples": [
-        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{ "id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue" }], "author": { "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee" }, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00" }
+        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{ "id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue" }], "author": { "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee" }, "contest_id": null, "contest_title": null, "created_at": "2026-12-15T14:30:00+09:00" }
       ]
     },
     "post_detail": {
@@ -56,7 +33,6 @@
         "description": { "type": "string" },
         "status": { "$ref": "#/$defs/post_status" },
         "headcount": { "type": "integer", "minimum": 1 },
-        "accepted_count": { "type": "integer", "minimum": 0 },
         "roles": { "type": "array", "items": { "type": "string" } },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
         "author": { "$ref": "common.json#/$defs/user_contact" },
@@ -73,16 +49,13 @@
             { "type": "null" }
           ]
         },
-        "members": { "type": "array", "items": { "$ref": "#/$defs/member" } },
-        "my_join_request": { "anyOf": [{ "$ref": "#/$defs/my_match" }, { "type": "null" }] },
-        "my_join_proposal": { "anyOf": [{ "$ref": "#/$defs/my_match" }, { "type": "null" }] },
         "closed_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
         "created_at": { "$ref": "common.json#/$defs/timestamp" },
         "updated_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["id", "title", "description", "status", "headcount", "accepted_count", "roles", "technologies", "author", "contest", "members", "my_join_request", "my_join_proposal", "closed_at", "created_at", "updated_at"],
+      "required": ["id", "title", "description", "status", "headcount", "roles", "technologies", "author", "contest", "closed_at", "created_at", "updated_at"],
       "examples": [
-        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "accepted_count": 0, "roles": ["프론트엔드"], "technologies": [{ "id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue" }], "author": { "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front" }, "contest": null, "members": [{ "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front", "joined_via": "AUTHOR" }], "my_join_request": null, "my_join_proposal": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00" }
+        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "headcount": 2, "roles": ["프론트엔드"], "technologies": [{ "id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue" }], "author": { "user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front" }, "contest": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00" }
       ]
     },
     "post_input": {
@@ -125,13 +98,11 @@
         "title": { "type": "string" },
         "status": { "$ref": "#/$defs/post_status" },
         "headcount": { "type": "integer", "minimum": 1 },
-        "accepted_count": { "type": "integer", "minimum": 0 },
-        "pending_join_request_count": { "type": "integer", "minimum": 0 },
         "created_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["id", "title", "status", "headcount", "accepted_count", "pending_join_request_count", "created_at"],
+      "required": ["id", "title", "status", "headcount", "created_at"],
       "examples": [
-        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "accepted_count": 1, "pending_join_request_count": 2, "created_at": "2026-12-15T14:30:00+09:00" }
+        { "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "headcount": 2, "created_at": "2026-12-15T14:30:00+09:00" }
       ]
     }
   }

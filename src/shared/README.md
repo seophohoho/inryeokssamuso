@@ -10,7 +10,6 @@
 | `schemas/auth.json` | 가입·로그인·재설정·탈퇴 본문, 내 정보 | api, client |
 | `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약 | api, client |
 | `schemas/recruitment-post.json` | 모집글 | api, client |
-| `schemas/join-request.json` | 참여 요청, 합류 제안 | api, client |
 | `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |

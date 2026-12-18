@@ -6,10 +6,6 @@ from common.models import CreatedModel, UUIDModel
 
 class NotificationLog(UUIDModel, CreatedModel):
     class Kind(models.TextChoices):
-        JOIN_REQUEST = "JOIN_REQUEST"
-        JOIN_PROPOSAL = "JOIN_PROPOSAL"
-        REQUEST_RESPONSE = "REQUEST_RESPONSE"
-        PROPOSAL_RESPONSE = "PROPOSAL_RESPONSE"
         CONTACT = "CONTACT"
 
     class Status(models.TextChoices):
@@ -24,12 +20,6 @@ class NotificationLog(UUIDModel, CreatedModel):
     kind = models.CharField(max_length=30, choices=Kind.choices)
     recruitment_post = models.ForeignKey(
         "recruitment.RecruitmentPost", models.PROTECT, null=True, blank=True, related_name="notification_logs"
-    )
-    join_request = models.ForeignKey(
-        "matching.JoinRequest", models.PROTECT, null=True, blank=True, related_name="notification_logs"
-    )
-    join_proposal = models.ForeignKey(
-        "matching.JoinProposal", models.PROTECT, null=True, blank=True, related_name="notification_logs"
     )
     status = models.CharField(max_length=20, choices=Status.choices)
     attempt_count = models.SmallIntegerField()

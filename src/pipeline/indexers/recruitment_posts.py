@@ -8,13 +8,6 @@ VERSION_QUERY = "SELECT id::text, updated_at FROM recruitment_posts WHERE delete
 
 DOCUMENT_QUERY = (
     "SELECT p.id::text, p.title, p.description, p.status, p.headcount, "
-    "("
-    "SELECT count(*) FROM ("
-    "SELECT jr.applicant_id FROM join_requests jr WHERE jr.post_id = p.id AND jr.status = 'ACCEPTED' "
-    "UNION "
-    "SELECT jp.invitee_id FROM join_proposals jp WHERE jp.post_id = p.id AND jp.status = 'ACCEPTED'"
-    ") members"
-    "), "
     "p.roles, p.author_id::text, u.nickname, u.deleted_at IS NOT NULL, "
     "p.contest_id::text, c.source_title, p.created_at, p.updated_at, "
     "COALESCE(("
@@ -45,20 +38,19 @@ def load_documents(conn, ids):
 
 
 def build_document(row):
-    technologies = row[14]
+    technologies = row[13]
     return {
         "id": row[0],
         "title": row[1],
         "description": row[2],
         "status": row[3],
         "headcount": row[4],
-        "accepted_count": row[5],
-        "roles": row[6],
-        "author": {"user_id": row[7], "nickname": WITHDRAWN_NICKNAME if row[9] else row[8]},
-        "contest_id": row[10],
-        "contest_title": row[11],
-        "created_at": to_iso(row[12]),
-        "updated_at": to_iso(row[13]),
+        "roles": row[5],
+        "author": {"user_id": row[6], "nickname": WITHDRAWN_NICKNAME if row[8] else row[7]},
+        "contest_id": row[9],
+        "contest_title": row[10],
+        "created_at": to_iso(row[11]),
+        "updated_at": to_iso(row[12]),
         "technology_ids": [item["id"] for item in technologies],
         "technologies": technologies,
     }

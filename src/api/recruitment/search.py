@@ -18,7 +18,6 @@ LIST_FIELDS = [
     "title",
     "status",
     "headcount",
-    "accepted_count",
     "roles",
     "technologies",
     "author",

@@ -52,7 +52,7 @@
 | technology_ids | keyword | 필터 |
 | contest_id | keyword | 필터 |
 | contest_title | text(korean) | 표시. 모집글이 바뀔 때만 새로 읽는다(D153) |
-| headcount, accepted_count | short | 목록 응답 |
+| headcount | short | 목록 응답 |
 | technologies, author | 객체 | 목록 응답. 탈퇴한 작성자의 닉네임은 `탈퇴한 사용자`다 |
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
