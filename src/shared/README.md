@@ -17,6 +17,7 @@
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client |
+| `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
 | `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
 | `schemas/realtime/channel-list.json` | 채널 목록 | client, realtime |

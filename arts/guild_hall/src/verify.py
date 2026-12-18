@@ -385,8 +385,8 @@ def check_tiled(m):
     silent = [q for q in steps if any(touches(*q, box) for box in counter) and not any(touches(*q, box, near["receptionist"]) for box in keepers)]
     check("the receptionist lights up wherever a player bumps into the desk", silent)
     used = sorted(q["value"] for layer in example.values() for o in layer.get("objects", []) for q in o.get("properties", []) if q["name"] == "facility")
-    boards = {"contest_board", "recruitment_board", "student_board"}
-    check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and boards <= set(used) <= boards | {"wardrobe"} else used or ["none"])
+    needed = {"contest_board", "recruitment_board", "student_board", "reception"}
+    check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and needed <= set(used) <= needed | {"wardrobe"} else used or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
 
 

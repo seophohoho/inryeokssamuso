@@ -87,6 +87,7 @@ export const FACILITIES: Record<string, string> = {
   recruitment_board: "팀원 모집",
   contest_board: "공모전 게시판",
   student_board: "팀원 찾기",
+  reception: "안내원",
   wardrobe: "옷장",
 };
 
