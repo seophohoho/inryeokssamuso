@@ -19,6 +19,7 @@ import { Wardrobe } from "../windows/wardrobe";
 import { openChannels } from "./channels";
 import { Chat } from "./chat";
 import { Overhead } from "./overhead";
+import { Signs, type Sign } from "./signs";
 import { Status } from "./status";
 
 const EDGE = 24;
@@ -32,9 +33,8 @@ const TOAST = 4000;
 
 export class HudScene extends Phaser.Scene {
   private frame!: Phaser.GameObjects.Container;
-  private bubble!: Phaser.GameObjects.Container;
+  private signs!: Signs;
   private talking: Phaser.GameObjects.Container | null = null;
-  private said: string | null = null;
   private overhead!: Overhead;
   private status!: Status;
   private readonly buttons = new Map<MenuKey, Button>();
@@ -60,9 +60,8 @@ export class HudScene extends Phaser.Scene {
     this.hall = this.scene.get("hall") as HallScene;
     this.frame = this.add.container();
     const { me, channel, study, events } = this.world;
+    this.signs = new Signs(this, this.frame);
     this.overhead = new Overhead(this, this.frame, me.mattermost_username, () => study.since);
-    this.bubble = new Phaser.GameObjects.Container(this).setVisible(false);
-    this.frame.add(this.bubble);
     this.status = new Status(this, this.frame);
     this.menu();
     this.chat = new Chat(
@@ -103,22 +102,8 @@ export class HudScene extends Phaser.Scene {
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
 
-  prompt(title: string | null, at?: Spot) {
-    this.bubble.setVisible(title !== null);
-    if (title === null || !at) return;
-    const letter = this.world.keys.name("use");
-    if (title + letter !== this.said) {
-      this.said = title + letter;
-      this.bubble.removeAll(true);
-      const key = new Keycap(this, letter).setPosition(9, 8);
-      const name = text(this, title, { size: SIZE.small }).setPosition(key.width + 21, 10);
-      const wide = ceil3(name.x + name.width + 15);
-      const back = new Skin(this, "tip", wide, 48);
-      this.bubble.add([back, key, name]).setSize(wide, 48);
-    }
-    const x = Phaser.Math.Clamp(Math.round(at.x - this.bubble.width / 2), 12, WIDTH - this.bubble.width - 12);
-    const y = Phaser.Math.Clamp(Math.round(at.y - 48 - 9), 12, HEIGHT - 60);
-    this.bubble.setPosition(x, y);
+  label(signs: Sign[]) {
+    this.signs.show(signs, this.world.keys.name("use"));
   }
 
   private show(app: App) {
