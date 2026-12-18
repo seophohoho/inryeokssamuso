@@ -128,7 +128,7 @@ class ContactCase(APITestCase):
         self.post = self.make_post()
 
     def make_post(self, **values):
-        defaults = {"author": self.receiver, "title": "교육 서비스", "description": "", "status": "OPEN"}
+        defaults = {"author": self.receiver, "kind": "OTHER", "title": "교육 서비스", "description": "", "status": "OPEN"}
         return RecruitmentPost.objects.create(**{**defaults, **values})
 
     def contact(self, path, user=None):

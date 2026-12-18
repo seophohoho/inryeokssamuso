@@ -10,7 +10,7 @@ import type {
   PageMeta,
   ParticipationStatus,
   PostDetail,
-  PostInput,
+  PostKind,
   PostStatus,
   PostSummary,
   Profile,
@@ -46,6 +46,7 @@ export interface ContestRef {
 }
 
 export interface PostDraft {
+  kind: PostKind | null;
   title: string;
   description: string;
   roles: string[];
@@ -120,7 +121,7 @@ export const fetchTechnologies = async () => (await read<Technology[]>("/technol
 export const findPosts = ({ contest, ...search }: PostSearch) => findPage<PostSummary>("/recruitment-posts", { ...search, contest_id: contest?.id ?? "" });
 export const fetchPost = async (id: string) => (await read<PostDetail>(`/recruitment-posts/${id}`)).data;
 
-const inputOf = ({ contest, ...draft }: PostDraft): PostInput => ({ ...draft, contest_id: contest?.id ?? null });
+const inputOf = ({ contest, ...draft }: PostDraft) => ({ ...draft, contest_id: contest?.id ?? null });
 
 export const createPost = async (draft: PostDraft) => (await write<PostDetail>("POST", "/recruitment-posts", inputOf(draft))).id;
 export const updatePost = (id: string, draft: PostDraft) => write<PostDetail>("PUT", `/recruitment-posts/${id}`, inputOf(draft));

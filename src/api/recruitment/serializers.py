@@ -6,6 +6,8 @@ SORT_CHOICES = ("latest", "oldest", "relevance")
 MAX_PAGE_SIZE = 100
 MAX_RESULT_WINDOW = 10000
 UNKNOWN_VALUE = {"invalid_choice": "알 수 없는 값입니다."}
+KIND_MESSAGES = {**UNKNOWN_VALUE, "required": "종류를 골라 주세요.", "null": "종류를 골라 주세요."}
+CONTEST_KINDS = (RecruitmentPost.Kind.CONTEST.value, RecruitmentPost.Kind.HACKATHON.value)
 
 
 class PageSerializer(serializers.Serializer):
@@ -48,6 +50,7 @@ class MyPostQuerySerializer(PageSerializer):
 
 
 class PostInputSerializer(serializers.Serializer):
+    kind = serializers.ChoiceField(choices=RecruitmentPost.Kind.choices, error_messages=KIND_MESSAGES)
     title = serializers.CharField(max_length=100)
     description = serializers.CharField(allow_blank=True)
     roles = serializers.ListField(child=serializers.CharField())
@@ -59,6 +62,16 @@ class PostInputSerializer(serializers.Serializer):
 
     def validate_technology_ids(self, value):
         return list(dict.fromkeys(value))
+
+    def validate_contest_id(self, value):
+        kind = self.initial_data.get("kind")
+        if kind not in RecruitmentPost.Kind.values:
+            return value
+        if kind in CONTEST_KINDS and value is None:
+            raise serializers.ValidationError("대회를 골라 주세요.")
+        if kind not in CONTEST_KINDS and value is not None:
+            raise serializers.ValidationError("공모전과 해커톤 글에만 대회를 붙일 수 있습니다.")
+        return value
 
 
 class PostStatusSerializer(serializers.Serializer):

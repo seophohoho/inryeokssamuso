@@ -7,7 +7,7 @@ from contests import selectors as contest_selectors
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies import selectors as technology_selectors
 
-POST_FIELDS = ("title", "description", "roles", "contest_id")
+POST_FIELDS = ("kind", "title", "description", "roles", "contest_id")
 
 
 def create_post(author_id, data):

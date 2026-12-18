@@ -22,13 +22,14 @@ def get_post_detail(post_id):
     links = post.post_technologies.select_related("technology").order_by("technology__name")
     return {
         "id": str(post.pk),
+        "kind": post.kind,
         "title": post.title,
         "description": post.description,
         "status": post.status,
         "roles": post.roles,
         "technologies": [{"id": str(link.technology_id), "name": link.technology.name} for link in links],
         "author": _contact(post.author),
-        "contest": {"id": str(post.contest_id), "source_title": post.contest.source_title} if post.contest else None,
+        "contest": _contest(post.contest),
         "closed_at": _iso(post.closed_at),
         "created_at": _iso(post.created_at),
         "updated_at": _iso(post.updated_at),
@@ -51,6 +52,12 @@ def list_my_posts(author_id, status=None, page=1, size=20):
         for post in rows
     ]
     return items, posts.count()
+
+
+def _contest(contest):
+    if contest is None:
+        return None
+    return {"id": str(contest.pk), "source_title": contest.source_title, "source_url": contest.source_url}
 
 
 def _contact(user):

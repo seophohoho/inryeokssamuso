@@ -15,6 +15,7 @@ CHOICE_LIMIT = 100
 KEYWORD_FIELDS = ["title^3", "description"]
 LIST_FIELDS = [
     "id",
+    "kind",
     "title",
     "status",
     "roles",
@@ -22,6 +23,7 @@ LIST_FIELDS = [
     "author",
     "contest_id",
     "contest_title",
+    "contest_url",
     "created_at",
 ]
 LATEST = [{"created_at": {"order": "desc", "missing": "_last"}}, {"id": "asc"}]

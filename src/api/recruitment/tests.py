@@ -38,7 +38,7 @@ def make_contest(title="교육 데이터 해커톤"):
 
 
 def make_post(author, **changes):
-    values = {"title": "프론트 구합니다", "description": "설명", "roles": [], "status": "OPEN"}
+    values = {"kind": "OTHER", "title": "프론트 구합니다", "description": "설명", "roles": [], "status": "OPEN"}
     return RecruitmentPost.objects.create(author=author, **{**values, **changes})
 
 
@@ -111,6 +111,7 @@ class ApiCase(APITestCase):
 
     def body(self, **changes):
         return {
+            "kind": "PROJECT",
             "title": "교육 데이터 서비스 프론트 구합니다",
             "description": "학습 기록을 분석합니다.",
             "roles": ["프론트엔드"],
@@ -167,6 +168,7 @@ class ChoiceApiTest(ApiCase):
 class SearchApiTest(ApiCase):
     source = {
         "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b",
+        "kind": "PROJECT",
         "title": "프론트 구합니다",
         "status": "OPEN",
         "roles": ["프론트엔드"],
@@ -183,8 +185,16 @@ class SearchApiTest(ApiCase):
         self.assertEqual(response.data["meta"], {"page": 2, "size": 5, "total": 11})
         self.assertEqual(
             response.data["data"]["items"],
-            [{**self.source, "contest_title": None, "created_at": "2026-12-15T14:30:00+09:00"}],
+            [{**self.source, "contest_title": None, "contest_url": None, "created_at": "2026-12-15T14:30:00+09:00"}],
         )
+
+    def test_contest_link_comes_with_the_item(self):
+        contest = {"contest_id": "c1", "contest_title": "해커톤", "contest_url": "https://example.com"}
+        linked = {**self.source, "kind": "HACKATHON", **contest}
+        with mock.patch.object(search, "search", return_value=es_response([linked])) as fake:
+            item = self.client.get(PATH).data["data"]["items"][0]
+        self.assertEqual((item["kind"], item["contest_url"]), ("HACKATHON", "https://example.com"))
+        self.assertLessEqual({"kind", "contest_url"}, set(fake.call_args.args[0]["_source"]))
 
     def test_empty_result(self):
         with mock.patch.object(search, "search", return_value=es_response([])):
@@ -248,6 +258,7 @@ class CreateTest(ApiCase):
     def test_created_post_is_returned_as_detail(self):
         contest = make_contest()
         response = self.create(
+            kind="HACKATHON",
             contest_id=str(contest.pk),
             technology_ids=[str(self.vue.pk), str(self.django.pk), str(self.vue.pk)],
             roles=["프론트엔드", "백엔드", "프론트엔드"],
@@ -256,10 +267,13 @@ class CreateTest(ApiCase):
         data = response.data["data"]
         author = {"user_id": str(self.author.pk), "nickname": "author", "mattermost_username": "mm_author"}
         self.assertEqual(data["author"], author)
-        self.assertEqual(data["status"], "OPEN")
+        self.assertEqual((data["kind"], data["status"]), ("HACKATHON", "OPEN"))
         self.assertEqual(data["roles"], ["프론트엔드", "백엔드"])
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django", "Test Vue"])
-        self.assertEqual(data["contest"], {"id": str(contest.pk), "source_title": "교육 데이터 해커톤"})
+        self.assertEqual(
+            data["contest"],
+            {"id": str(contest.pk), "source_title": "교육 데이터 해커톤", "source_url": "https://example.com"},
+        )
         self.assertIsNone(data["closed_at"])
         self.assertTrue(data["created_at"].endswith("+09:00"))
 
@@ -280,7 +294,31 @@ class CreateTest(ApiCase):
         deleted = make_contest()
         deleted.delete()
         for contest_id in [uuid.uuid4(), deleted.pk]:
-            self.assert_error(self.create(contest_id=str(contest_id)), 404, "NOT_FOUND")
+            self.assert_error(self.create(kind="CONTEST", contest_id=str(contest_id)), 404, "NOT_FOUND")
+
+    def test_kind_decides_whether_a_contest_is_needed(self):
+        contest = str(make_contest().pk)
+        for changes, field in [
+            ({"kind": "CONTEST"}, "contest_id"),
+            ({"kind": "HACKATHON"}, "contest_id"),
+            ({"kind": "PROJECT", "contest_id": contest}, "contest_id"),
+            ({"kind": "OTHER", "contest_id": contest}, "contest_id"),
+            ({"kind": None}, "kind"),
+            ({"kind": "EVENT"}, "kind"),
+        ]:
+            self.assert_error(self.create(**changes), 400, "VALIDATION_ERROR", [field])
+        body = self.body()
+        del body["kind"]
+        self.assert_error(self.client.post(PATH, body, format="json"), 400, "VALIDATION_ERROR", ["kind"])
+        both = self.create(kind="CONTEST", title=" ")
+        self.assertEqual(set(both.data["error"]["fields"]), {"title", "contest_id"})
+        self.assertFalse(RecruitmentPost.objects.exists())
+
+    def test_every_kind_can_be_written(self):
+        contest = str(make_contest().pk)
+        for kind, contest_id in [("CONTEST", contest), ("HACKATHON", contest), ("PROJECT", None), ("OTHER", None)]:
+            response = self.create(kind=kind, contest_id=contest_id)
+            self.assertEqual((response.status_code, response.data["data"]["kind"]), (201, kind))
 
     def test_post_is_rolled_back_when_technologies_fail(self):
         with mock.patch.object(services, "_add_technologies", side_effect=RuntimeError):
@@ -300,8 +338,8 @@ class DetailTest(ApiCase):
         self.assertEqual(
             set(mine),
             {
-                "id", "title", "description", "status", "roles", "technologies", "author", "contest", "closed_at",
-                "created_at", "updated_at",
+                "id", "kind", "title", "description", "status", "roles", "technologies", "author", "contest",
+                "closed_at", "created_at", "updated_at",
             },
         )
 
@@ -332,7 +370,7 @@ class UpdateTest(ApiCase):
         response = self.put(title="새 제목", roles=[], technology_ids=[str(self.django.pk)])
         self.assertEqual(response.status_code, 200, response.data)
         data = response.data["data"]
-        self.assertEqual((data["title"], data["roles"]), ("새 제목", []))
+        self.assertEqual((data["kind"], data["title"], data["roles"]), ("PROJECT", "새 제목", []))
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django"])
 
     def test_changing_only_technologies_moves_updated_at(self):
@@ -348,13 +386,20 @@ class UpdateTest(ApiCase):
 
     def test_contest_deleted_after_linking_can_stay(self):
         contest = make_contest()
-        self.put(contest_id=str(contest.pk))
+        linked = {"kind": "CONTEST", "contest_id": str(contest.pk)}
+        self.put(**linked)
         contest.delete()
-        response = self.put(contest_id=str(contest.pk), title="제목만 수정")
+        response = self.put(**linked, title="제목만 수정")
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(response.data["data"]["contest"]["id"], str(contest.pk))
         self.assertIsNone(self.put(contest_id=None).data["data"]["contest"])
-        self.assert_error(self.put(contest_id=str(contest.pk)), 404, "NOT_FOUND")
+        self.assert_error(self.put(**linked), 404, "NOT_FOUND")
+
+    def test_kind_and_contest_must_agree_on_update(self):
+        contest = str(make_contest().pk)
+        self.assert_error(self.put(kind="CONTEST"), 400, "VALIDATION_ERROR", ["contest_id"])
+        self.assert_error(self.put(contest_id=contest), 400, "VALIDATION_ERROR", ["contest_id"])
+        self.assertEqual(RecruitmentPost.objects.get(pk=self.post.pk).kind, "OTHER")
 
     def test_failed_technologies_roll_back_the_post(self):
         with mock.patch.object(services, "_add_technologies", side_effect=RuntimeError):

@@ -36,10 +36,14 @@ export function placeOf({ campus, cohort, class_no }: Pick<Profile, "campus" | "
   return [name, cohort && `${cohort}기`, class_no && `${class_no}반`].filter(Boolean).join(" ") || "-";
 }
 
+export function warn(flow: Flow, wrong?: string[]) {
+  if (wrong) flow.text(wrong[0], { size: SIZE.small, bold: true, color: WINE }, 6);
+}
+
 export function entry(flow: Flow, title: string, look: Omit<FieldLook, "width">, wrong?: string[]) {
   flow.text(title, { bold: true }, 24);
   flow.put(new Field(flow.scene, { ...look, width: flow.width }), 6).setWrong(Boolean(wrong));
-  if (wrong) flow.text(wrong[0], { size: SIZE.small, bold: true, color: WINE }, 6);
+  warn(flow, wrong);
 }
 
 export interface Letter {

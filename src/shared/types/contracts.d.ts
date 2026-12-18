@@ -12,6 +12,7 @@ export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
+export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
@@ -378,6 +379,7 @@ export interface TeamItem {
 }
 export interface PostSummary {
   id: Uuid;
+  kind: PostKind;
   title: string;
   status: PostStatus;
   roles: string[];
@@ -385,6 +387,7 @@ export interface PostSummary {
   author: UserRef;
   contest_id: Uuid | null;
   contest_title: string | null;
+  contest_url: string | null;
   created_at: Timestamp;
 }
 export interface ContestItem {
@@ -414,6 +417,7 @@ export interface ContestRecommendation {
 }
 export interface PostDetail {
   id: Uuid;
+  kind: PostKind;
   title: string;
   description: string;
   status: PostStatus;
@@ -423,12 +427,14 @@ export interface PostDetail {
   contest: {
     id: Uuid;
     source_title: string;
+    source_url: string;
   } | null;
   closed_at: Timestamp | null;
   created_at: Timestamp;
   updated_at: Timestamp;
 }
 export interface PostInput {
+  kind: PostKind;
   title: string;
   description: string;
   roles: string[];
