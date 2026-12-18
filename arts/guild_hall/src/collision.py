@@ -7,6 +7,8 @@ EDGES.update({"CORNER": EDGES["NW"] + EDGES["NE"], "FRONT": EDGES["SW"] + EDGES[
 
 
 def prop_body(meta):
+    if meta.get("body"):
+        return tuple(meta["body"])
     c, r = meta["footprint"]["c"] * 32, meta["footprint"]["r"] * 32
     if meta["mount"] == "floor":
         return -c, -r, 0, 0

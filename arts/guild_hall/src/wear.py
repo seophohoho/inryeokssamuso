@@ -2,7 +2,7 @@ import math
 
 from PIL import Image
 
-from character import DIRECTIONS, FOOT, FRAMES, H, LIGHT, SOFT, TILT, W, facing, pose
+from character import DIRECTIONS, FOOT, FRAMES, H, LIGHT, SOFT, TILT, W, cells, facing, pose
 from hair import around, between, bodies, joined, specks, tidy
 from palette import PALETTE
 
@@ -249,9 +249,8 @@ def draw(garment, figure, body, direction, frame):
 
 def sheet(garment, figure, known):
     out = Image.new("RGBA", (W * len(FRAMES), H * len(DIRECTIONS)), (0, 0, 0, 0))
-    for j, d in enumerate(DIRECTIONS):
-        for i, f in enumerate(FRAMES):
-            out.paste(draw(garment, figure, known[d, f][0], d, f), (i * W, j * H))
+    for i, j, d, f in cells():
+        out.paste(draw(garment, figure, known[d, f][0], d, f), (i * W, j * H))
     return out
 
 

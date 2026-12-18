@@ -1,6 +1,6 @@
 import math
 
-from character import FIGURES, MALE
+from character import FIGURES, MALE, lowered
 from hair import between, bodies
 from modern import BLACK, BROWN, CHARCOAL, CREAM, GRAY, KHAKI, NAVY, PINK, WHITE, hue
 from wear import Garment, sheet
@@ -31,8 +31,7 @@ class Hat(Garment):
         self.parts = [solid for part in parts for solid in part]
 
     def solids(self, frame, figure):
-        drop = 1.0 if frame in ("walk_1", "walk_3") else 0.0
-        return [(c, r, part, 0) for c, r, part in self.parts], drop, {}
+        return [(c, r, part, 0) for c, r, part in self.parts], lowered(frame), {}
 
     def look(self, spot):
         return self.paint(spot)

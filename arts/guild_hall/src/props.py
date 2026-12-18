@@ -602,7 +602,9 @@ CATALOG = [
 def build(catalog=CATALOG):
     out = []
     for name, fn, facing, c, r, tall in catalog:
-        img = (fn(facing) if facing else fn()).c.image()
+        prop = fn(facing) if facing else fn()
+        img = prop.c.image()
         out.append((img, {"name": name, "file": "out/props/%s.png" % name, "width": img.width, "height": img.height,
-                          "footprint": {"c": c, "r": r}, "facing": facing, "mount": "floor" if c else "overlay", "collidable": c > 0, "tall": tall}))
+                          "footprint": {"c": c, "r": r}, "facing": facing, "mount": "floor" if c else "overlay", "collidable": c > 0, "tall": tall,
+                          **getattr(prop, "extra", {})}))
     return out

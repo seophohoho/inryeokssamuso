@@ -1,6 +1,6 @@
 from PIL import Image
 
-from character import DIRECTIONS, FIGURES, FRAMES, H, W
+from character import DIRECTIONS, FIGURES, FRAMES, H, W, cells, lowered
 from palette import PALETTE
 
 VIEWS = {
@@ -156,7 +156,7 @@ GLASSES = (("wire", wire), ("square", square), ("cat", cat), ("sun", sun), ("mon
 
 def draw(paint, direction, frame):
     img = Image.new("RGBA", (W, H), (0, 0, 0, 0))
-    drop = 1 if frame in ("walk_1", "walk_3") else 0
+    drop = int(lowered(frame))
     for (x, y), name in paint({**view(direction), "facing": direction}).items():
         img.putpixel((x, y + drop), PALETTE[name] + (255,))
     return img
@@ -164,9 +164,8 @@ def draw(paint, direction, frame):
 
 def sheet(paint):
     out = Image.new("RGBA", (W * len(FRAMES), H * len(DIRECTIONS)), (0, 0, 0, 0))
-    for j, d in enumerate(DIRECTIONS):
-        for i, f in enumerate(FRAMES):
-            out.paste(draw(paint, d, f), (i * W, j * H))
+    for i, j, d, f in cells():
+        out.paste(draw(paint, d, f), (i * W, j * H))
     return out
 
 
