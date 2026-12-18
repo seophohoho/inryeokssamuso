@@ -45,6 +45,7 @@ export interface Page {
 }
 
 export interface App {
+  locked?: boolean;
   open(shell: WindowScene): void;
   shut?(): void;
 }
@@ -76,14 +77,15 @@ export class WindowScene extends Phaser.Scene {
   create() {
     if (!this.isOpen) return;
     this.frame = this.add.container();
-    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0).setInteractive();
-    cover.on("pointerdown", () => this.close());
+    const { locked } = this.app;
+    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, locked ? 0 : 0.5).setOrigin(0).setInteractive();
+    if (!locked) cover.on("pointerdown", () => this.close());
     const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" });
     this.title = text(this, "", { size: SIZE.title, bold: true }).setOrigin(0, 0.5).setPosition(MAIN.x + PAD, LINE);
     this.note = text(this, "", { size: SIZE.small, color: SOFT }).setPosition(MAIN.x + PAD, MAIN.y + MAIN.h + 12);
-    const shut = new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2);
     this.fixed = new Phaser.GameObjects.Container(this);
-    this.frame.add([cover, body, this.title, this.note, shut, this.fixed]);
+    this.frame.add([cover, body, this.title, this.note, this.fixed]);
+    if (!locked) this.frame.add(new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2));
     this.scroll = new ScrollArea(this, this.frame, MAIN);
     this.over = this.add.container();
     this.cameras.main.ignore(this.over);
