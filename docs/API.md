@@ -120,6 +120,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | PUT | `/api/v1/me/profile` | PG |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
+| M02, S03 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
@@ -213,7 +214,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 `privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
 
-닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`PUT /api/v1/me/character`).
+닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
 
@@ -457,7 +458,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 ### `PUT /api/v1/me/onboarding`
 
-가입 직후 NPC 질문의 답을 한 번에 저장한다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
+NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1/me/onboarding/completion`을 부른다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
 
 ```json
 {"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["교육"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
@@ -488,6 +489,22 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 ```
 
 GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디를 적어도 막지 못한다.
+
+### `POST /api/v1/me/onboarding/completion`
+
+온보딩의 마지막 [아바타 생성]에서 질문의 답과 아바타를 함께 저장한다.
+
+```json
+{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}}
+```
+
+- `answers`는 `PUT /api/v1/me/onboarding`, `character`는 `PUT /api/v1/me/character`의 요청과 같고 규칙도 같다. 둘 다 필수이며 답이 없으면 `answers`에 `{}`를 보낸다.
+- 한 트랜잭션으로 저장한다. 하나라도 실패하면 아무것도 저장하지 않는다.
+- GitHub 아이디는 트랜잭션을 열기 전에 확인한다. 외부 응답을 기다리는 동안 행을 잠그지 않는다.
+
+응답 `200`: `GET /api/v1/me/character`와 같은 형식.
+
+오류: 위 두 API의 오류와 같다. `VALIDATION_ERROR`의 `fields` 이름은 `answers.campus`처럼 앞에 `answers.`나 `character.`가 붙는다.
 
 ### `POST /api/v1/me/profile/projects`
 
