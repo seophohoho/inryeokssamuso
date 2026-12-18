@@ -11,13 +11,18 @@ import { paper, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE, SOFT } from "../ui/theme";
-import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
+import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
 
 const LABEL = 162;
 const SPACE = 30;
+const LINE = 57;
+const BETWEEN = 24;
+const CHOICE = 330;
+const LOGIN = 480;
+const LOGIN_LABEL = 195;
 const QUESTIONS: Step[] = ["github", "affiliation", "tech"];
 
 const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
@@ -32,7 +37,7 @@ export class Onboarding implements App {
   readonly locked = true;
   private shell!: WindowScene;
   private avatar: AvatarForm | null = null;
-  private step: Step = "intro";
+  private step: Step = "github";
   private login = "";
   private consent = false;
   private campus = "";
@@ -75,25 +80,13 @@ export class Onboarding implements App {
   }
 
   private page(): Page {
-    const asked = QUESTIONS.indexOf(this.step);
-    const calm = asked < 0 ? "" : `질문 ${asked + 1} / ${QUESTIONS.length}`;
-    if (this.step === "github") return { title: "GitHub", calm, back: () => this.go("intro"), foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
-    if (this.step === "affiliation") return { title: "소속", calm, back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("tech")), body: (flow) => this.drawAffiliation(flow) };
-    if (this.step === "tech") {
-      const back = () => {
-        if (!this.isSaving) this.go("affiliation");
-      };
-      return { title: "기술", calm, back, foot: (scene) => this.foot(scene, () => this.skipTech(), () => void this.save(), "저장하고 다음"), body: (flow) => this.drawTech(flow) };
-    }
-    return {
-      title: `${this.world.me.nickname}님, 반갑습니다`,
-      calm,
-      foot: (scene) => [new Button(scene, "좋아요", () => this.go("github"), { look: "main" })],
-      body: (flow) => {
-        flow.text("GitHub, 소속, 기술을 묻고 마지막에 아바타를 만듭니다.", {}, 120);
-        flow.text("질문은 건너뛸 수 있습니다. 소속, 기술, 아바타는 나중에 고칠 수 있습니다.", {}, 12);
-      },
+    const shared = { calm: `질문 ${QUESTIONS.indexOf(this.step) + 1} / ${QUESTIONS.length}`, centered: true };
+    if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
+    if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("tech")), body: (flow) => this.drawAffiliation(flow) };
+    const back = () => {
+      if (!this.isSaving) this.go("affiliation");
     };
+    return { ...shared, title: "기술", back, foot: (scene) => this.foot(scene, () => this.skipTech(), () => void this.save(), "저장하고 다음"), body: (flow) => this.drawTech(flow) };
   }
 
   private foot(scene: Phaser.Scene, skip: () => void, next: () => void, words = "다음"): Node[] {
@@ -111,9 +104,11 @@ export class Onboarding implements App {
       onChange: (words) => (this.login = words),
       onEnter: () => this.leaveGithub(),
     });
-    flow.pair("GitHub 아이디", field, { label: 195, gap: 0, line: 57 });
-    warn(flow, this.wrong.login);
-    flow.text("저장할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT }, 6);
+    const row = flow.column((flow.width - LOGIN_LABEL - LOGIN) / 2, LOGIN_LABEL + LOGIN);
+    row.pair("GitHub 아이디", field, { label: LOGIN_LABEL, gap: 0, line: LINE });
+    warn(row, this.wrong.login);
+    flow.y = row.y;
+    flow.text("저장할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT, align: "center" }, 6);
     const card = paper(scene, "card", WIDE, 24, (inner) => {
       const half = (inner.width - SPACE) / 2;
       const ends = CONSENT.columns.map((sections, i) => {
@@ -133,7 +128,7 @@ export class Onboarding implements App {
       this.wrong.consent = undefined;
       this.draw(this.shell.at);
     };
-    flow.put(new Toggle(scene, CONSENT.label, this.consent, agree), 6);
+    flow.middle(new Toggle(scene, CONSENT.label, this.consent, agree), 6);
     warn(flow, this.wrong.consent);
   }
 
@@ -156,16 +151,20 @@ export class Onboarding implements App {
 
   private drawAffiliation(flow: Flow) {
     const { scene } = flow;
+    const wide = LABEL + CHOICE;
+    const block = QUESTIONS.length * (LINE + BETWEEN);
+    const column = flow.column((flow.width - wide) / 2, wide, Math.round((MIDDLE_BODY - block - BETWEEN) / 2) - flow.y);
     const ask = (name: string, options: Option[], value: string, keep: (value: string) => void) => {
       const pick = (chosen: string) => {
         keep(chosen);
         this.draw(this.shell.at);
       };
-      flow.pair(name, new Select(scene, this.shell.place, [["", "선택 안 함"], ...options], value, pick, { width: 330 }), { label: LABEL, gap: 24, line: 57 });
+      column.pair(name, new Select(scene, this.shell.place, [["", "선택 안 함"], ...options], value, pick, { width: CHOICE }), { label: LABEL, gap: BETWEEN, line: LINE });
     };
     ask("캠퍼스", CAMPUSES, this.campus, (value) => (this.campus = value));
     ask("기수", COHORTS, this.cohort, (value) => (this.cohort = value));
     ask("반", CLASSES, this.classNo, (value) => (this.classNo = value));
+    flow.y = column.y;
   }
 
   private skipAffiliation() {
@@ -176,13 +175,13 @@ export class Onboarding implements App {
   private drawTech(flow: Flow) {
     const { scene } = flow;
     const { technologies } = this;
-    if (technologies === "loading") return void flow.text("기술 목록을 불러오는 중입니다.");
+    if (technologies === "loading") return void flow.text("기술 목록을 불러오는 중입니다.", { align: "center" });
     if (technologies === "failed") {
-      flow.text("기술 목록을 불러오지 못했습니다. 건너뛰어도 됩니다.");
-      flow.put(new Button(scene, "다시 시도", () => void this.loadTechnologies()), 18);
+      flow.text("기술 목록을 불러오지 못했습니다. 건너뛰어도 됩니다.", { align: "center" });
+      flow.middle(new Button(scene, "다시 시도", () => void this.loadTechnologies()), 18);
       return;
     }
-    if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.");
+    if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
     const chips = technologies.map(({ id, name }) => {
       const chip: Button = new Button(
         scene,
@@ -195,7 +194,7 @@ export class Onboarding implements App {
       );
       return chip;
     });
-    flow.row(chips, { space: 9, line: 9 });
+    flow.row(chips, { space: 9, line: 9, align: "center" });
   }
 
   private skipTech() {

@@ -8,7 +8,7 @@ import { wearName } from "../character/names";
 import { WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { trouble, waiting, type Flow } from "../ui/flow";
-import { MAIN, type App, type Page, type WindowScene } from "../ui/window";
+import { MAIN, MIDDLE_FOOT, type App, type Page, type WindowScene } from "../ui/window";
 import { DyeRow } from "../windows/dyes";
 import { drawShelf, dyeShelf } from "../windows/shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "../windows/stage";
@@ -107,12 +107,12 @@ export class AvatarForm implements App {
     const genders = this.closet.items.body.map(({ name }, i) =>
       new Button(shell, wearName("body", name), () => this.turnInto(name), { width: GENDER, on: name === this.trying.body }).setPosition(LEFT + i * (STAGE.w - GENDER), UNDER),
     );
-    this.making = new Button(shell, "아바타 생성", () => void this.make(), { look: "main", width: MAKE, off: this.isSaving }).setPosition((WIDTH - MAKE) / 2, MAIN.y + MAIN.h + 6);
+    this.making = new Button(shell, "아바타 생성", () => void this.make(), { look: "main", width: MAKE, off: this.isSaving }).setPosition((WIDTH - MAKE) / 2, MIDDLE_FOOT);
     box.add([...genders, this.making]);
     let y = TOP;
     if (this.tab === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
     else this.dyes.clear();
-    return { x: RACK.x, y, w: RACK.w, h: MAIN.y + MAIN.h - y };
+    return { x: RACK.x, y, w: RACK.w, h: MIDDLE_FOOT - 12 - y };
   }
 
   private drawChoices(flow: Flow) {
