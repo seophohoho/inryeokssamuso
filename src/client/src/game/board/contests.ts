@@ -91,6 +91,13 @@ const contestDetail =
           inner.pair("주최", contest.organizer ?? "-");
           inner.pair("접수", period(contest));
           inner.pair("참가 조건", contest.eligibility.length ? contest.eligibility.join(", ") : "-");
+          const more: [string, string | null][] = [
+            ["분야", contest.field_raw ?? (contest.field.length ? contest.field.join(", ") : null)],
+            ["지역", contest.region_raw ?? contest.region],
+            ["활동 기간", contest.activity_period],
+            ["혜택·상금", contest.prize],
+          ];
+          for (const [label, value] of more) if (value) inner.pair(label, value);
           inner.pair("원문", new Link(scene, "새 창에서 보기", () => openSite(contest.source_url)));
           inner.middle(recruit(scene, board, contest, { look: "main" }), 36);
         });
