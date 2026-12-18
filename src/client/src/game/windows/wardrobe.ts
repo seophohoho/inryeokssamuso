@@ -17,12 +17,6 @@ const TITLE = "옷장";
 const CALM = "입기를 눌러야 갈아입습니다. 새 옷은 상점에서 살 수 있습니다.";
 const UNDO = 138;
 
-export interface WardrobeSteps {
-  back?: () => void;
-  skip?: () => void;
-  worn?: () => void;
-}
-
 export class Wardrobe implements App {
   private shell!: WindowScene;
   private closet!: ClosetFile;
@@ -38,10 +32,7 @@ export class Wardrobe implements App {
   private undoing!: Button;
   private dyes!: DyeRow;
 
-  constructor(
-    private readonly world: World,
-    private readonly steps: WardrobeSteps = {},
-  ) {}
+  constructor(private readonly world: World) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
@@ -59,11 +50,11 @@ export class Wardrobe implements App {
 
   private async load() {
     if (!this.world.isLoaded) {
-      this.shell.show({ ...this.head(), body: waiting });
+      this.shell.show({ title: TITLE, calm: CALM, body: waiting });
       try {
         await this.world.load(this.closet);
       } catch (error) {
-        if (!this.isShut) this.shell.show({ ...this.head(), body: (flow) => trouble(flow, describeError(error).message, "다시 시도", () => void this.load()) });
+        if (!this.isShut) this.shell.show({ title: TITLE, calm: CALM, body: (flow) => trouble(flow, describeError(error).message, "다시 시도", () => void this.load()) });
         return;
       }
       if (this.isShut) return;
@@ -73,19 +64,10 @@ export class Wardrobe implements App {
     this.draw();
   }
 
-  private head() {
-    const { back, skip } = this.steps;
-    return {
-      title: TITLE,
-      calm: CALM,
-      back,
-      foot: skip && ((scene: Phaser.Scene) => [new Button(scene, "건너뛰기", skip)]),
-    };
-  }
-
   private draw() {
     const page: Page = {
-      ...this.head(),
+      title: TITLE,
+      calm: CALM,
       tabs: {
         items: SLOTS.map((slot) => ({ key: slot, title: SLOT_TITLES[slot], icon: "tab_" + slot })),
         at: this.slot,
@@ -173,9 +155,7 @@ export class Wardrobe implements App {
     this.reflect();
     try {
       await this.world.wear({ ...this.trying });
-      if (this.isShut) return;
-      if (this.steps.worn) this.steps.worn();
-      else this.shell.close();
+      if (!this.isShut) this.shell.close();
     } catch (error) {
       this.isSaving = false;
       if (this.isShut) return;
