@@ -5,7 +5,7 @@
 
 ## 한눈에 보기
 
-1. 원본 저장소가 아니라 **작업 폴더(worktree)** 의 `arts/guild_hall/tiled/guild_hall_example.tmj`를 연다.
+1. 원본 저장소가 아니라 **작업 폴더(worktree)** 의 `arts/guild_hall/tiled/`에서 고칠 맵을 연다. 로비는 `guild_hall_example.tmj`, 열람실은 `reading_room.tmj`다.
 2. `보기 > 스냅 > 격자에 스냅`을 켠다.
 3. 레이어를 먼저 고르고, 그다음에 놓거나 옮긴다.
 4. `Cmd+S`로 저장한다.
@@ -110,6 +110,21 @@
 - 의자는 책상에 붙여야 한다. 떨어뜨리면 앉았을 때 노트북이 허공에 뜬다.
 - `tabletop` 타일셋의 `reading_laptop_*`은 놓지 않는다. 앉으면 게임이 올린다.
 - 기존 로비 가구보다 작다. 캐릭터 몸에 맞춘 크기다.
+- 열람실 맵의 의자는 60개로 맞춘다. 수가 다르면 `verify.py`가 실패한다.
+
+### 열람실 물건
+
+| 그림                                 | 타일셋         | 크기       |
+| ------------------------------------ | -------------- | ---------- |
+| `long_planter_c`, `long_planter_r`   | `furniture`    | 3칸 × 1칸  |
+| `locker_c`, `locker_r`               | `furniture`    | 2칸 × 1칸  |
+| `water_purifier`                     | `furniture`    | 1칸        |
+| `front_glass_door_c`, `front_glass_door_r` | `furniture` | 2칸 × 1칸 |
+| `wall_clock_c`, `wall_clock_r`       | `wall_objects` | 1칸        |
+| `felt_a`, `felt_b`, `felt_c`         | `floor`        | 1칸        |
+
+- 긴 화분은 책상 줄 사이에 놓아 파티션으로 쓴다.
+- 회색 카펫(`felt_*`)은 `floor` 레이어에 칠한다. 테두리 그림이 없어서 어느 것을 놓아도 이어진다.
 
 ### 움직이는 불 놓기
 
@@ -148,7 +163,7 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 
 - 목록에서 켠 그림만 테두리가 켜지고 눌린다. 그 위에는 이름표가 항상 보인다. 가까이 가거나 가리키면 이름 아래에 누르는 방법이 함께 보인다.
 - 목록에 없거나 꺼 둔 그림은 `facility` 값이 있어도 눌리지 않는다.
-- 지금 켜진 것은 게시판 세 개, 안내원, 유리문이다.
+- 지금 켜진 것은 게시판 세 개, 안내원, 유리문, 앞쪽 유리문, 열람실 의자다.
 
 | 물건           | `facility` 값       | 열리는 창     |
 | -------------- | ------------------- | ------------- |
@@ -182,17 +197,29 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 4. 가려는 맵의 이름을 적는다.
 
 - 문 위 이름표에 이 값이 보인다. `to`가 없으면 `유리문`으로 보인다.
-- 열람실과 휴게실 맵은 아직 없다. 지금은 문을 눌러도 안내 문구만 나온다.
+- 그 이름의 맵이 있으면 문을 눌렀을 때 그 맵으로 옮겨 간다. 멀리서 눌러도 옮겨 간다.
+- 옮겨 간 맵에서는 떠나온 맵으로 돌아가는 문 앞에 선다. 그래서 가는 맵에도 `to`에 떠나온 맵 이름을 적은 문이 있어야 하고, 그 문 앞 한 칸은 비워 둔다.
+- 돌아오는 문이 없거나 문 앞이 막혔으면 `export.py`가 `has no free door back`을 내고 멈춘다.
+- 열람실 맵은 `reading_room.tmj`다. 로비로 돌아가는 문은 아래쪽 난간 줄에 선 유리문(`front_glass_door_r`)이다. `furniture` 레이어에 있다.
+- 아래쪽과 오른쪽 가장자리에는 벽이 없어 벽에 다는 유리문(`wall_glass_door`)을 쓸 수 없다. 그쪽에 입구를 내려면 맨 가장자리 줄의 난간을 두 칸 비우고 앞쪽 유리문(`front_glass_door`)을 놓는다. 그림은 벽 유리문과 같다. 아래쪽은 `_r`, 오른쪽은 `_c`를 쓴다.
+- 앞쪽 유리문은 키가 커서 화면에서 바로 위쪽(왼쪽 위 대각선) 두 칸쯤을 가린다. 그 자리에는 책상과 의자를 놓지 않는다.
+- 휴게실 맵은 아직 없다. 그 문은 눌러도 안내 문구만 나온다.
 
 ## 맵 이름
 
-게임 화면 오른쪽 위에 보이는 맵 이름은 맵 속성 `name`에서 읽는다. 지금 두 맵은 모두 `로비`다.
+게임 화면 오른쪽 위에 보이는 맵 이름은 맵 속성 `name`에서 읽는다.
+
+| 맵 파일                  | `name`   | 게임에 들어가는가               |
+| ------------------------ | -------- | ------------------------------- |
+| `guild_hall_example.tmj` | `로비`   | 들어간다                        |
+| `reading_room.tmj`       | `열람실` | 들어간다                        |
+| `guild_hall_empty.tmj`   | `로비`   | 안 들어간다. Tiled에서만 쓴다   |
 
 1. 메뉴에서 `맵 > 맵 속성`을 누른다.
 2. 속성 패널의 `name` 값을 고친다.
 3. `name`이 없으면 `속성 추가`를 누르고 이름은 `name`, 종류는 `string`으로 만든다.
 
-- 같은 장소를 그린 맵은 이름을 똑같이 적는다.
+- 게임에 들어가는 맵끼리는 이름이 겹치면 안 된다. 문이 이름으로 맵을 찾기 때문이다. 겹치면 `export.py`가 `share the name`을 내고 멈춘다.
 - `name`이 없으면 `export.py`가 `has no name property`를 내고 멈춘다.
 
 ## 게임이 알아보는 것
@@ -223,7 +250,7 @@ python3 arts/guild_hall/src/verify.py
 - `export.py`: 저장한 맵을 게임이 읽는 파일로 바꾼다. 좌석 목록(`src/shared/config/seats.json`)도 다시 만든다. 의자를 놓거나 뺐으면 이 파일도 함께 커밋한다.
 - `verify.py`: 겹친 가구, 막힌 길, 빠진 `facility`, 끊긴 카펫을 찾는다.
 
-마지막 줄의 두 숫자가 같으면(`48/48 checks passed`) 통과다. 그다음 브라우저를 새로고침한다.
+마지막 줄의 두 숫자가 같으면(`51/51 checks passed`) 통과다. 그다음 브라우저를 새로고침한다.
 새로고침해도 캐릭터나 그림이 일부만 보이면 `docker compose restart client`로 개발 서버를 다시 띄운다.
 
 | `[FAIL]` 문구                                   | 고칠 곳                                               |
@@ -234,11 +261,16 @@ python3 arts/guild_hall/src/verify.py
 | `each facility stands in the room exactly once` | `facility` 값이 빠졌거나 두 번 들어갔다               |
 | `breaks toward`                                 | 카펫 테두리가 끊겼다. 맞는 그림으로 바꾼다            |
 | `room differs in`                               | 두 맵의 방 모양이 다르다. 아래를 본다                 |
+| `lands in front of the door back`               | `export.py`를 다시 실행한다. 그래도 나오면 문 앞을 비운다 |
+| `seats.json lists exactly the chairs`           | 의자를 고친 뒤 `export.py`를 실행하지 않았다          |
+| `has no desk under its laptop`                  | 열람실 의자가 책상에서 떨어졌다. 책상에 붙인다        |
+| `cannot be reached from the door`               | 그 의자까지 가는 길이 막혔다. 길을 한 칸 비운다       |
+| `60 chairs`가 아닌 숫자                         | 열람실 의자 수가 60개가 아니다                        |
 
 ## 하면 안 되는 것
 
 - `tiled.py --maps`를 실행하지 않는다. 손으로 고친 맵을 스크립트의 배치로 **덮어쓴다.**
-- `floor`, `footing`, `walls`, `front_walls`는 한쪽만 고치지 않는다. `guild_hall_empty.tmj`도 똑같이 고친다.
+- 로비의 `floor`, `footing`, `walls`, `front_walls`는 한쪽만 고치지 않는다. `guild_hall_empty.tmj`도 똑같이 고친다. 열람실 맵은 짝이 없다.
 - 레이어 이름과 순서를 바꾸거나 새 레이어를 만들지 않는다.
 - `.tsj` 파일(타일셋)은 Tiled에서 고치지 않는다. 스크립트가 다시 만든다.
 
@@ -248,4 +280,5 @@ python3 arts/guild_hall/src/verify.py
 - [ ] `export.py`를 실행했다.
 - [ ] `verify.py`가 모두 통과했다.
 - [ ] 입구에서 안내 데스크와 게시판 3개까지 걸어가서 `E`로 열어 봤다.
+- [ ] 문을 고쳤으면 로비와 열람실을 오가 봤다.
 - [ ] 바뀐 `.tmj`와 `src/client/public/game`의 파일을 함께 커밋했다.
