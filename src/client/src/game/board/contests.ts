@@ -9,7 +9,7 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import { SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { day, openSite, stateRow, tagBox, techNames } from "./parts";
+import { day, openSite, stateRow } from "./parts";
 import { anyPost, contestPosts, postForm } from "./posts";
 
 const TITLE = "공모전 게시판";
@@ -91,7 +91,6 @@ const contestDetail =
           inner.pair("주최", contest.organizer ?? "-");
           inner.pair("접수", period(contest));
           inner.pair("참가 조건", contest.eligibility ?? "-");
-          if (contest.technologies.length) inner.pair("기술", tagBox(scene, inner.width - 144, techNames(contest.technologies)));
           inner.pair("원문", new Link(scene, "새 창에서 보기", () => openSite(contest.source_url)));
           inner.middle(recruit(scene, board, contest, { look: "main" }), 36);
         });
