@@ -1,0 +1,68 @@
+from io import StringIO
+
+from django.core.management import call_command
+from django.core.management.base import CommandError
+from django.test import TestCase, override_settings
+
+from accounts.models import User
+from profiles import seed_data
+from profiles.models import Profile, ProfileProject, ProfileTechnology
+from recruitment.models import RecruitmentPost
+from technologies.models import Technology
+
+
+def run(*args):
+    out = StringIO()
+    call_command(*args, stdout=out)
+    return out.getvalue()
+
+
+@override_settings(DEBUG=True)
+class SeedTestDataTest(TestCase):
+    def test_fill_creates_students_and_posts_that_cannot_log_in(self):
+        run("seed_test_data")
+        self.assertEqual(Profile.objects.count(), len(seed_data.STUDENTS))
+        self.assertEqual(RecruitmentPost.objects.count(), len(seed_data.POSTS))
+        user = User.objects.get(nickname="seed_kim_api")
+        self.assertFalse(user.has_usable_password())
+        self.assertGreater(ProfileTechnology.objects.filter(profile__user=user).count(), 0)
+
+    def test_posts_without_contest_are_project(self):
+        run("seed_test_data")
+        kinds = set(RecruitmentPost.objects.values_list("kind", flat=True))
+        self.assertEqual(kinds, {RecruitmentPost.Kind.PROJECT})
+
+    def test_fill_twice_does_not_duplicate(self):
+        run("seed_test_data")
+        run("seed_test_data")
+        self.assertEqual(User.objects.count(), len(seed_data.STUDENTS))
+        self.assertEqual(RecruitmentPost.objects.count(), len(seed_data.POSTS))
+        self.assertEqual(ProfileProject.objects.count(), len(seed_data.STUDENTS))
+
+    def test_clear_removes_only_seed_data(self):
+        real = User.objects.create(
+            login_id="real_user",
+            nickname="real",
+            mattermost_username="real",
+            mattermost_verified_at="2026-12-01T00:00:00Z",
+            privacy_consented_at="2026-12-01T00:00:00Z",
+        )
+        run("seed_test_data")
+        run("seed_test_data", "--clear")
+        self.assertEqual(list(User.objects.values_list("nickname", flat=True)), ["real"])
+        self.assertEqual(Profile.objects.count(), 0)
+        self.assertEqual(RecruitmentPost.objects.count(), 0)
+        self.assertTrue(User.objects.filter(pk=real.pk).exists())
+
+    def test_requires_technologies_first(self):
+        Technology.objects.all().delete()
+        with self.assertRaises(CommandError):
+            run("seed_test_data")
+
+
+class SeedGuardTest(TestCase):
+    @override_settings(DEBUG=False)
+    def test_refuses_outside_development(self):
+        with self.assertRaises(CommandError):
+            run("seed_test_data")
+        self.assertEqual(User.objects.count(), 0)
