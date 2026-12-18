@@ -2,18 +2,14 @@ import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
 import { BARE, BY_BODY, fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
-import { NATURAL, readHex } from "../character/dye";
 import { sameLook, starter, type Look } from "../character/look";
 import { wearName } from "../character/names";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
-import { text, trouble, waiting, type Flow } from "../ui/flow";
-import { openPicker } from "../ui/picker";
-import { Skin } from "../ui/skin";
-import { onTap } from "../ui/tap";
+import { trouble, waiting, type Flow } from "../ui/flow";
 import { SIZE, SOFT } from "../ui/theme";
 import { MAIN, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
+import { DyeRow } from "./dyes";
 import { drawShelf, dyeShelf } from "./shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
 
@@ -40,9 +36,7 @@ export class Wardrobe implements App {
   private refresh = () => {};
   private wearing!: Button;
   private undoing!: Button;
-  private natural: Button | null = null;
-  private swatch: Phaser.GameObjects.Rectangle | null = null;
-  private code: Field | null = null;
+  private dyes!: DyeRow;
 
   constructor(
     private readonly world: World,
@@ -54,6 +48,7 @@ export class Wardrobe implements App {
     this.closet = closetFile(shell);
     const before = this.world.look;
     this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
+    this.dyes = new DyeRow(shell, () => this.trying, (color) => this.tint(color));
     void this.load();
   }
 
@@ -114,40 +109,10 @@ export class Wardrobe implements App {
 
   private drawRack(box: Phaser.GameObjects.Container) {
     let y = TOP;
-    if (this.slot === "hair") y = this.drawDyes(box, y) + 15;
-    else this.natural = this.swatch = this.code = null;
+    if (this.slot === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
+    else this.dyes.clear();
     this.room = MAIN.y + MAIN.h - y;
     return { x: RACK.x, y, w: RACK.w, h: this.room };
-  }
-
-  private drawDyes(box: Phaser.GameObjects.Container, y: number) {
-    const { shell } = this;
-    const label = text(shell, "머리색").setPosition(RACK.x, y + 13);
-    const x = RACK.x + label.width + 15;
-    const frame = new Skin(shell, "field", 84, 57).setPosition(x, y);
-    this.swatch = new Phaser.GameObjects.Rectangle(shell, x + 9, y + 9, 66, 39, 0).setOrigin(0);
-    onTap(frame, () => {
-      if (this.trying.hair) openPicker(shell, { x, y, below: 63 }, this.trying.hair_color ?? NATURAL, (color) => this.tint(color));
-    });
-    this.code = new Field(shell, {
-      width: 162,
-      max: 7,
-      onChange: (words) => {
-        const color = readHex(words);
-        this.code!.setWrong(!color);
-        if (color && words.length > 5) this.tint(color);
-      },
-      onEnter: () => this.code!.close(),
-      onDone: (words) => {
-        const color = readHex(words);
-        if (!color) this.shell.say("머리색은 #ff8ad1처럼 적어 주세요.");
-        else if (color !== (this.trying.hair_color ?? NATURAL)) this.tint(color);
-        this.spell();
-      },
-    });
-    this.natural = new Button(shell, "원래 색", () => this.tint(null));
-    box.add([label, frame, this.swatch, this.code.setPosition(x + 96, y), this.natural.setPosition(x + 270, y + 1)]);
-    return y + 57;
   }
 
   private drawShelf(flow: Flow) {
@@ -186,20 +151,13 @@ export class Wardrobe implements App {
     this.reflect();
   }
 
-  private spell() {
-    if (!this.code || this.code.isOpen) return;
-    this.code.setValue(this.trying.hair_color ?? NATURAL).setWrong(false);
-  }
-
   private reflect() {
     const { trying } = this;
     const same = sameLook(trying, this.world.look) || this.isSaving;
     this.wearing.setOff(same);
     this.undoing.setOff(same);
     this.refresh();
-    this.swatch?.setFillStyle(parseInt((trying.hair_color ?? NATURAL).slice(1), 16)).setAlpha(trying.hair ? 1 : 0.4);
-    this.natural?.setOff(!trying.hair || !trying.hair_color);
-    this.spell();
+    this.dyes.reflect();
     void this.stage.show(trying);
   }
 
