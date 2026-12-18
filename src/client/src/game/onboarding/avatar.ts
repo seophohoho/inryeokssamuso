@@ -27,10 +27,11 @@ const NAME_MAX = 30;
 const TAKEN = "이미 사용 중인 닉네임입니다.";
 
 export interface AvatarSteps {
-  back?: () => void;
-  saved: () => void;
+  back: () => void;
+  create: (look: Look, nickname?: string) => Promise<void>;
   done: () => void;
-  failed: (words: string) => void;
+  say: (words: string) => void;
+  failed: (error: unknown) => void;
 }
 
 export class AvatarForm implements App {
@@ -55,6 +56,7 @@ export class AvatarForm implements App {
   ) {}
 
   open(shell: WindowScene) {
+    this.isShut = false;
     this.shell = shell;
     this.closet = closetFile(shell);
     const before = this.world.look;
@@ -64,6 +66,7 @@ export class AvatarForm implements App {
   }
 
   shut() {
+    if (this.isShut) return;
     this.isShut = true;
     this.stage.shut();
   }
@@ -80,21 +83,18 @@ export class AvatarForm implements App {
       }
       if (this.isShut) return;
     }
-    this.trying = { ...this.world.look };
+    this.trying ??= { ...this.world.look };
     dyeShelf(this.shell, this.trying.hair_color);
     this.draw();
   }
 
   private draw() {
-    const { back } = this.steps;
     const page: Page = {
       title: TITLE,
       calm: "",
-      back:
-        back &&
-        (() => {
-          if (!this.isSaving) back();
-        }),
+      back: () => {
+        if (!this.isSaving) this.steps.back();
+      },
       tabs: {
         items: TABS.map((slot) => ({ key: slot, title: SLOT_TITLES[slot], icon: "tab_" + slot })),
         at: this.tab,
@@ -196,24 +196,25 @@ export class AvatarForm implements App {
     this.making.setOff(true);
     try {
       if (nickname && !(await checkNickname(nickname))) return this.refuse(TAKEN);
-      await this.world.wear({ ...this.trying }, nickname);
+      await this.steps.create({ ...this.trying }, nickname);
     } catch (error) {
       if (error instanceof ApiRequestError && error.body.code === "NICKNAME_TAKEN") return this.refuse(TAKEN);
-      return this.release(describeError(error).message);
+      this.release();
+      if (!this.isShut) this.steps.failed(error);
+      return;
     }
-    this.steps.saved();
     if (!this.isShut) this.steps.done();
   }
 
   private refuse(words: string) {
-    if (!this.isShut) this.mark(true);
-    this.release(words);
+    this.release();
+    if (this.isShut) return;
+    this.mark(true);
+    this.steps.say(words);
   }
 
-  private release(words: string) {
+  private release() {
     this.isSaving = false;
-    if (this.isShut) return;
-    this.making.setOff(false);
-    this.steps.failed(words);
+    if (!this.isShut) this.making.setOff(false);
   }
 }

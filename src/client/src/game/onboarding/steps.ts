@@ -5,7 +5,8 @@ import type { OnboardingInput, Technology } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { CAMPUSES, CLASSES, COHORTS, warn } from "../board/parts";
-import { fetchTechnologies, saveOnboarding } from "../data/server";
+import type { Look } from "../character/look";
+import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { paper, type Flow, type Node } from "../ui/flow";
@@ -39,7 +40,7 @@ export interface Stage {
 export class Onboarding implements App {
   readonly locked = true;
   private shell!: WindowScene;
-  private avatar: AvatarForm | null = null;
+  private avatar?: AvatarForm;
   private step: Step = "github";
   private login = "";
   private consent = false;
@@ -51,7 +52,6 @@ export class Onboarding implements App {
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
   private wrong: { login?: string[]; consent?: string[] } = {};
-  private isSaving = false;
 
   constructor(
     private readonly world: World,
@@ -67,7 +67,6 @@ export class Onboarding implements App {
 
   shut() {
     this.avatar?.shut();
-    this.avatar = null;
   }
 
   private go(step: Step) {
@@ -75,8 +74,13 @@ export class Onboarding implements App {
     this.step = step;
     this.stage.say(LINES[step]);
     if (step !== "avatar") return this.draw();
-    const back = this.start === "avatar" ? undefined : () => this.go("tech");
-    this.avatar = new AvatarForm(this.world, { back, saved: this.stage.saved, done: this.stage.leave, failed: this.stage.say });
+    this.avatar ??= new AvatarForm(this.world, {
+      back: () => this.go("tech"),
+      create: (look, nickname) => this.create(look, nickname),
+      done: this.stage.leave,
+      say: this.stage.say,
+      failed: (error) => this.reject(error),
+    });
     this.avatar.open(this.shell);
   }
 
@@ -89,15 +93,11 @@ export class Onboarding implements App {
     if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
     if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
     if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
-    const back = () => {
-      if (!this.isSaving) this.go("interest");
-    };
-    return { ...shared, title: "기술", back, foot: (scene) => this.foot(scene, () => this.skipTech(), () => void this.save(), "저장하고 다음"), body: (flow) => this.drawTech(flow) };
+    return { ...shared, title: "기술", back: () => this.go("interest"), foot: (scene) => this.foot(scene, () => this.skipTech(), () => this.go("avatar")), body: (flow) => this.drawTech(flow) };
   }
 
-  private foot(scene: Phaser.Scene, skip: () => void, next: () => void, words = "다음"): Node[] {
-    const off = this.isSaving;
-    return [new Button(scene, "건너뛰기", skip, { off }), new Button(scene, words, next, { look: "main", off })];
+  private foot(scene: Phaser.Scene, skip: () => void, next: () => void): Node[] {
+    return [new Button(scene, "건너뛰기", skip), new Button(scene, "다음", next, { look: "main" })];
   }
 
   private drawGithub(flow: Flow) {
@@ -114,7 +114,7 @@ export class Onboarding implements App {
     row.pair("GitHub 아이디", field, { label: LOGIN_LABEL, gap: 0, line: LINE });
     warn(row, this.wrong.login);
     flow.y = row.y;
-    flow.text("저장할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT, align: "center" }, 6);
+    flow.text("아바타를 생성할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT, align: "center" }, 6);
     const card = paper(scene, "card", WIDE, 24, (inner) => {
       const half = (inner.width - SPACE) / 2;
       const ends = CONSENT.columns.map((sections, i) => {
@@ -236,7 +236,7 @@ export class Onboarding implements App {
 
   private skipTech() {
     this.picked = [];
-    void this.save();
+    this.go("avatar");
   }
 
   private async loadTechnologies() {
@@ -266,29 +266,19 @@ export class Onboarding implements App {
     return body;
   }
 
-  private async save() {
-    if (this.isSaving) return;
-    this.isSaving = true;
-    this.draw(this.shell.at);
-    try {
-      await saveOnboarding(this.body());
-    } catch (error) {
-      this.isSaving = false;
-      if (this.shell.sys.isActive()) this.reject(error);
-      return;
-    }
-    this.isSaving = false;
+  private async create(look: Look, nickname?: string) {
+    await this.world.finishOnboarding(this.body(), look, nickname);
     this.stage.saved();
-    if (this.shell.sys.isActive()) this.go("avatar");
   }
 
   private reject(error: unknown) {
     const { message, fields } = describeError(error);
     const code = error instanceof ApiRequestError ? error.body.code : "";
-    const field = Object.keys(fields).find((name) => name in FIELD_STEPS);
-    const step = GITHUB_CODES.includes(code) ? "github" : field ? FIELD_STEPS[field] : null;
-    if (step) this.go(step);
-    else this.draw(this.shell.at);
-    this.shell.say(field ? fields[field][0] : message);
+    const field = Object.keys(fields).find((name) => name.replace("answers.", "") in FIELD_STEPS);
+    const step = GITHUB_CODES.includes(code) ? "github" : field ? FIELD_STEPS[field.replace("answers.", "")] : null;
+    const words = field ? fields[field][0] : message;
+    if (!step) return this.stage.say(words);
+    this.go(step);
+    this.shell.say(words);
   }
 }

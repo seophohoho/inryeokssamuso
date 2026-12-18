@@ -8,7 +8,7 @@ import type {
   ItemPurchaseResult,
   MyItems,
   NicknameAvailability,
-  OnboardingInput,
+  OnboardingCompletion,
   PageMeta,
   ParticipationStatus,
   PostDetail,
@@ -115,7 +115,7 @@ export const fetchCharacter = () => readOrNull<Character>("/me/character");
 export const saveCharacter = (value: CharacterSave) => write<Character>("PUT", "/me/character", value);
 export const checkNickname = async (nickname: string) =>
   (await read<NicknameAvailability>(`/me/nickname-availability?${new URLSearchParams({ nickname })}`)).data.available;
-export const saveOnboarding = (value: OnboardingInput) => write<Profile>("PUT", "/me/onboarding", value);
+export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
 export const startStudy = () => write<StudySession>("POST", "/me/study-sessions");
