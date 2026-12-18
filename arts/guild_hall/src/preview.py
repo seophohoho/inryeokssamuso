@@ -247,8 +247,8 @@ def main():
         worn_gif([(bottoms[n % len(bottoms)], tops[n % len(tops)], M["glasses"][n % len(M["glasses"])], *capped(n + 3, q)) for n, q in enumerate(M["hats"])], ch, 4, out / ("accessory_%s_walk.gif" % who))
     palette_sheet().save(out / "palette.png")
     zoom(render("guild_hall_example", under=collision_layer), 2).save(out / "scene_collision.png")
-    for name in ("empty", "example"):
-        zoom(render("guild_hall_" + name), 2).save(out / ("scene_%s.png" % name))
+    for name, room in (("empty", "guild_hall_empty"), ("example", "guild_hall_example"), ("reading_room", "reading_room")):
+        zoom(render(room), 2).save(out / ("scene_%s.png" % name))
 
 
 if __name__ == "__main__":

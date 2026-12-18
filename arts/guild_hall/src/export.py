@@ -14,8 +14,9 @@ CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 
-ROOMS = ("guild_hall_example", "guild_hall_empty")
+ROOMS = ("guild_hall_example", "reading_room")
 WIDE, GAP = 2048, 2
+DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
 CROP = {"body": (8, 0, 32), "hair": (8, 1, 32), "hat": (8, 0, 32), "glasses": (8, 4, 32), "top": (8, 19, 32), "bottom": (8, 31, 32), "shoes": (16, 43, 16)}
 LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes"}
@@ -106,6 +107,49 @@ def pieces_of(source, pictures):
     return pieces
 
 
+def whole(v):
+    return int(v) if v == int(v) else v
+
+
+def boxes_of(thing, pieces):
+    x, y = thing["x"], thing["y"]
+    return [(x + b, y + a, x + d, y + c) if thing.get("flip") else (x + a, y + b, x + c, y + d) for a, b, c, d in pieces[thing["piece"]]["bodies"]]
+
+
+def doorstep(room, pieces, half, origin):
+    things = [thing for layer in room["layers"] for thing in layer["things"]]
+    solids = [box for thing in things for box in boxes_of(thing, pieces)]
+    door = next((boxes_of(thing, pieces)[0] for thing in things if thing.get("to") == origin and pieces[thing["piece"]]["bodies"]), None)
+    if not door:
+        return None
+    x0, y0, x1, y1 = door
+    x, y, step = (x0 + x1) / 2, (y0 + y1) / 2, half + DOORSTEP
+    sides = [(x1 + step, y, "SE"), (x0 - step, y, "NW")] if x1 - x0 < y1 - y0 else [(x, y1 + step, "SW"), (x, y0 - step, "NE")]
+
+    def free(x, y):
+        c, r = int(x // room["cell"]), int(y // room["cell"])
+        if not (0 <= c < room["cols"] and 0 <= r < room["rows"] and room["ground"][r * room["cols"] + c]):
+            return False
+        return not any(a < x + half and c > x - half and b < y + half and d > y - half for a, b, c, d in solids)
+
+    return next(({"x": whole(x), "y": whole(y), "facing": facing} for x, y, facing in sides if free(x, y)), None)
+
+
+def link(rooms, pieces, half):
+    keys = {}
+    for key, room in rooms.items():
+        if room["name"] in keys:
+            raise SystemExit("%s and %s share the name %s" % (keys[room["name"]], key, room["name"]))
+        keys[room["name"]] = key
+    for key, room in rooms.items():
+        for thing in (thing for layer in room["layers"] for thing in layer["things"] if thing.get("to") in keys):
+            target = keys[thing["to"]]
+            spot = None if target == key else doorstep(rooms[target], pieces, half, room["name"])
+            if not spot:
+                raise SystemExit("%s has a door to %s, but %s has no free door back to %s" % (key, thing["to"], target, room["name"]))
+            thing["trip"] = {"room": target, **spot}
+
+
 def export_rooms(manifest):
     pictures, pieces, rooms = {}, {}, {}
     seats = {p["name"]: p["seat"] for p in manifest["props"] if "seat" in p}
@@ -150,6 +194,7 @@ def export_rooms(manifest):
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
     keep |= {key for piece in pieces.values() if "seat" in piece for stage in ("opening", "typing") for key in piece["seat"]["laptop"][stage]}
+    link(rooms, pieces, manifest["characters"][0]["body_half"])
     dump("rooms", {"pieces": pieces, "rooms": rooms})
     listed = [{"map_key": key, "seat_ids": sorted((thing["seat_id"] for layer in room["layers"] for thing in layer["things"] if "seat_id" in thing), key=int)}
               for key, room in rooms.items()]

@@ -9,12 +9,10 @@ from items import BOXED, foot
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tiled"
 C, R = 18, 16
-W, H = C + 1, R + 1
 VERSION = {"tiledversion": "1.12.2", "version": "1.10"}
 MOUNTS = (("wall_objects", "wall"), ("furniture", "floor"), ("tabletop", "table"), ("lights", "overlay"))
-FACILITY = {(7, 0, "wall_grand_board_r"): "contest_board", (4, 0, "display_red_r"): "recruitment_board",
-            (12, 0, "display_blue_r"): "student_board",
-            (8.5, 1, "receptionist"): "reception"}
+ROLES = {(7, 0, "wall_grand_board_r"): {"facility": "contest_board"}, (4, 0, "display_red_r"): {"facility": "recruitment_board"},
+         (12, 0, "display_blue_r"): {"facility": "student_board"}, (8.5, 1, "receptionist"): {"facility": "reception"}}
 TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25), "tea_table": (32, 23), "bookcase": (64, 94)}
 
 WALL_OBJECTS = ((7, 0, "wall_grand_board_r"),)
@@ -32,6 +30,22 @@ SETTING = {
 }
 LIGHTS = ((9, 1, "glow_lantern"),)
 NAME = "로비"
+
+STUDY = "열람실"
+STUDY_C, STUDY_R = 12, 24
+DESKS = (3, 8)
+BAYS = (2, 6, 10, 14, 18)
+DOOR = (5, 6)
+STUDY_ROLES = {(DOOR[0], STUDY_R - 1, "front_glass_door_r"): {"to": NAME}}
+STUDY_WALL_OBJECTS = (
+    (0, 2, "wall_city_window_c"), (0, 10, "wall_city_window_c"), (0, 18, "wall_city_window_c"), (0, 12, "wall_clock_c"),
+    (0, 4, "wall_uplight_c"), (0, 8, "wall_uplight_c"), (0, 16, "wall_uplight_c"), (0, 20, "wall_uplight_c"), (5, 0, "wall_canvas_r"),
+)
+STUDY_FURNITURE = (
+    (0, 1, "indoor_tree"), (0, 6, "bookcase_c"), (0, 14, "bookcase_c"), (0, 23, "indoor_tree"),
+    (1, 0, "locker_r"), (3, 0, "locker_r"), (7, 0, "water_purifier"), (11, 0, "planter"),
+    (DOOR[0], 23, "front_glass_door_r"),
+)
 
 
 def dump(path, data):
@@ -99,7 +113,8 @@ def image_set(name, props):
 
 
 class Map:
-    def __init__(self, sets):
+    def __init__(self, sets, cols, rows, title):
+        self.w, self.h, self.title = cols + 1, rows + 1, title
         self.sets, self.gid, self.size, first = [], {}, {}, 1
         for name, data in sets.items():
             self.sets.append({"firstgid": first, "source": name + ".tsj"})
@@ -111,10 +126,10 @@ class Map:
         self.layers, self.next = [], 1
 
     def tiles(self, name, cells):
-        data = [0] * (W * H)
+        data = [0] * (self.w * self.h)
         for (c, r), tile in cells.items():
-            data[r * W + c] = self.gid[tile]
-        self.layers.append({"id": len(self.layers) + 1, "name": name, "type": "tilelayer", "x": 0, "y": 0, "width": W, "height": H,
+            data[r * self.w + c] = self.gid[tile]
+        self.layers.append({"id": len(self.layers) + 1, "name": name, "type": "tilelayer", "x": 0, "y": 0, "width": self.w, "height": self.h,
                             "opacity": 1, "visible": True, "data": data})
 
     def objects(self, name, placed, order="topdown"):
@@ -122,15 +137,15 @@ class Map:
         for a, b, tile, *role in sorted(placed, key=lambda q: q[0] + q[1]) if order == "topdown" else placed:
             w, h = self.size[tile]
             out.append({"id": self.next, "name": tile, "type": "", "gid": self.gid[tile], "x": a, "y": b, "width": w, "height": h,
-                        "rotation": 0, "visible": True, **({"properties": props_of(facility=role[0])} if role else {})})
+                        "rotation": 0, "visible": True, **({"properties": props_of(**role[0])} if role else {})})
             self.next += 1
         self.layers.append({"id": len(self.layers) + 1, "name": name, "type": "objectgroup", "x": 0, "y": 0, "opacity": 1, "visible": True,
                             "draworder": order, "objects": out})
 
     def data(self):
         return dict(VERSION, type="map", orientation="isometric", renderorder="right-down", infinite=False, compressionlevel=-1,
-                    width=W, height=H, tilewidth=64, tileheight=32, backgroundcolor="#2e2e30", nextlayerid=len(self.layers) + 1,
-                    nextobjectid=self.next, properties=props_of(name=NAME), tilesets=self.sets, layers=self.layers)
+                    width=self.w, height=self.h, tilewidth=64, tileheight=32, backgroundcolor="#2e2e30", nextlayerid=len(self.layers) + 1,
+                    nextobjectid=self.next, properties=props_of(name=self.title), tilesets=self.sets, layers=self.layers)
 
 
 def is_hall(c):
@@ -160,9 +175,13 @@ def rails():
     return out
 
 
-def standing(manifest, placed):
+def footing(cols, rows):
+    return {**{(c, rows): "footing_sw" for c in range(cols)}, **{(cols, r): "footing_se" for r in range(rows)}}
+
+
+def standing(manifest, placed, roles=ROLES):
     cells = {p["name"]: p["footprint"] for p in manifest["props"]}
-    return [((c + cells[n]["c"]) * 32, (r + cells[n]["r"]) * 32, n, *([FACILITY[c, r, n]] if (c, r, n) in FACILITY else [])) for c, r, n in placed]
+    return [((c + cells[n]["c"]) * 32, (r + cells[n]["r"]) * 32, n, *([roles[c, r, n]] if (c, r, n) in roles else [])) for c, r, n in placed]
 
 
 def settings():
@@ -183,16 +202,68 @@ def settings():
 
 
 def build_map(manifest, sets, dressed):
-    m = Map(sets)
+    m = Map(sets, C, R, NAME)
     m.tiles("floor", ground())
     m.tiles("floor_deco", {})
-    m.tiles("footing", {**{(c, R): "footing_sw" for c in range(C)}, **{(C, r): "footing_se" for r in range(R)}})
+    m.tiles("footing", footing(C, R))
     m.tiles("walls", walls())
     m.objects("wall_objects", standing(manifest, WALL_OBJECTS) if dressed else [], "index")
     m.objects("furniture", standing(manifest, FURNITURE) if dressed else [])
     m.objects("tabletop", settings() if dressed else [])
     m.tiles("front_walls", rails())
     m.objects("lights", [(c * 32, r * 32, n) for c, r, n in LIGHTS] if dressed else [], "index")
+    return m.data()
+
+
+def is_bay(c, r):
+    return BAYS[0] <= r < BAYS[-1] + 3 and any(abs(c - col) < 2 for col in DESKS)
+
+
+def study_ground():
+    def tile(c, r):
+        k = int(h2(c, r, 6) * 3)
+        return "felt_" + "abc"[k] if is_bay(c, r) else "marble_white_" + "abcdef"[k + 3 * ((c + r) % 2)]
+
+    return {(c, r): tile(c, r) for r in range(STUDY_R) for c in range(STUDY_C)}
+
+
+def study_walls():
+    out = {(0, 0): "panel_corner"}
+    out.update({(c, 0): ("pilaster" if c in (4, 7) else "panel_a" if c < STUDY_C - 1 else "panel_end") + "_ne" for c in range(1, STUDY_C)})
+    out.update({(0, r): ("pilaster" if r in (5, 9, 13, 17, 21) else "panel_a" if r < STUDY_R - 1 else "panel_end") + "_nw" for r in range(1, STUDY_R)})
+    return out
+
+
+def study_rails():
+    posts = (1, DOOR[0] - 1, DOOR[1] + 1, STUDY_C - 2)
+    out = {(c, STUDY_R - 1): "balustrade_post_sw" if c in posts else "balustrade_sw" for c in range(STUDY_C - 1) if c not in DOOR}
+    out.update({(STUDY_C - 1, r): "balustrade_post_se" if r % 4 == 3 else "balustrade_se" for r in range(STUDY_R - 1)})
+    out[STUDY_C - 1, STUDY_R - 1] = "balustrade_corner"
+    return out
+
+
+def study_furniture():
+    out = list(STUDY_FURNITURE)
+    for col in DESKS:
+        for r in BAYS:
+            out.append((col, r, "reading_desk_c"))
+            out += [(col - 1, r + k, "reading_chair_c") for k in range(3)]
+            out += [(col + 1, r + k, "reading_chair_back_c") for k in range(3)]
+        out += [(col - 1, r + 3, "long_planter_r") for r in BAYS[:-1]]
+    return out
+
+
+def build_study(manifest, sets):
+    m = Map(sets, STUDY_C, STUDY_R, STUDY)
+    m.tiles("floor", study_ground())
+    m.tiles("floor_deco", {})
+    m.tiles("footing", footing(STUDY_C, STUDY_R))
+    m.tiles("walls", study_walls())
+    m.objects("wall_objects", standing(manifest, STUDY_WALL_OBJECTS, STUDY_ROLES), "index")
+    m.objects("furniture", standing(manifest, study_furniture(), STUDY_ROLES))
+    m.objects("tabletop", [])
+    m.tiles("front_walls", study_rails())
+    m.objects("lights", [], "index")
     return m.data()
 
 
@@ -203,12 +274,14 @@ def main():
     sets.update({name: image_set(name, [p for p in manifest["props"] if p["mount"] == mount]) for name, mount in MOUNTS})
     for name, data in sets.items():
         dump(OUT / (name + ".tsj"), data)
-    for name, dressed in (("guild_hall_empty", False), ("guild_hall_example", True)):
+    plans = {"guild_hall_empty": lambda: build_map(manifest, sets, False), "guild_hall_example": lambda: build_map(manifest, sets, True),
+             "reading_room": lambda: build_study(manifest, sets)}
+    for name, build in plans.items():
         path = OUT / (name + ".tmj")
         if path.exists() and "--maps" not in sys.argv:
             print("kept %s" % path.name)
         else:
-            dump(path, build_map(manifest, sets, dressed))
+            dump(path, build())
             print("wrote %s" % path.name)
 
 

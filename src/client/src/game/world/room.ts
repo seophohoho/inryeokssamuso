@@ -34,6 +34,7 @@ interface ThingData extends Spot {
   seat_id?: string;
   facility?: string;
   to?: string;
+  trip?: Trip;
 }
 
 interface RoomData {
@@ -56,6 +57,7 @@ export interface Placed extends Spot {
   flip: boolean;
   facility: string | null;
   to: string | null;
+  trip: Trip | null;
   boxes: Box[];
   seat: Seat | null;
 }
@@ -64,6 +66,11 @@ export interface Layer {
   name: string;
   sorted: boolean;
   things: Placed[];
+}
+
+export interface Trip extends Spot {
+  room: string;
+  facing: string;
 }
 
 export interface Room {
@@ -91,10 +98,10 @@ export function buildRoom(file: RoomsFile, name: string): Room {
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
-    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null, seat_id }): Placed => {
+    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null, trip = null, seat_id }): Placed => {
       const piece = file.pieces[key];
       const boxes = piece.bodies.map(([a, b, c, d]): Box => (flip ? [x + b, y + a, x + d, y + c] : [x + a, y + b, x + c, y + d]));
-      return { key, piece, flip, x, y, facility, to, boxes, seat: piece.seat && seat_id ? seatAt(piece.seat, seat_id, x, y, flip) : null };
+      return { key, piece, flip, x, y, facility, to, trip, boxes, seat: piece.seat && seat_id ? seatAt(piece.seat, seat_id, x, y, flip) : null };
     }),
   }));
   return {
