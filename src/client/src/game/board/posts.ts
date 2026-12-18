@@ -8,14 +8,15 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
-import { day, entry, letterButton, stateRow, tagBox, techNames, type Letter } from "./parts";
+import { day, entry, letterButton, stateRow, tagBox, type Letter } from "./parts";
 import { allChoices, optionsOf, Picker } from "./picker";
 import { studentDetail } from "./students";
 
 const TITLE = "팀원 모집";
 const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감" };
 const MOST_ROLES = 10;
-const NAME = 78;
+const ROLES = "모집 직무";
+const NAME = 105;
 
 export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", contest: null, sort: "latest", page: 1, size: SIX });
 
@@ -33,7 +34,7 @@ const postCard =
     fill: (flow) => {
       const look = { label: NAME, size: SIZE.small };
       stateRow(flow, STATUS[post.status], day(post.created_at), post.status === "CLOSED");
-      if (post.roles.length) flow.pair("직무", tagBox(scene, flow.width - NAME, post.roles), { ...look, gap: 9, line: TAG_TALL });
+      if (post.roles.length) flow.pair(ROLES, tagBox(scene, flow.width - NAME, post.roles), { ...look, gap: 9, line: TAG_TALL });
       flow.pair("작성자", callName(board, post.author), { ...look, gap: post.roles.length ? 6 : 9 });
     },
   });
@@ -94,8 +95,7 @@ export const postDetail =
           inner.y += 30;
           inner.pair("작성자", person(scene, board, post.author));
           inner.pair("올린 날", day(post.created_at));
-          if (post.roles.length) inner.pair("직무", tagBox(scene, inner.width - 144, post.roles));
-          if (post.technologies.length) inner.pair("기술", tagBox(scene, inner.width - 144, techNames(post.technologies)));
+          if (post.roles.length) inner.pair(ROLES, tagBox(scene, inner.width - 144, post.roles));
           if (post.contest) inner.pair("공모전", post.contest.source_title);
           inner.row(mine ? controls(scene, board, post, state) : [letterButton(scene, board, letter)], { gap: 36, align: "center" });
         });
@@ -139,7 +139,7 @@ export const postForm =
       change("roles", roles);
       board.redraw();
     };
-    const roles = fixed ? null : new Picker({ title: "직무", known: optionsOf((await allChoices(board)).roles), picked: draft.roles, change: pick, free: true, most: MOST_ROLES });
+    const roles = fixed ? null : new Picker({ title: ROLES, known: optionsOf((await allChoices(board)).roles), picked: draft.roles, change: pick, free: true, most: MOST_ROLES });
     const submit = () => {
       roles?.settle();
       let id = post?.id ?? "";
