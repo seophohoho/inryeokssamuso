@@ -637,6 +637,12 @@
  "nextlayerid":10,
  "nextobjectid":48,
  "orientation":"isometric",
+ "properties":[
+        {
+         "name":"name",
+         "type":"string",
+         "value":"로비"
+        }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
  "tileheight":32,

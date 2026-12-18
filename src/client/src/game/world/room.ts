@@ -28,6 +28,7 @@ interface ThingData extends Spot {
 }
 
 interface RoomData {
+  name: string;
   cols: number;
   rows: number;
   cell: number;
@@ -55,6 +56,7 @@ export interface Layer {
 }
 
 export interface Room {
+  name: string;
   cols: number;
   rows: number;
   layers: Layer[];
@@ -68,7 +70,7 @@ export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) /
 export const unproject = (x: number, y: number): Spot => ({ x: y + x / 2, y: y - x / 2 });
 
 export function buildRoom(file: RoomsFile, name: string): Room {
-  const { cols, rows, cell, ground, layers: raw } = file.rooms[name];
+  const { name: title, cols, rows, cell, ground, layers: raw } = file.rooms[name];
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
@@ -79,6 +81,7 @@ export function buildRoom(file: RoomsFile, name: string): Room {
     }),
   }));
   return {
+    name: title,
     cols,
     rows,
     layers,

@@ -13,6 +13,13 @@
  "backgroundcolor": "#2e2e30",
  "nextlayerid": 10,
  "nextobjectid": 1,
+ "properties": [
+  {
+   "name": "name",
+   "type": "string",
+   "value": "로비"
+  }
+ ],
  "tilesets": [
   {
    "firstgid": 1,

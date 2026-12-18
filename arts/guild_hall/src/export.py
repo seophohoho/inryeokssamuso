@@ -110,6 +110,9 @@ def export_rooms():
     for room in ROOMS:
         tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
         cell = tmj["tileheight"]
+        name = extras(tmj).get("name")
+        if not name:
+            raise SystemExit("%s.tmj has no name property" % room)
         known = {}
         for ref in tmj["tilesets"]:
             for n, (key, piece) in pieces_of(ref["source"], pictures).items():
@@ -134,7 +137,7 @@ def export_rooms():
                     things.append(thing)
             layers.append({"name": layer["name"], "sorted": layer.get("draworder") == "topdown", "things": things})
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
-        rooms[room] = {"cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
+        rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
     pieces = {key: piece for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}

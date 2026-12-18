@@ -30,6 +30,7 @@ SETTING = {
     "tea_table": (("cup", 9, 17), ("vase", 15, 10)),
 }
 LIGHTS = ((9, 1, "glow_lantern"),)
+NAME = "로비"
 
 
 def dump(path, data):
@@ -128,7 +129,7 @@ class Map:
     def data(self):
         return dict(VERSION, type="map", orientation="isometric", renderorder="right-down", infinite=False, compressionlevel=-1,
                     width=W, height=H, tilewidth=64, tileheight=32, backgroundcolor="#2e2e30", nextlayerid=len(self.layers) + 1,
-                    nextobjectid=self.next, tilesets=self.sets, layers=self.layers)
+                    nextobjectid=self.next, properties=props_of(name=NAME), tilesets=self.sets, layers=self.layers)
 
 
 def is_hall(c):
