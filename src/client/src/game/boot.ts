@@ -33,8 +33,9 @@ export class BootScene extends Phaser.Scene {
     }
     await this.world.load(closetFile(this)).catch(() => {});
     if (!this.sys.isActive()) return;
-    if (this.world.me.needs_onboarding) {
-      this.scene.start("onboarding");
+    const { needs_onboarding, has_character } = this.world.me;
+    if (needs_onboarding || !has_character) {
+      this.scene.start("onboarding", { step: needs_onboarding ? "intro" : "avatar" });
       return;
     }
     this.scene.launch("hud");

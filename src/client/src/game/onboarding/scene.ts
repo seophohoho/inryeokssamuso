@@ -6,6 +6,7 @@ import type { PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
 import type { WindowScene } from "../ui/window";
 import type { World } from "../world/world";
+import type { Step } from "./script";
 import { Onboarding } from "./steps";
 
 const HEAD = { x: 21, y: 11, w: 23, h: 24, scale: 5 };
@@ -26,11 +27,11 @@ export class OnboardingScene extends Phaser.Scene {
     super("onboarding");
   }
 
-  create() {
+  create({ step }: { step: Step }) {
     this.drawFace();
     this.drawBubble();
     this.input.keyboard!.on("keydown", (event: KeyboardEvent) => this.press(event));
-    const app = new Onboarding(this.world, { say: (words) => this.say(words), saved: this.saved, leave: () => this.leave() });
+    const app = new Onboarding(this.world, { say: (words) => this.say(words), saved: this.saved, leave: () => this.leave() }, step);
     (this.scene.get("window") as WindowScene).start(this, app);
   }
 

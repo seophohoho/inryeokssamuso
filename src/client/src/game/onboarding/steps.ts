@@ -12,8 +12,8 @@ import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE, SOFT } from "../ui/theme";
 import { WIDE, type App, type Page, type WindowScene } from "../ui/window";
-import { Wardrobe } from "../windows/wardrobe";
 import type { World } from "../world/world";
+import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
 
 const LABEL = 162;
@@ -31,7 +31,7 @@ export interface Stage {
 export class Onboarding implements App {
   readonly locked = true;
   private shell!: WindowScene;
-  private wardrobe: Wardrobe | null = null;
+  private avatar: AvatarForm | null = null;
   private step: Step = "intro";
   private login = "";
   private consent = false;
@@ -46,26 +46,28 @@ export class Onboarding implements App {
   constructor(
     private readonly world: World,
     private readonly stage: Stage,
+    private readonly start: Step,
   ) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
     void this.loadTechnologies();
-    this.go("intro");
+    this.go(this.start);
   }
 
   shut() {
-    this.wardrobe?.shut();
-    this.wardrobe = null;
+    this.avatar?.shut();
+    this.avatar = null;
   }
 
   private go(step: Step) {
     this.shut();
     this.step = step;
     this.stage.say(LINES[step]);
-    if (step !== "wardrobe") return this.draw();
-    this.wardrobe = new Wardrobe(this.world, { back: () => this.go("tech"), skip: this.stage.leave, worn: this.stage.leave });
-    this.wardrobe.open(this.shell);
+    if (step !== "avatar") return this.draw();
+    const back = this.start === "avatar" ? undefined : () => this.go("tech");
+    this.avatar = new AvatarForm(this.world, { back, saved: this.stage.saved, done: this.stage.leave, failed: this.stage.say });
+    this.avatar.open(this.shell);
   }
 
   private draw(at = 0) {
@@ -88,8 +90,8 @@ export class Onboarding implements App {
       calm,
       foot: (scene) => [new Button(scene, "좋아요", () => this.go("github"), { look: "main" })],
       body: (flow) => {
-        flow.text("GitHub, 소속, 기술을 묻고 마지막에 모습을 고릅니다.", {}, 120);
-        flow.text("단계마다 건너뛸 수 있습니다. 소속, 기술, 모습은 나중에 고칠 수 있습니다.", {}, 12);
+        flow.text("GitHub, 소속, 기술을 묻고 마지막에 아바타를 만듭니다.", {}, 120);
+        flow.text("질문은 건너뛸 수 있습니다. 소속, 기술, 아바타는 나중에 고칠 수 있습니다.", {}, 12);
       },
     };
   }
@@ -239,7 +241,7 @@ export class Onboarding implements App {
     }
     this.isSaving = false;
     this.stage.saved();
-    if (this.shell.sys.isActive()) this.go("wardrobe");
+    if (this.shell.sys.isActive()) this.go("avatar");
   }
 
   private reject(error: unknown) {
