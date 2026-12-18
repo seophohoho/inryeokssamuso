@@ -2,6 +2,12 @@ from rest_framework import serializers
 
 from contests.models import Contest
 
+ELIGIBILITY_CHOICES = ("누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타")
+FIELD_CHOICES = ("웹", "모바일", "AI/데이터", "게임", "기타")
+REGION_CHOICES = (
+    "전국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종",
+    "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주",
+)
 SORT_CHOICES = ("latest", "deadline")
 MAX_PAGE_SIZE = 100
 MAX_RESULT_WINDOW = 10000
@@ -11,6 +17,9 @@ class ContestQuerySerializer(serializers.Serializer):
     keyword = serializers.CharField(required=False, allow_blank=True, max_length=100)
     kind = serializers.ChoiceField(required=False, choices=Contest.Kind.choices)
     technology_ids = serializers.CharField(required=False, allow_blank=True)
+    eligibility = serializers.ChoiceField(required=False, choices=ELIGIBILITY_CHOICES)
+    field = serializers.ChoiceField(required=False, choices=FIELD_CHOICES)
+    region = serializers.ChoiceField(required=False, choices=REGION_CHOICES)
     dev_only = serializers.BooleanField(required=False, default=True)
     open_only = serializers.BooleanField(required=False, default=False)
     sort = serializers.ChoiceField(required=False, choices=SORT_CHOICES, default="latest")
@@ -60,6 +69,12 @@ class ContestDetailSerializer(serializers.ModelSerializer):
             "apply_starts_on",
             "apply_ends_on",
             "eligibility",
+            "field_raw",
+            "field",
+            "region_raw",
+            "region",
+            "activity_period",
+            "prize",
             "technologies",
         ]
 

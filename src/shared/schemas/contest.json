@@ -6,6 +6,21 @@
       "enum": ["CONTEST", "HACKATHON", "EVENT", "OTHER"],
       "examples": ["HACKATHON"]
     },
+    "contest_eligibility": {
+      "type": "string",
+      "enum": ["누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타"],
+      "examples": ["대학생"]
+    },
+    "contest_field": {
+      "type": "string",
+      "enum": ["웹", "모바일", "AI/데이터", "게임", "기타"],
+      "examples": ["AI/데이터"]
+    },
+    "contest_region": {
+      "type": "string",
+      "enum": ["전국", "서울", "부산", "대구", "인천", "광주", "대전", "울산", "세종", "경기", "강원", "충북", "충남", "전북", "전남", "경북", "경남", "제주"],
+      "examples": ["전국"]
+    },
     "contest_summary": {
       "type": "object",
       "properties": {
@@ -17,11 +32,14 @@
         "apply_starts_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
         "apply_ends_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
+        "eligibility": { "type": "array", "items": { "$ref": "#/$defs/contest_eligibility" } },
+        "field": { "type": "array", "items": { "$ref": "#/$defs/contest_field" } },
+        "region": { "anyOf": [{ "$ref": "#/$defs/contest_region" }, { "type": "null" }] },
         "source_published_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] }
       },
-      "required": ["id", "source_title", "kind", "summary", "organizer", "apply_starts_on", "apply_ends_on", "technologies", "source_published_at"],
+      "required": ["id", "source_title", "kind", "summary", "organizer", "apply_starts_on", "apply_ends_on", "technologies", "eligibility", "field", "region", "source_published_at"],
       "examples": [
-        { "id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "kind": "HACKATHON", "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "technologies": [], "source_published_at": "2026-12-04T15:08:40+09:00" }
+        { "id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "kind": "HACKATHON", "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "technologies": [], "eligibility": ["대학생"], "field": ["AI/데이터"], "region": "전국", "source_published_at": "2026-12-04T15:08:40+09:00" }
       ]
     },
     "contest_detail": {
@@ -39,12 +57,18 @@
         "organizer": { "type": ["string", "null"] },
         "apply_starts_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
         "apply_ends_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
-        "eligibility": { "type": ["string", "null"] },
+        "eligibility": { "type": "array", "items": { "$ref": "#/$defs/contest_eligibility" } },
+        "field_raw": { "type": ["string", "null"] },
+        "field": { "type": "array", "items": { "$ref": "#/$defs/contest_field" } },
+        "region_raw": { "type": ["string", "null"] },
+        "region": { "anyOf": [{ "$ref": "#/$defs/contest_region" }, { "type": "null" }] },
+        "activity_period": { "type": ["string", "null"] },
+        "prize": { "type": ["string", "null"] },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } }
       },
-      "required": ["id", "source_title", "source_url", "source_category", "source_description", "source_published_at", "kind", "is_dev_related", "summary", "organizer", "apply_starts_on", "apply_ends_on", "eligibility", "technologies"],
+      "required": ["id", "source_title", "source_url", "source_category", "source_description", "source_published_at", "kind", "is_dev_related", "summary", "organizer", "apply_starts_on", "apply_ends_on", "eligibility", "field_raw", "field", "region_raw", "region", "activity_period", "prize", "technologies"],
       "examples": [
-        { "id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://www.gongmoaview.com/board/insight/76", "source_category": "공모 인사이트", "source_description": "교육 데이터를 분석하는 해커톤…", "source_published_at": "2026-12-04T15:08:40+09:00", "kind": "HACKATHON", "is_dev_related": true, "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "eligibility": null, "technologies": [] }
+        { "id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://www.gongmoaview.com/board/insight/76", "source_category": "공모 인사이트", "source_description": "교육 데이터를 분석하는 해커톤…", "source_published_at": "2026-12-04T15:08:40+09:00", "kind": "HACKATHON", "is_dev_related": true, "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "eligibility": [], "field_raw": null, "field": ["기타"], "region_raw": null, "region": null, "activity_period": null, "prize": null, "technologies": [] }
       ]
     }
   }

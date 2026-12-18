@@ -53,6 +53,12 @@ class BuildQueryTest(SimpleTestCase):
         self.assertEqual(multi["fields"][0], "source_title^3")
         self.assertNotIn("operator", multi)
 
+    def test_eligibility_field_region_filters(self):
+        filters = self.build(eligibility="대학생", field="AI/데이터", region="전국")["query"]["bool"]["filter"]
+        self.assertIn({"term": {"eligibility": "대학생"}}, filters)
+        self.assertIn({"term": {"field": "AI/데이터"}}, filters)
+        self.assertIn({"term": {"region": "전국"}}, filters)
+
     def test_pagination_offset(self):
         body = self.build(page=3, size=15)
         self.assertEqual((body["from"], body["size"]), (30, 15))
@@ -74,6 +80,9 @@ class BuildQueryTest(SimpleTestCase):
         )
         self.assertEqual(item["source_published_at"], "2026-12-15T15:20:02+09:00")
         self.assertEqual(item["technologies"], [])
+        self.assertEqual(item["eligibility"], [])
+        self.assertEqual(item["field"], [])
+        self.assertIsNone(item["region"])
         self.assertIsNone(item["organizer"])
         self.assertNotIn("unknown_field", item)
 
@@ -135,6 +144,13 @@ class ContestListApiTest(APITestCase):
         self.assertEqual((body["from"], body["size"]), (10, 10))
         self.assertIn("_script", body["sort"][0])
 
+    def test_facet_parameters_reach_elasticsearch(self):
+        _, fake = self.get({"eligibility": "대학생", "field": "게임", "region": "서울"})
+        filters = fake.call_args.args[0]["query"]["bool"]["filter"]
+        self.assertIn({"term": {"eligibility": "대학생"}}, filters)
+        self.assertIn({"term": {"field": "게임"}}, filters)
+        self.assertIn({"term": {"region": "서울"}}, filters)
+
     def test_dev_only_defaults_to_true(self):
         _, fake = self.get()
         self.assertIn({"term": {"is_dev_related": True}}, fake.call_args.args[0]["query"]["bool"]["filter"])
@@ -142,6 +158,9 @@ class ContestListApiTest(APITestCase):
     def test_invalid_queries_return_validation_error(self):
         for params in [
             {"kind": "WRONG"},
+            {"eligibility": "외계인"},
+            {"field": "요리"},
+            {"region": "화성"},
             {"sort": "popular"},
             {"page": 0},
             {"size": 101},
@@ -205,7 +224,10 @@ class ContestDetailApiTest(APITestCase):
         self.assertEqual(data["kind"], "CONTEST")
         self.assertIs(data["is_dev_related"], True)
         self.assertEqual(data["source_url"], self.contest.source_url)
-        self.assertIsNone(data["eligibility"])
+        self.assertEqual(data["eligibility"], [])
+        self.assertEqual(data["field"], [])
+        self.assertIsNone(data["region"])
+        self.assertIsNone(data["prize"])
         self.assertEqual([t["name"] for t in data["technologies"]], ["Python", "Vue"])
 
     def test_detail_shows_unclassified_contest(self):

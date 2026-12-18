@@ -14,6 +14,8 @@ export function applyPeriod(startsOn: DateString | null, endsOn: DateString | nu
   return `${startsOn ?? "-"} ~ ${endsOn ?? "-"}`;
 }
 
+export const listLabel = (items: readonly string[]) => (items.length ? items.join(", ") : null);
+
 export const safeLink = (url: string) => (/^https?:\/\//i.test(url) ? url : null);
 
 export function applyStatus(startsOn: DateString | null, endsOn: DateString | null, now = new Date()) {

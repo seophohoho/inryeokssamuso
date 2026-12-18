@@ -803,6 +803,9 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | keyword | 제목, 요약, 설명 |
 | kind | |
 | technology_ids | 쉼표로 여러 개 |
+| eligibility | 참가 대상 하나. `누구나`, `일반인`, `대학생`, `대학원생`, `고등학생`, `중학생`, `청소년`, `기타` |
+| field | 분야 하나. `웹`, `모바일`, `AI/데이터`, `게임`, `기타` |
+| region | 지역 하나. `전국` 또는 시·도 짧은 이름(`서울`, `경기`, `충북`…) |
 | dev_only | 기본 `true`. 개발 관련만 |
 | open_only | `true`면 접수 마감 전만 |
 | sort | `latest`(기본), `deadline` |
@@ -811,7 +814,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 추출하지 못한 값은 `null`이다.
 
 ```json
-{"data": {"items": [{"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "kind": "HACKATHON", "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "technologies": [], "source_published_at": "2026-12-04T15:08:40+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "kind": "HACKATHON", "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "technologies": [], "eligibility": ["대학생"], "field": ["AI/데이터"], "region": "전국", "source_published_at": "2026-12-04T15:08:40+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `503 SEARCH_UNAVAILABLE`
@@ -823,7 +826,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 ### `GET /api/v1/contests/{contest_id}`
 
 ```json
-{"data": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://www.gongmoaview.com/board/insight/76", "source_category": "공모 인사이트", "source_description": "교육 데이터를 분석하는 해커톤…", "source_published_at": "2026-12-04T15:08:40+09:00", "kind": "HACKATHON", "is_dev_related": true, "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "eligibility": null, "technologies": []}, "error": null, "meta": {}}
+{"data": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://www.gongmoaview.com/board/insight/76", "source_category": "공모 인사이트", "source_description": "교육 데이터를 분석하는 해커톤…", "source_published_at": "2026-12-04T15:08:40+09:00", "kind": "HACKATHON", "is_dev_related": true, "summary": "교육 데이터를 분석하는 해커톤입니다.", "organizer": null, "apply_starts_on": "2026-12-20", "apply_ends_on": "2027-01-10", "eligibility": [], "field_raw": null, "field": ["기타"], "region_raw": null, "region": null, "activity_period": null, "prize": null, "technologies": []}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`

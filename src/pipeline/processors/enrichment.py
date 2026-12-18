@@ -2,7 +2,7 @@ import logging
 import time
 
 from collectors import contest_detail
-from processors import repository
+from processors import contest_facets, repository
 
 logger = logging.getLogger(__name__)
 LIMIT = 10
@@ -20,13 +20,23 @@ def build_summary(contest, facts):
         parts.append(f"주최는 {contest['organizer']}입니다.")
     if facts.get("activity"):
         parts.append(f"활동 기간은 {facts['activity']}입니다.")
-    if facts.get("mode"):
-        parts.append(f"진행 방식은 {facts['mode']}입니다.")
     if facts.get("prize"):
         parts.append(f"혜택은 {facts['prize']}입니다.")
     if facts.get("region"):
         parts.append(f"지역은 {facts['region']}입니다.")
     return " ".join(parts) or None
+
+
+def build_detail(contest, facts):
+    return {
+        "eligibility": contest_facets.normalize_eligibility(facts.get("audience")),
+        "field_raw": facts.get("field"),
+        "field": contest_facets.classify_field(facts.get("field"), contest.get("source_title")),
+        "region_raw": facts.get("region"),
+        "region": contest_facets.normalize_region(facts.get("region")),
+        "activity_period": facts.get("activity"),
+        "prize": facts.get("prize"),
+    }
 
 
 def enrich(conn, repo=repository, fetch=contest_detail.fetch_page, sleep=time.sleep, limit=LIMIT):
@@ -41,7 +51,7 @@ def enrich(conn, repo=repository, fetch=contest_detail.fetch_page, sleep=time.sl
             if summary is None:
                 counts["empty"] += 1
                 continue
-            repo.save_detail(conn, contest["id"], facts.get("audience"), summary)
+            repo.save_detail(conn, contest["id"], build_detail(contest, facts), summary)
             counts["enriched"] += 1
         except Exception:
             conn.rollback()

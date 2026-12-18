@@ -10,6 +10,28 @@ export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type DateString = string;
 export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
+export type ContestEligibility =
+  "누구나" | "일반인" | "대학생" | "대학원생" | "고등학생" | "중학생" | "청소년" | "기타";
+export type ContestField = "웹" | "모바일" | "AI/데이터" | "게임" | "기타";
+export type ContestRegion =
+  | "전국"
+  | "서울"
+  | "부산"
+  | "대구"
+  | "인천"
+  | "광주"
+  | "대전"
+  | "울산"
+  | "세종"
+  | "경기"
+  | "강원"
+  | "충북"
+  | "충남"
+  | "전북"
+  | "전남"
+  | "경북"
+  | "경남"
+  | "제주";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
@@ -172,6 +194,9 @@ export interface ContestSummary {
   apply_starts_on: DateString | null;
   apply_ends_on: DateString | null;
   technologies: Technology[];
+  eligibility: ContestEligibility[];
+  field: ContestField[];
+  region: ContestRegion | null;
   source_published_at: Timestamp | null;
 }
 export interface ContestDetail {
@@ -187,7 +212,13 @@ export interface ContestDetail {
   organizer: string | null;
   apply_starts_on: DateString | null;
   apply_ends_on: DateString | null;
-  eligibility: string | null;
+  eligibility: ContestEligibility[];
+  field_raw: string | null;
+  field: ContestField[];
+  region_raw: string | null;
+  region: ContestRegion | null;
+  activity_period: string | null;
+  prize: string | null;
   technologies: Technology[];
 }
 export interface Project {

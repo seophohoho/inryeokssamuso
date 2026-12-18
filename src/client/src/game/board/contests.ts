@@ -90,7 +90,7 @@ const contestDetail =
           inner.y += 30;
           inner.pair("주최", contest.organizer ?? "-");
           inner.pair("접수", period(contest));
-          inner.pair("참가 조건", contest.eligibility ?? "-");
+          inner.pair("참가 조건", contest.eligibility.length ? contest.eligibility.join(", ") : "-");
           inner.pair("원문", new Link(scene, "새 창에서 보기", () => openSite(contest.source_url)));
           inner.middle(recruit(scene, board, contest, { look: "main" }), 36);
         });

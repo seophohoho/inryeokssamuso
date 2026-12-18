@@ -7,6 +7,7 @@ DOCUMENT_QUERY = (
     "SELECT c.id::text, c.source_title, c.summary, c.source_description, c.kind, "
     "c.is_dev_related, c.organizer, c.apply_starts_on, c.apply_ends_on, "
     "c.source_published_at, c.created_at, c.updated_at, "
+    "c.source_url, c.eligibility, c.field_raw, c.field, c.region_raw, c.region, c.activity_period, c.prize, "
     "COALESCE(json_agg(json_build_object('id', t.id::text, 'name', t.name) ORDER BY t.name) "
     "FILTER (WHERE t.id IS NOT NULL), '[]'::json) "
     "FROM contests c "
@@ -43,7 +44,7 @@ def load_documents(conn, ids):
 
 
 def build_document(row):
-    technologies = row[12]
+    technologies = row[20]
     return {
         "id": row[0],
         "source_title": row[1],
@@ -57,6 +58,14 @@ def build_document(row):
         "source_published_at": to_iso(row[9]),
         "created_at": to_iso(row[10]),
         "updated_at": to_iso(row[11]),
+        "source_url": row[12],
+        "eligibility": list(row[13] or []),
+        "field_raw": row[14],
+        "field": list(row[15] or []),
+        "region_raw": row[16],
+        "region": row[17],
+        "activity_period": row[18],
+        "prize": row[19],
         "technology_ids": [item["id"] for item in technologies],
         "technologies": technologies,
     }

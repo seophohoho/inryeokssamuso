@@ -195,19 +195,24 @@ class RepositoryTest(unittest.TestCase):
         row = (
             "id1", "제목", None, "설명", "HACKATHON", True, "주최",
             date(2026, 12, 14), None, moment, moment, moment,
+            "https://www.gongmoaview.com/contests/1", ["대학생"], "기획/아이디어", ["AI/데이터"],
+            "전국·온라인", "전국", "2026.12.01 ~ 2027.02.28", "상금 100만원",
             [{"id": "t1", "name": "Python"}],
         )
         document = repository.build_document(row)
         self.assertEqual(document["apply_starts_on"], "2026-12-14")
         self.assertIsNone(document["apply_ends_on"])
         self.assertEqual(document["technology_ids"], ["t1"])
+        self.assertEqual(document["eligibility"], ["대학생"])
+        self.assertEqual(document["region"], "전국")
         self.assertEqual(
             set(document),
             {
                 "id", "source_title", "summary", "source_description", "kind",
                 "is_dev_related", "organizer", "apply_starts_on", "apply_ends_on",
                 "source_published_at", "created_at", "updated_at", "technology_ids",
-                "technologies",
+                "technologies", "source_url", "eligibility", "field_raw", "field",
+                "region_raw", "region", "activity_period", "prize",
             },
         )
 
