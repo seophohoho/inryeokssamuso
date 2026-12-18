@@ -1,7 +1,7 @@
 import type { ParticipationStatus, StudentSummary } from "@shared/types/contracts";
 import type { StudentSearch } from "../data/server";
 import { paper, text } from "../ui/flow";
-import { Select } from "../ui/inputs";
+import { Select, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
@@ -11,6 +11,8 @@ import { CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, placeOf, stateRow, ta
 import { allChoices, optionsOf } from "./picker";
 
 const TITLE = "팀원 찾기";
+const TECH = "사용 기술";
+const NAME = 105;
 
 const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
@@ -60,9 +62,11 @@ export const studentList: Draw = async (board) => {
       old: false,
       open: () => void board.go(studentDetail(student.user_id)),
       fill: (flow) => {
-        flow.pair("직무", listed(student.desired_roles), { label: 60, size: SIZE.small, gap: 9 });
-        flow.pair("관심", listed(student.interest_domains), { label: 60, size: SIZE.small, gap: 3 });
-        if (student.technologies.length) flow.put(tagBox(scene, flow.width, techNames(student.technologies)), 15);
+        const look = { label: NAME, size: SIZE.small };
+        flow.pair("소속", placeOf(student), { ...look, gap: 9 });
+        flow.pair("희망 직무", listed(student.desired_roles), { ...look, gap: 3 });
+        flow.pair("관심 분야", listed(student.interest_domains), { ...look, gap: 3 });
+        if (student.technologies.length) flow.pair(TECH, tagBox(scene, flow.width - NAME, techNames(student.technologies)), { ...look, gap: 6, line: TAG_TALL });
       },
     }),
   });
@@ -89,7 +93,7 @@ export const studentDetail =
           inner.pair("Mattermost", student.mattermost_username ?? "-", { label: 162 });
           inner.pair("희망 직무", listed(student.desired_roles), { label: 162 });
           inner.pair("관심 분야", listed(student.interest_domains), { label: 162 });
-          if (student.technologies.length) inner.pair("기술", tagBox(scene, inner.width - 162, techNames(student.technologies)), { label: 162 });
+          if (student.technologies.length) inner.pair(TECH, tagBox(scene, inner.width - 162, techNames(student.technologies)), { label: 162 });
           works(inner, student.projects);
           if (busy) inner.put(text(scene, "지금은 팀 제안을 받지 않습니다.", { size: SIZE.small, width: inner.width, align: "center" }), 36);
           inner.middle(letterButton(scene, board, letter), busy ? 12 : 36);
