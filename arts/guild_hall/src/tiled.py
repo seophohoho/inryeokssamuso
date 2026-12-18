@@ -13,7 +13,8 @@ W, H = C + 1, R + 1
 VERSION = {"tiledversion": "1.12.2", "version": "1.10"}
 MOUNTS = (("wall_objects", "wall"), ("furniture", "floor"), ("tabletop", "table"), ("lights", "overlay"))
 FACILITY = {(7, 0, "wall_grand_board_r"): "contest_board", (4, 0, "display_red_r"): "recruitment_board",
-            (12, 0, "display_blue_r"): "student_board"}
+            (12, 0, "display_blue_r"): "student_board",
+            (8.5, 1, "receptionist"): "reception"}
 TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25), "tea_table": (32, 23), "bookcase": (64, 94)}
 
 WALL_OBJECTS = ((7, 0, "wall_grand_board_r"),)

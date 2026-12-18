@@ -13,6 +13,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "../world/room";
 import type { World } from "../world/world";
+import { Reception } from "../windows/reception";
 import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
 import { Wardrobe } from "../windows/wardrobe";
@@ -98,6 +99,7 @@ export class HudScene extends Phaser.Scene {
 
   use(facility: string | null, title: string) {
     if (facility === "wardrobe") this.show(new Wardrobe(this.world));
+    else if (facility === "reception") this.show(new Reception());
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }

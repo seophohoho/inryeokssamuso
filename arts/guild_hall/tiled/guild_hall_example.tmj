@@ -252,6 +252,12 @@
                  "id":4,
                  "name":"receptionist",
                  "opacity":1,
+                 "properties":[
+                         {
+                          "name":"facility",
+                          "type":"string",
+                          "value":"reception"
+                         }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
