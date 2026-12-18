@@ -75,7 +75,6 @@ export class HallScene extends Phaser.Scene {
   private walking = false;
   private target: Thing | null = null;
   private seated: Seated | null = null;
-  private chair: Thing | null = null;
   private facing = "N";
   private turning = 0;
   private cursor = "";
@@ -94,7 +93,6 @@ export class HallScene extends Phaser.Scene {
     this.usables = [];
     this.target = null;
     this.seated = null;
-    this.chair = null;
     this.dragging = this.grabbing = this.walking = false;
     this.facing = "N";
     this.cursor = "";
@@ -169,17 +167,6 @@ export class HallScene extends Phaser.Scene {
 
   get roomName() {
     return this.room.name;
-  }
-
-  get canSit() {
-    return this.seated !== null || this.chair !== null;
-  }
-
-  sitOrRise() {
-    if (this.seated) this.rise();
-    else if (this.chair) this.sit(this.chair);
-    else return false;
-    return true;
   }
 
   update(_: number, ms: number) {
@@ -399,9 +386,7 @@ export class HallScene extends Phaser.Scene {
       }
     }
     const ahead = { x: (x + y) / size, y: (y - x) / size };
-    const chairs = [...lit].filter((thing) => thing.seat && isNear(this.at, thing));
     this.target = this.seated ? null : pickTarget(lit, this.at, ahead, hovered);
-    this.chair = this.seated ? null : pickTarget(new Set(chairs), this.at, ahead, hovered);
     this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seat ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
