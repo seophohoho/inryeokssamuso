@@ -202,20 +202,31 @@ export class HudScene extends Phaser.Scene {
       event.preventDefault();
       return keys.listening(event);
     }
+    const closing = keys.is("close", event.code);
+    const sending = keys.is("send", event.code);
     const field = openedField();
-    if (field) return field.press(event);
-    if (this.chat.isOpen) return event.code === "Escape" ? this.chat.close() : undefined;
+    if (field) {
+      if (closing) field.close();
+      if (closing || (sending && field.enter())) event.preventDefault();
+      return;
+    }
+    if (this.chat.isOpen) {
+      if (!closing) return;
+      event.preventDefault();
+      return this.chat.close();
+    }
     if (event.metaKey || event.ctrlKey || event.altKey) return;
     if (this.popup.isOpen || this.window.isOpen) {
-      if (event.code !== "Escape") return;
+      if (!closing) return;
+      event.preventDefault();
       if (this.popup.isOpen) this.popup.close();
       else this.window.close();
       return;
     }
     const action = keys.actionOf(event.code);
-    if (action) event.preventDefault();
+    if (action || (this.talking && (sending || closing))) event.preventDefault();
     if (this.talking) {
-      if (!event.repeat && (action === "use" || event.code === "Enter" || event.code === "Escape")) this.hush();
+      if (!event.repeat && (action === "use" || sending || closing)) this.hush();
     } else if (action && isMenuKey(action)) {
       if (!event.repeat) this.run(action);
     } else if (action) {

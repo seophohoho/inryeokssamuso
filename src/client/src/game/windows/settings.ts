@@ -1,9 +1,9 @@
 import type { Shell } from "../board/board";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
-import { SIZE, SOFT } from "../ui/theme";
+import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
-import { ACTIONS, BODY_KEYS, isUsable, MENU_KEYS, type Action } from "../world/keys";
+import { ACTIONS, BODY_KEYS, canBind, isPanelKey, MENU_KEYS, PANEL_KEYS, plain, type Action } from "../world/keys";
 import { OPTIONS, type OptionKey, type Options } from "../world/options";
 import type { World } from "../world/world";
 
@@ -12,6 +12,10 @@ const COLUMNS = 3;
 const KEY = 132;
 const ROW = 45;
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
+const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
+const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
+const PANEL_WRONG = "그 키는 창 닫기와 채팅 보내기에 등록할 수 없습니다.";
+const WRONG = "그 키는 등록할 수 없습니다.";
 
 const TABS = [
   { key: "keys", title: "키 입력", icon: "tab_keys" },
@@ -93,12 +97,14 @@ export class Settings implements App {
       };
       const body = column(0, "움직임");
       const menu = column(1, "화면 메뉴");
-      const rest = column(2, "바꿀 수 없는 조작");
+      const panel = column(2, "창과 채팅");
       for (const action of BODY_KEYS) this.key(body, action);
       body.put(new Button(scene, "처음 키로", () => this.reset()), 24);
       for (const action of MENU_KEYS) this.key(menu, action);
-      for (const [name, keys] of [["창 닫기", "Esc"], ["채팅 보내기", "Enter"], ["화면 옮기기", "끌기"], ["확대와 축소", "휠"]]) rest.pair(name, keys, { label: 138, size: SIZE.small, gap: 9 });
-      inner.y = Math.max(body.y, menu.y, rest.y);
+      for (const action of PANEL_KEYS) this.key(panel, action);
+      inner.y = Math.max(body.y, menu.y, panel.y);
+      inner.text(BARRED, { size: SIZE.small, bold: true, color: WINE }, 21);
+      inner.text(PANEL_ONLY, { size: SIZE.small, bold: true, color: WINE }, 6);
     });
     flow.put(sheet.box);
   }
@@ -115,16 +121,20 @@ export class Settings implements App {
 
   private listen(action: Action) {
     const { keys } = this.world;
-    this.waiting = action;
-    keys.listening = ({ code }) => {
+    if (this.waiting === action) {
       this.hush();
-      if (code === "Escape") return this.redraw("");
-      if (!isUsable(code)) return this.redraw("그 키는 쓸 수 없습니다. 글자, 숫자, 방향키를 써 주세요.");
+      return this.redraw("");
+    }
+    this.waiting = action;
+    keys.listening = (event) => {
+      const code = isPanelKey(action) ? plain(event.code) : event.code;
+      this.hush();
+      if (!canBind(action, code)) return this.redraw(isPanelKey(action) ? PANEL_WRONG : WRONG);
       const other = keys.bind(action, code);
       const title = other && ACTIONS[other].title;
       this.keep(other ? `‘${title}’ 키와 맞바꿨습니다. 이제 ‘${title}’ 키는 ${keys.name(other)}입니다.` : "");
     };
-    this.redraw("누를 키를 기다립니다. Esc를 누르면 그만둡니다.");
+    this.redraw("누를 키를 기다립니다. 칸을 다시 누르면 그만둡니다.");
   }
 
   private reset() {

@@ -111,9 +111,9 @@ export class Field extends Phaser.GameObjects.Container {
     return this;
   }
 
-  press(event: KeyboardEvent) {
-    if (event.code === "Escape") this.close();
-    else if (event.key === "Enter" && !this.area) this.options.onEnter?.(this.words);
+  enter() {
+    if (!this.area) this.options.onEnter?.(this.words);
+    return !this.area;
   }
 
   private dress() {
