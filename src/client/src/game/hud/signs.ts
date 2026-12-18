@@ -3,7 +3,7 @@ import { HEIGHT, WIDTH } from "../size";
 import { text } from "../ui/flow";
 import { Keycap } from "../ui/keycap";
 import { Skin } from "../ui/skin";
-import { ceil3, SIZE } from "../ui/theme";
+import { ceil3, SIZE, SOFT } from "../ui/theme";
 import type { Spot } from "../world/room";
 
 export interface Sign {
@@ -25,7 +25,8 @@ interface Rect {
 }
 
 const PLAIN = 39;
-const KEYED = 48;
+const ROW = 27;
+const SPACE = 6;
 const LIFT = 9;
 const GAP = 3;
 const EDGE = 12;
@@ -74,13 +75,19 @@ export class Signs {
 
   private draw(tag: Phaser.GameObjects.Container, title: string, letter: string | null) {
     const { scene } = this;
-    const tall = letter === null ? PLAIN : KEYED;
-    const key = letter === null ? null : new Keycap(scene, letter);
+    const quiet = { size: SIZE.small, color: SOFT };
     const name = text(scene, title, { size: SIZE.small });
-    name.setPosition(key ? key.width + 21 : 15, Math.round((tall - name.height) / 2));
-    key?.setPosition(9, Math.round((tall - key.height) / 2));
-    const wide = ceil3(name.x + name.width + 15);
+    const parts = letter === null ? [] : [text(scene, "가까이서", quiet), new Keycap(scene, letter, { tall: ROW, pad: 6 }), text(scene, "또는 클릭", quiet)];
+    const long = parts.reduce((sum, part) => sum + part.width + SPACE, -SPACE);
+    const wide = ceil3(Math.max(name.width, long) + 30);
+    const tall = parts.length ? PLAIN + ROW + SPACE : PLAIN;
+    name.setPosition(Math.round((wide - name.width) / 2), Math.round((PLAIN - name.height) / 2));
+    let x = Math.round((wide - long) / 2);
+    for (const part of parts) {
+      part.setPosition(x, PLAIN - 3 + Math.round((ROW - part.height) / 2));
+      x += part.width + SPACE;
+    }
     tag.removeAll(true);
-    tag.add([new Skin(scene, "tip", wide, tall), ...(key ? [key] : []), name]).setSize(wide, tall);
+    tag.add([new Skin(scene, "tip", wide, tall), name, ...parts]).setSize(wide, tall);
   }
 }
