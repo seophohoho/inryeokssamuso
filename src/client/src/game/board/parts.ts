@@ -5,14 +5,23 @@ import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
 import { group, text, type Flow, type Node } from "../ui/flow";
-import { Tag } from "../ui/inputs";
+import { Tag, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
-export const tagBox = (scene: Phaser.Scene, width: number, names: string[]) => group(scene, width, (flow) => flow.row(names.map((name) => new Tag(scene, name, undefined, width - 24)), { space: 9, line: 9 }));
+export const tagBox = (scene: Phaser.Scene, width: number, names: string[], size: number = SIZE.body) =>
+  group(scene, width, (flow) => {
+    if (names.length) {
+      flow.row(names.map((name) => new Tag(scene, name, undefined, width - 24)), { space: 9, line: 9 });
+    } else {
+      const none = text(scene, "-", { size });
+      flow.box.add(none.setPosition(flow.x, Math.round((TAG_TALL - none.height) / 2)));
+      flow.y = TAG_TALL;
+    }
+  });
 
 export function stateRow(flow: Flow, words: string, more: string | null, old: boolean, gap = 6) {
   const { scene } = flow;

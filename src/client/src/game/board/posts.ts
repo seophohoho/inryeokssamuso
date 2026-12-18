@@ -50,10 +50,10 @@ const postCard =
       const look = { label: NAME, size: SIZE.small };
       const wide = flow.width - NAME;
       stateRow(flow, STATUS[post.status], day(post.created_at), post.status === "CLOSED");
-      if (post.kind) flow.pair("종류", KIND[post.kind], { ...look, gap: 9 });
-      if (post.contest_title) flow.pair("대회", site(scene, post.contest_title, post.contest_url, wide, SIZE.small), { ...look, gap: 3 });
-      if (post.roles.length) flow.pair(ROLES, tagBox(scene, wide, post.roles), { ...look, gap: 6, line: TAG_TALL });
-      flow.pair("작성자", callName(board, post.author), { ...look, gap: post.roles.length ? 6 : 3 });
+      flow.pair("종류", post.kind ? KIND[post.kind] : "-", { ...look, gap: 9 });
+      flow.pair("대회", post.contest_title ? site(scene, post.contest_title, post.contest_url, wide, SIZE.small) : "-", { ...look, gap: 3 });
+      flow.pair(ROLES, tagBox(scene, wide, post.roles, SIZE.small), { ...look, gap: 6, line: TAG_TALL });
+      flow.pair("작성자", callName(board, post.author), { ...look, gap: 6 });
     },
   });
 
@@ -114,8 +114,8 @@ export const postDetail =
           inner.pair("작성자", person(scene, board, post.author));
           inner.pair("올린 날", day(post.created_at));
           inner.pair("종류", KIND[post.kind]);
-          if (post.contest) inner.pair("대회", site(scene, post.contest.source_title, post.contest.source_url, inner.width - 144));
-          if (post.roles.length) inner.pair(ROLES, tagBox(scene, inner.width - 144, post.roles));
+          inner.pair("대회", post.contest ? site(scene, post.contest.source_title, post.contest.source_url, inner.width - 144) : "-");
+          inner.pair(ROLES, post.roles.length ? tagBox(scene, inner.width - 144, post.roles) : "-");
           inner.row(mine ? controls(scene, board, post, state) : [letterButton(scene, board, letter)], { gap: 36, align: "center" });
         });
         flow.put(sheet.box);
