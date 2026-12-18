@@ -66,8 +66,10 @@ export class World {
     this.points = points;
   }
 
-  async wear(look: Look) {
-    await saveCharacter(outfitOf(look));
+  async wear(look: Look, nickname?: string) {
+    await saveCharacter({ ...outfitOf(look), nickname });
+    if (nickname) this.me.nickname = nickname;
+    this.me.has_character = true;
     this.look = look;
     this.events.emit("wear");
   }

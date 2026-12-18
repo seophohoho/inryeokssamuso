@@ -62,7 +62,7 @@ export class HudScene extends Phaser.Scene {
     this.frame = this.add.container();
     const { me, channel, study, events } = this.world;
     this.signs = new Signs(this, this.frame);
-    this.overhead = new Overhead(this, this.frame, me.mattermost_username, () => study.since);
+    this.overhead = new Overhead(this, this.frame, me.nickname, () => study.since);
     this.status = new Status(this, this.frame);
     this.menu();
     this.chat = new Chat(

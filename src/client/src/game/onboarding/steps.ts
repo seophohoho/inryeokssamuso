@@ -1,4 +1,5 @@
 import type * as Phaser from "phaser";
+import choices from "@shared/config/choices.json";
 import profileSchema from "@shared/schemas/profile.json";
 import type { OnboardingInput, Technology } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
@@ -23,7 +24,9 @@ const BETWEEN = 24;
 const CHOICE = 330;
 const LOGIN = 480;
 const LOGIN_LABEL = 195;
-const QUESTIONS: Step[] = ["github", "affiliation", "tech"];
+const ROWS = 3;
+const MOST = 10;
+const QUESTIONS: Step[] = ["github", "affiliation", "interest", "tech"];
 
 const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
 
@@ -43,6 +46,8 @@ export class Onboarding implements App {
   private campus = "";
   private cohort = "";
   private classNo = "";
+  private roles: string[] = [];
+  private domains: string[] = [];
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
   private wrong: { login?: string[]; consent?: string[] } = {};
@@ -82,9 +87,10 @@ export class Onboarding implements App {
   private page(): Page {
     const shared = { calm: `질문 ${QUESTIONS.indexOf(this.step) + 1} / ${QUESTIONS.length}`, centered: true };
     if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
-    if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("tech")), body: (flow) => this.drawAffiliation(flow) };
+    if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
+    if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
     const back = () => {
-      if (!this.isSaving) this.go("affiliation");
+      if (!this.isSaving) this.go("interest");
     };
     return { ...shared, title: "기술", back, foot: (scene) => this.foot(scene, () => this.skipTech(), () => void this.save(), "저장하고 다음"), body: (flow) => this.drawTech(flow) };
   }
@@ -152,7 +158,7 @@ export class Onboarding implements App {
   private drawAffiliation(flow: Flow) {
     const { scene } = flow;
     const wide = LABEL + CHOICE;
-    const block = QUESTIONS.length * (LINE + BETWEEN);
+    const block = ROWS * (LINE + BETWEEN);
     const column = flow.column((flow.width - wide) / 2, wide, Math.round((MIDDLE_BODY - block - BETWEEN) / 2) - flow.y);
     const ask = (name: string, options: Option[], value: string, keep: (value: string) => void) => {
       const pick = (chosen: string) => {
@@ -169,6 +175,37 @@ export class Onboarding implements App {
 
   private skipAffiliation() {
     this.campus = this.cohort = this.classNo = "";
+    this.go("interest");
+  }
+
+  private drawInterest(flow: Flow) {
+    this.drawWishes(flow, "희망 직무", choices.roles, this.roles, 0);
+    this.drawWishes(flow, "관심 분야", choices.interest_domains, this.domains, BETWEEN);
+  }
+
+  private drawWishes(flow: Flow, title: string, names: string[], picked: string[], gap: number) {
+    flow.text(`${title} (${MOST}개까지)`, { bold: true, align: "center" }, gap);
+    const chips = names.map((name) => {
+      const chip: Button = new Button(
+        flow.scene,
+        name,
+        () => {
+          const at = picked.indexOf(name);
+          if (at >= 0) picked.splice(at, 1);
+          else if (picked.length < MOST) picked.push(name);
+          else return this.shell.say(`${MOST}개까지 고를 수 있어요.`);
+          chip.setOn(at < 0);
+        },
+        { size: SIZE.small, height: 45, on: picked.includes(name) },
+      );
+      return chip;
+    });
+    flow.row(chips, { gap: 12, space: 9, line: 9, align: "center" });
+  }
+
+  private skipInterest() {
+    this.roles = [];
+    this.domains = [];
     this.go("tech");
   }
 
@@ -223,6 +260,8 @@ export class Onboarding implements App {
     if (this.campus) body.campus = this.campus as OnboardingInput["campus"];
     if (this.cohort) body.cohort = Number(this.cohort) as OnboardingInput["cohort"];
     if (this.classNo) body.class_no = Number(this.classNo) as OnboardingInput["class_no"];
+    if (this.roles.length) body.desired_roles = [...this.roles];
+    if (this.domains.length) body.interest_domains = [...this.domains];
     if (this.picked.length) body.technology_ids = [...this.picked];
     return body;
   }

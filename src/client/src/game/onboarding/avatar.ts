@@ -1,12 +1,15 @@
 import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
 import { closetFile } from "../assets";
 import { priceOf } from "../character/catalog";
 import { BY_BODY, fitting, SLOT_TITLES, type ClosetFile } from "../character/closet";
 import { starter, type Look } from "../character/look";
 import { wearName } from "../character/names";
+import { checkNickname } from "../data/server";
 import { WIDTH } from "../size";
 import { Button } from "../ui/button";
+import { Field } from "../ui/field";
 import { trouble, waiting, type Flow } from "../ui/flow";
 import { MAIN, MIDDLE_FOOT, type App, type Page, type WindowScene } from "../ui/window";
 import { DyeRow } from "../windows/dyes";
@@ -19,6 +22,9 @@ const TABS = ["hair", "top", "bottom"] as const;
 const HAIRS = ["male_crop", "male_dandy", "male_parted", "female_pixie", "female_bob", "female_straight"];
 const MAKE = 240;
 const GENDER = 135;
+const NAME_Y = UNDER + 69;
+const NAME_MAX = 30;
+const TAKEN = "이미 사용 중인 닉네임입니다.";
 
 export interface AvatarSteps {
   back?: () => void;
@@ -39,6 +45,9 @@ export class AvatarForm implements App {
   private isSaving = false;
   private refresh = () => {};
   private making!: Button;
+  private field?: Field;
+  private nickname = "";
+  private isWrong = false;
 
   constructor(
     private readonly world: World,
@@ -109,10 +118,34 @@ export class AvatarForm implements App {
     );
     this.making = new Button(shell, "아바타 생성", () => void this.make(), { look: "main", width: MAKE, off: this.isSaving }).setPosition((WIDTH - MAKE) / 2, MIDDLE_FOOT);
     box.add([...genders, this.making]);
+    this.field = this.world.me.has_character ? undefined : this.drawName(box);
     let y = TOP;
     if (this.tab === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
     else this.dyes.clear();
     return { x: RACK.x, y, w: RACK.w, h: MIDDLE_FOOT - 12 - y };
+  }
+
+  private drawName(box: Phaser.GameObjects.Container) {
+    const field = new Field(this.shell, {
+      width: STAGE.w,
+      hint: "닉네임 입력",
+      max: NAME_MAX,
+      value: this.nickname,
+      center: true,
+      onChange: (words) => {
+        this.nickname = words;
+        this.mark(false);
+      },
+      onEnter: () => void this.make(),
+    });
+    field.setPosition(LEFT, NAME_Y).setWrong(this.isWrong);
+    box.add(field);
+    return field;
+  }
+
+  private mark(isWrong: boolean) {
+    this.isWrong = isWrong;
+    if (this.field?.scene) this.field.setWrong(isWrong);
   }
 
   private drawChoices(flow: Flow) {
@@ -157,18 +190,31 @@ export class AvatarForm implements App {
   }
 
   private async make() {
+    if (this.isSaving) return;
+    const nickname = this.field ? this.nickname.trim() : undefined;
+    if (nickname === "") return this.refuse("닉네임을 적어 주세요.");
     this.isSaving = true;
     this.making.setOff(true);
     try {
-      await this.world.wear({ ...this.trying });
+      if (nickname && !(await checkNickname(nickname))) return this.refuse(TAKEN);
+      await this.world.wear({ ...this.trying }, nickname);
     } catch (error) {
-      this.isSaving = false;
-      if (this.isShut) return;
-      this.making.setOff(false);
-      this.steps.failed(describeError(error).message);
-      return;
+      if (error instanceof ApiRequestError && error.body.code === "NICKNAME_TAKEN") return this.refuse(TAKEN);
+      return this.release(describeError(error).message);
     }
     this.steps.saved();
     if (!this.isShut) this.steps.done();
+  }
+
+  private refuse(words: string) {
+    if (!this.isShut) this.mark(true);
+    this.release(words);
+  }
+
+  private release(words: string) {
+    this.isSaving = false;
+    if (this.isShut) return;
+    this.making.setOff(false);
+    this.steps.failed(words);
   }
 }
