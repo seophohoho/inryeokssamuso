@@ -19,6 +19,7 @@ import { Wardrobe } from "../windows/wardrobe";
 import { openChannels } from "./channels";
 import { Chat } from "./chat";
 import { Overhead } from "./overhead";
+import { Status } from "./status";
 
 const EDGE = 24;
 const BUTTON = 60;
@@ -35,6 +36,7 @@ export class HudScene extends Phaser.Scene {
   private talking: Phaser.GameObjects.Container | null = null;
   private said: string | null = null;
   private overhead!: Overhead;
+  private status!: Status;
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
@@ -61,6 +63,7 @@ export class HudScene extends Phaser.Scene {
     this.overhead = new Overhead(this, this.frame, me.mattermost_username, () => study.since);
     this.bubble = new Phaser.GameObjects.Container(this).setVisible(false);
     this.frame.add(this.bubble);
+    this.status = new Status(this, this.frame);
     this.menu();
     this.chat = new Chat(
       this,
@@ -84,6 +87,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
+    this.status.show(this.hall.roomName, this.world.points);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("study")!.setOn(this.world.study.since !== null);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);

@@ -137,6 +137,10 @@ export class HallScene extends Phaser.Scene {
     this.held.clear();
   }
 
+  get roomName() {
+    return this.room.name;
+  }
+
   showAll() {
     this.view.showAll();
   }

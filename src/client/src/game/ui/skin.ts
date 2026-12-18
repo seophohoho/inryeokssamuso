@@ -11,6 +11,7 @@ const SLICES: Record<string, [number, number, number]> = {
   callout: [2, 5, 2],
   stage: [2, 2, 14],
   tip: [4, 4, 4],
+  plate: [15, 2, 2],
   bubble: [5, 5, 5],
   wood: [3, 3, 3],
   main: [3, 3, 3],
