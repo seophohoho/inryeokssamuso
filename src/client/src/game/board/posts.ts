@@ -3,8 +3,8 @@ import type { PostDetail, PostStatus, PostSummary, UserRef } from "@shared/types
 import type { ContestRef, PostDraft, PostSearch } from "../data/server";
 import { Button, Link } from "../ui/button";
 import { paper, text } from "../ui/flow";
-import { Select } from "../ui/inputs";
-import { ACCENT, INK, SIZE } from "../ui/theme";
+import { Select, TAG_TALL } from "../ui/inputs";
+import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
@@ -24,9 +24,6 @@ const callName = (board: Board, user: UserRef) => (board.guild.isMe(user) ? `${u
 const person = (scene: Phaser.Scene, board: Board, user: UserRef) =>
   board.guild.isMe(user) ? text(scene, callName(board, user), { bold: true }) : new Link(scene, user.nickname, () => void board.go(studentDetail(user.user_id)));
 
-const hashtags = (scene: Phaser.Scene, roles: string[], width: number, size: number, old: boolean) =>
-  text(scene, roles.map((role) => `#${role.replace(/\s+/g, "")}`).join(" "), { size, width, color: old ? INK : ACCENT });
-
 const postCard =
   (board: Board) =>
   (scene: Phaser.Scene, post: PostSummary): Card => ({
@@ -34,11 +31,10 @@ const postCard =
     old: post.status === "CLOSED",
     open: () => void board.go(postDetail(post.id)),
     fill: (flow) => {
-      const old = post.status === "CLOSED";
       const look = { label: NAME, size: SIZE.small };
-      stateRow(flow, STATUS[post.status], day(post.created_at), old);
-      if (post.roles.length) flow.pair("직무", hashtags(scene, post.roles, flow.width - NAME, SIZE.small, old), { ...look, gap: 9 });
-      flow.pair("작성자", callName(board, post.author), { ...look, gap: post.roles.length ? 3 : 9 });
+      stateRow(flow, STATUS[post.status], day(post.created_at), post.status === "CLOSED");
+      if (post.roles.length) flow.pair("직무", tagBox(scene, flow.width - NAME, post.roles), { ...look, gap: 9, line: TAG_TALL });
+      flow.pair("작성자", callName(board, post.author), { ...look, gap: post.roles.length ? 6 : 9 });
     },
   });
 
@@ -98,7 +94,7 @@ export const postDetail =
           inner.y += 30;
           inner.pair("작성자", person(scene, board, post.author));
           inner.pair("올린 날", day(post.created_at));
-          if (post.roles.length) inner.pair("직무", hashtags(scene, post.roles, inner.width - 144, SIZE.body, old));
+          if (post.roles.length) inner.pair("직무", tagBox(scene, inner.width - 144, post.roles));
           if (post.technologies.length) inner.pair("기술", tagBox(scene, inner.width - 144, techNames(post.technologies)));
           if (post.contest) inner.pair("공모전", post.contest.source_title);
           inner.row(mine ? controls(scene, board, post, state) : [letterButton(scene, board, letter)], { gap: 36, align: "center" });

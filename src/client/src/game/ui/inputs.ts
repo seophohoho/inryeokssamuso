@@ -10,6 +10,8 @@ type Place = (node: Phaser.GameObjects.Container) => { x: number; y: number };
 const FRAME = 54;
 const MOST = 330;
 
+export const TAG_TALL = 36;
+
 export class Select extends Phaser.GameObjects.Container {
   constructor(scene: Phaser.Scene, place: Place, options: Option[], value: string, done: (value: string) => void, { width, title }: { width?: number; title?: string } = {}) {
     super(scene);
@@ -47,7 +49,7 @@ export class Tag extends Phaser.GameObjects.Container {
     super(scene);
     const label = clip(text(scene, words, { size: SIZE.small }), most);
     const wide = ceil3(label.width + 21 + (onErase ? 30 : 0));
-    const tall = 36;
+    const tall = TAG_TALL;
     const skin = new Skin(scene, "tag", wide, tall);
     this.add([skin, label.setPosition(10, Math.round((tall - label.height) / 2))]).setSize(wide, tall);
     if (!onErase) return;
