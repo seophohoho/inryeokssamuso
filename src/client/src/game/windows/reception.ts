@@ -142,7 +142,7 @@ export class Reception implements App {
     const abort = new AbortController();
     const reply: Line = { mine: false, words: "", status: WAITING };
     this.lines.push({ mine: true, words: content }, reply);
-    this.field.setValue("");
+    if (this.field.value.trim() === content) this.field.setValue("");
     this.hold(abort);
     try {
       this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
