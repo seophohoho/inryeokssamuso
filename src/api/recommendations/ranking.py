@@ -17,13 +17,17 @@ def overlap(wanted, owned):
 
 
 def score(similarity, technology_ratio, role_ratio):
+    return round(raw_score(similarity, technology_ratio, role_ratio), 2)
+
+
+def raw_score(similarity, technology_ratio, role_ratio):
     parts = [(WEIGHT_SIMILARITY, min(max(similarity, 0.0), 1.0))]
     if technology_ratio is not None:
         parts.append((WEIGHT_TECHNOLOGY, technology_ratio))
     if role_ratio is not None:
         parts.append((WEIGHT_ROLE, role_ratio))
     total = sum(weight for weight, _ in parts)
-    return round(sum(weight * value for weight, value in parts) / total, 2)
+    return sum(weight * value for weight, value in parts) / total
 
 
 def keywords(*texts):
@@ -75,13 +79,29 @@ def pick_evidence(candidates, wanted_words):
     return [{"source_type": item[3], "source_id": item[4], "excerpt": item[5]} for item in chosen]
 
 
+def evidence_strength(candidates, wanted_words):
+    count = 0
+    for _, _, excerpt in candidates:
+        lowered = (excerpt or "").lower()
+        if any(word in lowered for word in wanted_words):
+            count += 1
+    return count
+
+
 def matched_names(wanted_ids, owned, names):
     owned_ids = {str(item) for item in owned or []}
     return [names[item] for item in (str(i) for i in wanted_ids or []) if item in owned_ids and item in names]
 
 
-def template_reason(kind, matched_technologies, matched_roles):
+def template_reason(kind, matched_technologies, matched_roles, similar=False):
     subject = {"TEAMMATE": "이 교육생은", "TEAM": "이 모집글은", "CONTEST": "이 공고는"}[kind]
+    if similar:
+        facts = []
+        if matched_technologies:
+            facts.append(f"{', '.join(matched_technologies)} 기술이 겹치고")
+        if matched_roles:
+            facts.append(f"{', '.join(matched_roles)} 역할이 맞고")
+        return f"{subject} 조건과 완전히 같지는 않지만 {' '.join(facts)} 글의 의미가 가깝습니다.".replace("  ", " ")
     facts = []
     if matched_technologies:
         facts.append(f"{', '.join(matched_technologies)} 기술이 겹치고")

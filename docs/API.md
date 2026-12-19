@@ -930,16 +930,18 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 `kind`: `TEAMMATE`(팀원 추천), `TEAM`(내게 맞는 팀), `CONTEST`(내게 맞는 공모전). 결과가 나올 때까지 기다리는 동기 요청이다. 30초를 넘기면 `503`이다.
 
-`TEAMMATE`는 `conditions`가 필수이고 `post_id`는 선택이다. `TEAM`과 `CONTEST`는 내 프로필을 기준으로 한다.
+`TEAMMATE`는 `conditions`가 필수이고 `post_id`와 `include_similar`는 선택이다. `TEAM`과 `CONTEST`는 내 프로필을 기준으로 한다.
+
+`TEAMMATE`는 먼저 조건에 정확히 맞는 사람만 찾는다. `roles` 중 하나를 희망 역할로 갖고 `technology_ids`를 모두 보유한 사람이다. `post_id`만 주면 모집글의 역할과 기술이 조건이 된다. 정확히 맞는 사람이 `size`보다 적으면 있는 만큼만 돌려주고 빈 목록일 수도 있다. `include_similar`가 `true`이면 모자란 자리를 조건과 완전히 같지는 않지만 비슷한 사람으로 채운다. 항목의 `match_type`은 `EXACT`(조건 일치) 또는 `SIMILAR`(유사)이고, `EXACT`가 항상 앞선다. 조건에 역할도 기술도 없으면 모두 `SIMILAR`다.
 
 ```json
-{"kind": "TEAMMATE", "post_id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "size": 5}
+{"kind": "TEAMMATE", "post_id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "include_similar": false, "size": 5}
 ```
 
 응답 `201`. 항목의 대상은 `kind`에 따라 `student`, `post`, `contest` 중 하나다.
 
 ```json
-{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`(남의 모집글), `404 NOT_FOUND`(모집글 또는 내 프로필 없음), `503 AI_UNAVAILABLE`, `503 SEARCH_UNAVAILABLE`

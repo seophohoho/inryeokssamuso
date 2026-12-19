@@ -15,6 +15,7 @@ class RecommendationInputSerializer(serializers.Serializer):
     kind = serializers.ChoiceField(choices=RecommendationRequest.Kind.choices)
     post_id = serializers.UUIDField(required=False, allow_null=True, default=None)
     conditions = ConditionsSerializer(required=False)
+    include_similar = serializers.BooleanField(required=False, default=False)
     size = serializers.IntegerField(required=False, min_value=1, max_value=MAX_SIZE, default=DEFAULT_SIZE)
 
     def validate(self, attrs):

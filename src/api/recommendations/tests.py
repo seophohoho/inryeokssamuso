@@ -147,6 +147,9 @@ class RecommendationApiTest(APITestCase):
         data = response.data["data"]
         item = data["items"][0]
         self.assertEqual((data["kind"], item["rank"], item["score"]), ("TEAMMATE", 1, 0.94))
+        self.assertEqual(item["match_type"], "EXACT")
+        self.assertEqual(find.call_count, 1)
+        self.assertEqual(find.call_args.args[3:], (["백엔드"], [str(self.django.pk)]))
         self.assertEqual(item["reason"], "Django 프로젝트 경험이 있습니다.")
         self.assertEqual(item["student"]["nickname"], "후보")
         self.assertEqual(item["evidence"][0], {"source_type": "PROFILE_PROJECT", "source_id": PROJECT_ID, "excerpt": "추천 API: Django 서버"})
@@ -158,6 +161,52 @@ class RecommendationApiTest(APITestCase):
             again = self.client.get(f"/api/v1/recommendations/{data['id']}")
         self.assertEqual(again.status_code, 200)
         self.assertEqual(again.data["data"]["items"][0]["reason"], item["reason"])
+
+    def test_similar_people_are_added_only_when_asked_and_after_exact_ones(self):
+        exact = student_source(self.other.pk, "정확")
+        exact["technology_ids"] = [str(self.django.pk)]
+        similar = student_source(make_user("similar").pk, "유사")
+
+        def finder(vector, requester_id, size, roles=None, technology_ids=None, exclude_ids=None):
+            if roles or technology_ids:
+                return [{"similarity": 0.5, "source": exact}]
+            self.assertEqual(exclude_ids, [str(self.other.pk)])
+            return [{"similarity": 0.95, "source": similar}]
+
+        with mock.patch.object(retrieval, "find_students", side_effect=finder) as find:
+            only_exact = self.post_request(self.teammate_body(size=3))
+            with_similar = self.post_request(self.teammate_body(size=3, include_similar=True))
+        self.assertEqual([item["student"]["nickname"] for item in only_exact.data["data"]["items"]], ["정확"])
+        items = with_similar.data["data"]["items"]
+        self.assertEqual([(item["rank"], item["match_type"], item["student"]["nickname"]) for item in items], [(1, "EXACT", "정확"), (2, "SIMILAR", "유사")])
+        self.assertEqual(find.call_count, 3)
+        saved = RecommendationItem.objects.filter(request_id=with_similar.data["data"]["id"]).order_by("rank")
+        self.assertEqual([row.match_type for row in saved], ["EXACT", "SIMILAR"])
+
+    def test_similar_is_skipped_when_exact_fills_the_size(self):
+        sources = [student_source(make_user(f"exact{index}").pk, f"정확{index}") for index in range(2)]
+        hits = [{"similarity": 0.5, "source": source} for source in sources]
+        with mock.patch.object(retrieval, "find_students", return_value=hits) as find:
+            response = self.post_request(self.teammate_body(size=2, include_similar=True))
+        self.assertEqual(find.call_count, 1)
+        self.assertEqual(len(response.data["data"]["items"]), 2)
+
+    def test_ties_are_broken_by_evidence_then_id(self):
+        weak = student_source(make_user("weak").pk, "약함")
+        weak["projects"] = []
+        weak["introduction"] = "다른 이야기"
+        strong = student_source(make_user("strong").pk, "강함")
+        strong["projects"] = [
+            {"id": PROJECT_ID, "title": "백엔드 서버", "description": "서버"},
+            {"id": str(uuid.uuid4()), "title": "백엔드 도구", "description": "도구"},
+        ]
+        for source in (weak, strong):
+            source["technology_ids"] = [str(self.django.pk)]
+        hits = [{"similarity": 0.7, "source": weak}, {"similarity": 0.7, "source": strong}]
+        with mock.patch.object(retrieval, "find_students", return_value=hits):
+            with mock.patch.object(ai, "chat", return_value='{"reasons": ["가", "나"]}'):
+                response = self.post_request(self.teammate_body(size=2))
+        self.assertEqual([item["student"]["nickname"] for item in response.data["data"]["items"]], ["강함", "약함"])
 
     def test_reason_falls_back_when_chat_fails(self):
         source = student_source(self.other.pk)
@@ -182,6 +231,7 @@ class RecommendationApiTest(APITestCase):
             self.teammate_body(size=0),
             self.teammate_body(size=21),
             {"kind": "TEAMMATE", "conditions": {"technology_ids": ["x"]}},
+            self.teammate_body(include_similar="maybe"),
         ]:
             self.assertEqual(self.post_request(body).status_code, 400, body)
         self.assertEqual(RecommendationRequest.objects.count(), 0)
@@ -245,7 +295,16 @@ class RetrievalQueryTest(SimpleTestCase):
         body = fake.call_args.args[1]
         knn = body["knn"]
         self.assertEqual(knn["filter"]["bool"]["filter"], [{"term": {"participation_status": "SEEKING"}}])
-        self.assertEqual(knn["filter"]["bool"]["must_not"], [{"term": {"user_id": "u1"}}])
+        self.assertEqual(knn["filter"]["bool"]["must_not"], [{"terms": {"user_id": ["u1"]}}])
         self.assertEqual(knn["k"], 20)
         self.assertNotIn("embedding", body["_source"])
         json.dumps(body)
+
+    def test_exact_search_requires_any_role_and_every_technology(self):
+        with mock.patch("common.search.search", return_value={"hits": {"hits": []}}) as fake:
+            retrieval.find_students([0.1], "u1", 5, roles=["백엔드", "AI"], technology_ids=["t1", "t2"], exclude_ids=["u2"])
+        bool_query = fake.call_args.args[1]["knn"]["filter"]["bool"]
+        self.assertIn({"terms": {"desired_roles": ["백엔드", "AI"]}}, bool_query["filter"])
+        self.assertIn({"term": {"technology_ids": "t1"}}, bool_query["filter"])
+        self.assertIn({"term": {"technology_ids": "t2"}}, bool_query["filter"])
+        self.assertEqual(bool_query["must_not"], [{"terms": {"user_id": ["u1", "u2"]}}])

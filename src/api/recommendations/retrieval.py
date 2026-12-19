@@ -30,11 +30,13 @@ def _knn(index, vector, fields, bool_query, size):
     return [{"similarity": hit["_score"], "source": hit["_source"]} for hit in hits]
 
 
-def find_students(vector, requester_id, size):
-    bool_query = {
-        "filter": [{"term": {"participation_status": "SEEKING"}}],
-        "must_not": [{"term": {"user_id": str(requester_id)}}],
-    }
+def find_students(vector, requester_id, size, roles=None, technology_ids=None, exclude_ids=None):
+    filters = [{"term": {"participation_status": "SEEKING"}}]
+    if roles:
+        filters.append({"terms": {"desired_roles": list(roles)}})
+    filters.extend({"term": {"technology_ids": str(item)}} for item in technology_ids or [])
+    excluded = [str(requester_id), *(str(item) for item in exclude_ids or [])]
+    bool_query = {"filter": filters, "must_not": [{"terms": {"user_id": excluded}}]}
     return _knn(student_search.INDEX, vector, STUDENT_FIELDS, bool_query, size)
 
 

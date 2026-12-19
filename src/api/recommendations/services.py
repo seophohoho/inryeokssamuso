@@ -15,6 +15,8 @@ from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
 
 Kind = RecommendationRequest.Kind
+MATCH_EXACT = "EXACT"
+MATCH_SIMILAR = "SIMILAR"
 TARGET_KEY = {Kind.TEAMMATE: "student", Kind.TEAM: "post", Kind.CONTEST: "contest"}
 TARGET_FIELD = {Kind.TEAMMATE: "target_user_id", Kind.TEAM: "target_post_id", Kind.CONTEST: "target_contest_id"}
 ID_FIELD = {Kind.TEAMMATE: "user_id", Kind.TEAM: "id", Kind.CONTEST: "id"}
@@ -34,6 +36,7 @@ class Plan:
     technology_ids: list = field(default_factory=list)
     roles: list = field(default_factory=list)
     keywords: set = field(default_factory=set)
+    focus_words: set = field(default_factory=set)
     stored_conditions: dict = field(default_factory=dict)
     post: RecruitmentPost | None = None
 
@@ -97,6 +100,7 @@ def _teammate_plan(user, data):
         technology_ids=technology_ids,
         roles=roles,
         keywords=ranking.keywords(text),
+        focus_words={word.lower() for word in [*roles, *names.values()]},
         stored_conditions={"roles": conditions["roles"], "technology_ids": [str(item) for item in conditions["technology_ids"]]},
         post=post,
     )
@@ -131,12 +135,13 @@ def _roles_of(kind, source):
     return None
 
 
-def _fact(kind, source, matched_technologies, matched_roles):
+def _fact(kind, source, matched_technologies, matched_roles, match_type=None):
     if kind == Kind.TEAMMATE:
+        match = "요청한 역할과 기술을 모두 갖춤" if match_type == MATCH_EXACT else "조건과 완전히 같지는 않지만 비슷함"
         technologies = ", ".join(item["name"] for item in source.get("technologies") or [])
         projects = ", ".join(project["title"] for project in source.get("projects") or [])
         return (
-            f"희망 역할: {', '.join(source.get('desired_roles') or []) or '없음'} / 기술: {technologies or '없음'} / "
+            f"조건 일치 여부: {match} / 희망 역할: {', '.join(source.get('desired_roles') or []) or '없음'} / 기술: {technologies or '없음'} / "
             f"프로젝트: {projects or '없음'} / 소개: {(source.get('introduction') or '')[:80]} / "
             f"겹치는 기술: {', '.join(matched_technologies) or '없음'} / 맞는 역할: {', '.join(matched_roles) or '없음'}"
         )
@@ -151,35 +156,43 @@ def _fact(kind, source, matched_technologies, matched_roles):
     )
 
 
-def _rank(kind, plan, hits, size, names):
+def _rank(kind, plan, hits, size, names, match_type=None):
     entries = []
+    strength_words = plan.focus_words or plan.keywords
     for hit in hits:
         source = hit["source"]
         technology_ratio = ranking.overlap(plan.technology_ids, source.get("technology_ids"))
         role_ratio = ranking.overlap(plan.roles, _roles_of(kind, source)) if plan.roles else None
         matched_technologies = ranking.matched_names(plan.technology_ids, source.get("technology_ids"), names)
         matched_roles = [role for role in plan.roles if role in (_roles_of(kind, source) or [])]
+        raw = ranking.raw_score(hit["similarity"], technology_ratio, role_ratio)
         entries.append(
             {
                 "source": source,
-                "score": ranking.score(hit["similarity"], technology_ratio, role_ratio),
+                "raw": raw,
+                "strength": ranking.evidence_strength(EVIDENCE[kind](source), strength_words),
+                "match_type": match_type,
+                "score": round(raw, 2),
                 "evidence": ranking.pick_evidence(EVIDENCE[kind](source), plan.keywords),
                 "matched_technologies": matched_technologies,
                 "matched_roles": matched_roles,
             }
         )
-    entries.sort(key=lambda entry: -entry["score"])
+    entries.sort(key=lambda entry: (-entry["raw"], -entry["strength"], str(entry["source"][ID_FIELD[kind]])))
     return entries[:size]
 
 
-def _render(kind, rank, score, reason, evidence, source):
-    return {
+def _render(kind, rank, score, reason, evidence, source, match_type=None):
+    item = {
         "rank": rank,
         "score": score,
         "reason": reason,
         "evidence": evidence,
         TARGET_KEY[kind]: ITEM[kind](source),
     }
+    if kind == Kind.TEAMMATE:
+        item = {"rank": rank, "match_type": match_type, **{key: value for key, value in item.items() if key != "rank"}}
+    return item
 
 
 def _payload(request, items):
@@ -198,6 +211,23 @@ def _stored_conditions(plan, data):
     return stored
 
 
+def _collect(kind, plan, vector, user, data, names):
+    size = data["size"]
+    if kind != Kind.TEAMMATE:
+        return _rank(kind, plan, _find(kind, vector, user, size), size, names)
+    has_criteria = bool(plan.roles or plan.technology_ids)
+    entries = []
+    if has_criteria:
+        hits = retrieval.find_students(vector, user.pk, size, plan.roles, plan.technology_ids)
+        entries = _rank(kind, plan, hits, size, names, MATCH_EXACT)
+    if len(entries) < size and (data["include_similar"] or not has_criteria):
+        remaining = size - len(entries)
+        taken = [entry["source"]["user_id"] for entry in entries]
+        hits = retrieval.find_students(vector, user.pk, remaining, exclude_ids=taken)
+        entries += _rank(kind, plan, hits, remaining, names, MATCH_SIMILAR)
+    return entries
+
+
 def create_recommendation(user, data):
     kind = data["kind"]
     plan = PLANNERS[kind](user, data)
@@ -210,9 +240,17 @@ def create_recommendation(user, data):
     }
     try:
         vector = ai.embed(plan.query_text)
-        entries = _rank(kind, plan, _find(kind, vector, user, data["size"]), data["size"], _names(plan.technology_ids))
-        facts = [_fact(kind, entry["source"], entry["matched_technologies"], entry["matched_roles"]) for entry in entries]
-        fallbacks = [ranking.template_reason(kind, entry["matched_technologies"], entry["matched_roles"]) for entry in entries]
+        entries = _collect(kind, plan, vector, user, data, _names(plan.technology_ids))
+        facts = [
+            _fact(kind, entry["source"], entry["matched_technologies"], entry["matched_roles"], entry["match_type"])
+            for entry in entries
+        ]
+        fallbacks = [
+            ranking.template_reason(
+                kind, entry["matched_technologies"], entry["matched_roles"], entry["match_type"] == MATCH_SIMILAR
+            )
+            for entry in entries
+        ]
         reasons = explain.write_reasons(plan.query_text, facts, fallbacks)
     except ApiError:
         RecommendationRequest.objects.create(status=RecommendationRequest.Status.FAILED, **request_fields)
@@ -226,13 +264,14 @@ def create_recommendation(user, data):
                 score=entry["score"],
                 reason=reason,
                 evidence=entry["evidence"],
+                match_type=entry["match_type"],
                 **{TARGET_FIELD[kind]: entry["source"][ID_FIELD[kind]]},
             )
             for rank, (entry, reason) in enumerate(zip(entries, reasons, strict=True), start=1)
         ]
         RecommendationItem.objects.bulk_create(rows)
     items = [
-        _render(kind, row.rank, row.score, row.reason, row.evidence, entry["source"])
+        _render(kind, row.rank, row.score, row.reason, row.evidence, entry["source"], row.match_type)
         for row, entry in zip(rows, entries, strict=True)
     ]
     return _payload(request, items)
@@ -252,5 +291,5 @@ def get_recommendation(user, recommendation_id):
     for row, target_id in zip(rows, target_ids, strict=True):
         source = sources.get(str(target_id))
         if source is not None:
-            items.append(_render(kind, row.rank, row.score, row.reason, row.evidence, source))
+            items.append(_render(kind, row.rank, row.score, row.reason, row.evidence, source, row.match_type))
     return _payload(request, items)
