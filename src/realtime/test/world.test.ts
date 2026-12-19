@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, afterEach, test } from "node:test";
 import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { calls, channelList, closeTab, comeBack, cutNetwork, failing, join, leaveAll, realtimeConfig, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -18,8 +18,9 @@ function walked(x: number, y: number, ms: number): Walker {
   return at;
 }
 
-function press(player: Player, seq: number, keys: { left?: boolean; right?: boolean; run?: boolean }) {
-  player.room.send("move_input", { seq, up: false, down: false, left: false, right: false, run: false, ...keys });
+function report(player: Player, body: { x?: number; y?: number; direction?: string; heading?: string; moving?: boolean; run?: boolean; sent_at?: number; epoch?: number }) {
+  const { x, y, epoch } = onServer(player);
+  player.room.send("move_report", { epoch, x, y, direction: "E", heading: "E", moving: false, run: false, sent_at: Date.now(), ...body });
 }
 
 const studyCalls = (method: string) => calls.filter((call) => call.method === method && call.path.startsWith("/study-sessions"));
@@ -70,34 +71,96 @@ test("멀리 있어도 문이 있는 맵으로 옮긴다", async () => {
   assert.deepEqual([a.me().x, a.me().y, a.me().direction], [16, 448, "SE"]);
 });
 
-test("누른 방향으로 움직이고 입력이 1.5초 끊기면 멈춘다", async () => {
+test("보고한 자리로 옮기고 남에게는 걷는 방향과 시각이 함께 보인다", async () => {
+  const watcher = await join();
   const a = await join();
-  press(a, 1, { right: true });
-  await until(() => a.me().moving);
-  assert.equal(a.me().input_seq, 1);
-  assert.equal(a.me().direction, "E");
-  await until(() => !a.me().moving, 4000);
-  const expected = walked(1, 0, 1500);
-  assert.ok(Math.abs(a.me().x - expected.x) <= 8 && Math.abs(a.me().y - expected.y) <= 8, `${a.me().x},${a.me().y} != ${expected.x},${expected.y}`);
+  const seen = () => watcher.map().players.get(a.userId);
+  await until(seen);
+  const start = Date.now();
+  const { x, y } = walked(1, 0, 200);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, direction: "NE", moving: true, sent_at: start + 200 });
+  await until(() => seen().x === x);
+  assert.deepEqual([seen().y, seen().direction, seen().heading, seen().moving, seen().run, seen().moved_at, seen().epoch], [y, "NE", "E", true, false, start + 200, 0]);
 });
 
-test("벽을 뚫지 못하고 손을 떼면 멈춘다", async () => {
+test("보고가 1.5초 끊기면 멈춘 것으로 본다", async () => {
   const a = await join();
-  press(a, 1, { left: true });
-  await sleep(1000);
-  press(a, 2, {});
-  await until(() => !a.me().moving && a.me().input_seq === 2);
-  const wall = walked(-1, 0, 5000);
-  assert.deepEqual([a.me().x, a.me().y], [wall.x, wall.y]);
-  a.room.send("move_input", { seq: 3, up: "yes" });
+  report(a, { moving: true });
+  await until(() => a.me().moving);
+  const since = Date.now();
+  await until(() => !a.me().moving, 4000);
+  assert.ok(Date.now() - since > realtimeConfig.report_timeout_ms - 300, String(Date.now() - since));
+  assert.deepEqual([a.me().x, a.me().y, a.me().epoch], [288, 480, 0]);
+});
+
+test("너무 빨리 왔다는 보고는 버리고 되돌리며 옛 번호의 보고는 받지 않는다", async () => {
+  const a = await join();
+  const start = Date.now();
+  const far = walked(1, 0, 1000);
+  const near = walked(1, 0, 100);
+  report(a, { moving: true, sent_at: start });
+  report(a, { x: far.x, y: far.y, moving: true, sent_at: start + 200 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving], [288, 480, false]);
+  report(a, { x: near.x, y: near.y, epoch: 0 });
   await sleep(150);
-  assert.equal(a.me().input_seq, 2);
+  assert.deepEqual([a.me().x, a.me().epoch], [288, 1]);
+  report(a, { x: near.x, y: near.y });
+  await until(() => a.me().x === near.x);
+  assert.equal(a.me().epoch, 1);
+});
+
+test("멈춰 있던 시간은 걸은 거리로 쳐주지 않는다", async () => {
+  const a = await join();
+  await sleep(600);
+  const { x, y } = walked(1, 0, 500);
+  report(a, { x, y });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("뛴다고 알린 만큼만 더 멀리 받는다", async () => {
+  const a = await join();
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 1000);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, moving: true, run: true, sent_at: start + 400 });
+  await until(() => a.me().x === x);
+  report(a, { x: 288, y: 480, sent_at: start + 500 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+test("벽에 닿는 데까지는 받고 벽 너머는 되돌린다", async () => {
+  const a = await join();
+  const wall = walked(-1, 0, 5000);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: wall.x, y: wall.y, direction: "W", heading: "W", sent_at: start + 500 });
+  await until(() => a.me().x === wall.x);
+  assert.deepEqual([a.me().y, a.me().direction, a.me().epoch], [wall.y, "W", 0]);
+  report(a, { x: wall.x - 6, y: wall.y + 6, direction: "W", heading: "W", sent_at: start + 600 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving], [wall.x, wall.y, false]);
+});
+
+test("형식이 틀린 보고는 버리고 되돌리지도 않는다", async () => {
+  const a = await join();
+  a.room.send("move_report", { epoch: 0, x: "yes" });
+  a.room.send("move_report", { epoch: 0, x: 290, y: 478, direction: "E", heading: "UP", moving: true, run: false, sent_at: Date.now() });
+  a.room.send("move_report", { epoch: 0, x: 290, y: 478, direction: "E", heading: "E", moving: true, run: false, sent_at: "now" });
+  await sleep(150);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving, a.me().epoch], [288, 480, false, 0]);
 });
 
 test("앉으면 시작 시각이 남에게 보이고 일어나면 결과를 받는다", async () => {
   const watcher = await join({ position: LIBRARY });
-  const a = await join({ position: LIBRARY });
-  const b = await join({ position: LIBRARY });
+  const a = await join({ position: beside("13") });
+  const b = await join({ position: beside("13") });
+  const at = beside("13");
+  watcher.room.send("seat_take", { seat_id: "13" });
+  assert.deepEqual(await watcher.got("seat_failed"), { seat_id: "13", code: "TOO_FAR" });
   a.room.send("seat_take", { seat_id: "13" });
   await until(() => watcher.map("reading_room").seats.get("13"));
   const seat = watcher.map("reading_room").seats.get("13");
@@ -109,9 +172,9 @@ test("앉으면 시작 시각이 남에게 보이고 일어나면 결과를 받�
   assert.deepEqual(await b.got("seat_failed"), { seat_id: "13", code: "SEAT_TAKEN" });
   b.room.send("seat_take", { seat_id: "999" });
   assert.equal((await b.got("seat_failed")).code, "INVALID_SEAT");
-  press(a, 1, { right: true });
+  report(a, { x: at.x + 1, moving: true });
   await sleep(200);
-  assert.deepEqual([a.me().x, a.me().y, a.me().moving], [LIBRARY.x, LIBRARY.y, false]);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving, a.me().epoch], [at.x, at.y, false, 0]);
   a.room.send("seat_leave", {});
   assert.equal((await a.got("study_ended")).points, 11);
   await until(() => !watcher.map("reading_room").seats.get("13"));
@@ -120,8 +183,8 @@ test("앉으면 시작 시각이 남에게 보이고 일어나면 결과를 받�
 
 test("같은 좌석에 동시에 앉으면 한 명만 앉는다", async () => {
   slow.set("POST /study-sessions", 200);
-  const a = await join({ position: LIBRARY });
-  const b = await join({ position: LIBRARY });
+  const a = await join({ position: beside("14") });
+  const b = await join({ position: beside("14") });
   a.room.send("seat_take", { seat_id: "14" });
   b.room.send("seat_take", { seat_id: "14" });
   await until(() => a.map("reading_room").seats.get("14"));
@@ -132,7 +195,7 @@ test("같은 좌석에 동시에 앉으면 한 명만 앉는다", async () => {
 
 test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () => {
   slow.set("POST /study-sessions", 300);
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside("15") });
   a.room.send("seat_take", { seat_id: "15" });
   await sleep(50);
   a.room.send("seat_leave", {});
@@ -142,20 +205,20 @@ test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () 
 });
 
 test("일어나자마자 앉으면 끝과 시작을 바로 보낸다", async () => {
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside("16") });
   a.room.send("seat_take", { seat_id: "16" });
   await until(() => a.map("reading_room").seats.get("16"));
   slow.set("PATCH /study-sessions", 300);
   a.room.send("seat_leave", {});
-  a.room.send("seat_take", { seat_id: "20" });
-  await until(() => a.map("reading_room").seats.get("20"), 250);
-  assert.equal(studyCalls("POST").length, 2);
+  a.room.send("seat_take", { seat_id: "16" });
+  await until(() => studyCalls("POST").length === 2, 250);
   await a.got("study_ended");
+  assert.equal(a.map("reading_room").seats.get("16").user_id, a.userId);
 });
 
 test("시작 저장에 실패하면 좌석을 풀고 알린다", async () => {
   failing.add("POST /study-sessions");
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside("21") });
   a.room.send("seat_take", { seat_id: "21" });
   assert.deepEqual(await a.got("seat_failed"), { seat_id: "21", code: "STUDY_FAILED" });
   assert.equal(a.map("reading_room").seats.get("21"), undefined);
@@ -165,7 +228,7 @@ test("시작 저장에 실패하면 좌석을 풀고 알린다", async () => {
 });
 
 test("끝 저장에 실패하면 다시 보내지 않고 알린다", async () => {
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside("22") });
   a.room.send("seat_take", { seat_id: "22" });
   await until(() => a.map("reading_room").seats.get("22"));
   failing.add("PATCH /study-sessions");
@@ -178,12 +241,12 @@ test("끝 저장에 실패하면 다시 보내지 않고 알린다", async () =>
 
 test("앉은 채 맵을 옮기거나 나가면 공부가 끝난다", async () => {
   const watcher = await join({ position: LIBRARY });
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside("23") });
   a.room.send("seat_take", { seat_id: "23" });
   await until(() => watcher.map("reading_room").seats.get("23"));
   await a.room.leave();
   await until(() => studyCalls("PATCH").length === 1 && !watcher.map("reading_room").seats.get("23"));
-  const b = await join({ position: { map_key: "reading_room", x: 192, y: 728, direction: "S" } });
+  const b = await join({ position: beside("25") });
   b.room.send("seat_take", { seat_id: "25" });
   await until(() => watcher.map("reading_room").seats.get("25"));
   b.room.send("map_travel", { map_key: "guild_hall_example" });
@@ -193,7 +256,7 @@ test("앉은 채 맵을 옮기거나 나가면 공부가 끝난다", async () =>
 
 async function seated(seat: string) {
   const watcher = await join({ position: LIBRARY });
-  const a = await join({ position: LIBRARY });
+  const a = await join({ position: beside(seat) });
   a.room.send("seat_take", { seat_id: seat });
   await until(() => watcher.map("reading_room").seats.get(seat));
   const library = () => watcher.map("reading_room");
@@ -309,7 +372,7 @@ test("채팅은 보낸 순서대로 한 줄로 저장한다", async () => {
 test("같은 사람이 또 들어오면 먼저 연결을 4101로 끊는다", async () => {
   const watcher = await join({ position: LIBRARY });
   const userId = randomUUID();
-  const first = await join({ userId, position: LIBRARY });
+  const first = await join({ userId, position: beside("27") });
   first.room.send("seat_take", { seat_id: "27" });
   await until(() => watcher.map("reading_room").seats.get("27"));
   const second = await join({ userId, position: LIBRARY });
@@ -328,10 +391,9 @@ test("같은 사람이 또 들어오면 먼저 연결을 4101로 끊는다", asy
 test("10초가 안 돼도 나갈 때 위치를 저장하고 다시 들어오면 그 자리다", async () => {
   const userId = randomUUID();
   const a = await join({ userId });
-  press(a, 1, { right: true });
-  await sleep(300);
-  press(a, 2, {});
-  await until(() => !a.me().moving && a.me().input_seq === 2);
+  const to = walked(1, 0, 200);
+  report(a, { x: to.x, y: to.y });
+  await until(() => a.me().x === to.x);
   const at = [a.me().x, a.me().y];
   const same = (x: number, y: number) => assert.ok(Math.abs(x - at[0]) < 0.001 && Math.abs(y - at[1]) < 0.001, `${x},${y} != ${at}`);
   await a.room.leave();
@@ -342,6 +404,28 @@ test("10초가 안 돼도 나갈 때 위치를 저장하고 다시 들어오면 
   same(record.x, record.y);
   const again = await join({ userId, channel: 4, position: LIBRARY });
   same(again.me().x, again.me().y);
+});
+
+test("저장을 마친 옛 위치 기록은 지우고 저장하지 못한 기록은 남긴다", async () => {
+  const later = Date.now() + 10 * 60 * 1000;
+  const saved = await join();
+  report(saved, { x: 289, y: 479 });
+  await until(() => saved.me().x === 289);
+  await saved.room.leave();
+  await until(() => calls.some((call) => call.path === "/positions" && call.answered));
+  await sleep(50);
+  forgetPositions(Date.now());
+  assert.ok(recallPosition(saved.userId));
+  failing.add("PUT /positions");
+  const unsaved = await join();
+  report(unsaved, { x: 289, y: 479 });
+  await until(() => unsaved.me().x === 289);
+  await unsaved.room.leave();
+  await until(() => calls.filter((call) => call.path === "/positions" && call.answered).length === 2);
+  await sleep(50);
+  forgetPositions(later);
+  assert.equal(recallPosition(saved.userId), undefined);
+  assert.ok(recallPosition(unsaved.userId));
 });
 
 test("옷을 갈아입으면 Django에 물어 바꾸고 몰린 알림은 합친다", async () => {

@@ -1,41 +1,99 @@
-import { MAX_STEP_MS, compass, stride, type Walker } from "../../../../shared/logic/room.js";
-import type { Direction, MoveInput } from "../../../../shared/types/contracts.js";
+import { COMPASS, touches, type Room, type Spot } from "../../../../shared/logic/room.js";
+import type { Direction, MoveReport } from "../../../../shared/types/contracts.js";
 import { realtimeConfig, roomsFile } from "../../config.js";
 import { maps } from "../world/maps.js";
 import type { Member } from "../world/member.js";
+import type { Player } from "../world/state.js";
 import { rememberPosition } from "./positions.js";
 
-const FLAGS = ["up", "down", "left", "right", "run"] as const;
+const AHEAD_MS = 200;
+const SPARE_PX = 32;
+const SPARE_PX_PER_S = 16;
+const INSIDE = 0.5;
+const EDGE = 3;
+const AROUND = [[0, 0], [EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]];
 
-export function readInput(message: unknown): MoveInput | null {
-  const input = message as MoveInput | null;
-  if (!input || !Number.isInteger(input.seq) || input.seq < 0 || input.seq > 0xffffffff) return null;
-  return FLAGS.every((flag) => typeof input[flag] === "boolean") ? input : null;
+export interface Pace {
+  at: number;
+  moving: boolean;
+  run: boolean;
+  spare: number;
+}
+
+export const rested = (): Pace => ({ at: 0, moving: false, run: false, spare: SPARE_PX });
+
+const isDirection = (value: unknown): value is Direction => typeof value === "string" && Object.hasOwn(COMPASS, value);
+
+export function readReport(message: unknown): MoveReport | null {
+  const report = message as MoveReport | null;
+  if (!report || !Number.isInteger(report.epoch) || report.epoch < 0) return null;
+  if (![report.x, report.y, report.sent_at].every((value) => Number.isFinite(value))) return null;
+  if (!isDirection(report.direction) || !isDirection(report.heading)) return null;
+  return typeof report.moving === "boolean" && typeof report.run === "boolean" ? report : null;
+}
+
+function clear(room: Room, from: Spot, to: Spot) {
+  const { half } = roomsFile;
+  const walls = room.solids.filter((box) => !touches({ x: from.x, y: from.y, half }, box, -INSIDE));
+  const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / half));
+  for (let i = 1; i <= steps; i++) {
+    const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps, half };
+    if (!AROUND.some(([x, y]) => room.grounded(at.x + x, at.y + y))) return false;
+    if (walls.some((box) => touches(at, box, -INSIDE))) return false;
+  }
+  return true;
+}
+
+export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, now: number): Pace | null {
+  const at = Math.min(Math.max(report.sent_at, pace.at, now - realtimeConfig.report_timeout_ms), now + AHEAD_MS);
+  const elapsed = Math.min(at - pace.at, realtimeConfig.report_timeout_ms) / 1000;
+  const speed = pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s;
+  const reach = pace.moving ? speed * elapsed : 0;
+  const spare = Math.min(SPARE_PX, pace.spare + SPARE_PX_PER_S * elapsed);
+  const far = Math.hypot(report.x - from.x, report.y - from.y);
+  if (far > reach + spare || !clear(room, from, report)) return null;
+  return { at, moving: report.moving, run: report.run, spare: Math.min(SPARE_PX, reach + spare - far) };
 }
 
 export function remember({ userId, mapKey, player }: Member) {
   rememberPosition(userId, { map_key: mapKey, x: player.x, y: player.y, direction: player.direction as Direction });
 }
 
-export function step(member: Member, now: number, ms: number) {
-  const { player, input, sitting } = member;
-  const live = input && !sitting && now - member.inputAt < realtimeConfig.input_timeout_ms ? input : null;
-  const x = live ? Number(live.right) - Number(live.left) : 0;
-  const y = live ? Number(live.down) - Number(live.up) : 0;
-  if (!x && !y) {
-    player.moving = false;
+function settle(player: Player, now: number) {
+  if (!player.moving) return;
+  player.moving = false;
+  player.moved_at = Math.max(player.moved_at, now);
+}
+
+export function halt(member: Member, now: number) {
+  member.pace = { ...member.pace, moving: false };
+  settle(member.player, now);
+}
+
+export function rest(member: Member, now: number) {
+  if (now - member.reportedAt >= realtimeConfig.report_timeout_ms) settle(member.player, now);
+}
+
+export function move(member: Member, message: unknown, now: number) {
+  const report = readReport(message);
+  const { player } = member;
+  if (!report || report.epoch !== player.epoch || member.sitting) return;
+  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now);
+  if (!pace) {
+    halt(member, now);
+    player.epoch += 1;
     return;
   }
-  const speed = live!.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s;
-  const room = maps.get(member.mapKey)!;
-  let at: Walker = { x: player.x, y: player.y, half: roomsFile.half };
-  for (let left = ms; left > 0; left -= MAX_STEP_MS) at = stride(room, at, x, y, speed, left);
-  const direction = compass(x, y);
-  const changed = at.x !== player.x || at.y !== player.y || direction !== player.direction;
-  player.x = at.x;
-  player.y = at.y;
-  player.direction = direction;
-  player.moving = true;
+  const changed = report.x !== player.x || report.y !== player.y || report.direction !== player.direction;
+  player.x = report.x;
+  player.y = report.y;
+  player.direction = report.direction;
+  player.heading = report.heading;
+  player.moving = report.moving;
+  player.run = report.run;
+  player.moved_at = Math.max(player.moved_at, pace.at);
+  member.pace = pace;
+  member.reportedAt = now;
   if (changed) remember(member);
 }
 

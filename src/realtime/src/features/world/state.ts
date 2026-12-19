@@ -20,11 +20,14 @@ export class Player extends Schema {
   @type("string") avatar_key!: string;
   @type("string") skin_color!: string;
   @type(Outfit) outfit!: Outfit;
-  @type("number") x!: number;
-  @type("number") y!: number;
+  @type("float64") x!: number;
+  @type("float64") y!: number;
   @type("string") direction!: string;
+  @type("string") heading!: string;
   @type("boolean") moving!: boolean;
-  @type("uint32") input_seq!: number;
+  @type("boolean") run!: boolean;
+  @type("float64") moved_at!: number;
+  @type("uint32") epoch!: number;
 }
 
 export class Seat extends Schema {

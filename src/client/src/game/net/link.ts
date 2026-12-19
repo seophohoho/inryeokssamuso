@@ -102,6 +102,10 @@ export class Link {
     return Date.parse(serverTime) - this.offset;
   }
 
+  now() {
+    return Date.now() + this.offset;
+  }
+
   send(type: string, body?: object) {
     if (this.state === "joined") this.room?.send(type, body);
   }
@@ -154,6 +158,7 @@ export class Link {
     this.room = room;
     this.hooks = Callbacks.get(room as unknown as Parameters<typeof Callbacks.get>[0]) as unknown as Hooks;
     this.relay(room);
+    room.send("time_sync_request", { client_sent: Date.now() });
     try {
       await this.arrival(room);
     } catch (error) {
@@ -165,7 +170,6 @@ export class Link {
     this.watch(room);
     this.set("joined");
     this.events.emit("entered");
-    room.send("time_sync_request", { client_sent: Date.now() });
   }
 
   private relay(room: Live) {
@@ -217,6 +221,7 @@ export class Link {
     room.onReconnect(() => {
       if (!mine()) return;
       window.clearTimeout(this.timer);
+      room.send("time_sync_request", { client_sent: Date.now() });
       this.set("joined");
       this.events.emit("resumed");
       this.events.emit("patch");
