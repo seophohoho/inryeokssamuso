@@ -7,7 +7,6 @@ declare module "vue-router" {
     public?: boolean;
     guestOnly?: boolean;
     layout?: "app" | "auth" | "game";
-    onboarding?: boolean;
     menu?: { label: string; order: number };
   }
 }
@@ -33,10 +32,6 @@ router.beforeEach(async (to) => {
   }
   if (to.meta.guestOnly && auth.loggedIn) {
     return "/";
-  }
-  if (auth.me && !to.meta.public) {
-    if (auth.me.needs_onboarding && !to.meta.onboarding) return "/onboarding";
-    if (!auth.me.needs_onboarding && to.meta.onboarding) return "/";
   }
 });
 

@@ -1,11 +1,16 @@
 import type { RouteRecordRaw } from "vue-router";
 
-const guestMeta = { public: true, guestOnly: true, layout: "auth" } as const;
+const landingMeta = { public: true, guestOnly: true, layout: "game" } as const;
 
 const routes: RouteRecordRaw[] = [
-  { path: "/login", component: () => import("./LoginPage.vue"), meta: guestMeta },
-  { path: "/signup", component: () => import("./SignupPage.vue"), meta: guestMeta },
-  { path: "/password-reset", component: () => import("./PasswordResetPage.vue"), meta: guestMeta },
+  { path: "/login", component: () => import("./LandingPage.vue"), props: { initialMode: "login" }, meta: landingMeta },
+  { path: "/signup", component: () => import("./LandingPage.vue"), props: { initialMode: "signup" }, meta: landingMeta },
+  {
+    path: "/password-reset",
+    component: () => import("./LandingPage.vue"),
+    props: { initialMode: "reset" },
+    meta: landingMeta,
+  },
 ];
 
 export default routes;
