@@ -17,6 +17,7 @@ import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
+import { groupTechnologies } from "./technologies";
 
 const LABEL = 162;
 const SPACE = 30;
@@ -219,19 +220,22 @@ export class Onboarding implements App {
       return;
     }
     if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
-    const chips = technologies.map(({ id, name }) => {
-      const chip: Button = new Button(
-        scene,
-        `#${name}`,
-        () => {
-          this.picked = this.picked.includes(id) ? this.picked.filter((other) => other !== id) : [...this.picked, id];
-          chip.setOn(this.picked.includes(id));
-        },
-        { size: SIZE.small, height: 45, on: this.picked.includes(id) },
-      );
-      return chip;
-    });
-    flow.row(chips, { space: 9, line: 9, align: "center" });
+    for (const [title, items] of groupTechnologies(technologies)) {
+      flow.text(title, { bold: true }, BETWEEN);
+      const chips = items.map(({ id, name }) => {
+        const chip: Button = new Button(
+          scene,
+          `#${name}`,
+          () => {
+            this.picked = this.picked.includes(id) ? this.picked.filter((other) => other !== id) : [...this.picked, id];
+            chip.setOn(this.picked.includes(id));
+          },
+          { size: SIZE.small, height: 45, on: this.picked.includes(id) },
+        );
+        return chip;
+      });
+      flow.row(chips, { gap: 12, space: 9, line: 9 });
+    }
   }
 
   private skipTech() {
