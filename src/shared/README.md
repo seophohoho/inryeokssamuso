@@ -1,6 +1,6 @@
 # src/shared
 
-서비스 간 계약과 정적 설정을 둔다. 로직은 두지 않는다. 결정 이유는 [DECISIONS.md](../../docs/DECISIONS.md), 주소와 오류는 [API.md](../../docs/API.md)에 있다.
+서비스 간 계약과 정적 설정을 둔다. 로직은 [공용 계산](#공용-계산)만 둔다. 결정 이유는 [DECISIONS.md](../../docs/DECISIONS.md), 주소와 오류는 [API.md](../../docs/API.md)에 있다.
 
 ## 스키마
 
@@ -31,8 +31,8 @@
 
 | 파일 | 내용 | 읽는 서비스 |
 |---|---|---|
-| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 종료 코드 | client, realtime |
-| `config/maps.json` | 맵 크기, 시작 위치, 벽, 시설 | api, client, realtime |
+| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 입력·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
+| `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
 | `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
 | `config/points.json` | 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
@@ -41,15 +41,27 @@
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
 | `config/choices.json` | 직무와 관심 분야의 기본 선택지 | client |
 
-- Django는 `avatar_key`, `item_key`, `drink_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
+- Django는 `avatar_key`, `item_key`, `drink_key`를 이 파일로 검사한다.
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
 - 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
-- 맵, 시설, 이동 속도, 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
+- 이동 속도와 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
+- `rooms.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다.
 - `seats.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다. `map_key`는 Tiled 맵 파일 이름이다.
 - 좌석 ID는 Tiled가 의자마다 매긴 번호를 글자로 적은 것이다. 맵 안에서만 겹치지 않는다. 의자를 옮겨도 그대로이고, 지웠다가 다시 놓으면 바뀐다.
 - 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.
+
+## 공용 계산
+
+화면과 실시간 서버가 같은 답을 내야 하는 계산은 `logic/`에 둔다.
+
+| 파일 | 내용 | 쓰는 서비스 |
+|---|---|---|
+| `logic/room.ts` | `rooms.json`으로 맵 만들기, 걷기와 벽 충돌, 8방향 | client, realtime |
+
+- 입력만으로 답이 정해지는 계산만 둔다. 네트워크, 파일, DB, 시계를 읽지 않고 값을 저장해 두지 않는다.
+- Phaser, Colyseus, Node 모듈을 가져오지 않는다.
 
 ## 규칙
 
@@ -82,30 +94,57 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 방향 | 타입 | 보내는 때 |
 |---|---|---|
 | 화면 → 실시간 | `move_input` | 누른 방향키나 뛰기가 바뀔 때만 |
+| 화면 → 실시간 | `map_travel` | 문으로 다른 맵에 갈 때 |
 | 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
 | 화면 → 실시간 | `seat_take` | 의자 가까이에서 앉을 때 |
 | 화면 → 실시간 | `seat_leave` | 일어날 때 |
-| 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널에만 |
+| 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤 |
+| 화면 → 실시간 | `time_sync_request` | 서버와 시계 차이를 잴 때 |
+| 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널 전체에 |
 | 실시간 → 화면 | `chat_failed` | 저장이나 검사에 실패. 보낸 사람에게만 |
 | 실시간 → 화면 | `seat_failed` | 앉지 못함. 보낸 사람에게만 |
+| 실시간 → 화면 | `travel_failed` | 맵을 옮기지 못함. 보낸 사람에게만 |
 | 실시간 → 화면 | `study_ended` | 일어나서 공부가 끝남. 일어난 사람에게만 |
+| 실시간 → 화면 | `study_end_failed` | 공부 끝을 저장하지 못함. 일어난 사람에게만 |
+| 실시간 → 화면 | `time_sync_result` | `time_sync_request`의 답 |
+
+### 룸과 맵
+
+- 룸 하나가 채널 하나다. 룸은 서버가 시작할 때 채널 수만큼 만들고 없애지 않는다.
+- 상태는 `maps[map_key]`마다 `players`와 `seats`로 나뉜다. 화면은 자기가 있는 맵의 묶음만 받는다.
+- 채팅은 맵과 상관없이 채널 전체에 간다.
+- 가득 찬 채널은 Colyseus가 접속을 거절한다. 화면은 채널 목록을 다시 받는다.
+- 같은 사용자가 다시 접속하면 옛 접속을 `close_codes.session_replaced`로 끊는다. 화면은 다른 곳에서 접속했다고 안내한다. 들어가려는 채널이 가득 차 있으면 새 접속이 거절되고 옛 접속은 남는다.
+- 처음 자리는 실시간 서버가 기억하는 마지막 위치, 없으면 입장권의 `position`, 그것도 없으면 로비 입구다.
+
+### 이동
 
 - `move_input`은 지금 눌린 키 전체를 담는다. `seq`는 보낼 때마다 1씩 늘린다.
 - `run`은 뛰기를 켰는지만 알린다. 속도 값은 보내지 않고, 실시간 서버가 `config/realtime.json`에서 읽는다.
-- 키를 뗀 신호를 놓치면 캐릭터가 계속 걸어간다. 정지 처리는 실시간 서버를 만들 때 정한다.
 - 좌표는 실시간 서버가 계산한다. 화면은 먼저 움직여 보이고 `input_seq`를 보고 맞춘다.
-- 가득 찬 채널은 Colyseus가 접속을 거절한다. 화면은 채널 목록을 다시 받는다.
-- 같은 사용자가 다시 접속하면 옛 접속을 `close_codes.session_replaced`로 끊는다. 화면은 다른 곳에서 접속했다고 안내한다.
+- 실시간 서버는 마지막 `move_input`을 받고 `input_timeout_ms`가 지나면 멈춘다. 같은 키를 그보다 오래 누르고 있어도 멈춘다.
+- 앉아 있는 동안 방향키는 무시한다.
+- `map_travel`의 `map_key`는 도착할 맵이다. 실시간 서버는 지금 맵에 그곳으로 가는 문이 있는지만 본다(`INVALID_MAP`). 문까지의 거리는 보지 않는다.
+- 맵을 옮기면 서버는 눌린 키를 잊는다. 화면은 옮긴 뒤에 누른 키를 다시 보낸다.
+- 옮긴 결과는 답 메시지 없이, 내 플레이어가 도착한 맵의 `players`에 들어온 것으로 안다.
 
 ### 좌석
 
-- 룸 상태의 `seats`는 좌석 ID → 앉은 사용자 ID다. 빈 좌석은 키가 없다.
+- 룸 상태의 `seats`는 좌석 ID → `{user_id, started_at}`이다. 빈 좌석은 키가 없다.
 - 앉아 있으면 공부 중이다. 공부 중인지를 따로 적지 않는다.
+- 타이머는 `started_at`부터 센다. 화면은 `time_sync_result`의 `server_now`로 잰 시계 차이를 빼고 센다.
 - 앉았는지는 답 메시지 없이 `seats`에 내 ID가 들어왔는지로 안다. 못 앉으면 `seat_failed`가 온다.
 - 실시간 서버는 좌석이 `config/seats.json`에 있는지(`INVALID_SEAT`)와 비어 있는지(`SEAT_TAKEN`)만 본다. 의자 가까이 있는지는 화면만 검사한다.
-- 일어나는 까닭이 방향키든 상호작용 키든 화면은 `seat_leave`를 보낸다. 접속이 끊기면 실시간 서버가 자리를 비운다.
+- 일어나는 까닭이 방향키든 상호작용 키든 화면은 `seat_leave`를 보낸다. 맵을 옮기거나 나가면 실시간 서버가 자리를 비운다. 네트워크가 끊기면 `reconnect_window_ms`만큼 잡아 두었다가 비운다.
 - 앉으면 실시간 서버가 Django에 공부 시작을, 자리를 비우면 공부 끝을 알린다. 시작을 알리지 못하면 앉히지 않고 `STUDY_FAILED`를 보낸다.
-- 실시간 서버는 시작할 때 받은 공부 기록 ID를 기억했다가 끝낼 때 쓴다. 재시작해서 ID를 잊으면 그 기록은 끝나지 않은 채 남고, 다음에 시작할 때 0포인트로 버려진다.
-- 끝난 결과는 `study_ended`로 일어난 사람에게만 보낸다. 내용은 `study_end_result`와 같다. 접속이 끊겨서 끝난 경우에는 보내지 않는다.
-- 끝을 알리지 못했을 때 어떻게 할지는 실시간 서버를 만들 때 정한다.
-- 실시간 연결을 만들기 전까지는 화면이 혼자 앉고 `POST /me/study-sessions`를 직접 부른다. 좌석이 겹치는지는 검사하지 않는다.
+- 끝난 결과는 `study_ended`로, 끝을 알리지 못한 것은 `study_end_failed`로 일어난 사람에게만 보낸다. 접속이 끊겨서 끝난 경우에는 보내지 않는다.
+- 끝을 알리지 못해도 다시 시도하지 않는다. 그 기록은 끝나지 않은 채 남고, 다음에 시작할 때 0포인트로 버려진다. 실시간 서버가 재시작해 기록 ID를 잊은 경우도 같다.
+- 화면을 실시간 서버에 붙이기 전까지는 화면이 혼자 앉고 `POST /me/study-sessions`를 직접 부른다. 좌석이 겹치는지는 검사하지 않는다.
+
+### 채팅
+
+- 실시간 서버는 앞뒤 공백을 지운 `content`가 비었거나 `chat_max_length`를 넘으면 `INVALID_CONTENT`를 보낸다.
+- 한 사람이 `chat_min_interval_ms`보다 빨리 보내면 `TOO_FAST`를 보낸다.
+- Django에 저장한 뒤에 전달한다. 저장은 채널마다 보낸 순서대로 하나씩 한다. 저장하지 못하면 `SAVE_FAILED`를 보낸다.
+- `client_message_id`는 실패를 어느 메시지에 붙일지 알리는 값이다. `chat_message`에는 담기지 않는다.
+- 옛 대화는 화면이 `GET /api/v1/chat-messages`로 받는다.

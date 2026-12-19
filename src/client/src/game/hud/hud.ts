@@ -11,7 +11,7 @@ import { ceil3, SIZE, SOFT } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
-import type { Spot } from "../world/room";
+import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
 import { Reception } from "../windows/reception";
 import { Settings } from "../windows/settings";

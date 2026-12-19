@@ -9,7 +9,7 @@ import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
-import { advance, buildRoom, project, type Box, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "./room";
+import { COMPASS, buildRoom, compass, project, stride, type Box, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
@@ -28,7 +28,6 @@ const HEAD = 54;
 const OPENING = 220;
 const TYPED = 450;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1], N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 
@@ -189,10 +188,8 @@ export class HallScene extends Phaser.Scene {
     this.walking = false;
     if (x || y) {
       this.rise();
-      const next = Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
-      this.turn(next, ms);
-      const reach = ((speed * Math.min(ms, 50)) / 1000) / Math.hypot(x + y, y - x);
-      const to = advance(this.room, this.at, (x + y) * reach, (y - x) * reach);
+      this.turn(compass(x, y), ms);
+      const to = stride(this.room, this.at, x, y, speed, ms);
       this.walking = Math.hypot(to.x - this.at.x, to.y - this.at.y) > 0.01;
       this.at = to;
     } else {

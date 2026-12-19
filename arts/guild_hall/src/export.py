@@ -13,6 +13,7 @@ OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
+ROOMS_FILE = SEATS.with_name("rooms.json")
 
 ROOMS = ("guild_hall_example", "reading_room", "cafe")
 WIDE, GAP = 2048, 2
@@ -29,8 +30,8 @@ def load(path):
     return Image.open(path).convert("RGBA")
 
 
-def dump(name, data):
-    (CLIENT / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+def dump(name, data, path=None):
+    (path or CLIENT / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def pack(name, pictures):
@@ -194,8 +195,9 @@ def export_rooms(manifest):
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
     keep |= {key for piece in pieces.values() if "seat" in piece for stage in ("opening", "typing") for key in piece["seat"]["laptop"][stage]}
-    link(rooms, pieces, manifest["characters"][0]["body_half"])
-    dump("rooms", {"pieces": pieces, "rooms": rooms})
+    half = manifest["characters"][0]["body_half"]
+    link(rooms, pieces, half)
+    dump("rooms", {"half": half, "pieces": pieces, "rooms": rooms}, ROOMS_FILE)
     listed = [{"map_key": key, "seat_ids": sorted((thing["seat_id"] for layer in room["layers"] for thing in layer["things"] if "seat_id" in thing), key=int)}
               for key, room in rooms.items()]
     SEATS.write_text(json.dumps({"maps": listed}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")

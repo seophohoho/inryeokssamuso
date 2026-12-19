@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import type { Spot } from "./room";
+import type { Spot } from "@shared/logic/room";
 
 const SLOP = 7;
 const PAUSE = 60;

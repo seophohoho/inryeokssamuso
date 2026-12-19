@@ -1,6 +1,7 @@
 import type * as Phaser from "phaser";
 import type { ClosetFile } from "./character/closet";
-import type { RoomsFile } from "./world/room";
+import roomsUrl from "@shared/config/rooms.json?url";
+import type { RoomsFile } from "@shared/logic/room";
 
 const FONTS = ["Galmuri9", "Galmuri11", "Galmuri11-Bold"] as const;
 
@@ -11,7 +12,7 @@ export const assetUrl = (path: string) => `${import.meta.env.BASE_URL}game/${pat
 export function queueAssets(scene: Phaser.Scene) {
   for (const name of ATLASES) scene.load.atlas(name, assetUrl(name + ".png"), assetUrl(name + ".json"));
   for (const name of FONTS) scene.load.font(name, assetUrl(`fonts/${name}.woff2`), "woff2");
-  scene.load.json("rooms", assetUrl("rooms.json"));
+  scene.load.json("rooms", roomsUrl);
   scene.load.json("closet", assetUrl("closet.json"));
 }
 

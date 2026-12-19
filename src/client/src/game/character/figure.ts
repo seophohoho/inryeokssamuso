@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import type { Spot } from "../world/room";
+import type { Spot } from "@shared/logic/room";
 import type { ClosetFile } from "./closet";
 import type { Look } from "./look";
 import { bringSheets, sheetKeys } from "./sheets";

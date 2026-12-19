@@ -7,10 +7,14 @@ from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
 
 
 class Direction(models.TextChoices):
-    UP = "UP"
-    DOWN = "DOWN"
-    LEFT = "LEFT"
-    RIGHT = "RIGHT"
+    N = "N"
+    NE = "NE"
+    E = "E"
+    SE = "SE"
+    S = "S"
+    SW = "SW"
+    W = "W"
+    NW = "NW"
 
 
 class Character(UUIDModel, CreatedModel, UpdatedModel):
@@ -36,13 +40,13 @@ class CharacterPosition(UUIDModel, UpdatedModel):
 
 class ChatMessage(UUIDModel, CreatedModel, SoftDeleteModel):
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="chat_messages")
-    map_key = models.CharField(max_length=50)
     channel_no = models.SmallIntegerField()
     content = models.CharField(max_length=500)
     sent_at = models.DateTimeField()
 
     class Meta:
         db_table = "chat_messages"
+        indexes = [models.Index(fields=["channel_no", "sent_at"], name="chat_messages_channel_sent_idx")]
 
 
 class StudySession(UUIDModel):

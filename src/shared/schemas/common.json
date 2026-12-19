@@ -18,8 +18,8 @@
     },
     "direction": {
       "type": "string",
-      "enum": ["UP", "DOWN", "LEFT", "RIGHT"],
-      "examples": ["DOWN"]
+      "enum": ["N", "NE", "E", "SE", "S", "SW", "W", "NW"],
+      "examples": ["S"]
     },
     "error": {
       "type": "object",

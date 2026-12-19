@@ -291,7 +291,7 @@ erDiagram
 | map_key | varchar(50) | | | 접속한 맵 |
 | x | double precision | | | |
 | y | double precision | | | |
-| direction | varchar(10) | | | `UP`, `DOWN`, `LEFT`, `RIGHT` |
+| direction | varchar(10) | | | `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` |
 | updated_at | timestamptz | | | |
 
 #### chat_messages
@@ -299,12 +299,13 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | sender_id | uuid | FK | | users |
-| map_key | varchar(50) | | | 대화한 맵 |
 | channel_no | smallint | | | 대화한 채널 번호 |
 | content | varchar(500) | | | |
 | sent_at | timestamptz | | | 실시간 서버가 받은 시각 |
 | created_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | |
+
+인덱스: `(channel_no, sent_at)`
 
 #### study_sessions
 
@@ -764,6 +765,6 @@ erDiagram
 2. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
 3. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
 4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
-5. 채팅은 같은 맵의 같은 채널에만 보인다. 1:1 대화는 없다.
+5. 채팅은 같은 채널에만 보인다. 맵은 가리지 않는다. 1:1 대화는 없다.
 6. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
 7. 일별 집계의 날짜는 한국 시간 기준이다.
