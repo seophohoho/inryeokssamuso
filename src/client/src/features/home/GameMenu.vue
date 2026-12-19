@@ -43,8 +43,8 @@ function logout() {
       <h1>
         <img src="/landing/title_logo_4x.png" width="648" height="140" alt="인력싸무소" />
         <svg class="sparkles" viewBox="0 0 192 42" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
-          <path d="M6 8h2v4h2v2h4v2h-4v2H8v4H6v-4H4v-2H0v-2h4v-2h2zM181 24h2v3h2v2h3v2h-3v2h-2v3h-2v-3h-2v-2h-3v-2h3v-2h2z" />
-          <path fill="#fff" d="M6 14h2v2H6zm175 15h2v2h-2zM9 28h2v2h2v2h-2v2H9v-2H7v-2h2zm175-23h2v3h3v2h-3v3h-2v-3h-3V8h3z" />
+          <path d="M6 8h2v4h2v2h4v2h-4v2H8v4H6v-4H4v-2H0v-2h4v-2h2zM182 0h2v3h2v2h3v2h-3v2h-2v3h-2v-3h-2v-2h-3v-2h3v-2h2z" />
+          <path fill="#fff" d="M6 14h2v2H6zM182 5h2v2h-2zM9 28h2v2h2v2h-2v2H9v-2H7v-2h2zM171 3h2v3h3v2h-3v3h-2v-3h-3V6h3z" />
         </svg>
       </h1>
       <span class="version">v{{ version }}</span>
@@ -78,7 +78,7 @@ function logout() {
   align-items: center;
   justify-content: center;
   justify-content: safe center;
-  gap: clamp(42px, 11svh, 104px);
+  gap: clamp(48px, 13svh, 110px);
   padding: 24px 16px max(24px, 17svh);
   overflow: auto;
   background: #19264b;
@@ -132,11 +132,11 @@ img {
 }
 
 .splash {
-  top: calc(100% - 0.2em);
-  right: 0;
+  top: 100%;
+  right: -7%;
   font-size: max(14px, 5cqw);
   color: #ffe34d;
-  rotate: -15deg;
+  rotate: -20deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -216,7 +216,7 @@ button:active:enabled {
 }
 
 .picking {
-  gap: clamp(44px, 8.5svh, 68px);
+  gap: clamp(48px, 10svh, 78px);
   padding-bottom: max(24px, 9svh);
 }
 
@@ -226,7 +226,7 @@ button:active:enabled {
 
 @media (max-width: 720px) and (min-height: 561px) {
   .game-menu:not(.picking) {
-    gap: max(48px, 11vmin, 6svh);
+    gap: max(50px, 13vmin, 6svh);
     padding-bottom: min(36svh, 320px);
   }
 }
