@@ -54,6 +54,24 @@ class SeedTestDataTest(TestCase):
         self.assertEqual(RecruitmentPost.objects.count(), 0)
         self.assertTrue(User.objects.filter(pk=real.pk).exists())
 
+    def test_clear_removes_recommendations_that_point_to_seed_data(self):
+        from recommendations.models import RecommendationItem, RecommendationRequest
+
+        real = User.objects.create(
+            login_id="real_user",
+            nickname="real",
+            mattermost_username="real",
+            mattermost_verified_at="2026-12-01T00:00:00Z",
+            privacy_consented_at="2026-12-01T00:00:00Z",
+        )
+        run("seed_test_data")
+        post = RecruitmentPost.objects.first()
+        request = RecommendationRequest.objects.create(requester=real, kind="TEAM", post=post, conditions={}, model_name="m", status="SUCCEEDED")
+        RecommendationItem.objects.create(request=request, rank=1, score=0.5, reason="r", evidence=[], target_post=post)
+        run("seed_test_data", "--clear")
+        self.assertEqual(RecommendationItem.objects.count(), 0)
+        self.assertEqual(RecommendationRequest.objects.count(), 0)
+
     def test_requires_technologies_first(self):
         Technology.objects.all().delete()
         with self.assertRaises(CommandError):

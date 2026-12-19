@@ -7,6 +7,7 @@ from accounts.models import User
 from contests.models import Contest
 from profiles import seed_data
 from profiles.models import Profile, ProfileProject, ProfileTechnology
+from recommendations.models import RecommendationItem, RecommendationRequest
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
 
@@ -37,6 +38,14 @@ class Command(BaseCommand):
         users = self.seed_users()
         posts = RecruitmentPost.all_objects.filter(author__in=users)
         profiles = Profile.objects.filter(user__in=users)
+        requests = RecommendationRequest.objects.filter(
+            models.Q(requester__in=users) | models.Q(post__in=posts)
+        )
+        items = RecommendationItem.objects.filter(
+            models.Q(request__in=requests) | models.Q(target_user__in=users) | models.Q(target_post__in=posts)
+        )
+        hard_delete(items)
+        hard_delete(requests)
         hard_delete(RecruitmentPostTechnology.objects.filter(post__in=posts))
         hard_delete(posts)
         hard_delete(ProfileTechnology.objects.filter(profile__in=profiles))
