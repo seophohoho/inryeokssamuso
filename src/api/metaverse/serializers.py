@@ -31,6 +31,10 @@ class ItemPurchaseSerializer(serializers.Serializer):
     item_key = serializers.CharField(max_length=80)
 
 
+class DrinkOrderSerializer(serializers.Serializer):
+    drink_key = serializers.CharField(max_length=50)
+
+
 class StudyEndSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["ENDED"])
 

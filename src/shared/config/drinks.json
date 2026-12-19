@@ -1,0 +1,10 @@
+{
+  "drinks": [
+    { "drink_key": "americano", "name": "아메리카노", "price": 5 },
+    { "drink_key": "cafe_latte", "name": "카페라떼", "price": 7 },
+    { "drink_key": "vanilla_latte", "name": "바닐라라떼", "price": 8 },
+    { "drink_key": "cold_brew", "name": "콜드브루", "price": 7 },
+    { "drink_key": "matcha_latte", "name": "말차라떼", "price": 8 },
+    { "drink_key": "lemon_ade", "name": "레몬에이드", "price": 8 }
+  ]
+}

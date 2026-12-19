@@ -61,10 +61,19 @@ class StudySession(UUIDModel):
         ]
 
 
+class DrinkOrder(UUIDModel, CreatedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="drink_orders")
+    drink_key = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = "drink_orders"
+
+
 class PointTransaction(UUIDModel, CreatedModel):
     class Kind(models.TextChoices):
         STUDY = "STUDY"
         PURCHASE = "PURCHASE"
+        ORDER = "ORDER"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
     kind = models.CharField(max_length=20, choices=Kind.choices)
@@ -73,6 +82,7 @@ class PointTransaction(UUIDModel, CreatedModel):
         StudySession, models.PROTECT, null=True, blank=True, related_name="point_transaction"
     )
     item_key = models.CharField(max_length=80, null=True, blank=True)
+    drink_order = models.OneToOneField(DrinkOrder, models.PROTECT, null=True, blank=True, related_name="point_transaction")
 
     class Meta:
         db_table = "point_transactions"
