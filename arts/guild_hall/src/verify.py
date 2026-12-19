@@ -48,8 +48,9 @@ REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "ca
                                                   "lamp", "cup", "pen_cup", "fruit", "vase", "cake", "cafe_cup", "cafe_grinder", "cafe_sprig", "cafe_blender", "cafe_dispenser",
                                                   "cafe_tower", "cafe_cups", "cafe_dripper", "cafe_kettle", "cafe_jar", "cafe_tumbler")})
 REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo", "espresso", "cafe_register", "espresso_back", "cafe_brewer", "cafe_syrups", "cafe_stand") for f in "cr"})
-REQUIRED_PROPS.update({"reading_laptop_%s%s_%s" % (turn, stage, f): (0, 0) for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
-REQUIRED_PROPS.update({"reading_laptop_back_open_%d_%s" % (k, f): (0, 0) for k in (2, 3) for f in "cr"})
+LAPTOPS = ("basic", "baekbook", "baekbook_gray", "baekbook_black", "baekbook_midnight", "baekbook_sky", "baekbook_starlight", "baekbook_red")
+REQUIRED_PROPS.update({"laptop_%s_%s%s_%s" % (kind, turn, stage, f): (0, 0) for kind in LAPTOPS for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
+REQUIRED_PROPS.update({"laptop_%s_back_open_%d_%s" % (kind, k, f): (0, 0) for kind in LAPTOPS for k in (2, 3) for f in "cr"})
 KEEPERS = ("innkeeper", "receptionist", "cafe_cashier", "cafe_barista", "cafe_barista_2", "cafe_barista_3", "cafe_barista_4")
 SEATED = ("SW", "NW", "NE", "SE")
 FIRES = {n: [n] + ["%s_%d" % (n, k) for k in range(2, 7)] for n in ("item_fire", "hearth_fire_c", "hearth_fire_r")}
@@ -544,7 +545,7 @@ def main():
     soft = {n: {c for _, c in props[n][1].getcolors(1 << 20) if c[3]} for n in glows}
     check("glow overlays are only partly opaque", [n for n, cs in soft.items() if not cs or max(c[3] for c in cs) > 160])
     used |= {c[:3] for cs in soft.values() for c in cs}
-    check("total colors %d <= 59" % len(used), [] if len(used) <= 59 else [len(used)])
+    check("total colors %d <= 61" % len(used), [] if len(used) <= 61 else [len(used)])
     stray = {"#%02x%02x%02x" % c for c in used} - set(m["palette"])
     check("every color is in the manifest palette", sorted(stray) + ([] if m["palette"] == hexes() else ["palette differs from source"]))
 

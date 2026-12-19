@@ -11,11 +11,34 @@ WIDE = (9, 23)
 DEEP = 15
 PAD = (11, 21, 2, 9)
 LID = 6
-LINES = {"open": ((3, 5), (2, 2)), "open_2": ((3, 5), (2, 4)), "open_3": ((3, 5), (2, 6))}
 FACES = {("c", False): "SE", ("r", False): "SW", ("c", True): "NW", ("r", True): "NE"}
 OPENING = ("closed", "half")
 TYPING = {False: ("open",), True: ("open", "open_2", "open_3")}
 LEATHER = ("E3", "E2", "E1", "P1", "T1")
+GRAPE = {(1, -2): "N2", (-1, -1): "U2", (0, -1): "U2", (1, -1): "U1", (-1, 0): "U2", (0, 0): "U1", (1, 0): "U1", (0, 1): "U1"}
+CODE = {"open": ((5, 1, 3, "N2"), (4, 2, 4, "L3")), "open_2": ((5, 1, 3, "N2"), (4, 2, 5, "L3"), (3, 2, 3, "F2")),
+        "open_3": ((5, 1, 3, "N2"), (4, 2, 5, "L3"), (3, 2, 5, "F2"), (2, 1, 2, "L3"))}
+
+
+def baekbook(top, lit, shade, keys=("S0", "S1")):
+    return {"base": (top, lit, shade), "cover": (top, top, lit), "keys": keys, "pad": lit, "tall": LID + 1,
+            "bezel": "S0", "screen": "B0", "asleep": "S0", "back": (top, lit), "logo": GRAPE, "lines": CODE}
+
+
+LAPTOPS = {
+    "basic": {
+        "base": ("S4", "S3", "S2"), "cover": ("S4", "S4", "S3"), "keys": ("S1", "S2"), "pad": "S4", "tall": LID,
+        "bezel": "S4", "screen": "B2", "asleep": "B1", "back": ("S4", "S3"), "logo": {(0, 0): "L3"},
+        "lines": {"open": ((3, 2, 5, "L3"), (2, 2, 2, "L3")), "open_2": ((3, 2, 5, "L3"), (2, 2, 4, "L3")), "open_3": ((3, 2, 5, "L3"), (2, 2, 6, "L3"))},
+    },
+    "baekbook": baekbook("C2", "L2", "C1"),
+    "baekbook_gray": baekbook("S3", "S2", "S1"),
+    "baekbook_black": baekbook("S1", "S0", "OUT", keys=("OUT", "S0")),
+    "baekbook_midnight": baekbook("B1", "B0", "OUT", keys=("OUT", "B0")),
+    "baekbook_sky": baekbook("L1", "B2", "B1"),
+    "baekbook_starlight": baekbook("E3", "E2", "E1"),
+    "baekbook_red": baekbook("R2", "R1", "R0"),
+}
 
 
 def spot(facing, l, d):
@@ -26,8 +49,13 @@ def span(away, s0, s1):
     return (CELL // 2 - s1, CELL // 2 - s0) if away else (CELL // 2 + s0, CELL // 2 + s1)
 
 
-def laptop_name(stage, away, facing):
-    return "reading_laptop_%s%s_%s" % ("back_" if away else "", stage, facing)
+def laptop_name(kind, stage, away, facing):
+    return "laptop_%s_%s%s_%s" % (kind, "back_" if away else "", stage, facing)
+
+
+def laptop_frames(away, facing):
+    return {kind: {"opening": [laptop_name(kind, stage, away, facing) for stage in OPENING],
+                   "typing": [laptop_name(kind, stage, away, facing) for stage in TYPING[away]]} for kind in LAPTOPS}
 
 
 def rest(facing, away):
@@ -39,8 +67,7 @@ def rest(facing, away):
     return {
         "body": [min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])],
         "seat": {"x": at[0], "y": at[1], "facing": FACES[facing, away],
-                 "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "opening": [laptop_name(stage, away, facing) for stage in OPENING],
-                            "typing": [laptop_name(stage, away, facing) for stage in TYPING[away]]}},
+                 "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "kinds": laptop_frames(away, facing)}},
     }
 
 
@@ -83,38 +110,56 @@ def desk(facing):
     return p.finish(ink="W3")
 
 
-def laptop(stage, away):
+def laptop(kind, stage, away):
     wide, deep = PAD[1] - PAD[0], PAD[3] - PAD[2]
+    look = LAPTOPS[kind]
+    exact = lambda tone: "!" + tone
 
     def draw(p, l, d):
         ahead, flank = lit_face(p), lit_face(p, False)
+        sides = lambda tones: (exact(tones[1] if ahead else tones[2]), exact(tones[1] if flank else tones[2]))
         rest = (deep - 2, deep - 1) if away else (0, 1)
-        keys = lambda x, y: "!S4" if x in (0, wide - 1) or y in rest else ("!S1" if y % 2 == rest[0] % 2 else "!S2")
-        p.box(l, l + wide, d, d + deep, 0, 1, "!S4" if stage == "closed" else keys, "!S3" if ahead else "!S2", "!S3" if flank else "!S2")
+
+        def deck(x, y):
+            if x in (0, wide - 1) or y in rest:
+                return exact(look["pad"] if y in rest and 3 <= x < wide - 3 else look["base"][0])
+            return exact(look["keys"][0 if y % 2 == rest[0] % 2 else 1])
+
+        def stamp(at, depth, height):
+            x, y = p.at(at, depth, height)
+            for (dx, dy), tone in look["logo"].items():
+                p.c.put(x + dx, y + dy, tone)
+
+        p.box(l, l + wide, d, d + deep, 0, 1, exact(look["base"][0]) if stage == "closed" else deck, *sides(look["base"]))
         if stage == "closed":
-            p.box(l, l + wide, d, d + deep, 1, 2, lambda x, y: "!L3" if (x, y) == (wide // 2, deep // 2) else "!S4", "!S4" if ahead else "!S3", "!S4" if flank else "!S3")
+            p.box(l, l + wide, d, d + deep, 1, 2, exact(look["cover"][0]), *sides(look["cover"]))
+            stamp(l + wide // 2 + 0.5, d + deep // 2 + 0.5, 2)
             return
         opened = stage != "half"
-        tall = LID if opened else LID - 3
+        tall = look["tall"] - (0 if opened else 3)
         hinge = d + (0 if away else deep - 1) + (0 if opened else 2 if away else -2)
-        typed = LINES[stage] if opened else ()
+        typed = look["lines"][stage] if opened else ()
         edge = lambda x, z: min(x, wide - 1 - x, z, tall - 1 - z) == 0
-        glow = lambda x, z: "!S4" if edge(x, z) else ("!L3" if any(z == row and 2 <= x < 2 + n for row, n in typed) else "!B2")
-        back = lambda x, z: "!S3" if edge(x, z) else ("!L3" if (x, z) == (wide // 2 - 1, tall // 2) else "!S4")
-        face = (glow if away else back) if opened else ("!B1" if away else "!S4")
-        p.box(l, l + wide, hinge, hinge + 1, 1, 1 + tall, "!S4", face, "!S3" if flank else "!S2")
+        ink = lambda x, z: next((tone for row, start, n, tone in typed if z == row and start <= x < start + n), look["screen"])
+        glow = lambda x, z: exact(look["bezel"] if edge(x, z) else ink(x, z))
+        back = lambda x, z: exact(look["back"][1 if edge(x, z) else 0])
+        face = (glow if away else back) if opened else exact(look["asleep"] if away else look["back"][0])
+        p.box(l, l + wide, hinge, hinge + 1, 1, 1 + tall, exact(look["base"][0]), face, sides(look["base"])[1])
+        if opened and not away:
+            stamp(l + wide // 2 - 0.5, hinge + 1, 1 + tall // 2 + 0.5)
 
     return box_item(wide, deep, draw)[0]
 
 
 def laptops():
     out = []
-    for away in (False, True):
-        for stage in OPENING + TYPING[away]:
-            for facing in ("c", "r"):
-                img, name = trim(laptop(stage, away)(facing)), laptop_name(stage, away, facing)
-                out.append((img, {"name": name, "file": "out/props/%s.png" % name, "width": img.width, "height": img.height,
-                                  "footprint": {"c": 0, "r": 0}, "facing": facing, "mount": "table", "collidable": False, "tall": False}))
+    for kind in LAPTOPS:
+        for away in (False, True):
+            for stage in OPENING + TYPING[away]:
+                for facing in ("c", "r"):
+                    img, name = trim(laptop(kind, stage, away)(facing)), laptop_name(kind, stage, away, facing)
+                    out.append((img, {"name": name, "file": "out/props/%s.png" % name, "width": img.width, "height": img.height,
+                                      "footprint": {"c": 0, "r": 0}, "facing": facing, "mount": "table", "collidable": False, "tall": False}))
     return out
 
 

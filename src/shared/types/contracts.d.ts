@@ -147,6 +147,7 @@ export interface Outfit {
   top: string;
   bottom: string;
   shoes: string | null;
+  laptop?: string;
 }
 export interface CharacterSave {
   avatar_key: string;
@@ -637,7 +638,7 @@ export interface AvatarsConfig {
 export interface ItemsConfig {
   items: {
     item_key: string;
-    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes";
+    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop";
     avatar_keys: string[];
     price: number;
     starter?: boolean;

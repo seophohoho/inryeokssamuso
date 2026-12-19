@@ -13,7 +13,7 @@
 | `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
-| `schemas/character.json` | 캐릭터와 옷차림 | api, client |
+| `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북 | api, client |
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
@@ -34,7 +34,7 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 입력·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
-| `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 고를 수 있는지(`starter`) | api, client |
+| `config/items.json` | 상품 목록(옷, 노트북), 쓸 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
 | `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
@@ -45,6 +45,8 @@
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
 - 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
+- 노트북의 부위는 `laptop`이다. `starter`가 `true`인 첫 노트북이 기본 노트북이다. `outfit.laptop`이 없으면 서버와 화면 모두 기본 노트북으로 본다.
+- `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
 - 이동 속도와 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
 - `rooms.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다.

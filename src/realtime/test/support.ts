@@ -16,8 +16,8 @@ export interface Call {
 export const calls: Call[] = [];
 export const failing = new Set<string>();
 export const slow = new Map<string, number>();
-export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null };
-export let newOutfit = { ...outfit, hat: "cap_01" };
+export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
+export let newOutfit = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
   let raw = "";

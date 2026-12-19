@@ -111,6 +111,7 @@ export class Wardrobe implements App {
       body: trying.body,
       names: [...(BARE[slot] ? [null] : []), ...owned.map(({ name }) => name)],
       tall: this.room,
+      large: slot === "laptop",
       chosen: () => this.trying[slot],
       pick: (name) => {
         this.trying[slot] = name;
@@ -118,7 +119,7 @@ export class Wardrobe implements App {
       },
       tip: (words, name) => {
         words.text(name ? wearName(slot, name) : BARE[slot]!, { bold: true });
-        words.text(name === world.look[slot] ? "지금 입고 있습니다." : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
+        words.text(name === world.look[slot] ? (slot === "laptop" ? "지금 쓰고 있습니다." : "지금 입고 있습니다.") : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
       },
     });
   }
@@ -142,7 +143,7 @@ export class Wardrobe implements App {
     this.refresh();
     this.dyes.reflect();
     this.skins.reflect();
-    void this.stage.show(trying);
+    void this.stage.show(trying, this.slot === "laptop");
   }
 
   private undo() {

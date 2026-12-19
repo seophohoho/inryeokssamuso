@@ -336,6 +336,14 @@
     { "item_key": "shoes/female_canvas", "slot": "shoes", "avatar_keys": ["base_female"], "price": 45 },
     { "item_key": "shoes/female_clog", "slot": "shoes", "avatar_keys": ["base_female"], "price": 45 },
     { "item_key": "shoes/female_clog_pink", "slot": "shoes", "avatar_keys": ["base_female"], "price": 45 },
-    { "item_key": "shoes/female_mule", "slot": "shoes", "avatar_keys": ["base_female"], "price": 45 }
+    { "item_key": "shoes/female_mule", "slot": "shoes", "avatar_keys": ["base_female"], "price": 45 },
+    { "item_key": "laptop/basic", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 60, "starter": true },
+    { "item_key": "laptop/baekbook", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_gray", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_black", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_midnight", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_sky", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_starlight", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "laptop/baekbook_red", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 }
   ]
 }

@@ -12,7 +12,7 @@ import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
 import { Remote } from "./remote";
-import { COMPASS, buildRoom, compass, project, stride, type Box, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
+import { COMPASS, buildRoom, compass, project, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
@@ -33,6 +33,8 @@ const PULL = 150;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+
+const framesOf = ({ laptop: { kinds } }: Seat, kind?: string | null): LaptopFrames => kinds[kind ?? ""] ?? Object.values(kinds)[0];
 
 interface Unit {
   title: string;
@@ -256,7 +258,7 @@ export class HallScene extends Phaser.Scene {
     }
     this.drive(x, y);
     this.correct(ms);
-    if (this.seated) this.settle(this.seated, this.figure, ms);
+    if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
     else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, (ms * speed) / WALK);
     this.others(ms);
     this.order();
@@ -366,15 +368,15 @@ export class HallScene extends Phaser.Scene {
   private take(userId: string, seatId: string) {
     if (userId === this.world.me.user_id) {
       if (this.asked?.seat!.id !== seatId) return;
-      this.seated = this.sitDown(this.asked);
+      this.seated = this.sitDown(this.asked, this.world.look.laptop);
       this.asked = null;
       return;
     }
     const chair = this.chairs.get(seatId);
     if (!chair) return;
     this.stopSitting(userId);
-    const made = this.sitDown(chair);
-    if (!this.remotes.has(userId)) made.clock = chair.seat!.laptop.opening.length * OPENING;
+    const made = this.sitDown(chair, this.remotes.get(userId)?.look?.laptop);
+    if (!this.remotes.has(userId)) made.clock = framesOf(chair.seat!).opening.length * OPENING;
     this.sitters.set(userId, made);
   }
 
@@ -391,7 +393,7 @@ export class HallScene extends Phaser.Scene {
     for (const [userId, remote] of this.remotes) {
       const seated = this.sitters.get(userId);
       if (seated) {
-        this.settle(seated, remote.figure, ms);
+        this.settle(seated, remote.figure, ms, remote.look?.laptop);
         continue;
       }
       const { x, y, direction, moving } = remote.view(now);
@@ -541,16 +543,18 @@ export class HallScene extends Phaser.Scene {
     laptop.setDepth(desk.depth + 0.25);
   }
 
-  private settle(seated: Seated, figure: Figure, ms: number) {
-    const { facing, laptop: { opening, typing }, ...spot } = seated.chair.seat!;
+  private settle(seated: Seated, figure: Figure, ms: number, kind?: string | null) {
+    const { facing, x, y } = seated.chair.seat!;
+    const { opening, typing } = framesOf(seated.chair.seat!, kind);
     const typed = seated.clock - opening.length * OPENING;
     seated.laptop.setFrame(typed < 0 ? opening[Math.floor(seated.clock / OPENING)] : typing[Math.floor(typed / TYPED) % typing.length]);
     seated.clock += ms;
-    figure.stand(project(spot.x, spot.y), "sit_" + facing, typed < 0 ? 0 : ms);
+    figure.stand(project(x, y), "sit_" + facing, typed < 0 ? 0 : ms);
   }
 
-  private sitDown(chair: Thing): Seated {
-    const { x, y, opening } = chair.seat!.laptop;
+  private sitDown(chair: Thing, kind?: string | null): Seated {
+    const { x, y } = chair.seat!.laptop;
+    const { opening } = framesOf(chair.seat!, kind);
     const top = project(x, y);
     const desk = this.sorted(this.furniture).filter((thing) => !thing.seat && this.isSolid(thing.image, top.x, top.y - 2)).pop() ?? chair;
     const laptop = this.add.image(Math.round(top.x), Math.floor(top.y), "hall", opening[0]).setOrigin(0.5, 1).setFlipX(chair.image.flipX);
