@@ -91,7 +91,7 @@ def search_states(index, id_field, page_size=1000):
         after = hits[-1]["sort"]
 
 
-def search_missing_embedding(index, page_size=1000):
+def search_missing_embedding(index, filters=None, page_size=1000):
     ids = []
     after = None
     while True:
@@ -99,7 +99,7 @@ def search_missing_embedding(index, page_size=1000):
             "size": page_size,
             "_source": False,
             "sort": [{"id": "asc"}],
-            "query": {"bool": {"must_not": [{"exists": {"field": "embedding"}}]}},
+            "query": {"bool": {"filter": list(filters or []), "must_not": [{"exists": {"field": "embedding"}}]}},
         }
         if after is not None:
             body["search_after"] = after
