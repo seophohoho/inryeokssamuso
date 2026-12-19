@@ -21,7 +21,10 @@ from recruitment.models import RecruitmentPost
 
 PAID_TOP = "top/male_hoodie"
 OTHER_TOP = "top/male_coat"
-FREE_TOP = "top/male_tee"
+STARTER_TOP = "top/male_tee"
+OTHER_STARTER_TOP = "top/male_graphic"
+HAT = "hat/cap"
+STARTER_KEYS = {"hair/male_crop", "top/male_tee", "bottom/male_jeans", "shoes/male_sneakers"}
 DRINK = "americano"
 SKIN = "#dea57c"
 
@@ -60,7 +63,7 @@ class CatalogTest(SimpleTestCase):
             self.assertEqual(item_key.split("/")[0], item["slot"])
             self.assertIn(item["slot"], catalog.SLOTS)
             self.assertTrue(set(item["avatar_keys"]) <= catalog.avatar_keys())
-            self.assertGreaterEqual(item["price"], 0)
+            self.assertGreater(item["price"], 0)
 
     def test_every_drink_has_a_name_and_a_price(self):
         self.assertIn(DRINK, catalog.drinks())
@@ -68,10 +71,14 @@ class CatalogTest(SimpleTestCase):
             self.assertTrue(drink["name"])
             self.assertGreater(drink["price"], 0)
 
-    def test_every_avatar_can_dress_for_free(self):
+    def test_every_avatar_has_starter_clothes(self):
         for avatar_key in catalog.avatar_keys():
-            free = {i["slot"] for i in catalog.items().values() if i["price"] == 0 and avatar_key in i["avatar_keys"]}
-            self.assertEqual(free, set(catalog.SLOTS))
+            slots = {
+                item["slot"]
+                for item_key, item in catalog.items().items()
+                if catalog.is_starter(item_key) and avatar_key in item["avatar_keys"]
+            }
+            self.assertEqual(slots, {"hair", "top", "bottom", "shoes"})
 
 
 class ApiCase(APITestCase):
@@ -112,7 +119,7 @@ class CharacterTest(ApiCase):
     def test_missing_character_is_404(self):
         self.assert_error(self.client.get(self.path), 404, "NOT_FOUND")
 
-    def test_free_outfit_is_saved_and_read_back(self):
+    def test_starter_outfit_is_saved_and_read_back(self):
         self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
         data = self.client.get(self.path).data["data"]
         self.assertEqual(data["avatar_key"], "base")
@@ -127,13 +134,15 @@ class CharacterTest(ApiCase):
 
     def test_saving_twice_keeps_one_row(self):
         self.put()
-        self.put(hat="cap")
+        services.buy_item(self.user.pk, HAT)
+        self.assertEqual(self.put(hat="cap").status_code, 200)
         self.assertEqual(Character.objects.count(), 1)
         self.assertEqual(Character.objects.get().outfit["hat"], "cap")
 
     def test_avatar_is_chosen_only_once(self):
         self.assertEqual(self.put(avatar_key="base_female", **FEMALE_OUTFIT).status_code, 200)
         self.assert_error(self.put(), 409, "AVATAR_LOCKED")
+        services.buy_item(self.user.pk, HAT)
         self.assertEqual(self.put(avatar_key="base_female", **{**FEMALE_OUTFIT, "hat": "cap"}).status_code, 200)
         character = Character.objects.get()
         self.assertEqual(character.avatar_key, "base_female")
@@ -147,6 +156,32 @@ class CharacterTest(ApiCase):
         give_points(self.user, 1000)
         services.buy_item(self.user.pk, PAID_TOP)
         self.assertEqual(self.put(top="male_hoodie").status_code, 200)
+
+    def test_first_character_gives_only_the_chosen_clothes_and_points(self):
+        self.put()
+        items = selectors.get_my_items(self.user.pk)
+        self.assertEqual(items["points"], 60)
+        self.assertEqual(set(items["item_keys"]), STARTER_KEYS)
+        grants = PointTransaction.objects.filter(user=self.user, kind=PointTransaction.Kind.GRANT)
+        self.assertEqual(sorted(grants.values_list("amount", flat=True)), [0, 0, 0, 0, 60])
+
+    def test_saving_again_gives_nothing_more(self):
+        self.put()
+        self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
+        self.assertEqual(selectors.get_point_balance(self.user.pk), 60)
+        self.assertEqual(PointTransaction.objects.count(), 5)
+
+    def test_unchosen_starter_clothes_must_be_bought(self):
+        self.put()
+        self.assert_error(self.put(top="male_graphic"), 409, "ITEM_NOT_OWNED")
+        services.buy_item(self.user.pk, OTHER_STARTER_TOP)
+        self.assertEqual(self.put(top="male_graphic").status_code, 200)
+
+    def test_first_character_cannot_wear_clothes_outside_the_starter_set(self):
+        for changes in ({"hat": "cap"}, {"glasses": "wire"}, {"hair": "male_spiky"}, {"shoes": "male_hightops"}):
+            self.assert_error(self.put(**changes), 409, "ITEM_NOT_OWNED")
+        self.assertFalse(Character.objects.exists())
+        self.assertFalse(PointTransaction.objects.exists())
 
     def test_clothes_of_another_body_are_refused(self):
         self.assert_error(self.put(top="female_tee"), 400, "UNKNOWN_ITEM")
@@ -234,6 +269,7 @@ class OnboardingCompletionTest(ApiCase):
         self.assertIsNone(profile.campus)
         self.assertFalse(Character.objects.exists())
         self.assertFalse(GithubAccount.objects.exists())
+        self.assertFalse(PointTransaction.objects.exists())
 
     def test_answers_and_character_are_saved_together(self):
         answers = {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}
@@ -252,6 +288,9 @@ class OnboardingCompletionTest(ApiCase):
     def test_empty_answers_finish_onboarding(self):
         self.assertEqual(self.post({}, nickname="새 이름").status_code, 200)
         self.assertIsNotNone(Profile.objects.get(user=self.user).onboarded_at)
+        items = selectors.get_my_items(self.user.pk)
+        self.assertEqual(items["points"], 60)
+        self.assertEqual(set(items["item_keys"]), STARTER_KEYS)
 
     def test_taken_nickname_saves_nothing(self):
         make_user("seller")
@@ -313,8 +352,9 @@ class ShopTest(ApiCase):
         self.assert_error(self.buy(PAID_TOP), 409, "ALREADY_OWNED")
         self.assertEqual(PointTransaction.objects.filter(item_key=PAID_TOP).count(), 1)
 
-    def test_free_item_needs_no_purchase(self):
-        self.assert_error(self.buy(FREE_TOP), 409, "ALREADY_OWNED")
+    def test_granted_item_is_not_sold_again(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, self.user.nickname)
+        self.assert_error(self.buy(STARTER_TOP), 409, "ALREADY_OWNED")
 
     def test_unknown_item_is_refused(self):
         self.assert_error(self.buy("top/crown"), 400, "UNKNOWN_ITEM")
@@ -430,6 +470,12 @@ class RaceTest(TransactionTestCase):
         results = self.race(*[lambda: services.end_study(user.pk, session.pk)] * 4)
         self.assertEqual(results, ["OK"] + ["STUDY_ALREADY_ENDED"] * 3)
         self.assertEqual(selectors.get_point_balance(user.pk), 7)
+
+    def test_avatar_made_at_once_is_granted_once(self):
+        user = make_user()
+        results = self.race(*[lambda: services.save_character(user.pk, "base", SKIN, OUTFIT, "새 이름")] * 4)
+        self.assertEqual(results, ["NICKNAME_LOCKED"] * 3 + ["OK"])
+        self.assertEqual(selectors.get_point_balance(user.pk), 60)
 
     def test_one_nickname_goes_to_one_user(self):
         users = [make_user("first"), make_user("second")]

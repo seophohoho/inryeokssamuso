@@ -21,6 +21,10 @@ def items():
     return {item["item_key"]: item for item in _read("items.json")["items"]}
 
 
+def is_starter(item_key):
+    return items()[item_key].get("starter", False)
+
+
 @cache
 def points():
     return _read("points.json")

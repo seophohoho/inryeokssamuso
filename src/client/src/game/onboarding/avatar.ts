@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { closetFile } from "../assets";
-import { priceOf } from "../character/catalog";
+import { isStarter } from "../character/catalog";
 import { BY_BODY, fitting, SLOT_TITLES, type ClosetFile } from "../character/closet";
 import { starter, type Look } from "../character/look";
 import { wearName } from "../character/names";
@@ -19,7 +19,6 @@ import type { World } from "../world/world";
 
 const TITLE = "아바타 생성";
 const TABS = ["hair", "top", "bottom"] as const;
-const HAIRS = ["male_crop", "male_dandy", "male_parted", "female_pixie", "female_bob", "female_straight"];
 const MAKE = 240;
 const GENDER = 135;
 const NAME_Y = UNDER + 69;
@@ -154,7 +153,7 @@ export class AvatarForm implements App {
     const { tab, closet, trying } = this;
     const names = fitting(closet, tab, trying.body)
       .map(({ name }) => name)
-      .filter((name) => priceOf(tab, name) === 0 && (tab !== "hair" || HAIRS.includes(name)));
+      .filter((name) => isStarter(tab, name));
     this.refresh = drawShelf(flow, {
       shell: this.shell,
       slot: tab,

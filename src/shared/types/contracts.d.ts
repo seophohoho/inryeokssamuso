@@ -640,9 +640,11 @@ export interface ItemsConfig {
     slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes";
     avatar_keys: string[];
     price: number;
+    starter?: boolean;
   }[];
 }
 export interface PointsConfig {
+  starter_points: number;
   study_points_per_minute: number;
   study_max_minutes: number;
 }

@@ -79,6 +79,7 @@ class PointTransaction(UUIDModel, CreatedModel):
         STUDY = "STUDY"
         PURCHASE = "PURCHASE"
         ORDER = "ORDER"
+        GRANT = "GRANT"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
     kind = models.CharField(max_length=20, choices=Kind.choices)

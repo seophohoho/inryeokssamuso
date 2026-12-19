@@ -323,10 +323,10 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
-| kind | varchar(20) | | | `STUDY`, `PURCHASE` |
-| amount | integer | | | 적립은 양수, 구매는 음수 |
+| kind | varchar(20) | | | `STUDY`, `PURCHASE`, `ORDER`, `GRANT` |
+| amount | integer | | | 적립은 양수, 구매는 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0 |
 | study_session_id | uuid | FK, UK | O | 적립의 근거 |
-| item_key | varchar(80) | | O | 산 상품. `config/items.json`의 키 |
+| item_key | varchar(80) | | O | 사거나 받은 상품. `config/items.json`의 키 |
 | created_at | timestamptz | | | |
 
 - 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.

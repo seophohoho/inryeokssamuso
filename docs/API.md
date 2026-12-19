@@ -1121,19 +1121,20 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 - `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
 - 캐릭터가 있으면 `nickname`을 보낼 수 없다.
+- 캐릭터를 처음 만들 때는 `config/items.json`에서 `starter`가 `true`인 옷만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
 - 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
-오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(가지고 있지 않은 옷. 처음 만들 때는 시작 아이템이 아닌 옷), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
 
 ```json
-{"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "아직 사지 않은 옷이 있습니다."}, "meta": {}}
+{"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "가지고 있지 않은 옷이 있습니다."}, "meta": {}}
 ```
 
 ### `GET /api/v1/me/items`
 
-남은 포인트와 산 상품이다. 상품 목록과 가격은 `config/items.json`을 화면이 직접 읽는다. 가격이 0인 상품은 처음부터 모두가 가진 것이라 `item_keys`에 없다.
+남은 포인트와 가진 상품이다. 상품 목록과 가격은 `config/items.json`을 화면이 직접 읽는다. 아바타를 처음 만들 때 지급한 옷도 `item_keys`에 들어간다.
 
 ```json
 {"data": {"points": 120, "item_keys": ["top/male_hoodie"]}, "error": null, "meta": {}}
@@ -1153,7 +1154,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 {"data": {"item_key": "top/male_hoodie", "points": 60}, "error": null, "meta": {}}
 ```
 
-오류: `400 UNKNOWN_ITEM`, `409 ALREADY_OWNED`(가격이 0인 상품 포함), `409 NOT_ENOUGH_POINTS`
+오류: `400 UNKNOWN_ITEM`, `409 ALREADY_OWNED`(아바타를 만들 때 받은 옷 포함), `409 NOT_ENOUGH_POINTS`
 
 ```json
 {"data": null, "error": {"code": "NOT_ENOUGH_POINTS", "message": "포인트가 모자랍니다."}, "meta": {}}
@@ -1421,7 +1422,7 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
 16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
 20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 

@@ -34,8 +34,8 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 입력·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
-| `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
-| `config/points.json` | 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
+| `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 고를 수 있는지(`starter`) | api, client |
+| `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
