@@ -316,13 +316,14 @@ class UpdatedAtTest(ApiCase):
         self.assert_touched(lambda: self.client.delete(path))
 
     def test_roles_and_domains_come_from_the_list(self):
+        domains = ["에듀테크", "그린테크", "이커머스", "모빌리티", "헬스케어"]
         response = self.send(
-            "put", ONBOARDING_PATH, {"desired_roles": ["백엔드", "백엔드"], "interest_domains": ["정보 보안"]}
+            "put", ONBOARDING_PATH, {"desired_roles": ["백엔드", "백엔드"], "interest_domains": domains}
         )
         self.assertEqual(response.status_code, 200, response.data)
         profile = Profile.objects.get(user=self.user)
         self.assertEqual(profile.desired_roles, ["백엔드"])
-        self.assertEqual(profile.interest_domains, ["정보 보안"])
+        self.assertEqual(profile.interest_domains, domains)
         for body in (
             {"desired_roles": ["Backend"]},
             {"interest_domains": ["목록에 없음"]},
