@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import type { Channel } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { fetchChannels } from "../net/channels";

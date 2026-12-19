@@ -1,4 +1,4 @@
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import { COMPASS, MAX_STEP_MS, stride, type Room } from "@shared/logic/room";
 import type { Character, Player } from "@shared/types/contracts";
 import type { ClosetFile } from "../character/closet";
