@@ -351,13 +351,15 @@ export interface Channel {
 export interface ChannelList {
   items: Channel[];
 }
-export interface MoveInput {
-  seq: number;
-  up: boolean;
-  down: boolean;
-  left: boolean;
-  right: boolean;
+export interface MoveReport {
+  epoch: number;
+  x: number;
+  y: number;
+  direction: Direction;
+  heading: Direction;
+  moving: boolean;
   run: boolean;
+  sent_at: number;
 }
 export interface ChatSend {
   client_message_id: string;
@@ -416,8 +418,11 @@ export interface Player {
   x: number;
   y: number;
   direction: Direction;
+  heading: Direction;
   moving: boolean;
-  input_seq: number;
+  run: boolean;
+  moved_at: number;
+  epoch: number;
 }
 export interface Seat {
   user_id: Uuid;
@@ -450,7 +455,7 @@ export interface ChatFailed {
 }
 export interface SeatFailed {
   seat_id: string;
-  code: "SEAT_TAKEN" | "INVALID_SEAT" | "STUDY_FAILED";
+  code: "SEAT_TAKEN" | "INVALID_SEAT" | "TOO_FAR" | "STUDY_FAILED";
 }
 export interface StudyEndResult {
   id: Uuid;
@@ -667,8 +672,8 @@ export interface RealtimeConfig {
   channel_count: number;
   channel_capacity: number;
   patch_rate_ms: number;
-  input_timeout_ms: number;
-  input_repeat_ms: number;
+  report_timeout_ms: number;
+  report_repeat_ms: number;
   move_speed_px_per_s: number;
   run_speed_px_per_s: number;
   player_size_px: number;
