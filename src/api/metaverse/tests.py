@@ -3,6 +3,8 @@ import uuid
 from datetime import timedelta
 from unittest import mock
 
+import jwt
+from django.conf import settings
 from django.db import connection
 from django.test import SimpleTestCase, TransactionTestCase
 from django.utils import timezone
@@ -13,7 +15,7 @@ from common.exceptions import ApiError
 from github_data import github
 from github_data.models import GithubAccount
 from metaverse import catalog, selectors, services
-from metaverse.models import Character, DrinkOrder, PointTransaction, StudySession
+from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
 from profiles.models import Profile
 from recruitment.models import RecruitmentPost
 
@@ -93,6 +95,8 @@ class LoginRequiredTest(APITestCase):
             ("post", "/api/v1/me/drink-orders"),
             ("post", "/api/v1/me/study-sessions"),
             ("patch", f"/api/v1/me/study-sessions/{uuid.uuid4()}"),
+            ("post", "/api/v1/realtime/tickets"),
+            ("get", "/api/v1/chat-messages?channel_no=1"),
         ]:
             response = getattr(self.client, method)(path, {}, format="json")
             self.assertEqual(response.status_code, 401, path)
@@ -492,3 +496,208 @@ class RaceTest(TransactionTestCase):
         user = make_user()
         self.race(*[lambda: services.start_study(user.pk)] * 4)
         self.assertEqual(StudySession.objects.filter(ended_at__isnull=True, discarded_at__isnull=True).count(), 1)
+
+
+class RealtimeTicketTest(ApiCase):
+    path = "/api/v1/realtime/tickets"
+
+    def claims(self):
+        response = self.client.post(self.path)
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["data"]["expires_in"], 60)
+        return jwt.decode(response.data["data"]["ticket"], settings.REALTIME_TICKET_SECRET, algorithms=["HS256"])
+
+    def test_needs_a_character(self):
+        self.assert_error(self.client.post(self.path), 409, "CHARACTER_REQUIRED")
+
+    def test_carries_the_user_and_no_position_at_first(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        claims = self.claims()
+        self.assertEqual(claims["sub"], str(self.user.pk))
+        self.assertEqual(claims["nickname"], self.user.nickname)
+        self.assertEqual(claims["avatar_key"], "base")
+        self.assertEqual((claims["skin_color"], claims["outfit"]), (SKIN, OUTFIT))
+        self.assertIsNone(claims["position"])
+        self.assertEqual(claims["exp"] - claims["iat"], 60)
+
+    def test_carries_the_saved_position(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        saved = {"map_key": "cafe", "x": 440.0, "y": 224.0, "direction": "NW"}
+        CharacterPosition.objects.create(user=self.user, **saved)
+        self.assertEqual(self.claims()["position"], saved)
+
+
+class InternalCase(APITestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client = APIClient()
+        self.client.credentials(HTTP_X_INTERNAL_KEY=settings.INTERNAL_API_KEY)
+
+    def assert_error(self, response, status, code):
+        self.assertEqual(response.status_code, status, response.data)
+        self.assertEqual(response.data["error"]["code"], code)
+
+
+class InternalKeyTest(InternalCase):
+    def test_refuses_a_missing_or_wrong_key(self):
+        for key in ("", "wrong", "틀린 키"):
+            self.client.credentials(HTTP_X_INTERNAL_KEY=key)
+            for method, path in [
+                ("put", "/internal/v1/positions"),
+                ("get", f"/internal/v1/characters/{uuid.uuid4()}"),
+                ("post", "/internal/v1/chat-messages"),
+                ("post", "/internal/v1/study-sessions"),
+                ("patch", f"/internal/v1/study-sessions/{uuid.uuid4()}"),
+            ]:
+                response = getattr(self.client, method)(path, {}, format="json")
+                self.assert_error(response, 401, "INTERNAL_AUTH_FAILED")
+
+    def test_a_logged_in_user_without_the_key_is_refused(self):
+        self.client.credentials()
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post("/internal/v1/study-sessions", {"user_id": str(self.user.pk)}, format="json")
+        self.assert_error(response, 401, "INTERNAL_AUTH_FAILED")
+
+
+class InternalStudyTest(InternalCase):
+    path = "/internal/v1/study-sessions"
+
+    def start(self, user_id):
+        return self.client.post(self.path, {"user_id": str(user_id)}, format="json")
+
+    def end(self, session_id):
+        return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
+
+    def test_start_and_end_give_points(self):
+        response = self.start(self.user.pk)
+        self.assertEqual(response.status_code, 201, response.data)
+        session_id = response.data["data"]["id"]
+        StudySession.objects.filter(pk=session_id).update(started_at=timezone.now() - timedelta(minutes=5))
+        response = self.end(session_id)
+        self.assertEqual(response.data["data"]["earned_points"], 5)
+        self.assert_error(self.end(session_id), 409, "STUDY_ALREADY_ENDED")
+
+    def test_unknown_user_and_session(self):
+        self.assert_error(self.start(uuid.uuid4()), 404, "NOT_FOUND")
+        self.assert_error(self.end(uuid.uuid4()), 404, "NOT_FOUND")
+
+
+class ChatMessageTest(InternalCase):
+    def send(self, content, channel_no=1, sent_at=None, sender_id=None):
+        body = {
+            "sender_id": str(sender_id or self.user.pk),
+            "channel_no": channel_no,
+            "content": content,
+            "sent_at": (sent_at or timezone.now()).isoformat(),
+        }
+        return self.client.post("/internal/v1/chat-messages", body, format="json")
+
+    def history(self, **query):
+        self.client.force_authenticate(user=self.user)
+        return self.client.get("/api/v1/chat-messages", query)
+
+    def test_saves_a_message(self):
+        response = self.send("안녕하세요")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(str(ChatMessage.objects.get().pk), response.data["data"]["id"])
+
+    def test_refuses_an_unknown_sender_and_bad_content(self):
+        self.assert_error(self.send("hi", sender_id=uuid.uuid4()), 404, "NOT_FOUND")
+        self.assert_error(self.send(" "), 400, "VALIDATION_ERROR")
+        self.assert_error(self.send("a" * 501), 400, "VALIDATION_ERROR")
+
+    def test_pages_back_from_the_newest_in_one_channel(self):
+        base = timezone.now()
+        for n in range(5):
+            self.send(f"m{n}", sent_at=base + timedelta(seconds=n))
+        self.send("other", channel_no=2, sent_at=base)
+        first = self.history(channel_no=1, size=2)
+        self.assertEqual([m["content"] for m in first.data["data"]["items"]], ["m4", "m3"])
+        second = self.history(channel_no=1, size=2, before=first.data["meta"]["next_cursor"])
+        self.assertEqual([m["content"] for m in second.data["data"]["items"]], ["m2", "m1"])
+        third = self.history(channel_no=1, size=2, before=second.data["meta"]["next_cursor"])
+        self.assertEqual([m["content"] for m in third.data["data"]["items"]], ["m0"])
+        self.assertIsNone(third.data["meta"]["next_cursor"])
+
+    def test_history_hides_the_name_of_a_withdrawn_sender(self):
+        sender = make_user("api_gone")
+        self.send("bye", sender_id=sender.pk)
+        sender.delete()
+        items = self.history(channel_no=1).data["data"]["items"]
+        self.assertEqual(items[0]["sender"], {"user_id": str(sender.pk), "nickname": "탈퇴한 사용자"})
+
+    def test_history_needs_a_channel(self):
+        self.assert_error(self.history(), 400, "VALIDATION_ERROR")
+
+
+class InternalPositionTest(InternalCase):
+    def record(self, user_id, x=1.0, seconds=0):
+        at = self.base + timedelta(seconds=seconds)
+        return {"user_id": str(user_id), "map_key": "cafe", "x": x, "y": 2.0, "direction": "SE", "updated_at": at.isoformat()}
+
+    def save(self, *records):
+        response = self.client.put("/internal/v1/positions", {"positions": list(records)}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        return response.data["data"]
+
+    def setUp(self):
+        super().setUp()
+        self.base = timezone.now() - timedelta(minutes=1)
+
+    def test_creates_then_updates_and_ignores_older_values(self):
+        self.assertEqual(self.save(self.record(self.user.pk, 1.0, 10))["saved_count"], 1)
+        self.assertEqual(CharacterPosition.objects.get().updated_at, self.base + timedelta(seconds=10))
+        self.assertEqual(self.save(self.record(self.user.pk, 2.0, 5))["saved_count"], 0)
+        self.assertEqual(CharacterPosition.objects.get().x, 1.0)
+        self.assertEqual(self.save(self.record(self.user.pk, 3.0, 20))["saved_count"], 1)
+        self.assertEqual(CharacterPosition.objects.get().x, 3.0)
+
+    def test_keeps_the_newest_of_a_repeated_user(self):
+        self.save(self.record(self.user.pk, 2.0, 2), self.record(self.user.pk, 1.0, 1))
+        self.assertEqual(CharacterPosition.objects.get().x, 2.0)
+
+    def test_saves_many_with_the_same_number_of_queries(self):
+        others = [make_user(f"user{n}") for n in range(5)]
+        CharacterPosition.objects.create(user=others[0], map_key="cafe", x=0, y=0, direction="S")
+        CharacterPosition.objects.update(updated_at=self.base)
+        records = [self.record(u.pk, seconds=30) for u in others]
+        with self.assertNumQueries(6):
+            self.assertEqual(self.save(*records)["saved_count"], 5)
+
+    def test_reports_unknown_users_and_saves_the_rest(self):
+        missing = uuid.uuid4()
+        result = self.save(self.record(self.user.pk), self.record(missing))
+        self.assertEqual(result, {"saved_count": 1, "failed": [{"user_id": str(missing), "code": "NOT_FOUND"}]})
+
+    def test_returns_the_saved_character(self):
+        path = f"/internal/v1/characters/{self.user.pk}"
+        self.assert_error(self.client.get(path), 404, "NOT_FOUND")
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        data = self.client.get(path).data["data"]
+        self.assertEqual((data["avatar_key"], data["outfit"]), ("base", OUTFIT))
+
+
+class PositionRaceTest(TransactionTestCase):
+    def test_saving_a_new_position_at_the_same_time_keeps_the_newest(self):
+        user = make_user()
+        base = timezone.now()
+        barrier = threading.Barrier(4)
+        errors = []
+
+        def run(n):
+            try:
+                barrier.wait()
+                value = {"user_id": user.pk, "map_key": "cafe", "x": float(n), "y": 0.0, "direction": "S"}
+                services.save_positions([{**value, "updated_at": base + timedelta(seconds=n)}])
+            except Exception as error:
+                errors.append(error)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run, args=(n,)) for n in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(CharacterPosition.objects.get().x, 3.0)

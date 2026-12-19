@@ -9,4 +9,6 @@ urlpatterns = [
     path("me/drink-orders", views.MyDrinkOrdersView.as_view()),
     path("me/study-sessions", views.MyStudySessionsView.as_view()),
     path("me/study-sessions/<uuid:session_id>", views.MyStudySessionView.as_view()),
+    path("realtime/tickets", views.RealtimeTicketView.as_view()),
+    path("chat-messages", views.ChatMessagesView.as_view()),
 ]

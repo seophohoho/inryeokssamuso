@@ -33,3 +33,7 @@ def drinks():
 
 def item_key_of(slot, name):
     return f"{slot}/{name}"
+
+
+def full_outfit(outfit):
+    return {name: outfit.get(name) for name in (*SLOTS, "hair_color")}
