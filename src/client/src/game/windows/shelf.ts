@@ -8,11 +8,10 @@ import { INK, SIZE, SOFT } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
 
 const DYED = "shelf_hair_dyed";
-const BOX = 108;
+const SMALL = { box: 108, picture: 96, columns: 6 };
+const LARGE = { box: 222, picture: 192, columns: 3 };
 const PRICE = 30;
 const GAP = 6;
-const COLUMNS = 6;
-const PICTURE = 96;
 
 interface Goods {
   shell: WindowScene;
@@ -24,6 +23,7 @@ interface Goods {
   pick: (name: string | null) => void;
   tip: (flow: Flow, name: string | null) => void;
   price?: (name: string) => { words: string; owned: boolean };
+  large?: boolean;
 }
 
 export function dyeShelf({ textures }: Phaser.Scene, color: string | null) {
@@ -41,25 +41,26 @@ export function dyeShelf({ textures }: Phaser.Scene, color: string | null) {
   canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
-export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price }: Goods) {
+export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large }: Goods) {
   const { box, scene } = flow;
-  const tall = BOX + (price ? PRICE : 0);
-  const spot = (i: number) => ({ x: flow.x + (i % COLUMNS) * (BOX + GAP), y: flow.y + Math.floor(i / COLUMNS) * (tall + GAP) });
+  const { box: size, picture: side, columns } = large ? LARGE : SMALL;
+  const tall = size + (price ? PRICE : 0);
+  const spot = (i: number) => ({ x: flow.x + (i % columns) * (size + GAP), y: flow.y + Math.floor(i / columns) * (tall + GAP) });
   const slots = names.map((name, i) => {
     const { x, y } = spot(i);
-    const skin = new Skin(scene, "slot", BOX, tall).setPosition(x, y);
+    const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
     const pictures = [...(slot === "body" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" ? DYED : "shelf", `${slot}/${name}`]] : [])];
     for (const [atlas, frame] of pictures) {
-      const picture = new Phaser.GameObjects.Image(scene, x + (BOX - PICTURE) / 2, y + (BOX - PICTURE) / 2, atlas, frame).setOrigin(0);
-      box.add(picture.setScale(PICTURE / picture.width));
+      const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
+      box.add(picture.setScale(side / picture.width));
     }
     if (name && price) {
       const { words, owned } = price(name);
       const line: Node[] = [icon(scene, owned ? "tick" : "coin"), text(scene, words, { size: SIZE.small, bold: true, color: owned ? SOFT : INK })];
       const wide = line[0].displayWidth + 9 + line[1].displayWidth;
-      const middle = y + BOX + PRICE / 2 - 6;
-      line[0].setPosition(x + Math.round((BOX - wide) / 2), Math.round(middle - line[0].displayHeight / 2));
+      const middle = y + size + PRICE / 2 - 6;
+      line[0].setPosition(x + Math.round((size - wide) / 2), Math.round(middle - line[0].displayHeight / 2));
       line[1].setPosition(line[0].x + line[0].displayWidth + 9, Math.round(middle - line[1].displayHeight / 2));
       box.add(line);
     }
@@ -75,10 +76,10 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     });
     return shade;
   });
-  const lines = Math.max(Math.floor((room - 12 + GAP) / (tall + GAP)), Math.ceil(names.length / COLUMNS));
-  for (let i = names.length; i < lines * COLUMNS; i++) {
+  const lines = Math.max(large ? 0 : Math.floor((room - 12 + GAP) / (tall + GAP)), Math.ceil(names.length / columns));
+  for (let i = names.length; i < (large ? 0 : lines * columns); i++) {
     const { x, y } = spot(i);
-    box.add(new Skin(scene, "slot_empty", BOX, tall).setPosition(x, y));
+    box.add(new Skin(scene, "slot_empty", size, tall).setPosition(x, y));
   }
   flow.y += lines * (tall + GAP) - GAP;
   const refresh = () => slots.forEach((shade) => shade(false));

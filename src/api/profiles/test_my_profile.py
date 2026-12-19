@@ -12,6 +12,7 @@ from accounts.models import User
 from common.exceptions import ApiError
 from github_data.models import GithubAccount
 from profiles import services
+from profiles import choices
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from profiles.serializers import INTRODUCTION_MAX_LENGTH, PROJECT_DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TAG_MAX_LENGTH
 from technologies.models import Technology
@@ -313,6 +314,23 @@ class UpdatedAtTest(ApiCase):
         path = f"{PROJECTS_PATH}/{ProfileProject.objects.get().pk}"
         self.assert_touched(lambda: self.send("put", path, PROJECT))
         self.assert_touched(lambda: self.client.delete(path))
+
+    def test_roles_and_domains_come_from_the_list(self):
+        response = self.send(
+            "put", ONBOARDING_PATH, {"desired_roles": ["백엔드", "백엔드"], "interest_domains": ["교육"]}
+        )
+        self.assertEqual(response.status_code, 200, response.data)
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.desired_roles, ["백엔드"])
+        self.assertEqual(profile.interest_domains, ["교육"])
+        for body in (
+            {"desired_roles": ["Backend"]},
+            {"interest_domains": ["목록에 없음"]},
+            {"desired_roles": choices.roles()[: TAG_MAX_COUNT + 1]},
+        ):
+            self.assertEqual(self.send("put", ONBOARDING_PATH, body).status_code, 400, body)
+        profile.refresh_from_db()
+        self.assertEqual(profile.desired_roles, ["백엔드"])
 
     def test_technologies_after_onboarding(self):
         Profile.objects.filter(user=self.user).update(onboarded_at=timezone.now())

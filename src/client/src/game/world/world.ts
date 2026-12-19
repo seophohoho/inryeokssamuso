@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { Me } from "@shared/types/contracts";
+import type { Me, OnboardingInput } from "@shared/types/contracts";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
@@ -9,7 +9,7 @@ import { itemKey, priceOf } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
+import { buyItem, completeOnboarding, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
 import { Keys } from "./keys";
 import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
 import { Study } from "./study";
@@ -68,6 +68,17 @@ export class World {
 
   async wear(look: Look) {
     await saveCharacter(outfitOf(look));
+    this.dress(look);
+  }
+
+  async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
+    await completeOnboarding({ answers, character: { ...outfitOf(look), nickname } });
+    if (nickname) this.me.nickname = nickname;
+    this.dress(look);
+  }
+
+  private dress(look: Look) {
+    this.me.has_character = true;
     this.look = look;
     this.events.emit("wear");
   }

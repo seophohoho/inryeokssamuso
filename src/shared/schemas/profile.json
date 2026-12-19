@@ -111,12 +111,26 @@
         "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
         "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
         "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
-        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
+        "desired_roles": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+        "interest_domains": { "type": "array", "items": { "type": "string" }, "maxItems": 10 }
       },
       "additionalProperties": false,
       "examples": [
         {},
-        { "github_login": "octocat", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"] }
+        { "github_login": "octocat", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "desired_roles": ["백엔드"], "interest_domains": ["교육"] }
+      ]
+    },
+    "onboarding_completion": {
+      "type": "object",
+      "properties": {
+        "answers": { "$ref": "#/$defs/onboarding_input" },
+        "character": { "$ref": "character.json#/$defs/character_save" }
+      },
+      "required": ["answers", "character"],
+      "additionalProperties": false,
+      "examples": [
+        { "answers": { "campus": "DAEJEON", "cohort": 16, "class_no": 2 }, "character": { "avatar_key": "base", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" }, "nickname": "api_kim" } }
       ]
     },
     "github_repository": {

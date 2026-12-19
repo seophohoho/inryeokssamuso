@@ -5,7 +5,13 @@ from rest_framework.views import APIView
 from common.exceptions import ApiError
 from common.responses import success
 from metaverse import selectors, services
-from metaverse.serializers import CharacterSerializer, ItemPurchaseSerializer, StudyEndSerializer, character_data
+from metaverse.serializers import (
+    CharacterSerializer,
+    ItemPurchaseSerializer,
+    OnboardingCompletionSerializer,
+    StudyEndSerializer,
+    character_data,
+)
 
 
 class MyCharacterView(APIView):
@@ -21,6 +27,16 @@ class MyCharacterView(APIView):
         serializer = CharacterSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         character = services.save_character(request.user.pk, **serializer.validated_data)
+        return success(character_data(character))
+
+
+class MyOnboardingCompletionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = OnboardingCompletionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        character = services.finish_onboarding(request.user, **serializer.validated_data)
         return success(character_data(character))
 
 

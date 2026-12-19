@@ -118,6 +118,9 @@ export interface Me {
   has_character: boolean;
   needs_onboarding: boolean;
 }
+export interface NicknameAvailability {
+  available: boolean;
+}
 export interface PasswordReset {
   mattermost_username: MattermostUsername;
   code: VerificationCode;
@@ -138,6 +141,7 @@ export interface Outfit {
 export interface CharacterSave {
   avatar_key: string;
   outfit: Outfit;
+  nickname?: string;
 }
 export interface Character {
   avatar_key: string;
@@ -278,6 +282,12 @@ export interface OnboardingInput {
   cohort?: Cohort | null;
   class_no?: ClassNo | null;
   technology_ids?: Uuid[];
+  desired_roles?: string[];
+  interest_domains?: string[];
+}
+export interface OnboardingCompletion {
+  answers: OnboardingInput;
+  character: CharacterSave;
 }
 export interface GithubRepository {
   name: string;

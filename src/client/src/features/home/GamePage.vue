@@ -17,8 +17,10 @@ async function logout() {
   }
 }
 
+const onboarded = () => void auth.reload().catch(() => {});
+
 onMounted(() => {
-  if (host.value && auth.me) stop = startWorld(host.value, auth.me, logout);
+  if (host.value && auth.me) stop = startWorld(host.value, auth.me, logout, onboarded);
 });
 onBeforeUnmount(() => stop());
 </script>

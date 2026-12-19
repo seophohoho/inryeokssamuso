@@ -2,6 +2,7 @@ from datetime import timedelta
 
 from django.test import TestCase
 from django.utils import timezone
+from rest_framework.test import APITestCase
 
 from accounts import services
 from accounts.models import MattermostVerification, User
@@ -42,3 +43,40 @@ class RejoinTest(TestCase):
         self.assertEqual(user.pk, self.user.pk)
         self.post.refresh_from_db()
         self.assertGreaterEqual(self.post.updated_at, before)
+
+
+class NicknameAvailabilityTest(APITestCase):
+    path = "/api/v1/me/nickname-availability"
+
+    def setUp(self):
+        now = timezone.now()
+        self.user, self.other = [
+            User.objects.create(
+                login_id=name,
+                nickname=name,
+                mattermost_username=name,
+                mattermost_verified_at=now,
+                privacy_consented_at=now,
+            )
+            for name in (USERNAME, "lee")
+        ]
+
+    def ask(self, nickname):
+        self.client.force_authenticate(user=self.user)
+        return self.client.get(self.path, {"nickname": nickname})
+
+    def test_new_and_own_names_are_available(self):
+        self.assertTrue(self.ask("park").data["data"]["available"])
+        self.assertTrue(self.ask(USERNAME).data["data"]["available"])
+
+    def test_names_of_others_are_taken_even_after_withdrawal(self):
+        self.assertFalse(self.ask("lee").data["data"]["available"])
+        self.other.delete()
+        self.assertFalse(self.ask("lee").data["data"]["available"])
+
+    def test_bad_names_are_refused(self):
+        self.assertEqual(self.ask(" ").status_code, 400)
+        self.assertEqual(self.ask("a" * 31).status_code, 400)
+
+    def test_login_is_needed(self):
+        self.assertEqual(self.client.get(self.path, {"nickname": "park"}).status_code, 401)

@@ -1,7 +1,7 @@
 from django.core.validators import URLValidator
 from rest_framework import serializers
 
-from profiles import affiliations
+from profiles import affiliations, choices
 from profiles.models import Profile, ProfileProject
 
 GITHUB_LOGIN_PATTERN = r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
@@ -25,6 +25,12 @@ class OnboardingSerializer(AffiliationSerializer):
     github_login = serializers.RegexField(GITHUB_LOGIN_PATTERN, allow_null=True, required=False)
     github_consent = serializers.BooleanField(required=False, default=False, write_only=True)
     technology_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
+    desired_roles = serializers.ListField(
+        child=serializers.ChoiceField(choices=choices.roles()), max_length=TAG_MAX_COUNT, required=False
+    )
+    interest_domains = serializers.ListField(
+        child=serializers.ChoiceField(choices=choices.interest_domains()), max_length=TAG_MAX_COUNT, required=False
+    )
 
     def validate(self, attrs):
         if attrs.get("github_login") and not attrs.get("github_consent"):
@@ -32,6 +38,12 @@ class OnboardingSerializer(AffiliationSerializer):
         return attrs
 
     def validate_technology_ids(self, value):
+        return _without_duplicates(value)
+
+    def validate_desired_roles(self, value):
+        return _without_duplicates(value)
+
+    def validate_interest_domains(self, value):
         return _without_duplicates(value)
 
 

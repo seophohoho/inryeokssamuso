@@ -2,6 +2,7 @@ import re
 
 from rest_framework import serializers
 
+from accounts.models import NICKNAME_MAX_LENGTH
 from profiles.serializers import AffiliationSerializer
 
 USERNAME_PATTERN = re.compile(r"^[a-z0-9._-]{1,64}$")
@@ -48,6 +49,10 @@ class PasswordResetSerializer(serializers.Serializer):
     mattermost_username = UsernameField()
     code = serializers.RegexField(r"^\d{6}$")
     new_password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
+
+
+class NicknameSerializer(serializers.Serializer):
+    nickname = serializers.CharField(max_length=NICKNAME_MAX_LENGTH)
 
 
 class WithdrawalSerializer(serializers.Serializer):

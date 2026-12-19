@@ -26,6 +26,8 @@ export const PAD = 33;
 export const LINE = Y + 36;
 export const SHUT = X + W - EDGE - BACK;
 export const WIDE = MAIN.w - 18 - PAD * 2;
+export const MIDDLE_FOOT = Y + H - 90;
+export const MIDDLE_BODY = MIDDLE_FOOT - 12 - MAIN.y;
 
 export interface Tabs {
   items: { key: string; title: string; icon: string }[];
@@ -40,11 +42,13 @@ export interface Page {
   back?: () => void;
   head?: (flow: Flow) => void;
   foot?: (scene: Phaser.Scene) => Node[];
+  centered?: boolean;
   fixed?: (box: Phaser.GameObjects.Container) => Area;
   body: (flow: Flow) => void;
 }
 
 export interface App {
+  locked?: boolean;
   open(shell: WindowScene): void;
   shut?(): void;
 }
@@ -76,14 +80,15 @@ export class WindowScene extends Phaser.Scene {
   create() {
     if (!this.isOpen) return;
     this.frame = this.add.container();
-    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0).setInteractive();
-    cover.on("pointerdown", () => this.close());
+    const { locked } = this.app;
+    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, locked ? 0 : 0.5).setOrigin(0).setInteractive();
+    if (!locked) cover.on("pointerdown", () => this.close());
     const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" });
     this.title = text(this, "", { size: SIZE.title, bold: true }).setOrigin(0, 0.5).setPosition(MAIN.x + PAD, LINE);
     this.note = text(this, "", { size: SIZE.small, color: SOFT }).setPosition(MAIN.x + PAD, MAIN.y + MAIN.h + 12);
-    const shut = new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2);
     this.fixed = new Phaser.GameObjects.Container(this);
-    this.frame.add([cover, body, this.title, this.note, shut, this.fixed]);
+    this.frame.add([cover, body, this.title, this.note, this.fixed]);
+    if (!locked) this.frame.add(new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2));
     this.scroll = new ScrollArea(this, this.frame, MAIN);
     this.over = this.add.container();
     this.cameras.main.ignore(this.over);
@@ -108,9 +113,9 @@ export class WindowScene extends Phaser.Scene {
     this.hush();
     if (page.tabs) this.drawTabs(page.tabs);
     if (page.back) this.fixed.add(new Button(this, "", page.back, { icon: "back", width: BACK, height: BACK }).setPosition(MAIN.x + PAD, LINE - BACK / 2));
-    if (page.foot) this.drawFoot(page.foot(this));
+    if (page.foot) this.drawFoot(page.foot(this), page.centered);
     const top = page.head ? this.drawHead(page.head) : MAIN.y;
-    const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: MAIN.y + MAIN.h - top };
+    const area = page.fixed?.(this.fixed) ?? { ...MAIN, y: top, h: (page.centered ? MIDDLE_FOOT - 12 : MAIN.y + MAIN.h) - top };
     this.scroll.place(area);
     const inner = page.fixed ? { x: 0, y: 0, w: area.w - 18 } : { x: PAD, y: 6, w: area.w - 18 - PAD * 2 };
     this.fill = () => {
@@ -177,11 +182,12 @@ export class WindowScene extends Phaser.Scene {
     return flow.y + 12;
   }
 
-  private drawFoot(nodes: Node[]) {
-    let x = MAIN.x + PAD + WIDE;
+  private drawFoot(nodes: Node[], centered = false) {
+    const total = nodes.reduce((sum, node) => sum + node.displayWidth + 6, -6);
+    let x = centered ? Math.round((WIDTH + total) / 2) : MAIN.x + PAD + WIDE;
     for (const node of nodes.reverse()) {
       x -= node.displayWidth;
-      this.fixed.add(node.setPosition(x, MAIN.y + MAIN.h + 6));
+      this.fixed.add(node.setPosition(x, centered ? MIDDLE_FOOT : MAIN.y + MAIN.h + 6));
       x -= 6;
     }
   }
