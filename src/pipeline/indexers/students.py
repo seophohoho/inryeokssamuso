@@ -1,3 +1,4 @@
+from indexers.embedding import MAX_CHARS
 from indexers.repository import to_iso, to_millis
 from indexers.sync import IndexSpec
 from indexers.sync import sync as sync_index
@@ -77,12 +78,19 @@ def build_document(row):
     }
 
 
+def build_text(document):
+    parts = [document.get("introduction")]
+    for project in document.get("projects") or []:
+        parts.extend([project.get("title"), project.get("description")])
+    return "\n".join(part.strip() for part in parts if part and part.strip())[:MAX_CHARS]
+
+
 SPEC = IndexSpec(
     index="students",
     id_field="user_id",
     load_versions=load_versions,
     load_documents=load_documents,
-    build_text=None,
+    build_text=build_text,
     text_version=1,
 )
 

@@ -37,6 +37,7 @@ class RecommendationRequest(UUIDModel, CreatedModel):
 class RecommendationItem(UUIDModel, CreatedModel):
     request = models.ForeignKey(RecommendationRequest, models.PROTECT, related_name="items")
     rank = models.SmallIntegerField()
+    match_type = models.CharField(max_length=10, null=True, blank=True)
     score = models.FloatField()
     reason = models.TextField()
     evidence = models.JSONField()

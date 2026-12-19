@@ -35,6 +35,7 @@ export type ContestRegion =
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
+export type MatchType = "EXACT" | "SIMILAR";
 export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
@@ -468,6 +469,7 @@ export interface RecommendationRequest {
   kind: RecommendationKind;
   post_id?: Uuid | null;
   conditions?: Conditions;
+  include_similar?: boolean;
   size?: number;
 }
 export interface Evidence {
@@ -478,6 +480,7 @@ export interface Evidence {
 }
 export interface TeammateItem {
   rank: number;
+  match_type: MatchType;
   score: number;
   reason: string;
   evidence: Evidence[];
