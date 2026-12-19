@@ -85,6 +85,7 @@ function logout() {
 
 .title {
   position: relative;
+  top: clamp(-36px, 40px - 8svh, -8px);
   container-type: inline-size;
   width: min(79vw, 80svh, 648px);
   flex: none;
