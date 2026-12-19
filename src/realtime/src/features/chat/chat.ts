@@ -27,6 +27,7 @@ export class Chat {
       return tell(member, "chat_failed", { client_message_id: id, code: "TOO_FAST" });
     }
     lastSent.set(member.userId, now);
+    setTimeout(() => lastSent.get(member.userId) === now && lastSent.delete(member.userId), realtimeConfig.chat_min_interval_ms).unref();
     const chat = { channel_no: this.channelNo, content, sent_at: new Date(now).toISOString() };
     const sender = { user_id: member.userId, nickname: member.player.nickname };
     this.queue = this.queue.then(async () => {

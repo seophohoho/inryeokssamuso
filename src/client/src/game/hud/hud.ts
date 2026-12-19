@@ -42,6 +42,7 @@ const CHAT_FAILS: Record<string, string> = {
 const SEAT_FAILS: Record<string, string> = {
   INVALID_SEAT: "앉을 수 없는 자리입니다.",
   SEAT_TAKEN: "다른 사람이 앉은 자리입니다.",
+  TOO_FAR: "자리에 더 가까이 가야 앉을 수 있습니다.",
   STUDY_FAILED: "공부 모드를 시작하지 못했습니다.",
 };
 

@@ -1,10 +1,21 @@
+import { touches } from "../../../../shared/logic/room.js";
 import type { StudyEndResult, StudySession } from "../../../../shared/types/contracts.js";
-import { seatsConfig } from "../../config.js";
+import { roomsFile, seatsConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
+import { halt } from "../movement/movement.js";
+import { maps } from "../world/maps.js";
 import { tell, type Member } from "../world/member.js";
 import { Seat, type MapState } from "../world/state.js";
 
 const seats = new Map(seatsConfig.maps.map(({ map_key, seat_ids }) => [map_key, new Set(seat_ids)]));
+const chairs = new Map(
+  [...maps].map(([key, room]) => [key, new Map(room.layers.flatMap(({ things }) => things.flatMap((thing) => (thing.seat ? [[thing.seat.id, thing] as const] : []))))]),
+);
+
+function reaches({ mapKey, player }: Member, seatId: string) {
+  const chair = chairs.get(mapKey)?.get(seatId);
+  return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: roomsFile.half }, chair.boxes[0], chair.piece.near ?? 0);
+}
 
 export interface Sitting {
   mapKey: string;
@@ -20,12 +31,13 @@ export class Seating {
     if (member.sitting) return;
     const { mapKey, userId } = member;
     if (!seats.get(mapKey)?.has(seatId)) return tell(member, "seat_failed", { seat_id: seatId, code: "INVALID_SEAT" });
+    if (!reaches(member, seatId)) return tell(member, "seat_failed", { seat_id: seatId, code: "TOO_FAR" });
     const key = `${mapKey}/${seatId}`;
     if (this.held.has(key)) return tell(member, "seat_failed", { seat_id: seatId, code: "SEAT_TAKEN" });
     const sitting: Sitting = { mapKey, seatId, sessionId: null, started: Promise.resolve(null) };
     this.held.add(key);
     member.sitting = sitting;
-    member.player.moving = false;
+    halt(member, Date.now());
     sitting.started = callDjango<StudySession>("POST", "/study-sessions", { user_id: userId }).then(
       ({ id, started_at }) => {
         sitting.sessionId = id;

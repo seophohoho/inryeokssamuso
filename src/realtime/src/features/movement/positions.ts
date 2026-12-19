@@ -1,6 +1,7 @@
 import type { Position, PositionRecord } from "../../../../shared/types/contracts.js";
 import { callDjango } from "../../shared/djangoClient.js";
 
+const KEEP_MS = 5 * 60 * 1000;
 const latest = new Map<string, PositionRecord>();
 const unsaved = new Set<string>();
 
@@ -11,7 +12,12 @@ export function rememberPosition(userId: string, position: Position) {
   unsaved.add(userId);
 }
 
+export function forgetPositions(now: number) {
+  for (const [id, { updated_at }] of latest) if (!unsaved.has(id) && now - Date.parse(updated_at) > KEEP_MS) latest.delete(id);
+}
+
 export async function savePositions(userIds: Iterable<string> = unsaved) {
+  forgetPositions(Date.now());
   const records = [...userIds].filter((id) => unsaved.has(id)).map((id) => latest.get(id)!);
   if (!records.length) return;
   try {

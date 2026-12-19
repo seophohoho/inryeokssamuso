@@ -1,9 +1,11 @@
 import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
 import { createServer } from "node:http";
 import type { AddressInfo } from "node:net";
 import { matchMaker } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { SignJWT } from "jose";
+import { buildRoom, touches, type RoomsFile } from "../../shared/logic/room.js";
 
 export interface Call {
   method: string;
@@ -51,6 +53,8 @@ process.env.REALTIME_TICKET_SECRET = "test-ticket-secret-0123456789abcdef";
 
 const { startServer } = await import("../src/server.js");
 export const { realtimeConfig } = await import("../src/config.js");
+export const { forgetPositions, recallPosition } = await import("../src/features/movement/positions.js");
+const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
 const PORT = Number(process.env.TEST_PORT || 2599);
 const server = await startServer(PORT);
 const joined = new Set<Room>();
@@ -124,6 +128,27 @@ export async function join({ userId = randomUUID() as string, channel = 1, posit
   joined.add(room);
   await until(() => player.me());
   return player;
+}
+
+export function beside(seatId: string, mapKey = "reading_room"): Spot {
+  const room = buildRoom(rooms, mapKey);
+  const chair = room.layers.flatMap(({ things }) => things).find((thing) => thing.seat?.id === seatId)!;
+  const [x0, y0, x1, y1] = chair.boxes[0]!;
+  const near = chair.piece.near ?? 0;
+  const reach = rooms.half + near;
+  for (let x = Math.floor(x0 - reach); x <= x1 + reach; x++) {
+    for (let y = Math.floor(y0 - reach); y <= y1 + reach; y++) {
+      const at = { x, y, half: rooms.half };
+      const free = room.grounded(x, y) && !room.solids.some((box) => touches(at, box));
+      if (free && touches(at, chair.boxes[0]!, near - 1)) return { map_key: mapKey, x, y, direction: "S" };
+    }
+  }
+  throw new Error(`좌석 ${seatId} 옆에 설 곳이 없다`);
+}
+
+export function onServer(player: Player) {
+  const { state } = matchMaker.getLocalRoomById(player.room.roomId) as any;
+  return [...state.maps.values()].map((map: any) => map.players.get(player.userId)).find(Boolean);
 }
 
 function serverSide(player: Player) {
