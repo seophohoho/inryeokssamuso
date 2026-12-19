@@ -1,4 +1,4 @@
-import type * as Phaser from "phaser";
+import * as Phaser from "phaser";
 import choices from "@shared/config/choices.json";
 import profileSchema from "@shared/schemas/profile.json";
 import type { OnboardingInput, Technology } from "@shared/types/contracts";
@@ -9,10 +9,11 @@ import type { Look } from "../character/look";
 import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { paper, type Flow, type Node } from "../ui/flow";
+import { paper, text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
-import { SIZE, SOFT } from "../ui/theme";
+import { Skin } from "../ui/skin";
+import { BLUE, TRACK, SIZE, SOFT, ceil3 } from "../ui/theme";
 import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
@@ -29,6 +30,21 @@ const LOGIN_LABEL = 195;
 const ROWS = 3;
 const MOST = 10;
 const QUESTIONS: Step[] = ["github", "affiliation", "interest", "tech"];
+
+function questionBadge(scene: Phaser.Scene, current: number) {
+  const label = text(scene, `질문 ${current} / ${QUESTIONS.length}`, { bold: true });
+  const height = 60;
+  const start = ceil3(label.width) + 42;
+  const width = start + QUESTIONS.length * 27 + 15;
+  const badge = new Phaser.GameObjects.Container(scene).setSize(width, height);
+  badge.add(new Skin(scene, "panel", width, height));
+  badge.add(label.setOrigin(0, 0.5).setPosition(21, height / 2));
+  QUESTIONS.forEach((_, index) => {
+    const color = index < current ? BLUE : TRACK;
+    badge.add(new Phaser.GameObjects.Rectangle(scene, start + index * 27, 21, 21, 18, color).setOrigin(0));
+  });
+  return badge;
+}
 
 const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
 
@@ -91,7 +107,8 @@ export class Onboarding implements App {
   }
 
   private page(): Page {
-    const shared = { calm: `질문 ${QUESTIONS.indexOf(this.step) + 1} / ${QUESTIONS.length}`, centered: true };
+    const current = QUESTIONS.indexOf(this.step) + 1;
+    const shared = { calm: "", centered: true, corner: (scene: Phaser.Scene) => questionBadge(scene, current) };
     if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
     if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
     if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
