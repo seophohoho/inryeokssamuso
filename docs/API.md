@@ -126,7 +126,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | GET | `/api/v1/technologies` | PG |
 | M05, M06 | GET | `/api/v1/choices` | ES |
-| M06 | GET | `/api/v1/students` | ES |
+| M06 | GET | `/api/v1/students` | PG |
 | M06 | GET | `/api/v1/students/{user_id}` | PG, 수집 |
 | M05 | GET | `/api/v1/recruitment-posts` | ES |
 | M04, M15 | POST | `/api/v1/recruitment-posts` | PG |
@@ -631,12 +631,14 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 | desired_role | |
 | interest_domain | |
 | campus, cohort, class_no | `affiliations.json`에 있는 값. 목록에 없으면 `400 VALIDATION_ERROR` |
-| sort | `latest`, `relevance`. 기본은 `keyword`가 있으면 `relevance`, 없으면 `latest` |
+| sort | `latest`, `relevance`. 어느 값이든 `latest`로 정렬한다 |
 | page, size | |
 
+- PostgreSQL에서 바로 읽는다. 가입, 프로필 저장, 팀 참여 상태 변경이 저장 직후 보인다.
 - 검색하는 본인은 결과에서 뺀다.
 - `technology_ids`는 하나라도 맞으면 나온다.
-- `keyword`는 낱말이 모두 있어야 나온다. 낱말이 닉네임, 소개, 프로젝트에 나뉘어 있어도 된다.
+- `keyword`는 띄어쓰기로 낱말을 나누고, 낱말이 대소문자 구분 없이 글자 그대로 들어 있는지 본다. 형태소 분석은 없다.
+- `keyword`는 낱말이 모두 있어야 나온다. 낱말이 닉네임, 소개, 프로젝트(제목, 설명)에 나뉘어 있어도 된다.
 - `latest`는 `updated_at` 내림차순이다.
 - `campus`, `cohort`, `class_no`는 적지 않은 교육생이면 `null`이다.
 
@@ -644,11 +646,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 {"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-오류: `503 SEARCH_UNAVAILABLE`
-
-```json
-{"data": null, "error": {"code": "SEARCH_UNAVAILABLE", "message": "검색을 잠시 사용할 수 없습니다."}, "meta": {}}
-```
+오류: `400 VALIDATION_ERROR`
 
 ### `GET /api/v1/students/{user_id}`
 
