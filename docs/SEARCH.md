@@ -4,6 +4,8 @@
 
 동기화 규칙(1분 배치, `updated_at`, `deleted_at`)은 [API.md](API.md)의 "읽는 저장소와 최신성"과 [ERD.md](ERD.md)의 공통 규칙을 따른다. 여기서 되풀이하지 않는다.
 
+화면의 게시판 조회는 PostgreSQL에서 읽는다. 색인은 에이전트(검색 도구와 추천)만 읽는다(D419). 공모전 목록은 아직 색인을 읽는다.
+
 ## 정한 것
 
 | 항목 | 값 | 근거 |
@@ -41,7 +43,7 @@
 | embedding | dense_vector | 추천 |
 | embedding_hash | keyword | 동기화만 쓴다. 응답에 내보내지 않는다 |
 
-`GET /students` 목록은 이 색인을 읽지 않고 PostgreSQL을 읽는다(D413). 위 표의 keyword 검색, 필터, 정렬, 목록 응답은 에이전트의 교육생 검색이 쓴다. `GET /choices`의 집계와 추천도 이 색인을 읽는다.
+`GET /students` 목록은 이 색인을 읽지 않고 PostgreSQL을 읽는다(D413). 위 표의 keyword 검색, 필터, 정렬, 목록 응답은 에이전트의 교육생 검색이 쓴다. 추천도 이 색인을 읽는다. `GET /choices`는 이 색인을 읽지 않고 PostgreSQL에서 센다(D424).
 
 ### recruitment_posts
 
@@ -61,6 +63,8 @@
 | created_at, updated_at | date | 정렬 |
 | embedding | dense_vector | 추천 |
 | embedding_hash | keyword | 동기화만 쓴다. 응답에 내보내지 않는다 |
+
+`GET /recruitment-posts` 목록과 `GET /choices`는 이 색인을 읽지 않고 PostgreSQL을 읽는다(D420, D424). 이 색인은 추천만 읽는다. 추천은 벡터, 필터, 목록 응답 필드를 쓴다. 에이전트에 모집글 검색 도구가 없어 위 표의 keyword 검색과 정렬을 쓰는 코드는 없다(D425).
 
 ### contests
 

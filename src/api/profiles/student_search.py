@@ -14,8 +14,6 @@ LIST_FIELDS = [
     "technologies",
 ]
 ARRAY_FIELDS = ("desired_roles", "interest_domains", "technologies")
-CHOICE_FIELDS = {"student_roles": "desired_roles", "interest_domains": "interest_domains"}
-CHOICE_LIMIT = 100
 
 
 def build_query(
@@ -83,12 +81,6 @@ def to_item(source):
     for name in ARRAY_FIELDS:
         item[name] = item[name] or []
     return item
-
-
-def list_choices():
-    aggs = {name: {"terms": {"field": field, "size": CHOICE_LIMIT}} for name, field in CHOICE_FIELDS.items()}
-    found = search.search(INDEX, {"size": 0, "aggs": aggs})["aggregations"]
-    return {name: [bucket["key"] for bucket in found[name]["buckets"]] for name in CHOICE_FIELDS}
 
 
 def search_students(**params):

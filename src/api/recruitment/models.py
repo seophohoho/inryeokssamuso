@@ -30,6 +30,7 @@ class RecruitmentPost(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel):
 
     class Meta:
         db_table = "recruitment_posts"
+        indexes = [models.Index(fields=["created_at"], name="recruitment_posts_created_idx")]
 
 
 class RecruitmentPostTechnology(UUIDModel):

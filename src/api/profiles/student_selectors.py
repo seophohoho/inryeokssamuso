@@ -2,9 +2,10 @@ from django.db.models import Exists, F, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
+from common import selectors as common_selectors
 from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
-from profiles import selectors, student_search
+from profiles import selectors
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 
 PROFILE_FIELDS = (
@@ -19,6 +20,8 @@ PROFILE_FIELDS = (
     "projects",
 )
 LATEST = ("-updated_at", "user_id")
+CHOICE_FIELDS = {"student_roles": "desired_roles", "interest_domains": "interest_domains"}
+CHOICE_LIMIT = 100
 
 
 def search_students(
@@ -68,7 +71,10 @@ def search_students(
 
 
 def list_student_choices():
-    return student_search.list_choices()
+    profiles = Profile.objects.filter(user__deleted_at__isnull=True)
+    return {
+        name: common_selectors.list_most_used(profiles, field, CHOICE_LIMIT) for name, field in CHOICE_FIELDS.items()
+    }
 
 
 def get_student_detail(user_id):
