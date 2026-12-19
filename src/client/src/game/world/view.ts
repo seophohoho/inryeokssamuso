@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import { project, unproject, type Spot } from "./room";
+import { project, unproject, type Spot } from "@shared/logic/room";
 
 const FIRST = 3;
 const LARGEST = 6;

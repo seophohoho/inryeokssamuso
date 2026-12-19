@@ -1081,26 +1081,20 @@ data: {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다
 1. 화면이 `POST /api/v1/realtime/tickets`로 입장권을 받는다.
 2. 화면이 실시간 서버의 `GET /channels`로 채널 목록을 받고 사용자가 채널을 고른다.
 3. 화면이 고른 채널의 `room_id`에 입장권을 넣어 들어간다.
-4. 실시간 서버는 Django를 부르지 않고 서명과 만료만 확인한다.
+4. 실시간 서버는 들어올 때 Django를 부르지 않고 서명과 만료만 확인한다. 입장권이 틀리면 `4102`로 거절한다.
 
-같은 맵을 정해진 수의 채널(룸)로 나눈다. 채널 수와 정원은 `src/shared/config/realtime.json`에 있다. 가득 찬 채널에는 들어갈 수 없다. 같은 사용자가 다시 접속하면 옛 접속을 끊는다.
+채널 하나가 룸 하나이고, 룸 하나에 모든 맵이 들어 있다. 채널 수(5)와 정원(50)은 `src/shared/config/realtime.json`에 있다. 가득 찬 채널에는 들어갈 수 없다. 같은 사용자가 다시 접속하면 옛 접속을 `4101`로 끊는다.
+
+네트워크가 끊기면 실시간 서버가 `reconnect_window_ms`(10초) 동안 자리를 잡아 둔다. 화면은 재접속 토큰으로 이어 붙이며 입장권을 다시 받지 않는다. 탭 닫기와 새로고침은 바로 내보낸다.
 
 룸 안의 상태와 메시지는 [src/shared](../src/shared/README.md#실시간-메시지)에 있다.
 
 ### `GET /channels` (실시간 서버)
 
-Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/channels`로 부른다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다.
-
-`?map_key=plaza`
+Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/channels`로 부른다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다. 인원은 채널 전체 인원이고 맵별 인원은 주지 않는다.
 
 ```json
-{"data": {"items": [{"map_key": "plaza", "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50}]}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"map_key": ["없는 맵입니다."]}}, "meta": {}}
+{"data": {"items": [{"channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50}]}, "error": null, "meta": {}}
 ```
 
 ### `GET /api/v1/me/character`
@@ -1234,7 +1228,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
 
 ```json
-{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "position": {"map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN"}, "iat": 1797312600, "exp": 1797312660}
+{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "position": {"map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N"}, "iat": 1797312600, "exp": 1797312660}
 ```
 
 오류: `409 CHARACTER_REQUIRED`
@@ -1245,16 +1239,16 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 ### `GET /api/v1/chat-messages`
 
-cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_key`와 `channel_no`는 필수다. 그 맵의 그 채널에서 나눈 대화만 준다.
+cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필수다. 그 채널에서 나눈 대화를 맵과 상관없이 새것부터 준다. `next_cursor`는 이번에 준 것 중 가장 오래된 메시지의 보낸 시각(UTC)이고, 더 없으면 `null`이다.
 
 ```json
-{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
+{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
 ```
 
 오류: `400 VALIDATION_ERROR`
 
 ```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"map_key": ["필수입니다."]}}, "meta": {}}
+{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"channel_no": ["이 필드는 필수 항목입니다."]}}, "meta": {}}
 ```
 
 ### `POST /api/v1/events/mode-switches`
@@ -1340,22 +1334,24 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 - 실시간 서버만 부른다. 화면에는 열지 않는다.
 - `X-Internal-Key` 헤더에 `INTERNAL_API_KEY` 값을 보낸다. 쿠키와 CSRF는 쓰지 않는다.
 - 응답 봉투는 화면용과 같다.
+- 실시간 서버는 5초까지 기다리고 다시 시도하지 않는다.
 
 | 기능 | 메서드 | 경로 | 부르는 때 |
 |---|---|---|---|
-| S04 | PUT | `/internal/v1/positions` | 10초마다, 퇴장할 때 |
+| S04 | PUT | `/internal/v1/positions` | 움직인 사람이 있으면 10초마다, 퇴장할 때 |
+| S03 | GET | `/internal/v1/characters/{user_id}` | 룸에 있는 사람이 옷을 갈아입었다고 알릴 때 |
 | S07 | POST | `/internal/v1/chat-messages` | 채팅 메시지마다 |
 | 공부 모드 | POST | `/internal/v1/study-sessions` | 의자에 앉을 때 |
-| 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 접속이 끊길 때 |
+| 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 맵을 옮기거나 나갈 때 |
 
 파이프라인(Airflow)은 내부 API를 거치지 않고 PostgreSQL에 직접 쓴다.
 
 ### `PUT /internal/v1/positions`
 
-여러 사람의 위치를 한 번에 저장한다. 퇴장할 때도 한 건짜리 목록으로 부른다. 저장된 것보다 `updated_at`이 오래된 값은 무시한다.
+여러 사람의 위치를 한 번에 저장한다. 퇴장할 때도 한 건짜리 목록으로 부른다. 저장된 것보다 `updated_at`이 오래된 값은 무시한다. 한 요청에 같은 사람이 두 번 있으면 새것만 쓴다. `saved_count`는 새로 만들거나 고친 수다.
 
 ```json
-{"positions": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00"}]}
+{"positions": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N", "updated_at": "2026-12-15T17:00:10+09:00"}]}
 ```
 
 응답 `200`. 일부만 실패해도 `200`이고 `failed`에 담는다.
@@ -1370,12 +1366,18 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 {"data": null, "error": {"code": "INTERNAL_AUTH_FAILED", "message": "내부 인증에 실패했습니다."}, "meta": {}}
 ```
 
+### `GET /internal/v1/characters/{user_id}`
+
+응답 `200`. 내용은 `GET /api/v1/me/character`와 같다.
+
+오류: `401 INTERNAL_AUTH_FAILED`, `404 NOT_FOUND`(캐릭터가 없음)
+
 ### `POST /internal/v1/chat-messages`
 
 실시간 서버는 저장에 성공한 뒤에 같은 채널에 전달한다. 저장에 실패하면 전달하지 않고 보낸 사람에게만 `chat_failed`를 보낸다.
 
 ```json
-{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
+{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
 ```
 
 응답 `201`
@@ -1422,7 +1424,7 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 
 오류: `401 INTERNAL_AUTH_FAILED`, `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
 
-실시간 서버를 만들기 전에는 화면이 `/api/v1/me/study-sessions`를 직접 부른다.
+화면을 실시간 서버에 붙이기 전까지는 화면이 `/api/v1/me/study-sessions`를 직접 부른다.
 
 ## Django가 바깥을 부르는 곳
 
@@ -1453,11 +1455,11 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 9. 가입하면 바로 로그인한다.
 10. 생성은 `201`을 쓴다. SPEC의 상태 코드에 `201`, `401`, `403`, `409`, `429`를 더했다.
 11. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
-12. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
+12. 채널은 모두 5개이고 채널 하나에 모든 맵이 있다. 임시값이며 `config/realtime.json`에서 바꾼다.
 13. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
-14. 맵은 `plaza` 하나, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
+14. 맵은 로비(`guild_hall_example`), 열람실(`reading_room`), 카페(`cafe`) 셋, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
-16. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
+16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
 18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
@@ -1468,12 +1470,8 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 항목 | 정하는 때 |
 |---|---|
 | 운영 서버의 gunicorn 워커 종류와 수 | 배포 |
-| 대각선 이동 허용 여부, 서버 계산 주기 | 실시간 구현 |
-| 키를 뗀 신호를 놓쳤을 때의 정지 처리 | 실시간 구현 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
 | 맵·시설의 실제 구성 | 메타버스 화면 구현 |
-| 다른 사용자의 옷차림을 룸 상태에 싣는 방법 | 실시간 구현 |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |
-| 내부 API 호출의 제한 시간과 실패할 때 재시도 | 실시간 구현 |

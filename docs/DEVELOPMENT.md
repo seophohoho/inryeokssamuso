@@ -230,6 +230,7 @@ curl http://localhost:8090/api/v2/monitor/health
 docker compose exec api python manage.py check
 docker compose exec client pnpm typecheck
 docker compose exec realtime pnpm typecheck
+docker compose exec realtime pnpm test
 ```
 
 계약 타입 생성은 [src/shared](../src/shared/README.md)를 본다.

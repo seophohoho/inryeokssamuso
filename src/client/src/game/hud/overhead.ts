@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { icon, outline, text } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { CREAM, SIZE, ceil3 } from "../ui/theme";
-import type { Spot } from "../world/room";
+import type { Spot } from "@shared/logic/room";
 
 const GAP = 6;
 const SPACE = 3;

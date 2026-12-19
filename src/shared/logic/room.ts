@@ -47,6 +47,7 @@ interface RoomData {
 }
 
 export interface RoomsFile {
+  half: number;
   pieces: Record<string, Piece>;
   rooms: Record<string, RoomData>;
 }
@@ -81,6 +82,11 @@ export interface Room {
   solids: Box[];
   grounded: (x: number, y: number) => boolean;
 }
+
+export const MAX_STEP_MS = 50;
+export const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1], N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1] };
+
+export const compass = (x: number, y: number) => Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
 
 const INSIDE = 0.5;
 const MIRROR: Record<string, string> = { SE: "SW", SW: "SE", NE: "NW", NW: "NE" };
@@ -144,4 +150,9 @@ export function advance(room: Room, from: Walker, dx: number, dy: number): Walke
     .sort((a, b) => a.time - b.time)[0];
   const at = first ? { ...from, x: first.x, y: first.y } : to;
   return room.grounded(at.x, at.y) ? at : from;
+}
+
+export function stride(room: Room, from: Walker, x: number, y: number, speed: number, ms: number): Walker {
+  const reach = (speed * Math.min(ms, MAX_STEP_MS)) / 1000 / Math.hypot(x + y, y - x);
+  return advance(room, from, (x + y) * reach, (y - x) * reach);
 }

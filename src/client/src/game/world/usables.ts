@@ -1,4 +1,4 @@
-import type { Box } from "./room";
+import type { Box } from "@shared/logic/room";
 
 interface Entry {
   on: boolean;

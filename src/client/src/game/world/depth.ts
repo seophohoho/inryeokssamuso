@@ -1,4 +1,4 @@
-import type { Box } from "./room";
+import type { Box } from "@shared/logic/room";
 
 const sum = (box: Box) => box[0] + box[1] + box[2] + box[3];
 const meet = (a: Box, b: Box) => a[0] - a[3] < b[2] - b[1] && b[0] - b[3] < a[2] - a[1];

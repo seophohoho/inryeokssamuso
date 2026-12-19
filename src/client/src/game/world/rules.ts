@@ -1,4 +1,4 @@
-import { touches, type Box, type Spot, type Walker } from "./room";
+import { touches, type Box, type Spot, type Walker } from "@shared/logic/room";
 
 export interface Usable {
   box: Box | null;

@@ -440,7 +440,7 @@ def shows(o, img, x, y):
 
 
 def check_travel(m, maps, sets):
-    game = json.loads((GAME / "rooms.json").read_text(encoding="utf-8"))
+    game = json.loads(SEATS.with_name("rooms.json").read_text(encoding="utf-8"))
     made, pieces = game["rooms"], game["pieces"]
     listed = {q["map_key"]: q["seat_ids"] for q in json.loads(SEATS.read_text(encoding="utf-8"))["maps"]}
     seats = {p["name"]: p for p in m["props"] if "seat" in p}
