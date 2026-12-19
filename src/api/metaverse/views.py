@@ -7,6 +7,7 @@ from common.responses import success
 from metaverse import selectors, services
 from metaverse.serializers import (
     CharacterSerializer,
+    DrinkOrderSerializer,
     ItemPurchaseSerializer,
     OnboardingCompletionSerializer,
     StudyEndSerializer,
@@ -50,6 +51,15 @@ class MyItemsView(APIView):
         serializer = ItemPurchaseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return success(services.buy_item(request.user.pk, serializer.validated_data["item_key"]), status=201)
+
+
+class MyDrinkOrdersView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = DrinkOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(services.order_drink(request.user.pk, serializer.validated_data["drink_key"]), status=201)
 
 
 class MyStudySessionsView(APIView):

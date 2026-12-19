@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "wall_objects",
  "columns": 0,
- "tilecount": 30,
+ "tilecount": 48,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 256,
@@ -2798,6 +2798,1788 @@
      "name": "outline",
      "type": "string",
      "value": "wall_clock_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 24.0,
+        "y": 20.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 30,
+   "type": "wall_cafe_door",
+   "image": "../out/props/wall_cafe_door_c.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_door_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -56.0,
+        "y": 36.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 31,
+   "type": "wall_cafe_door",
+   "image": "../out/props/wall_cafe_door_r.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_door_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 56.0,
+        "y": 36.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 32,
+   "type": "wall_menu_board",
+   "image": "../out/props/wall_menu_board_c.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_menu_board_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -56.0,
+        "y": 36.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 33,
+   "type": "wall_menu_board",
+   "image": "../out/props/wall_menu_board_r.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_menu_board_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 56.0,
+        "y": 36.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 34,
+   "type": "wall_cafe_window",
+   "image": "../out/props/wall_cafe_window_c.png",
+   "imagewidth": 192,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_window_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 160.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -88.0,
+        "y": 52.0
+       },
+       {
+        "x": -96.0,
+        "y": 48.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 35,
+   "type": "wall_cafe_window",
+   "image": "../out/props/wall_cafe_window_r.png",
+   "imagewidth": 192,
+   "imageheight": 160,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 96
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -96
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 3
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_window_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 96.0,
+        "y": 48.0
+       },
+       {
+        "x": 88.0,
+        "y": 52.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 36,
+   "type": "wall_cafe_shelf",
+   "image": "../out/props/wall_cafe_shelf_c.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_shelf_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -56.0,
+        "y": 36.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 37,
+   "type": "wall_cafe_shelf",
+   "image": "../out/props/wall_cafe_shelf_r.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_shelf_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 56.0,
+        "y": 36.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 38,
+   "type": "wall_cafe_clock",
+   "image": "../out/props/wall_cafe_clock_c.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_clock_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -24.0,
+        "y": 20.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 39,
+   "type": "wall_cafe_clock",
+   "image": "../out/props/wall_cafe_clock_r.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_clock_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 24.0,
+        "y": 20.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 40,
+   "type": "wall_cafe_lamp",
+   "image": "../out/props/wall_cafe_lamp_c.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_lamp_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -24.0,
+        "y": 20.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 41,
+   "type": "wall_cafe_lamp",
+   "image": "../out/props/wall_cafe_lamp_r.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_lamp_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 24.0,
+        "y": 20.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 42,
+   "type": "wall_cafe_mirror",
+   "image": "../out/props/wall_cafe_mirror_c.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_mirror_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -24.0,
+        "y": 20.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 43,
+   "type": "wall_cafe_mirror",
+   "image": "../out/props/wall_cafe_mirror_r.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_mirror_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 24.0,
+        "y": 20.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 44,
+   "type": "wall_cafe_rack",
+   "image": "../out/props/wall_cafe_rack_c.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_rack_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 96.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -56.0,
+        "y": 36.0
+       },
+       {
+        "x": -64.0,
+        "y": 32.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 45,
+   "type": "wall_cafe_rack",
+   "image": "../out/props/wall_cafe_rack_r.png",
+   "imagewidth": 128,
+   "imageheight": 144,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 64
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -64
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 2
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_rack_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 64.0,
+        "y": 32.0
+       },
+       {
+        "x": 56.0,
+        "y": 36.0
+       },
+       {
+        "x": -8.0,
+        "y": 4.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 46,
+   "type": "wall_cafe_ivy",
+   "image": "../out/props/wall_cafe_ivy_c.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_ivy_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 96.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 8.0,
+        "y": 4.0
+       },
+       {
+        "x": -24.0,
+        "y": 20.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 47,
+   "type": "wall_cafe_ivy",
+   "image": "../out/props/wall_cafe_ivy_r.png",
+   "imagewidth": 64,
+   "imageheight": 128,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 8
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "wall_cafe_ivy_r_outline"
     }
    ],
    "objectgroup": {

@@ -26,5 +26,10 @@ def points():
     return _read("points.json")
 
 
+@cache
+def drinks():
+    return {drink["drink_key"]: drink for drink in _read("drinks.json")["drinks"]}
+
+
 def item_key_of(slot, name):
     return f"{slot}/{name}"

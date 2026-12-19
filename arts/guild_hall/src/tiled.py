@@ -4,7 +4,10 @@ from pathlib import Path
 
 from collision import outline
 from iso import h2
-from items import BOXED, foot
+import cafe
+import cafe_shop
+import items
+from items import foot
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "tiled"
@@ -13,7 +16,12 @@ VERSION = {"tiledversion": "1.12.2", "version": "1.10"}
 MOUNTS = (("wall_objects", "wall"), ("furniture", "floor"), ("tabletop", "table"), ("lights", "overlay"))
 ROLES = {(7, 0, "wall_grand_board_r"): {"facility": "contest_board"}, (4, 0, "display_red_r"): {"facility": "recruitment_board"},
          (12, 0, "display_blue_r"): {"facility": "student_board"}, (8.5, 1, "receptionist"): {"facility": "reception"}}
-TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25), "tea_table": (32, 23), "bookcase": (64, 94)}
+TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25), "tea_table": (32, 23), "bookcase": (64, 94),
+        "cafe_counter": (96, cafe.COUNTER_TOP), "cafe_backbar": (96, cafe.BACKBAR_TOP), "cafe_table_long": (96, cafe.DESK_TOP),
+        "cafe_bar": (96, cafe.DESK_TOP), "cafe_table_rect": (64, cafe.DESK_TOP), "cafe_table": (32, cafe.DESK_TOP),
+        "cafe_counter_one": (32, cafe.COUNTER_TOP), "cafe_counter_corner": (32, cafe.COUNTER_TOP), "cafe_backbar_one": (32, cafe.BACKBAR_TOP),
+        "cafe_sink": (32, cafe.BACKBAR_TOP)}
+ROUND, BOXED = {**items.ROUND, **cafe_shop.ROUND}, {**items.BOXED, **cafe_shop.BOXED}
 
 WALL_OBJECTS = ((7, 0, "wall_grand_board_r"),)
 FURNITURE = (
@@ -46,6 +54,48 @@ STUDY_FURNITURE = (
     (1, 0, "locker_r"), (3, 0, "locker_r"), (7, 0, "water_purifier"), (11, 0, "planter"),
     (DOOR[0], 23, "front_glass_door_r"),
 )
+
+CAFE = "카페"
+CAFE_C, CAFE_R = 15, 13
+CAFE_DOOR = (6, 7)
+CAFE_DECK = 8
+CAFE_NE = {1: "cafe_b", 5: "cafe_b", 6: "cafe_post", 9: "cafe_wood", 10: "cafe_wood", 11: "cafe_wood", 12: "cafe_wood", 13: "cafe_wood", 14: "cafe_end"}
+CAFE_NW = {5: "cafe_b", 9: "cafe_b", 10: "cafe_post", 12: "cafe_end"}
+CAFE_ROLES = {(CAFE_C - 1, CAFE_DOOR[0], "front_cafe_door_c"): {"to": NAME}}
+CAFE_WALL_OBJECTS = (
+    (1, 0, "wall_cafe_lamp_r"), (2, 0, "wall_cafe_window_r"), (5, 0, "wall_cafe_lamp_r"), (6, 0, "wall_cafe_ivy_r"), (7, 0, "wall_menu_board_r"),
+    (9, 0, "wall_cafe_clock_r"), (10, 0, "wall_cafe_shelf_r"), (12, 0, "wall_cafe_rack_r"),
+    (0, 2, "wall_cafe_window_c"), (0, 5, "wall_cafe_lamp_c"), (0, 6, "wall_cafe_window_c"), (0, 9, "wall_cafe_lamp_c"), (0, 11, "wall_cafe_mirror_c"),
+)
+CAFE_FURNITURE = (
+    (9, 0, "cafe_fridge_r"), (10, 0, "cafe_sink_r"), (11, 0, "cafe_backbar_one_r"), (12, 0, "cafe_backbar_one_r"),
+    (11, 1, "cafe_cashier"), (12, 1, "cafe_barista"),
+    (9, 2, "cafe_showcase_r"), (11, 2, "cafe_counter_one_r"), (12, 2, "cafe_counter_one_r"), (13, 2, "cafe_counter_corner"),
+    (13, 0, "cafe_counter_one_c"), (13, 1, "cafe_counter_one_c"),
+    (CAFE_C - 1, CAFE_DOOR[0], "front_cafe_door_c"), (CAFE_C - 1, CAFE_DOOR[0] - 2, "cafe_olive"), (CAFE_C - 1, CAFE_DOOR[1] + 2, "cafe_plant"),
+    (0, 1, "cafe_palm"), (0, 5, "cafe_snake_plant"), (5, 0, "cafe_snake_plant"),
+    (12, 4, "cafe_partition_low_c"), (12, 7, "cafe_display_c"), (7, 1, "cafe_display_low_r"), (12, 12, "cafe_planter_r"),
+)
+CAFE_LONG = ((4, 3),)
+CAFE_BARS = ((0, 2), (0, 6))
+CAFE_RECTS = ((7, 4), (10, 4), (4, 7), (7, 7), (10, 7))
+CAFE_BOOTHS = ((1, 11), (4, 11), (7, 11))
+CAFE_PAIRS = {"c": ((2, 0),), "r": ()}
+CAFE_FOURS = ((11, 11),)
+CAFE_SETTING = {
+    (11, 2): (("cafe_stand", 2, 22), ("cafe_register", 13, 11)),
+    (12, 2): (("cafe_cups", 3, 19), ("cafe_jar", 23, 20)),
+    (13, 2): (("cafe_dispenser", 18, 18),),
+    (13, 1): (("espresso_back", 5, 9),),
+    (13, 0): (("cafe_grinder", 8, 9), ("cafe_kettle", 20, 18)),
+    (10, 0): (("cafe_dripper", 26, 2),),
+    (11, 0): (("cafe_blender", 2, 4), ("cafe_tower", 23, 5)),
+    (12, 0): (("cafe_brewer", 2, 4), ("cafe_syrups", 16, 22)),
+    (4, 3): (("cafe_cup", 18, 7), ("cafe_sprig", 45, 13), ("cafe_cup", 72, 17)),
+    (0, 2): (("cafe_sprig", 12, 16), ("cafe_cup", 60, 19)),
+    (0, 6): (("cafe_cup", 26, 19), ("cafe_sprig", 80, 16)),
+}
+CAFE_GLOWS = ((4.5, 3.5, "glow_candle"), (4.5, 4.5, "glow_candle"), (4.5, 5.5, "glow_candle"), (11, 2.5, "glow_lantern"), (13, 7, "glow_lantern"))
 
 
 def dump(path, data):
@@ -184,16 +234,22 @@ def standing(manifest, placed, roles=ROLES):
     return [((c + cells[n]["c"]) * 32, (r + cells[n]["r"]) * 32, n, *([roles[c, r, n]] if (c, r, n) in roles else [])) for c, r, n in placed]
 
 
-def settings():
+def laid(c, r, n, things):
     out = []
-    for c, r, n in FURNITURE:
-        facing = n[-1] if n[-2:] in ("_c", "_r") else None
-        for item, l, d in SETTING.get(n, ()):
-            length, z = TOPS[kind_of(n)]
-            a, b = foot("item_" + item, facing, length, l, d, z)
-            full = "item_%s" % item + ("_" + (facing or "r") if "item_" + item in BOXED else "")
-            x, y = round((c - r) * 32 + a - b), round((c + r) * 16 + (a + b) / 2)
-            out.append((y + x / 2, y - x / 2, full))
+    facing = n[-1] if n[-2:] in ("_c", "_r") else None
+    for item, l, d in things:
+        length, z = TOPS[kind_of(n)]
+        a, b = foot("item_" + item, facing, length, l, d, z, ROUND, BOXED)
+        full = "item_%s" % item + ("_" + (facing or "r") if "item_" + item in BOXED else "")
+        x, y = round((c - r) * 32 + a - b), round((c + r) * 16 + (a + b) / 2)
+        out.append((y + x / 2, y - x / 2, full))
+    return out
+
+
+def settings(furniture=FURNITURE, setting=None):
+    out = []
+    for c, r, n in furniture:
+        out += laid(c, r, n, SETTING.get(n, ()) if setting is None else setting.get((c, r), ()))
         if n == "hearth_r":
             out.append((c * 32 + 64, r * 32 + 32, "hearth_fire_r"))
         if n == "hearth_c":
@@ -267,6 +323,76 @@ def build_study(manifest, sets):
     return m.data()
 
 
+def cafe_ground():
+    def tile(c, r):
+        return ("cafe_plank_" if c <= CAFE_DECK else "cafe_terrazzo_") + "ab"[int(h2(c, r, 9) * 2)]
+
+    return {(c, r): tile(c, r) for r in range(CAFE_R) for c in range(CAFE_C)}
+
+
+def cafe_walls():
+    out = {(0, 0): "cafe_corner"}
+    out.update({(c, 0): CAFE_NE.get(c, "cafe_a") + "_ne" for c in range(1, CAFE_C)})
+    out.update({(0, r): CAFE_NW.get(r, "cafe_a") + "_nw" for r in range(1, CAFE_R)})
+    return out
+
+
+def cafe_rails():
+    posts = (CAFE_DOOR[0] - 1, CAFE_DOOR[1] + 1)
+    out = {(c, CAFE_R - 1): "cafe_rail_post_sw" if c % 4 == 3 else "cafe_rail_sw" for c in range(CAFE_C - 1)}
+    out.update({(CAFE_C - 1, r): "cafe_rail_post_se" if r % 4 == 3 or r in posts else "cafe_rail_se" for r in range(CAFE_R - 1) if r not in CAFE_DOOR})
+    out[CAFE_C - 1, CAFE_R - 1] = "cafe_rail_corner"
+    return out
+
+
+def cafe_seats(c, r, way, kind="cafe_chair"):
+    if way == "c":
+        return [(c - 1, r, kind + "_c"), (c + 1, r, kind + "_back_c")]
+    return [(c, r - 1, kind + "_r"), (c, r + 1, kind + "_back_r")]
+
+
+def cafe_furniture():
+    out = list(CAFE_FURNITURE)
+    for c, r in CAFE_LONG:
+        out += [(c, r, "cafe_table_long_c")] + [q for k in range(3) for q in cafe_seats(c, r + k, "c", "cafe_bentwood")]
+    for c, r in CAFE_BARS:
+        out += [(c, r, "cafe_bar_c")] + [(c + 1, r + k, "cafe_stool_c") for k in range(3)]
+    for c, r in CAFE_RECTS:
+        out += [(c, r, "cafe_table_rect_c")] + [q for k in range(2) for q in cafe_seats(c, r + k, "c")]
+    for c, r in CAFE_BOOTHS:
+        out += [(c, r, "cafe_table_rect_r")] + [q for k in range(2) for q in cafe_seats(c + k, r, "r", "cafe_sofa")]
+    for way, spots in CAFE_PAIRS.items():
+        for c, r in spots:
+            out += [(c, r, "cafe_table")] + cafe_seats(c, r, way)
+    for c, r in CAFE_FOURS:
+        out += [(c, r, "cafe_table")] + cafe_seats(c, r, "c") + cafe_seats(c, r, "r")
+    return out
+
+
+def cafe_setting():
+    out = dict(CAFE_SETTING)
+    tables = [q for spots in CAFE_PAIRS.values() for q in spots] + list(CAFE_FOURS)
+    out.update({(c, r): (("cafe_sprig", 13, 13),) if k % 2 else (("cafe_cup", 9, 15), ("cafe_cup", 17, 8)) for k, (c, r) in enumerate(tables)})
+    wide = list(CAFE_RECTS) + list(CAFE_BOOTHS)
+    out.update({(c, r): (("cafe_sprig", 30, 14),) if k % 2 else (("cafe_cup", 22, 17), ("cafe_cup", 38, 12)) for k, (c, r) in enumerate(wide)})
+    return out
+
+
+def build_cafe(manifest, sets):
+    m = Map(sets, CAFE_C, CAFE_R, CAFE)
+    furniture = cafe_furniture()
+    m.tiles("floor", cafe_ground())
+    m.tiles("floor_deco", {})
+    m.tiles("footing", footing(CAFE_C, CAFE_R))
+    m.tiles("walls", cafe_walls())
+    m.objects("wall_objects", standing(manifest, CAFE_WALL_OBJECTS, CAFE_ROLES), "index")
+    m.objects("furniture", standing(manifest, furniture, CAFE_ROLES))
+    m.objects("tabletop", settings(furniture, cafe_setting()))
+    m.tiles("front_walls", cafe_rails())
+    m.objects("lights", [(c * 32, r * 32, n) for c, r, n in CAFE_GLOWS], "index")
+    return m.data()
+
+
 def main():
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     OUT.mkdir(exist_ok=True)
@@ -275,7 +401,7 @@ def main():
     for name, data in sets.items():
         dump(OUT / (name + ".tsj"), data)
     plans = {"guild_hall_empty": lambda: build_map(manifest, sets, False), "guild_hall_example": lambda: build_map(manifest, sets, True),
-             "reading_room": lambda: build_study(manifest, sets)}
+             "reading_room": lambda: build_study(manifest, sets), "cafe": lambda: build_cafe(manifest, sets)}
     for name, build in plans.items():
         path = OUT / (name + ".tmj")
         if path.exists() and "--maps" not in sys.argv:

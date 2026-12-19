@@ -5,7 +5,7 @@ from accounts import services as account_services
 from accounts.models import User
 from common.exceptions import ApiError
 from metaverse import catalog, selectors
-from metaverse.models import Character, PointTransaction, StudySession
+from metaverse.models import Character, DrinkOrder, PointTransaction, StudySession
 from profiles import services as profile_services
 
 
@@ -67,6 +67,29 @@ def buy_item(user_id, item_key):
             item_key=item_key,
         )
         return {"item_key": item_key, "points": selectors.get_point_balance(user_id)}
+
+
+def order_drink(user_id, drink_key):
+    drink = catalog.drinks().get(drink_key)
+    if drink is None:
+        raise ApiError("UNKNOWN_DRINK", "없는 음료입니다.", 400)
+    with transaction.atomic():
+        User.objects.select_for_update(no_key=True).get(pk=user_id)
+        if selectors.get_point_balance(user_id) < drink["price"]:
+            raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
+        order = DrinkOrder.objects.create(user_id=user_id, drink_key=drink_key)
+        PointTransaction.objects.create(
+            user_id=user_id,
+            kind=PointTransaction.Kind.ORDER,
+            amount=-drink["price"],
+            drink_order=order,
+        )
+        return {
+            "id": str(order.pk),
+            "drink_key": drink_key,
+            "price": drink["price"],
+            "points": selectors.get_point_balance(user_id),
+        }
 
 
 def start_study(user_id):

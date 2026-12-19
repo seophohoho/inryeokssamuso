@@ -153,6 +153,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S03 | PUT | `/api/v1/me/character` | PG |
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
+| 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
 | 공부 모드 | POST | `/api/v1/me/study-sessions` | PG |
 | 공부 모드 | PATCH | `/api/v1/me/study-sessions/{session_id}` | PG |
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
@@ -1146,6 +1147,24 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ```json
 {"data": null, "error": {"code": "NOT_ENOUGH_POINTS", "message": "포인트가 모자랍니다."}, "meta": {}}
 ```
+
+### `POST /api/v1/me/drink-orders`
+
+카페에서 음료를 주문한다. 가격은 서버가 `config/drinks.json`에서 읽어 포인트에서 뺀다. 같은 음료를 여러 번 주문할 수 있다. 주문은 가진 상품(`item_keys`)에 들어가지 않는다.
+
+```json
+{"drink_key": "americano"}
+```
+
+응답 `201`. `points`는 주문한 뒤 남은 포인트다.
+
+```json
+{"data": {"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "americano", "price": 5, "points": 55}, "error": null, "meta": {}}
+```
+
+오류: `400 UNKNOWN_DRINK`, `409 NOT_ENOUGH_POINTS`
+
+서버는 같은 주문이 두 번 온 것을 가려내지 않는다. 요청마다 주문 하나를 만든다. 화면은 아직 이 API를 부르지 않는다. 주문 화면은 기획이 정해진 뒤에 붙인다.
 
 ### `POST /api/v1/me/study-sessions`
 

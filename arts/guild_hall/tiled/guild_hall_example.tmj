@@ -121,7 +121,7 @@
          "name":"wall_objects",
          "objects":[
                 {
-                 "gid":146,
+                 "gid":162,
                  "height":176,
                  "id":1,
                  "name":"wall_grand_board_r",
@@ -140,7 +140,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":156,
+                 "gid":172,
                  "height":128,
                  "id":27,
                  "name":"",
@@ -153,7 +153,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":156,
+                 "gid":172,
                  "height":128,
                  "id":28,
                  "name":"",
@@ -166,7 +166,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":153,
+                 "gid":175,
                  "height":144,
                  "id":29,
                  "name":"",
@@ -175,7 +175,7 @@
                         {
                          "name":"to",
                          "type":"string",
-                         "value":"휴게실"
+                         "value":"카페"
                         }],
                  "rotation":0,
                  "type":"",
@@ -185,7 +185,7 @@
                  "y":480
                 }, 
                 {
-                 "gid":154,
+                 "gid":170,
                  "height":144,
                  "id":30,
                  "name":"",
@@ -215,7 +215,7 @@
          "name":"furniture",
          "objects":[
                 {
-                 "gid":192,
+                 "gid":214,
                  "height":148,
                  "id":2,
                  "name":"display_red_r",
@@ -234,7 +234,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":188,
+                 "gid":210,
                  "height":72,
                  "id":3,
                  "name":"reception_wing_left",
@@ -247,7 +247,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":190,
+                 "gid":212,
                  "height":72,
                  "id":4,
                  "name":"receptionist",
@@ -266,7 +266,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":189,
+                 "gid":211,
                  "height":72,
                  "id":5,
                  "name":"reception_wing_right",
@@ -279,7 +279,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":187,
+                 "gid":209,
                  "height":120,
                  "id":6,
                  "name":"reception_desk_r",
@@ -292,7 +292,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":194,
+                 "gid":216,
                  "height":148,
                  "id":7,
                  "name":"display_blue_r",
@@ -311,7 +311,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":213,
+                 "gid":235,
                  "height":120,
                  "id":15,
                  "name":"",
@@ -324,7 +324,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":213,
+                 "gid":235,
                  "height":120,
                  "id":16,
                  "name":"",
@@ -337,7 +337,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":197,
+                 "gid":219,
                  "height":160,
                  "id":24,
                  "name":"",
@@ -350,7 +350,7 @@
                  "y":288
                 }, 
                 {
-                 "gid":219,
+                 "gid":241,
                  "height":176,
                  "id":32,
                  "name":"",
@@ -363,7 +363,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":224,
+                 "gid":246,
                  "height":110,
                  "id":33,
                  "name":"",
@@ -376,7 +376,7 @@
                  "y":128
                 }, 
                 {
-                 "gid":220,
+                 "gid":242,
                  "height":72,
                  "id":35,
                  "name":"",
@@ -389,7 +389,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":222,
+                 "gid":244,
                  "height":72,
                  "id":36,
                  "name":"",
@@ -402,7 +402,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":223,
+                 "gid":245,
                  "height":110,
                  "id":37,
                  "name":"",
@@ -415,7 +415,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":195,
+                 "gid":217,
                  "height":158,
                  "id":39,
                  "name":"",
@@ -428,7 +428,7 @@
                  "y":384
                 }, 
                 {
-                 "gid":216,
+                 "gid":238,
                  "height":108,
                  "id":40,
                  "name":"",
@@ -441,7 +441,7 @@
                  "y":512
                 }, 
                 {
-                 "gid":210,
+                 "gid":232,
                  "height":132,
                  "id":42,
                  "name":"",
@@ -454,7 +454,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":216,
+                 "gid":238,
                  "height":108,
                  "id":45,
                  "name":"",
@@ -467,7 +467,7 @@
                  "y":416
                 }, 
                 {
-                 "gid":212,
+                 "gid":234,
                  "height":84,
                  "id":46,
                  "name":"",
@@ -491,7 +491,7 @@
          "name":"tabletop",
          "objects":[
                 {
-                 "gid":249,
+                 "gid":289,
                  "height":21,
                  "id":17,
                  "name":"item_books_blue_r",
@@ -504,7 +504,7 @@
                  "y":52.5
                 }, 
                 {
-                 "gid":254,
+                 "gid":294,
                  "height":26,
                  "id":18,
                  "name":"item_lamp",
@@ -517,7 +517,7 @@
                  "y":47
                 }, 
                 {
-                 "gid":237,
+                 "gid":277,
                  "height":18,
                  "id":19,
                  "name":"item_pen_cup",
@@ -530,7 +530,7 @@
                  "y":47.5
                 }, 
                 {
-                 "gid":243,
+                 "gid":283,
                  "height":31,
                  "id":20,
                  "name":"item_laptop_r",
@@ -543,7 +543,7 @@
                  "y":58.5
                 }, 
                 {
-                 "gid":238,
+                 "gid":278,
                  "height":12,
                  "id":21,
                  "name":"item_bell",
@@ -556,7 +556,7 @@
                  "y":55.5
                 }, 
                 {
-                 "gid":241,
+                 "gid":281,
                  "height":16,
                  "id":22,
                  "name":"item_paper_r",
@@ -569,7 +569,7 @@
                  "y":56.5
                 }, 
                 {
-                 "gid":256,
+                 "gid":296,
                  "height":27,
                  "id":23,
                  "name":"item_vase",
@@ -582,7 +582,7 @@
                  "y":47
                 }, 
                 {
-                 "gid":268,
+                 "gid":308,
                  "height":51,
                  "id":47,
                  "name":"",
@@ -634,7 +634,7 @@
          "name":"lights",
          "objects":[
                 {
-                 "gid":296,
+                 "gid":339,
                  "height":128,
                  "id":12,
                  "name":"glow_lantern",
@@ -674,19 +674,19 @@
          "source":"walls.tsj"
         }, 
         {
-         "firstgid":129,
+         "firstgid":145,
          "source":"wall_objects.tsj"
         }, 
         {
-         "firstgid":157,
+         "firstgid":179,
          "source":"furniture.tsj"
         }, 
         {
-         "firstgid":231,
+         "firstgid":271,
          "source":"tabletop.tsj"
         }, 
         {
-         "firstgid":296,
+         "firstgid":339,
          "source":"lights.tsj"
         }],
  "tilewidth":64,

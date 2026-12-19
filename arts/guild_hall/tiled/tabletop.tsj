@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "tabletop",
  "columns": 0,
- "tilecount": 65,
+ "tilecount": 89,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 172,
@@ -2596,6 +2596,822 @@
      "name": "outline",
      "type": "string",
      "value": "reading_laptop_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "type": "item_cake",
+   "image": "../out/props/item_cake.png",
+   "imagewidth": 16,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cake_outline"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "type": "item_espresso",
+   "image": "../out/props/item_espresso_c.png",
+   "imagewidth": 48,
+   "imageheight": 34,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "type": "item_espresso",
+   "image": "../out/props/item_espresso_r.png",
+   "imagewidth": 48,
+   "imageheight": 34,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "type": "item_cafe_cup",
+   "image": "../out/props/item_cafe_cup.png",
+   "imagewidth": 12,
+   "imageheight": 10,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_cup_outline"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "type": "item_cafe_grinder",
+   "image": "../out/props/item_cafe_grinder.png",
+   "imagewidth": 14,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_grinder_outline"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "type": "item_cafe_sprig",
+   "image": "../out/props/item_cafe_sprig.png",
+   "imagewidth": 14,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_sprig_outline"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "type": "item_cafe_register",
+   "image": "../out/props/item_cafe_register_c.png",
+   "imagewidth": 20,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_register_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "type": "item_cafe_register",
+   "image": "../out/props/item_cafe_register_r.png",
+   "imagewidth": 20,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_register_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "type": "item_cafe_blender",
+   "image": "../out/props/item_cafe_blender.png",
+   "imagewidth": 12,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_blender_outline"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "type": "item_cafe_dispenser",
+   "image": "../out/props/item_cafe_dispenser.png",
+   "imagewidth": 14,
+   "imageheight": 25,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_dispenser_outline"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "type": "item_cafe_tower",
+   "image": "../out/props/item_cafe_tower.png",
+   "imagewidth": 14,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_tower_outline"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "type": "item_cafe_cups",
+   "image": "../out/props/item_cafe_cups.png",
+   "imagewidth": 24,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_cups_outline"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "type": "item_cafe_dripper",
+   "image": "../out/props/item_cafe_dripper.png",
+   "imagewidth": 10,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_dripper_outline"
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "type": "item_cafe_kettle",
+   "image": "../out/props/item_cafe_kettle.png",
+   "imagewidth": 20,
+   "imageheight": 13,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_kettle_outline"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "type": "item_cafe_jar",
+   "image": "../out/props/item_cafe_jar.png",
+   "imagewidth": 10,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_jar_outline"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "type": "item_cafe_tumbler",
+   "image": "../out/props/item_cafe_tumbler.png",
+   "imagewidth": 10,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_tumbler_outline"
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "type": "item_espresso_back",
+   "image": "../out/props/item_espresso_back_c.png",
+   "imagewidth": 48,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_back_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "type": "item_espresso_back",
+   "image": "../out/props/item_espresso_back_r.png",
+   "imagewidth": 48,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_back_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "type": "item_cafe_brewer",
+   "image": "../out/props/item_cafe_brewer_c.png",
+   "imagewidth": 28,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_brewer_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "type": "item_cafe_brewer",
+   "image": "../out/props/item_cafe_brewer_r.png",
+   "imagewidth": 28,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_brewer_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "type": "item_cafe_syrups",
+   "image": "../out/props/item_cafe_syrups_c.png",
+   "imagewidth": 32,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_syrups_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "type": "item_cafe_syrups",
+   "image": "../out/props/item_cafe_syrups_r.png",
+   "imagewidth": 32,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_syrups_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "type": "item_cafe_stand",
+   "image": "../out/props/item_cafe_stand_c.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_stand_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "type": "item_cafe_stand",
+   "image": "../out/props/item_cafe_stand_r.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_stand_r_outline"
     }
    ]
   }

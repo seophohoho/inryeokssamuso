@@ -129,6 +129,15 @@ export interface PasswordReset {
 export interface Withdrawal {
   password: string;
 }
+export interface DrinkOrder {
+  drink_key: string;
+}
+export interface DrinkOrderResult {
+  id: Uuid;
+  drink_key: string;
+  price: number;
+  points: number;
+}
 export interface Outfit {
   hair: string | null;
   hair_color: string | null;
@@ -630,6 +639,13 @@ export interface ItemsConfig {
 export interface PointsConfig {
   study_points_per_minute: number;
   study_max_minutes: number;
+}
+export interface DrinksConfig {
+  drinks: {
+    drink_key: string;
+    name: string;
+    price: number;
+  }[];
 }
 export interface SeatsConfig {
   maps: {

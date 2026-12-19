@@ -30,6 +30,20 @@ def laptop_name(stage, away, facing):
     return "reading_laptop_%s%s_%s" % ("back_" if away else "", stage, facing)
 
 
+def rest(facing, away):
+    l0, l1 = WIDE
+    d0, d1 = span(away, 0, DEEP)
+    a, b = spot(facing, l0, d0), spot(facing, l1, d1)
+    at = spot(facing, CELL // 2, span(away, HIP, HIP)[0])
+    near = spot(facing, PAD[1] if facing == "r" else PAD[0], -PAD[2] if away else CELL + PAD[3])
+    return {
+        "body": [min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])],
+        "seat": {"x": at[0], "y": at[1], "facing": FACES[facing, away],
+                 "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "opening": [laptop_name(stage, away, facing) for stage in OPENING],
+                            "typing": [laptop_name(stage, away, facing) for stage in TYPING[away]]}},
+    }
+
+
 def chair(facing, away=False):
     p = Prop(1, 1, 64, facing)
     ahead, flank = lit_face(p), lit_face(p, False)
@@ -55,16 +69,7 @@ def chair(facing, away=False):
         part(l, l + 2, 3, 11, 5, SEAT_TOP + 3, "!" + glint, padded(ahead, 5), padded(flank, 5))
     part(l0, l1, 0, 3, 5, 18, "!" + glint, padded(ahead, 13), padded(flank, 13))
     part(l0 + 1, l1 - 1, 0, 3, 18, 19, "!" + glint, "!" + (top if ahead else face), "!" + (top if flank else face))
-    d0, d1 = span(away, 0, DEEP)
-    a, b = spot(facing, l0, d0), spot(facing, l1, d1)
-    at = spot(facing, CELL // 2, span(away, HIP, HIP)[0])
-    near = spot(facing, PAD[1] if facing == "r" else PAD[0], -PAD[2] if away else CELL + PAD[3])
-    p.extra = {
-        "body": [min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])],
-        "seat": {"x": at[0], "y": at[1], "facing": FACES[facing, away],
-                 "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "opening": [laptop_name(stage, away, facing) for stage in OPENING],
-                            "typing": [laptop_name(stage, away, facing) for stage in TYPING[away]]}},
-    }
+    p.extra = rest(facing, away)
     return p.finish(outer=True, ink="T1")
 
 

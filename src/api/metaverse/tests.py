@@ -13,13 +13,14 @@ from common.exceptions import ApiError
 from github_data import github
 from github_data.models import GithubAccount
 from metaverse import catalog, selectors, services
-from metaverse.models import Character, PointTransaction, StudySession
+from metaverse.models import Character, DrinkOrder, PointTransaction, StudySession
 from profiles.models import Profile
 from recruitment.models import RecruitmentPost
 
 PAID_TOP = "top/male_hoodie"
 OTHER_TOP = "top/male_coat"
 FREE_TOP = "top/male_tee"
+DRINK = "americano"
 
 OUTFIT = {
     "hair": "male_crop",
@@ -51,6 +52,12 @@ class CatalogTest(SimpleTestCase):
             self.assertTrue(set(item["avatar_keys"]) <= catalog.avatar_keys())
             self.assertGreaterEqual(item["price"], 0)
 
+    def test_every_drink_has_a_name_and_a_price(self):
+        self.assertIn(DRINK, catalog.drinks())
+        for drink in catalog.drinks().values():
+            self.assertTrue(drink["name"])
+            self.assertGreater(drink["price"], 0)
+
     def test_every_avatar_can_dress_for_free(self):
         for avatar_key in catalog.avatar_keys():
             free = {i["slot"] for i in catalog.items().values() if i["price"] == 0 and avatar_key in i["avatar_keys"]}
@@ -75,6 +82,7 @@ class LoginRequiredTest(APITestCase):
             ("put", "/api/v1/me/character"),
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
+            ("post", "/api/v1/me/drink-orders"),
             ("post", "/api/v1/me/study-sessions"),
             ("patch", f"/api/v1/me/study-sessions/{uuid.uuid4()}"),
         ]:
@@ -282,6 +290,57 @@ class ShopTest(ApiCase):
         self.assertEqual(self.client.get(self.path).data["data"], {"points": 0, "item_keys": []})
 
 
+class DrinkOrderTest(ApiCase):
+    path = "/api/v1/me/drink-orders"
+
+    def order(self, drink_key=DRINK):
+        return self.client.post(self.path, {"drink_key": drink_key}, format="json")
+
+    def test_ordering_takes_points_and_leaves_a_record(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price + 3)
+        response = self.order()
+        self.assertEqual(response.status_code, 201)
+        order = DrinkOrder.objects.get(user=self.user)
+        self.assertEqual(response.data["data"], {"id": str(order.pk), "drink_key": DRINK, "price": price, "points": 3})
+        self.assertEqual(order.drink_key, DRINK)
+        self.assertEqual(order.point_transaction.amount, -price)
+        self.assertEqual(order.point_transaction.kind, PointTransaction.Kind.ORDER)
+
+    def test_same_drink_can_be_ordered_again(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price * 2)
+        self.assertEqual(self.order().status_code, 201)
+        self.assertEqual(self.order().data["data"]["points"], 0)
+        self.assertEqual(DrinkOrder.objects.filter(user=self.user, drink_key=DRINK).count(), 2)
+
+    def test_exact_price_is_enough_and_one_less_is_not(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price - 1)
+        self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
+        self.assertEqual(DrinkOrder.objects.count(), 0)
+        give_points(self.user, 1)
+        self.assertEqual(self.order().status_code, 201)
+
+    def test_unknown_drink_is_refused(self):
+        give_points(self.user, 1000)
+        self.assert_error(self.order("soju"), 400, "UNKNOWN_DRINK")
+
+    def test_missing_drink_key_is_refused(self):
+        self.assertEqual(self.client.post(self.path, {}, format="json").status_code, 400)
+
+    def test_a_drink_is_not_an_owned_item(self):
+        give_points(self.user, 1000)
+        self.order()
+        self.assertEqual(self.client.get("/api/v1/me/items").data["data"]["item_keys"], [])
+
+    def test_other_users_points_are_separate(self):
+        other = make_user("other")
+        give_points(other, 1000)
+        services.order_drink(other.pk, DRINK)
+        self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
+
+
 class StudyTest(ApiCase):
     path = "/api/v1/me/study-sessions"
 
@@ -366,6 +425,13 @@ class RaceTest(TransactionTestCase):
         )
         self.assertEqual(results, ["NOT_ENOUGH_POINTS", "OK"])
         self.assertGreaterEqual(selectors.get_point_balance(user.pk), 0)
+
+    def test_drinks_ordered_at_once_do_not_overdraw(self):
+        user = make_user()
+        give_points(user, catalog.drinks()[DRINK]["price"] * 2)
+        results = self.race(*[lambda: services.order_drink(user.pk, DRINK)] * 4)
+        self.assertEqual(results, ["NOT_ENOUGH_POINTS"] * 2 + ["OK"] * 2)
+        self.assertEqual(selectors.get_point_balance(user.pk), 0)
 
     def test_same_item_bought_at_once_is_sold_once(self):
         user = make_user()

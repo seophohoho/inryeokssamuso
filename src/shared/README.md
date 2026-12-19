@@ -17,6 +17,7 @@
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
+| `schemas/cafe.json` | 카페 음료 주문 | api |
 | `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
 | `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
@@ -35,14 +36,16 @@
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
 | `config/items.json` | 상품 목록, 입을 수 있는 캐릭터, 가격(0은 처음부터 가진 것) | api, client |
 | `config/points.json` | 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
+| `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
 | `config/choices.json` | 직무와 관심 분야의 기본 선택지 | client |
 
-- Django는 `avatar_key`, `item_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
+- Django는 `avatar_key`, `item_key`, `drink_key`, `facility_key`, `map_key`를 이 파일로 검사한다.
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
 - 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
+- `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
 - 맵, 시설, 이동 속도, 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
 - `seats.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다. `map_key`는 Tiled 맵 파일 이름이다.
 - 좌석 ID는 Tiled가 의자마다 매긴 번호를 글자로 적은 것이다. 맵 안에서만 겹치지 않는다. 의자를 옮겨도 그대로이고, 지웠다가 다시 놓으면 바뀐다.

@@ -14,7 +14,7 @@ CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 
-ROOMS = ("guild_hall_example", "reading_room")
+ROOMS = ("guild_hall_example", "reading_room", "cafe")
 WIDE, GAP = 2048, 2
 DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
