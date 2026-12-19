@@ -665,6 +665,7 @@ export interface RealtimeConfig {
   channel_capacity: number;
   patch_rate_ms: number;
   input_timeout_ms: number;
+  input_repeat_ms: number;
   move_speed_px_per_s: number;
   run_speed_px_per_s: number;
   player_size_px: number;

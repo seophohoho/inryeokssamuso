@@ -4,6 +4,7 @@
   "channel_capacity": 50,
   "patch_rate_ms": 50,
   "input_timeout_ms": 1500,
+  "input_repeat_ms": 250,
   "move_speed_px_per_s": 96,
   "run_speed_px_per_s": 160,
   "player_size_px": 32,

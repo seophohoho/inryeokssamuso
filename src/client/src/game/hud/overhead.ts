@@ -11,7 +11,7 @@ const WIDE = 300;
 const LINES = 4;
 const FADE = 250;
 const MARK = 36;
-const LIFT = MARK + 9;
+const UNDER = 9;
 const BOB = [0, -3, -6, -3];
 const STEP = 180;
 
@@ -34,7 +34,8 @@ export class Overhead {
   private readonly box: Phaser.GameObjects.Container;
   private readonly timer: Phaser.GameObjects.Container;
   private readonly time: Phaser.GameObjects.Text;
-  private readonly mark: Phaser.GameObjects.Image;
+  private readonly mark: Phaser.GameObjects.Image | null;
+  private readonly lift: number;
   private bubble: Phaser.GameObjects.Container | null = null;
 
   constructor(
@@ -42,18 +43,26 @@ export class Overhead {
     frame: Phaser.GameObjects.Container,
     name: string,
     private readonly since: () => number | null,
+    self = false,
   ) {
+    this.lift = UNDER + (self ? MARK : 0);
     this.time = this.label("00:00");
-    this.timer = this.tag([icon(scene, "clock", 2), this.time]).setY(-TAG * 2 - GAP - LIFT).setVisible(false);
-    this.mark = icon(scene, "marker");
-    this.mark.setX(-Math.round(this.mark.displayWidth / 2));
-    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [this.mark, this.tag([this.label(name)]).setY(-TAG - LIFT), this.timer]);
+    this.timer = this.tag([icon(scene, "clock", 2), this.time]).setY(-TAG * 2 - GAP - this.lift).setVisible(false);
+    this.mark = self ? icon(scene, "marker") : null;
+    this.mark?.setX(-Math.round(this.mark.displayWidth / 2));
+    const tag = this.tag([this.label(name)]).setY(-TAG - this.lift);
+    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [...(this.mark ? [this.mark] : []), tag, this.timer]);
     frame.add(this.box);
+  }
+
+  destroy() {
+    if (this.bubble) this.scene.tweens.killTweensOf(this.bubble);
+    this.box.destroy();
   }
 
   follow({ x, y }: Spot) {
     this.box.setPosition(Math.round(x), Math.round(y));
-    this.mark.setY(-3 - MARK + BOB[Math.floor(this.scene.time.now / STEP) % BOB.length]);
+    this.mark?.setY(-3 - MARK + BOB[Math.floor(this.scene.time.now / STEP) % BOB.length]);
     const since = this.since();
     this.timer.setVisible(since !== null);
     if (since !== null) {
@@ -90,7 +99,7 @@ export class Overhead {
   }
 
   private top() {
-    return -(this.timer.visible ? TAG * 2 + GAP : TAG) - GAP - 9 - LIFT;
+    return -(this.timer.visible ? TAG * 2 + GAP : TAG) - GAP - 9 - this.lift;
   }
 
   private label(words: string) {

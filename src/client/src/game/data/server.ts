@@ -1,6 +1,7 @@
 import type {
   Character,
   CharacterSave,
+  ChatMessage,
   Choices,
   ContactResult,
   ContestDetail,
@@ -21,9 +22,8 @@ import type {
   ProjectInput,
   StudentDetail,
   StudentSummary,
-  StudyEndResult,
-  StudySession,
   Technology,
+  TicketResult,
 } from "@shared/types/contracts";
 import { ApiRequestError, request } from "@/shared/api/request";
 
@@ -83,8 +83,8 @@ export interface StudentSearch {
 
 const call = <T>(path: string, init: RequestInit = {}) => request<T>(`/api/v1${path}`, { ...init, headers: { "X-Client-Mode": "METAVERSE" } });
 const read = <T>(path: string) => call<T>(path);
-const write = async <T>(method: string, path: string, value?: unknown, init: RequestInit = {}) =>
-  (await call<T>(path, { ...init, method, ...(value === undefined ? {} : { body: JSON.stringify(value) }) })).data;
+const write = async <T>(method: string, path: string, value?: unknown) =>
+  (await call<T>(path, { method, ...(value === undefined ? {} : { body: JSON.stringify(value) }) })).data;
 
 async function readOrNull<T>(path: string) {
   try {
@@ -118,8 +118,8 @@ export const checkNickname = async (nickname: string) =>
 export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
-export const startStudy = () => write<StudySession>("POST", "/me/study-sessions");
-export const endStudy = (id: string, keepalive = false) => write<StudyEndResult>("PATCH", `/me/study-sessions/${id}`, { status: "ENDED" }, { keepalive });
+export const issueTicket = () => write<TicketResult>("POST", "/realtime/tickets");
+export const chatHistory = async (channel_no: number) => (await read<{ items: ChatMessage[] }>(`/chat-messages?channel_no=${channel_no}&size=50`)).data.items;
 
 export const fetchChoices = async () => (await read<Choices>("/choices")).data;
 export const fetchTechnologies = async () => (await read<Technology[]>("/technologies")).data;

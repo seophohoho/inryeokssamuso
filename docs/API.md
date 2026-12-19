@@ -154,8 +154,6 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
-| 공부 모드 | POST | `/api/v1/me/study-sessions` | PG |
-| 공부 모드 | PATCH | `/api/v1/me/study-sessions/{session_id}` | PG |
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
 | S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S07 | GET | `/api/v1/chat-messages` | PG |
@@ -1179,42 +1177,6 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 서버는 같은 주문이 두 번 온 것을 가려내지 않는다. 요청마다 주문 하나를 만든다. 화면은 아직 이 API를 부르지 않는다. 주문 화면은 기획이 정해진 뒤에 붙인다.
 
-### `POST /api/v1/me/study-sessions`
-
-공부 모드를 시작한다. 본문은 없다. 끝나지 않은 기록이 있으면 버리고(0포인트) 새로 시작한다.
-
-응답 `201`
-
-```json
-{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
-```
-
-오류: `409 STUDY_ALREADY_STARTED`(같은 순간에 두 번 시작)
-
-```json
-{"data": null, "error": {"code": "STUDY_ALREADY_STARTED", "message": "공부 모드가 이미 시작됐습니다."}, "meta": {}}
-```
-
-### `PATCH /api/v1/me/study-sessions/{session_id}`
-
-공부 모드를 끝내고 포인트를 받는다. 시간은 서버가 시작과 끝의 차이로 잰다. 1분 미만은 버린다. 분당 포인트와 한 번에 인정하는 최대 시간은 `config/points.json`에 있다.
-
-```json
-{"status": "ENDED"}
-```
-
-응답 `200`
-
-```json
-{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145}, "error": null, "meta": {}}
-```
-
-오류: `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
-
-```json
-{"data": null, "error": {"code": "STUDY_ALREADY_ENDED", "message": "이미 끝난 공부 기록입니다."}, "meta": {}}
-```
-
 ### `POST /api/v1/realtime/tickets`
 
 본문 없음. 입장권은 60초 동안 유효하다.
@@ -1394,7 +1356,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 
 ### `POST /internal/v1/study-sessions`
 
-앉은 사람의 공부 모드를 시작한다. 하는 일은 `POST /api/v1/me/study-sessions`와 같다. 실시간 서버는 성공한 뒤에 룸 상태의 `seats`에 앉힌다. 실패하면 앉히지 않고 그 사람에게만 `seat_failed`(`STUDY_FAILED`)를 보낸다.
+앉은 사람의 공부 모드를 시작한다. 끝나지 않은 기록이 있으면 버리고(0포인트) 새로 시작한다. 실시간 서버는 성공한 뒤에 룸 상태의 `seats`에 앉힌다. 실패하면 앉히지 않고 그 사람에게만 `seat_failed`(`STUDY_FAILED`)를 보낸다.
 
 ```json
 {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f"}
@@ -1410,7 +1372,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 
 ### `PATCH /internal/v1/study-sessions/{session_id}`
 
-공부 모드를 끝내고 포인트를 준다. 하는 일과 응답은 `PATCH /api/v1/me/study-sessions/{session_id}`와 같다. `session_id`는 시작할 때 받은 `id`다. 시간은 Django가 시작과 끝의 차이로 잰다. 실시간 서버는 응답을 일어난 사람에게만 `study_ended`로 보낸다.
+공부 모드를 끝내고 포인트를 준다. `session_id`는 시작할 때 받은 `id`다. 시간은 Django가 시작과 끝의 차이로 잰다. 1분 미만은 버린다. 분당 포인트와 한 번에 인정하는 최대 시간은 `config/points.json`에 있다. 실시간 서버는 응답을 일어난 사람에게만 `study_ended`로 보낸다.
 
 ```json
 {"status": "ENDED"}
@@ -1423,8 +1385,6 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 ```
 
 오류: `401 INTERNAL_AUTH_FAILED`, `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
-
-화면을 실시간 서버에 붙이기 전까지는 화면이 `/api/v1/me/study-sessions`를 직접 부른다.
 
 ## Django가 바깥을 부르는 곳
 

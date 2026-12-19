@@ -70,24 +70,6 @@ class MyDrinkOrdersView(APIView):
         return success(services.order_drink(request.user.pk, serializer.validated_data["drink_key"]), status=201)
 
 
-class MyStudySessionsView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def post(self, request):
-        session = services.start_study(request.user.pk)
-        started_at = timezone.localtime(session.started_at).isoformat()
-        return success({"id": str(session.pk), "started_at": started_at}, status=201)
-
-
-class MyStudySessionView(APIView):
-    permission_classes = [IsAuthenticated]
-
-    def patch(self, request, session_id):
-        serializer = StudyEndSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        return success(services.end_study(request.user.pk, session_id))
-
-
 class RealtimeTicketView(APIView):
     permission_classes = [IsAuthenticated]
 

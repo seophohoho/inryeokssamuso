@@ -38,7 +38,7 @@ export class Wardrobe implements App {
     this.shell = shell;
     this.closet = closetFile(shell);
     const before = this.world.look;
-    this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
+    this.stage = new Stage(shell, this.closet, () => [before, this.world.look, ...this.world.inUse]);
     this.dyes = new DyeRow(shell, hairDye(() => this.trying, (color) => this.tint(color)));
     this.skins = new DyeRow(shell, skinDye(() => this.trying, (color) => this.paint(color)));
     void this.load();

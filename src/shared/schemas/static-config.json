@@ -118,6 +118,7 @@
         "channel_capacity": { "type": "integer", "minimum": 1 },
         "patch_rate_ms": { "type": "integer", "minimum": 1 },
         "input_timeout_ms": { "type": "integer", "minimum": 1 },
+        "input_repeat_ms": { "type": "integer", "minimum": 1 },
         "move_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
         "run_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
         "player_size_px": { "type": "number", "exclusiveMinimum": 0 },
@@ -141,7 +142,7 @@
           "required": ["invalid_ticket"]
         }
       },
-      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "input_timeout_ms", "move_speed_px_per_s", "run_speed_px_per_s", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
+      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "input_timeout_ms", "input_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
     }
   }
 }

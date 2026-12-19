@@ -10,9 +10,11 @@ import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
 import { buyItem, completeOnboarding, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
+import type { Figure } from "../character/figure";
+import { Link } from "../net/link";
 import { Keys } from "./keys";
 import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
-import { Study } from "./study";
+import { endStudy, watchStudy } from "./study";
 
 export class World {
   readonly options = recallOptions();
@@ -20,13 +22,10 @@ export class World {
   readonly events = new Phaser.Events.EventEmitter();
   readonly boards: Record<string, Board>;
   readonly profile: Board;
-  readonly study = new Study(
-    (words) => this.events.emit("say", words),
-    (points) => (this.points = points),
-  );
+  readonly link: Link;
+  readonly crowd = new Set<Figure>();
   look!: Look;
   points = 0;
-  channel = 1;
   running = false;
   isLoaded = false;
   private readonly bought = new Set<string>();
@@ -35,6 +34,12 @@ export class World {
     readonly me: Me,
     private readonly leave: () => void,
   ) {
+    this.link = new Link(me.user_id);
+    watchStudy(
+      this.link,
+      (words) => this.events.emit("say", words),
+      (points) => (this.points = points),
+    );
     const guild = createGuild(me.user_id);
     this.boards = {
       recruitment_board: new Board("팀원 모집", postList, guild),
@@ -69,6 +74,7 @@ export class World {
   async wear(look: Look) {
     await saveCharacter(outfitOf(look));
     this.dress(look);
+    this.link.send("character_changed");
   }
 
   async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
@@ -90,9 +96,17 @@ export class World {
     return keepOptions(this.options);
   }
 
+  get inUse() {
+    return [...this.crowd].flatMap((figure) => figure.looks);
+  }
+
+  async moveTo(channel: number) {
+    await endStudy(this.link);
+    await this.link.enter(channel);
+  }
+
   async logout() {
-    this.study.stop();
-    await this.study.done;
+    await endStudy(this.link);
     this.leave();
   }
 }
