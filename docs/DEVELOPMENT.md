@@ -73,6 +73,7 @@ docker compose exec api python manage.py createsuperuser
 | 바꾼 것 | 할 일 |
 |---|---|
 | Python, Vue, TypeScript 소스, DAG | 없음. 저장하면 반영된다 |
+| `src/shared/config`의 JSON | 화면과 실시간 서버는 저장하면 반영된다. API는 `docker compose restart api`. 화면에 `설정 값이 없습니다`가 뜨면 `docker compose restart client` |
 | `package.json`, `requirements.txt` | `docker compose up -d --build -V` |
 | `infra/nginx/default.conf` | `docker compose restart nginx` |
 | `.env`, `docker-compose.yml` | `docker compose up -d` |

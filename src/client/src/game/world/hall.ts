@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import type { Player, SeatFailed } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
 import { Figure } from "../character/figure";

@@ -1,4 +1,4 @@
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import type { StudyEndResult } from "@shared/types/contracts";
 import type { Link } from "../net/link";
 

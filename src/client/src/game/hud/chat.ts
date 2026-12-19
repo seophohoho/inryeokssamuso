@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import type { ChatMessage } from "@shared/types/contracts";
 import { chatHistory } from "../data/server";
 import { HEIGHT, PX } from "../size";

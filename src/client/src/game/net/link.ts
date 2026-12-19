@@ -1,6 +1,6 @@
 import { Callbacks, Client, type Room } from "@colyseus/sdk";
 import * as Phaser from "phaser";
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
 import type { Player, Seat, TimeSyncResult } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
@@ -50,7 +50,7 @@ const FULL = /is locked|already full/;
 
 const codeOf = (error: unknown) => (error as { code?: number } | null)?.code;
 const isFull = (error: unknown) => FULL.test(String((error as Error | null)?.message));
-const isRefused = (error: unknown) => codeOf(error) === realtime.join_error_codes.invalid_ticket || codeOf(error) === realtime.close_codes.session_replaced;
+const isRefused = (error: unknown) => codeOf(error) === realtime.invalid_ticket || codeOf(error) === realtime.session_replaced;
 
 export class Link {
   readonly events = new Phaser.Events.EventEmitter();
@@ -229,7 +229,7 @@ export class Link {
     room.onLeave((code) => {
       if (!mine()) return;
       this.detach();
-      if (code === realtime.close_codes.session_replaced) this.set("replaced");
+      if (code === realtime.session_replaced) this.set("replaced");
       else void this.retry(this.turn);
     });
   }
@@ -251,9 +251,9 @@ export class Link {
   }
 
   private refuse(error: unknown) {
-    if (codeOf(error) === realtime.close_codes.session_replaced) return this.set("replaced");
+    if (codeOf(error) === realtime.session_replaced) return this.set("replaced");
     if (isFull(error)) return this.set("full");
-    if (codeOf(error) === realtime.join_error_codes.invalid_ticket) this.failure = "입장권이 만료됐거나 올바르지 않습니다.";
+    if (codeOf(error) === realtime.invalid_ticket) this.failure = "입장권이 만료됐거나 올바르지 않습니다.";
     else this.failure = error instanceof ApiRequestError ? describeError(error).message : "서버에 들어가지 못했습니다.";
     this.set("failed");
   }
