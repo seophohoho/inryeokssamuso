@@ -96,7 +96,8 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | 일별 | 하루 1번 집계 |
 | 수집 | 매일 03:00(한국 시간)에 모두 수집한다. 연동하거나 아이디를 바꾸면 바로 수집을 요청한다 |
 
-- Elasticsearch가 죽어도 저장은 된다. 검색 API만 `503 SEARCH_UNAVAILABLE`이다.
+- 화면의 게시판 조회는 PG에서 읽는다. ES는 에이전트(검색 도구와 추천)만 읽는다(D419). 공모전 목록은 아직 ES를 읽는다.
+- Elasticsearch가 죽어도 저장은 된다. 색인을 읽는 API만 `503 SEARCH_UNAVAILABLE`이다.
 - 배치는 `updated_at`이 바뀐 행을 옮긴다. 연결 행, 하위 항목, 팀원 수가 바뀌면 부모 행의 `updated_at`을 갱신한다.
 - `deleted_at`이 있는 행은 색인에서 지운다.
 - 색인 이름은 `students`, `recruitment_posts`, `contests`다. 매핑은 별도 작업이다.
@@ -125,10 +126,10 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | GET | `/api/v1/technologies` | PG |
-| M05, M06 | GET | `/api/v1/choices` | ES |
+| M05, M06 | GET | `/api/v1/choices` | PG |
 | M06 | GET | `/api/v1/students` | PG |
 | M06 | GET | `/api/v1/students/{user_id}` | PG, 수집 |
-| M05 | GET | `/api/v1/recruitment-posts` | ES |
+| M05 | GET | `/api/v1/recruitment-posts` | PG |
 | M04, M15 | POST | `/api/v1/recruitment-posts` | PG |
 | M04 | GET | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | PUT | `/api/v1/recruitment-posts/{post_id}` | PG |
@@ -603,21 +604,19 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 
 ### `GET /api/v1/choices`
 
-게시판의 직무·관심 분야 선택지다. 저장된 값에서 모은다.
+게시판의 직무·관심 분야 선택지다. 저장된 값을 PostgreSQL에서 바로 센다. 글이나 프로필을 저장하면 바로 생긴다.
 
 | 필드 | 모으는 곳 |
 |---|---|
-| `post_roles` | 모집글의 직무 |
-| `student_roles` | 교육생의 희망 직무 |
-| `interest_domains` | 교육생의 관심 분야 |
+| `post_roles` | 모집글의 직무. 마감한 글도 센다. 지운 글은 세지 않는다 |
+| `student_roles` | 교육생의 희망 직무. 탈퇴한 교육생은 세지 않는다 |
+| `interest_domains` | 교육생의 관심 분야. 탈퇴한 교육생은 세지 않는다 |
 
-필드마다 많이 쓰인 순서로 최대 100개다.
+필드마다 많이 쓰인 순서로 최대 100개다. 쓰인 수가 같으면 글자 코드순이다(영문이 한글보다 앞).
 
 ```json
 {"data": {"post_roles": ["프론트엔드", "백엔드"], "student_roles": ["백엔드"], "interest_domains": ["교육", "데이터"]}, "error": null, "meta": {}}
 ```
-
-오류: `503 SEARCH_UNAVAILABLE`
 
 ## 3. 교육생 탐색
 
@@ -691,20 +690,21 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 | role | |
 | status | 기본 `OPEN` |
 | contest_id | 그 공모전의 모집글 |
-| sort | `latest`(기본, 최신 글 먼저), `oldest`(오래된 글 먼저), `relevance` |
+| sort | `latest`(기본, 최신 글 먼저), `oldest`(오래된 글 먼저), `relevance`(`latest`로 정렬한다) |
 | page, size | |
+
+- PostgreSQL에서 바로 읽는다. 글을 쓰고, 고치고, 마감하고, 지우면 저장 직후 보인다.
+- `keyword`는 띄어쓰기로 낱말을 나누고, 낱말이 대소문자 구분 없이 글자 그대로 들어 있는지 본다. 형태소 분석은 없다.
+- `keyword`는 낱말이 하나라도 제목이나 설명에 있으면 나온다.
+- `latest`는 `created_at` 내림차순, `oldest`는 오름차순이다.
 
 ```json
 {"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "contest_url": null, "external_url": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-`kind`는 `CONTEST`(공모전), `HACKATHON`(해커톤), `PROJECT`(프로젝트), `OTHER`(기타)다. `contest_url`은 그 대회의 원문 주소이고 대회가 없으면 `null`이다. `external_url`은 작성자가 직접 적은 대회 주소이고 없으면 `null`이다. 둘이 함께 오는 글은 없다. `contest_title`, `contest_url`, `external_url`도 색인에서 읽는다. 상세보다 최대 약 1분 늦다.
+`kind`는 `CONTEST`(공모전), `HACKATHON`(해커톤), `PROJECT`(프로젝트), `OTHER`(기타)다. `contest_url`은 그 대회의 원문 주소이고 대회가 없으면 `null`이다. `external_url`은 작성자가 직접 적은 대회 주소이고 없으면 `null`이다. 둘이 함께 오는 글은 없다. `contest_title`과 `contest_url`은 대회에서 바로 읽는다. 대회 제목이 바뀌면 목록도 바로 바뀐다. 탈퇴한 작성자의 `nickname`은 `탈퇴한 사용자`다.
 
-오류: `400 VALIDATION_ERROR`, `503 SEARCH_UNAVAILABLE`
-
-```json
-{"data": null, "error": {"code": "SEARCH_UNAVAILABLE", "message": "검색을 잠시 사용할 수 없습니다."}, "meta": {}}
-```
+오류: `400 VALIDATION_ERROR`
 
 ### `POST /api/v1/recruitment-posts`
 
