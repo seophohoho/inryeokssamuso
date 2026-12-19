@@ -1,16 +1,16 @@
 import urllib.error
 import uuid
-from datetime import timedelta
+from datetime import datetime, timedelta
+from datetime import timezone as datetime_timezone
 from unittest import mock
 
-from django.test import SimpleTestCase
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
-from common import search as elasticsearch
 from contests.models import Contest, ContestRawItem
-from recruitment import search, selectors, services
+from profiles.models import Profile
+from recruitment import selectors, services
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
 
@@ -42,58 +42,8 @@ def make_post(author, **changes):
     return RecruitmentPost.objects.create(author=author, **{**values, **changes})
 
 
-def es_response(sources, total=None):
-    return {
-        "hits": {
-            "total": {"value": len(sources) if total is None else total},
-            "hits": [{"_source": source} for source in sources],
-        }
-    }
-
-
-class BuildQueryTest(SimpleTestCase):
-    def test_defaults(self):
-        body = search.build_query()
-        self.assertEqual(body["query"]["bool"]["filter"], [{"term": {"status": "OPEN"}}])
-        self.assertEqual(body["query"]["bool"]["must"], [{"match_all": {}}])
-        self.assertEqual((body["from"], body["size"], body["track_total_hits"]), (0, 20, True))
-        self.assertEqual(body["sort"][0], {"created_at": {"order": "desc", "missing": "_last"}})
-        self.assertNotIn("embedding", body["_source"])
-
-    def test_oldest_only_turns_the_date_around(self):
-        self.assertEqual(
-            search.build_query(sort="oldest")["sort"],
-            [{"created_at": {"order": "asc", "missing": "_last"}}, {"id": "asc"}],
-        )
-
-    def test_every_filter_and_relevance(self):
-        first, second, contest = uuid.uuid4(), uuid.uuid4(), uuid.uuid4()
-        body = search.build_query(
-            keyword="교육",
-            technology_ids=[first, second],
-            role="프론트엔드",
-            status="CLOSED",
-            contest_id=contest,
-            sort="relevance",
-            page=3,
-            size=15,
-        )
-        self.assertEqual(
-            body["query"]["bool"]["filter"],
-            [
-                {"term": {"status": "CLOSED"}},
-                {"term": {"roles": "프론트엔드"}},
-                {"terms": {"technology_ids": [str(first), str(second)]}},
-                {"term": {"contest_id": str(contest)}},
-            ],
-        )
-        self.assertEqual(
-            body["query"]["bool"]["must"],
-            [{"multi_match": {"query": "교육", "fields": ["title^3", "description"]}}],
-        )
-        self.assertEqual(body["from"], 30)
-        self.assertEqual(body["sort"][0], {"_score": "desc"})
-        self.assertIn("created_at", body["sort"][1])
+def dead_index():
+    return mock.patch("urllib.request.urlopen", side_effect=urllib.error.URLError("down"))
 
 
 class ApiCase(APITestCase):
@@ -137,57 +87,98 @@ class LoginRequiredTest(APITestCase):
             self.assertEqual(response.status_code, 401, (method, path))
 
 
-def buckets(**names):
-    return {"aggregations": {name: {"buckets": [{"key": key} for key in keys]} for name, keys in names.items()}}
-
-
 class ChoiceApiTest(ApiCase):
-    def test_post_and_student_choices_are_listed_apart(self):
-        posts = buckets(roles=["프론트엔드"])
-        students = buckets(student_roles=["백엔드"], interest_domains=[])
-        with mock.patch.object(search, "search", return_value=posts) as ask_posts:
-            with mock.patch.object(elasticsearch, "search", return_value=students) as ask_students:
-                response = self.client.get(CHOICE_PATH)
-        self.assertEqual(
-            response.data["data"],
-            {"post_roles": ["프론트엔드"], "student_roles": ["백엔드"], "interest_domains": []},
-        )
-        self.assertEqual(ask_posts.call_args.args[0]["aggs"]["roles"]["terms"], {"field": "roles", "size": 100})
-        index, body = ask_students.call_args.args
-        self.assertEqual(index, "students")
-        self.assertEqual(body["size"], 0)
-        self.assertEqual(body["aggs"]["student_roles"]["terms"], {"field": "desired_roles", "size": 100})
-        self.assertEqual(body["aggs"]["interest_domains"]["terms"], {"field": "interest_domains", "size": 100})
+    def profile(self, name, **values):
+        return Profile.objects.create(user=make_user(name), participation_status="SEEKING", **values)
 
-    def test_search_failure_is_503(self):
-        with mock.patch.dict("os.environ", {"ELASTICSEARCH_URL": "http://es"}):
-            with mock.patch("urllib.request.urlopen", side_effect=TimeoutError()):
-                self.assert_error(self.client.get(CHOICE_PATH), 503, "SEARCH_UNAVAILABLE")
-
-
-class SearchApiTest(ApiCase):
-    source = {
-        "id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b",
-        "kind": "PROJECT",
-        "title": "프론트 구합니다",
-        "status": "OPEN",
-        "roles": ["프론트엔드"],
-        "technologies": [{"id": "t1", "name": "Vue"}],
-        "author": {"user_id": "u1", "nickname": "vue_lee"},
-        "contest_id": None,
-        "created_at": "2026-12-15T05:30:00.000Z",
-    }
-
-    def test_response_shape(self):
-        with mock.patch.object(search, "search", return_value=es_response([self.source], total=11)):
-            response = self.client.get(PATH, {"page": 2, "size": 5})
+    def choices(self):
+        response = self.client.get(CHOICE_PATH)
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.data["meta"], {"page": 2, "size": 5, "total": 11})
+        return response.data["data"]
+
+    def test_nothing_saved_gives_empty_lists(self):
+        self.assertEqual(self.choices(), {"post_roles": [], "student_roles": [], "interest_domains": []})
+
+    def test_most_used_values_come_first(self):
+        make_post(self.author, roles=["프론트엔드", "백엔드"])
+        make_post(self.author, roles=["백엔드"], status="CLOSED")
+        make_post(self.author, roles=["디자이너"])
+        make_post(self.author, roles=["지운 직무"]).delete()
+        self.profile("kim", desired_roles=["백엔드"], interest_domains=["교육", "데이터"])
+        self.profile("lee", desired_roles=["백엔드", "풀스택", "보안", "발표자", "PM"], interest_domains=["데이터"])
+        self.profile("gone", desired_roles=["탈퇴한 직무"], interest_domains=["탈퇴한 분야"]).user.delete()
+        self.assertEqual(
+            self.choices(),
+            {
+                "post_roles": ["백엔드", "디자이너", "프론트엔드"],
+                "student_roles": ["백엔드", "PM", "발표자", "보안", "풀스택"],
+                "interest_domains": ["데이터", "교육"],
+            },
+        )
+
+    def test_written_role_shows_right_away(self):
+        created = self.client.post(PATH, self.body(roles=["새 직무"]), format="json")
+        self.assertEqual(created.status_code, 201)
+        self.assertEqual(self.choices()["post_roles"], ["새 직무"])
+
+    def test_choices_come_while_the_search_index_is_down(self):
+        make_post(self.author, roles=["백엔드"])
+        self.profile("kim", desired_roles=["프론트엔드"], interest_domains=["교육"])
+        with dead_index() as index:
+            found = self.choices()
+        self.assertEqual(found, {"post_roles": ["백엔드"], "student_roles": ["프론트엔드"], "interest_domains": ["교육"]})
+        index.assert_not_called()
+
+    def test_each_list_stops_at_the_limit(self):
+        make_post(self.author, roles=["가", "나", "다"])
+        with mock.patch.object(selectors, "CHOICE_LIMIT", 2):
+            self.assertEqual(self.choices()["post_roles"], ["가", "나"])
+
+    def test_query_count_does_not_grow_with_rows(self):
+        for number in range(3):
+            make_post(self.author, roles=["백엔드", f"직무{number}"])
+            self.profile(f"student{number}", desired_roles=["백엔드"], interest_domains=[f"분야{number}"])
+        with self.assertNumQueries(3):
+            self.choices()
+
+
+class PostListApiTest(ApiCase):
+    def get(self, params=None):
+        return self.client.get(PATH, params or {})
+
+    def titles(self, params=None):
+        return [item["title"] for item in self.get(params).data["data"]["items"]]
+
+    def write_at(self, minutes, **changes):
+        post = make_post(self.author, **changes)
+        RecruitmentPost.objects.filter(pk=post.pk).update(created_at=timezone.now() + timedelta(minutes=minutes))
+        return post
+
+    def test_items_follow_the_summary_shape(self):
+        post = make_post(self.author, kind="PROJECT", description="보이면 안 되는 필드", roles=["프론트엔드"])
+        for technology in (self.vue, self.django):
+            RecruitmentPostTechnology.objects.create(post=post, technology=technology)
+        written = datetime(2026, 12, 15, 5, 30, tzinfo=datetime_timezone.utc)
+        RecruitmentPost.objects.filter(pk=post.pk).update(created_at=written)
+        response = self.get()
+        self.assertEqual(response.status_code, 200)
+        self.assertIsNone(response.data["error"])
+        self.assertEqual(response.data["meta"], {"page": 1, "size": 20, "total": 1})
         self.assertEqual(
             response.data["data"]["items"],
             [
                 {
-                    **self.source,
+                    "id": str(post.pk),
+                    "kind": "PROJECT",
+                    "title": "프론트 구합니다",
+                    "status": "OPEN",
+                    "roles": ["프론트엔드"],
+                    "technologies": [
+                        {"id": str(self.django.pk), "name": "Test Django"},
+                        {"id": str(self.vue.pk), "name": "Test Vue"},
+                    ],
+                    "author": {"user_id": str(self.author.pk), "nickname": "author"},
+                    "contest_id": None,
                     "contest_title": None,
                     "contest_url": None,
                     "external_url": None,
@@ -196,44 +187,155 @@ class SearchApiTest(ApiCase):
             ],
         )
 
-    def test_contest_link_comes_with_the_item(self):
-        contest = {"contest_id": "c1", "contest_title": "해커톤", "contest_url": "https://example.com"}
-        linked = {**self.source, "kind": "HACKATHON", **contest}
-        with mock.patch.object(search, "search", return_value=es_response([linked])) as fake:
-            item = self.client.get(PATH).data["data"]["items"][0]
-        self.assertEqual((item["kind"], item["contest_url"]), ("HACKATHON", "https://example.com"))
-        self.assertLessEqual({"kind", "contest_url", "external_url"}, set(fake.call_args.args[0]["_source"]))
+    def test_contest_and_typed_address_come_with_the_item(self):
+        contest = make_contest()
+        make_post(self.author, kind="HACKATHON", title="고른 대회", contest=contest)
+        make_post(self.author, kind="CONTEST", title="적은 주소", external_url="https://example.org/contest")
+        items = {item["title"]: item for item in self.get().data["data"]["items"]}
+        links = ("kind", "contest_id", "contest_title", "contest_url", "external_url")
+        self.assertEqual(
+            [items["고른 대회"][name] for name in links],
+            ["HACKATHON", str(contest.pk), "교육 데이터 해커톤", "https://example.com", None],
+        )
+        self.assertEqual(
+            [items["적은 주소"][name] for name in links],
+            ["CONTEST", None, None, None, "https://example.org/contest"],
+        )
+
+    def test_contest_title_follows_the_contest(self):
+        contest = make_contest("옛 제목")
+        make_post(self.author, kind="CONTEST", contest=contest)
+        Contest.objects.filter(pk=contest.pk).update(source_title="새 제목")
+        self.assertEqual(self.get().data["data"]["items"][0]["contest_title"], "새 제목")
+        Contest.objects.filter(pk=contest.pk).delete()
+        self.assertEqual(self.get().data["data"]["items"][0]["contest_title"], "새 제목")
 
     def test_empty_result(self):
-        with mock.patch.object(search, "search", return_value=es_response([])):
-            response = self.client.get(PATH)
+        response = self.get()
         self.assertEqual((response.status_code, response.data["data"]), (200, {"items": []}))
+        self.assertEqual(response.data["meta"]["total"], 0)
 
-    def test_parameters_reach_elasticsearch(self):
-        with mock.patch.object(search, "search", return_value=es_response([])) as fake:
-            self.client.get(
-                PATH,
-                {
-                    "keyword": "교육",
-                    "technology_ids": f"{self.vue.pk}, {self.django.pk},",
-                    "role": "백엔드",
-                    "contest_id": str(uuid.uuid4()),
-                    "sort": "relevance",
-                },
-            )
-        body = fake.call_args.args[0]
-        self.assertIn(
-            {"terms": {"technology_ids": [str(self.vue.pk), str(self.django.pk)]}}, body["query"]["bool"]["filter"]
-        )
-        self.assertEqual(len(body["query"]["bool"]["filter"]), 4)
-        self.assertEqual(body["sort"][0], {"_score": "desc"})
+    def test_written_post_shows_right_away(self):
+        reader = self.client_of(self.other)
 
-    def test_every_sort_is_accepted(self):
-        for sort in ("latest", "oldest", "relevance"):
-            with mock.patch.object(search, "search", return_value=es_response([])) as fake:
-                response = self.client.get(PATH, {"sort": sort})
-            self.assertEqual(response.status_code, 200)
-            self.assertEqual(fake.call_args.args[0]["sort"], search.SORTS[sort])
+        def seen(**params):
+            return [item["title"] for item in reader.get(PATH, params).data["data"]["items"]]
+
+        self.assertEqual(seen(), [])
+        created = self.client.post(PATH, self.body(title="새 글"), format="json")
+        self.assertEqual(created.status_code, 201)
+        one = f"{PATH}/{created.data['data']['id']}"
+        self.assertEqual(seen(), ["새 글"])
+        self.assertEqual(self.client.put(one, self.body(title="고친 글"), format="json").status_code, 200)
+        self.assertEqual(seen(), ["고친 글"])
+        self.assertEqual(self.client.patch(one, {"status": "CLOSED"}, format="json").status_code, 200)
+        self.assertEqual((seen(), seen(status="CLOSED")), ([], ["고친 글"]))
+        self.assertEqual(self.client.delete(one).status_code, 200)
+        self.assertEqual(seen(status="CLOSED"), [])
+
+    def test_list_comes_while_the_search_index_is_down(self):
+        make_post(self.author, title="교육 서비스")
+        with dead_index() as index:
+            response = self.get({"keyword": "교육", "sort": "relevance"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["title"] for item in response.data["data"]["items"]], ["교육 서비스"])
+        index.assert_not_called()
+
+    def test_withdrawn_author_is_hidden_and_deleted_post_is_left_out(self):
+        make_post(self.other, title="남은 글")
+        make_post(self.author, title="지운 글").delete()
+        self.other.delete()
+        response = self.get()
+        self.assertEqual(response.data["meta"]["total"], 1)
+        item = response.data["data"]["items"][0]
+        self.assertEqual(item["title"], "남은 글")
+        self.assertEqual(item["author"], {"user_id": str(self.other.pk), "nickname": "탈퇴한 사용자"})
+
+    def test_every_filter_narrows_the_list(self):
+        contest = make_contest()
+        match = make_post(self.author, kind="CONTEST", title="match", roles=["백엔드", "AI 엔지니어"], contest=contest)
+        RecruitmentPostTechnology.objects.create(post=match, technology=self.django)
+        other = make_post(self.author, title="other", roles=["프론트엔드"])
+        RecruitmentPostTechnology.objects.create(post=other, technology=self.vue)
+        make_post(self.author, title="closed", roles=["백엔드"], status="CLOSED")
+        everything = {"role": "AI 엔지니어", "contest_id": str(contest.pk), "technology_ids": str(self.django.pk)}
+        for params in [*({name: value} for name, value in everything.items()), {"role": "백엔드"}, everything]:
+            with self.subTest(params=params):
+                self.assertEqual(self.titles(params), ["match"])
+        self.assertEqual(self.titles({"status": "CLOSED"}), ["closed"])
+        self.assertEqual(self.titles({"role": "백"}), [])
+        self.assertEqual(self.titles({"contest_id": str(uuid.uuid4())}), [])
+        self.assertCountEqual(self.titles(), ["match", "other"])
+
+    def test_blank_parameters_are_ignored(self):
+        make_post(self.author)
+        self.assertEqual(self.titles({"keyword": "", "technology_ids": "", "role": ""}), ["프론트 구합니다"])
+
+    def test_any_of_the_technologies_is_enough(self):
+        for title, needed in [("both", [self.vue, self.django]), ("front", [self.vue]), ("none", [])]:
+            post = make_post(self.author, title=title)
+            for technology in needed:
+                RecruitmentPostTechnology.objects.create(post=post, technology=technology)
+        either = {"technology_ids": f"{self.vue.pk}, {self.django.pk},"}
+        self.assertCountEqual(self.titles(either), ["both", "front"])
+        self.assertEqual(self.get(either).data["meta"]["total"], 2)
+        self.assertEqual(self.titles({"technology_ids": str(self.django.pk)}), ["both"])
+
+    def test_keyword_needs_only_one_word_in_title_or_description(self):
+        make_post(self.author, title="Vue 프론트 구합니다", description="교육 서비스")
+        make_post(self.author, title="백엔드 모집", description="결제 API를 만듭니다")
+        make_post(self.author, title="디자이너 모집", description="포스터")
+        for keyword, expected in [
+            ("프론트", ["Vue 프론트 구합니다"]),
+            ("vue", ["Vue 프론트 구합니다"]),
+            ("api", ["백엔드 모집"]),
+            ("  결제  ", ["백엔드 모집"]),
+            ("프론트 결제", ["Vue 프론트 구합니다", "백엔드 모집"]),
+            ("모집 없는말", ["백엔드 모집", "디자이너 모집"]),
+            ("없는말", []),
+        ]:
+            with self.subTest(keyword=keyword):
+                self.assertCountEqual(self.titles({"keyword": keyword}), expected)
+
+    def test_keyword_wildcards_are_plain_text(self):
+        make_post(self.author, title="성공률 100% 달성")
+        make_post(self.author, title="성공률 100점")
+        self.assertEqual(self.titles({"keyword": "100%"}), ["성공률 100% 달성"])
+        self.assertEqual(self.titles({"keyword": "_"}), [])
+
+    def test_sort_follows_the_written_time(self):
+        for minutes, title in enumerate(["old", "middle", "new"]):
+            self.write_at(minutes, title=title, description="교육")
+        for params in [{}, {"sort": "latest"}, {"sort": "relevance"}, {"sort": "relevance", "keyword": "교육"}]:
+            with self.subTest(params=params):
+                self.assertEqual(self.titles(params), ["new", "middle", "old"])
+        self.assertEqual(self.titles({"sort": "oldest"}), ["old", "middle", "new"])
+
+    def test_same_time_falls_back_to_id(self):
+        posts = [make_post(self.author, title=title) for title in ("a", "b", "c")]
+        RecruitmentPost.objects.update(created_at=timezone.now())
+        expected = [post.title for post in sorted(posts, key=lambda post: str(post.pk))]
+        for sort in ("latest", "oldest"):
+            with self.subTest(sort=sort):
+                self.assertEqual(self.titles({"sort": sort}), expected)
+
+    def test_page_and_size_cut_the_list(self):
+        for minutes, title in enumerate(["e", "d", "c", "b", "a"]):
+            self.write_at(minutes, title=title)
+        response = self.get({"page": 2, "size": 2})
+        self.assertEqual(response.data["meta"], {"page": 2, "size": 2, "total": 5})
+        self.assertEqual([item["title"] for item in response.data["data"]["items"]], ["c", "d"])
+        self.assertEqual(self.titles({"page": 3, "size": 2}), ["e"])
+        self.assertEqual(self.titles({"page": 4, "size": 2}), [])
+
+    def test_query_count_does_not_grow_with_posts(self):
+        contest = make_contest()
+        for title in ("a", "b", "c"):
+            post = make_post(self.author, kind="CONTEST", title=title, description="교육 서비스", contest=contest)
+            RecruitmentPostTechnology.objects.create(post=post, technology=self.django)
+        for params in [{}, {"keyword": "교육 서비스", "technology_ids": str(self.django.pk)}]:
+            with self.subTest(params=params), self.assertNumQueries(3):
+                self.assertEqual(len(self.titles(params)), 3)
 
     def test_invalid_queries(self):
         for params in [
@@ -245,18 +347,8 @@ class SearchApiTest(ApiCase):
             {"contest_id": "x"},
             {"page": 101, "size": 100},
         ]:
-            with mock.patch.object(search, "search") as fake:
-                response = self.client.get(PATH, params)
-            self.assert_error(response, 400, "VALIDATION_ERROR", [next(iter(params))])
-            fake.assert_not_called()
-
-    def test_search_failure_is_503(self):
-        missing_index = urllib.error.HTTPError("http://es", 404, "missing", {}, None)
-        for error in [urllib.error.URLError("down"), TimeoutError(), ConnectionRefusedError(), missing_index]:
-            with mock.patch.dict("os.environ", {"ELASTICSEARCH_URL": "http://es"}):
-                with mock.patch("urllib.request.urlopen", side_effect=error):
-                    response = self.client.get(PATH)
-            self.assert_error(response, 503, "SEARCH_UNAVAILABLE")
+            with self.subTest(params=params):
+                self.assert_error(self.get(params), 400, "VALIDATION_ERROR", [next(iter(params))])
 
 
 class CreateTest(ApiCase):
