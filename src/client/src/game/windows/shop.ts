@@ -34,7 +34,7 @@ export class Shop implements App {
     this.shell = shell;
     this.closet = closetFile(shell);
     const before = this.world.look;
-    this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
+    this.stage = new Stage(shell, this.closet, () => [before, this.world.look, ...this.world.inUse]);
     void this.load();
   }
 

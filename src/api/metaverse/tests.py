@@ -93,8 +93,6 @@ class LoginRequiredTest(APITestCase):
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
             ("post", "/api/v1/me/drink-orders"),
-            ("post", "/api/v1/me/study-sessions"),
-            ("patch", f"/api/v1/me/study-sessions/{uuid.uuid4()}"),
             ("post", "/api/v1/realtime/tickets"),
             ("get", "/api/v1/chat-messages?channel_no=1"),
         ]:
@@ -379,58 +377,6 @@ class DrinkOrderTest(ApiCase):
         self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
 
 
-class StudyTest(ApiCase):
-    path = "/api/v1/me/study-sessions"
-
-    def start(self, minutes_ago=0):
-        session_id = self.client.post(self.path).data["data"]["id"]
-        started_at = timezone.now() - timedelta(minutes=minutes_ago, seconds=1)
-        StudySession.objects.filter(pk=session_id).update(started_at=started_at)
-        return session_id
-
-    def end(self, session_id):
-        return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
-
-    def test_minutes_become_points(self):
-        response = self.end(self.start(minutes_ago=25))
-        self.assertEqual(response.status_code, 200)
-        data = response.data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (25, 25, 25))
-
-    def test_less_than_a_minute_gives_nothing(self):
-        data = self.end(self.start()).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
-        self.assertFalse(PointTransaction.objects.exists())
-
-    def test_points_stop_at_the_limit(self):
-        limit = catalog.points()["study_max_minutes"]
-        data = self.end(self.start(minutes_ago=limit + 300)).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
-
-    def test_ending_twice_pays_once(self):
-        session_id = self.start(minutes_ago=10)
-        self.end(session_id)
-        self.assert_error(self.end(session_id), 409, "STUDY_ALREADY_ENDED")
-        self.assertEqual(selectors.get_point_balance(self.user.pk), 10)
-
-    def test_starting_again_discards_the_open_session(self):
-        first = self.start(minutes_ago=600)
-        second = self.start(minutes_ago=3)
-        self.assert_error(self.end(first), 409, "STUDY_ALREADY_ENDED")
-        self.assertEqual(self.end(second).data["data"]["points"], 3)
-        self.assertIsNotNone(StudySession.objects.get(pk=first).discarded_at)
-
-    def test_session_of_another_user_is_404(self):
-        session = services.start_study(make_user("other").pk)
-        self.assert_error(self.end(session.pk), 404, "NOT_FOUND")
-        session.refresh_from_db()
-        self.assertIsNone(session.ended_at)
-
-    def test_only_ended_is_accepted(self):
-        response = self.client.patch(f"{self.path}/{self.start()}", {"status": "PAUSED"}, format="json")
-        self.assert_error(response, 400, "VALIDATION_ERROR")
-
-
 class RaceTest(TransactionTestCase):
     def race(self, *jobs):
         gate = threading.Barrier(len(jobs))
@@ -567,6 +513,33 @@ class InternalStudyTest(InternalCase):
 
     def end(self, session_id):
         return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
+
+    def studied(self, minutes):
+        session_id = self.start(self.user.pk).data["data"]["id"]
+        started_at = timezone.now() - timedelta(minutes=minutes, seconds=1)
+        StudySession.objects.filter(pk=session_id).update(started_at=started_at)
+        return session_id
+
+    def test_less_than_a_minute_gives_nothing(self):
+        data = self.end(self.studied(0)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_points_stop_at_the_limit(self):
+        limit = catalog.points()["study_max_minutes"]
+        data = self.end(self.studied(limit + 300)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
+
+    def test_starting_again_discards_the_open_session(self):
+        first = self.studied(600)
+        second = self.studied(3)
+        self.assert_error(self.end(first), 409, "STUDY_ALREADY_ENDED")
+        self.assertEqual(self.end(second).data["data"]["points"], 3)
+        self.assertIsNotNone(StudySession.objects.get(pk=first).discarded_at)
+
+    def test_only_ended_is_accepted(self):
+        response = self.client.patch(f"{self.path}/{self.studied(0)}", {"status": "PAUSED"}, format="json")
+        self.assert_error(response, 400, "VALIDATION_ERROR")
 
     def test_start_and_end_give_points(self):
         response = self.start(self.user.pk)

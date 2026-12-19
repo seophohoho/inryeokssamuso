@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import type { Me } from "@shared/types/contracts";
 import { BootScene } from "./boot";
+import { CurtainScene } from "./hud/curtain";
 import { HudScene } from "./hud/hud";
 import { OnboardingScene } from "./onboarding/scene";
 import { HEIGHT, WIDTH } from "./size";
@@ -21,13 +22,19 @@ export function startWorld(parent: HTMLElement, me: Me, logout: () => void, onbo
     audio: { noAudio: true },
     input: { activePointers: 2 },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
-    scene: [new BootScene(world), new OnboardingScene(world, onboarded), new HallScene(world), new HudScene(world), new WindowScene(), new PopupScene()],
+    scene: [new BootScene(world), new OnboardingScene(world, onboarded), new HallScene(world), new HudScene(world), new WindowScene(), new CurtainScene(), new PopupScene()],
   });
-  const leave = () => world.study.stop(true);
-  window.addEventListener("pagehide", leave);
+  const hide = () => world.link.leave();
+  const show = ({ persisted }: PageTransitionEvent) => {
+    if (persisted && world.link.channel) void world.link.enter(world.link.channel);
+  };
+  window.addEventListener("pagehide", hide);
+  window.addEventListener("pageshow", show);
   return () => {
-    window.removeEventListener("pagehide", leave);
-    leave();
+    window.removeEventListener("pagehide", hide);
+    window.removeEventListener("pageshow", show);
+    world.link.events.removeAllListeners();
+    world.link.leave();
     game.destroy(true);
   };
 }

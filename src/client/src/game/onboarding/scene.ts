@@ -132,7 +132,6 @@ export class OnboardingScene extends Phaser.Scene {
 
   private leave() {
     (this.scene.get("window") as WindowScene).close();
-    this.scene.launch("hud");
-    this.scene.start("hall");
+    this.scene.start("hud");
   }
 }

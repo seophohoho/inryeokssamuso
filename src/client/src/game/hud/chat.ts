@@ -1,12 +1,13 @@
 import * as Phaser from "phaser";
 import realtime from "@shared/config/realtime.json";
-import { SAMPLE_CHAT, type ChatLine } from "./sample";
+import type { ChatMessage } from "@shared/types/contracts";
+import { chatHistory } from "../data/server";
 import { HEIGHT, PX } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { text } from "../ui/flow";
 import { ScrollArea } from "../ui/scroll";
-import { BARK, IVORY, OAK, RIM, SEAM, SIZE, TRACK } from "../ui/theme";
+import { IVORY, OAK, RIM, SEAM, SIZE, TRACK } from "../ui/theme";
 import { Feed } from "./feed";
 import { saying } from "./saying";
 
@@ -27,6 +28,12 @@ const KEPT = 100;
 const RECENT = 4;
 const ROLL = 9;
 
+export interface ChatLine {
+  who: string;
+  words: string;
+  mine: boolean;
+}
+
 export class Chat {
   isOpen = false;
   private readonly field: Field;
@@ -34,10 +41,10 @@ export class Chat {
   private readonly back: Phaser.GameObjects.Rectangle;
   private readonly rim: Phaser.GameObjects.Graphics;
   private readonly title: Phaser.GameObjects.Text;
-  private readonly mark: Phaser.GameObjects.Text;
   private readonly log: ScrollArea;
   private readonly feed: Feed;
-  private readonly logs = new Map<number, ChatLine[]>([[1, [...SAMPLE_CHAT]]]);
+  private messages: ChatMessage[] = [];
+  private turn = 0;
   private lines: Phaser.GameObjects.Container[] = [];
   private blank: Phaser.GameObjects.Container | null = null;
   private motion: Phaser.Tweens.Tween | null = null;
@@ -50,12 +57,12 @@ export class Chat {
     private readonly me: string,
     private readonly said: (words: string) => void,
     private readonly opened: () => void,
+    private readonly failed: () => void,
   ) {
     this.feed = new Feed(scene, frame, X, BOTTOM - BAR, W);
     this.back = new Phaser.GameObjects.Rectangle(scene, X, BOTTOM - TALL, W, TALL, IVORY).setOrigin(0).setInteractive({ cursor: "default" });
     this.rim = new Phaser.GameObjects.Graphics(scene);
     this.title = text(scene, "", { size: SIZE.small, bold: true });
-    this.mark = text(scene, "견본: 아직 나에게만 보입니다", { size: SIZE.small, color: BARK });
     this.field = new Field(scene, {
       width: W - EDGE * 2 - SEND,
       max: realtime.chat_max_length,
@@ -72,7 +79,6 @@ export class Chat {
       this.back,
       this.rim,
       this.title,
-      this.mark,
       this.field.setPosition(X + EDGE, FLOOR),
       button.setPosition(X + W - EDGE - SEND, FLOOR),
     ]);
@@ -112,18 +118,53 @@ export class Chat {
   }
 
   enter(channel: number) {
-    this.channel = channel;
-    this.title.setText(`채팅 · ${channel}채널`);
+    if (channel !== this.channel) {
+      this.channel = channel;
+      this.title.setText(`채팅 · ${channel}채널`);
+      this.messages = [];
+      this.feed.clear();
+      this.fill();
+    }
+    void this.load();
+  }
+
+  hear(message: ChatMessage) {
+    if (message.channel_no === this.channel) this.merge([message]);
+  }
+
+  private async load() {
+    const turn = ++this.turn;
+    try {
+      const found = await chatHistory(this.channel);
+      if (turn === this.turn) this.merge(found);
+    } catch {
+      if (turn === this.turn) this.failed();
+    }
+  }
+
+  private merge(found: ChatMessage[]) {
+    const known = new Set(this.messages.map(({ id }) => id));
+    const fresh = found.filter(({ id }) => !known.has(id)).sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at));
+    if (!fresh.length) return;
+    const last = this.messages.at(-1);
+    const after = !!last && Date.parse(fresh[0].sent_at) >= Date.parse(last.sent_at);
+    this.messages = [...this.messages, ...fresh].sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at)).slice(-KEPT);
+    if (after) for (const message of fresh) this.put(this.line(message));
+    else this.fill();
+    fresh.slice(-RECENT).forEach((message, i) => this.feed.put(this.line(message), i * 500));
+  }
+
+  private line({ sender, content }: ChatMessage): ChatLine {
+    return { who: sender.nickname, words: content, mine: sender.user_id === this.me };
+  }
+
+  private fill() {
     this.scene.tweens.killTweensOf(this.lines);
     this.log.box.removeAll(true);
     this.lines = [];
     this.blank = null;
-    this.feed.clear();
-    const said = this.logs.get(channel) ?? [];
-    for (const line of said) this.put(line);
-    said.slice(-RECENT).forEach((line, i) => this.feed.put(line, i * 500));
-    if (said.length) return;
-    this.blank = this.put({ who: "", words: "아직 나눈 이야기가 없습니다.", mine: false });
+    for (const message of this.messages) this.put(this.line(message));
+    if (!this.messages.length) this.blank = this.put({ who: "", words: "아직 나눈 이야기가 없습니다.", mine: false });
   }
 
   private holds({ x, y }: Phaser.Input.Pointer) {
@@ -168,7 +209,6 @@ export class Chat {
       .lineStyle(PX, RIM)
       .strokeRect(X + PX / 2, top + PX / 2, W - PX, tall - PX);
     this.title.setPosition(X + PAD, top + 12).setAlpha(clear);
-    this.mark.setPosition(X + W - PAD - this.mark.width, top + 12).setAlpha(clear);
     this.log.setShown(FLOOR > roof, part === 1);
     this.log.place({ x: X + EDGE, y: roof, w: W - EDGE * 2, h: FLOOR - roof });
     this.log.scrollTo(Infinity);
@@ -177,19 +217,17 @@ export class Chat {
   private post() {
     const words = this.field.value.trim();
     if (!words) return false;
-    const line = { who: this.me, words, mine: true };
-    this.logs.set(this.channel, [...(this.logs.get(this.channel) ?? []), line].slice(-KEPT));
-    this.blank?.destroy();
-    this.lines = this.lines.filter((each) => each !== this.blank);
-    this.blank = null;
-    this.put(line);
-    this.feed.put(line);
     this.said(words);
     this.field.setValue("");
     return true;
   }
 
   private put(words: ChatLine) {
+    if (this.blank) {
+      this.blank.destroy();
+      this.lines = this.lines.filter((each) => each !== this.blank);
+      this.blank = null;
+    }
     const line = saying(this.scene, words, WRAP);
     this.lines.push(line);
     this.log.box.add(line);

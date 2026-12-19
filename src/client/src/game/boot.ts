@@ -38,7 +38,6 @@ export class BootScene extends Phaser.Scene {
       this.scene.start("onboarding", { step: needs_onboarding ? "intro" : "avatar" });
       return;
     }
-    this.scene.launch("hud");
-    this.scene.start("hall");
+    this.scene.start("hud");
   }
 }
