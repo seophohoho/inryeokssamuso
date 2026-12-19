@@ -1,10 +1,11 @@
 import type * as Phaser from "phaser";
 import affiliations from "@shared/config/affiliations.json";
-import type { Profile, Project, Technology } from "@shared/types/contracts";
+import type { GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
-import { group, text, type Flow, type Node } from "../ui/flow";
+import { CONSENT } from "../onboarding/script";
+import { group, paper, text, type Flow, type Node } from "../ui/flow";
 import { Tag, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
@@ -80,6 +81,78 @@ export function letterButton(scene: Phaser.Scene, board: Board, letter: Letter) 
     void board.act(work, "Mattermost로 보냈습니다. 답장을 기다려 주세요.", async () => board.redraw());
   };
   return new Button(scene, { fresh: words, sending: "보내는 중입니다", sent: "보냈습니다" }[state], post, { look: "main", off: off || state !== "fresh" });
+}
+
+const REPOSITORIES_SHOWN = 5;
+const TOPICS_SHOWN = 4;
+const SYNC_WORDS: Record<GithubSyncStatus, string> = { PENDING: "수집 대기 중", COLLECTING: "수집 중", SUCCEEDED: "수집 완료", FAILED: "수집 실패" };
+
+const MARK = 57;
+const CONSENT_SPACE = 30;
+
+export function consentCard(scene: Phaser.Scene, width: number) {
+  return paper(scene, "card", width, 24, (inner) => {
+    const half = (inner.width - CONSENT_SPACE) / 2;
+    const ends = CONSENT.columns.map((sections, i) => {
+      const column = inner.column(i * (half + CONSENT_SPACE), half);
+      sections.forEach(({ heading, items }, j) => {
+        column.text(heading, { size: SIZE.small, bold: true }, j ? 9 : 0);
+        for (const item of items) column.text(`· ${item}`, { size: SIZE.small, spacing: 3 });
+      });
+      return column.y;
+    });
+    inner.y = Math.max(...ends);
+    inner.text(CONSENT.refusal, { size: SIZE.small, color: SOFT }, 9);
+  }).box;
+}
+
+export function nameplate(flow: Flow, nickname: string, login: string | null) {
+  const { scene } = flow;
+  const top = flow.y;
+  const visit = () => {
+    if (login) openSite(`https://github.com/${login}`);
+  };
+  const mark = new Button(scene, "", visit, { icon: "github", width: MARK, height: MARK, off: !login });
+  const title = flow.text(nickname, { size: SIZE.title, bold: true, width: flow.width - MARK - 18 });
+  const tall = Math.max(title.height, MARK);
+  title.y = top + Math.round((tall - title.height) / 2);
+  mark.setPosition(flow.x + flow.width - MARK, top + Math.round((tall - MARK) / 2));
+  flow.box.add(mark);
+  flow.y = top + tall;
+}
+
+export const isCollecting = (link: GithubLink | null) => link?.sync_status === "PENDING" || link?.sync_status === "COLLECTING";
+
+export type Shelf = { open: boolean };
+
+export function activity(flow: Flow, board: Board, github: GithubSummary, shelf: Shelf, link?: GithubLink | null) {
+  const { scene } = flow;
+  const { login, last_synced_at: synced, total_contributions: total, repositories } = github;
+  const small = { size: SIZE.small, color: SOFT };
+  flow.text("GitHub", { size: SIZE.body, bold: true }, 42);
+  flow.put(new Link(scene, login, () => openSite(`https://github.com/${login}`)), 15);
+  if (link) {
+    flow.text([SYNC_WORDS[link.sync_status], link.last_synced_at && day(link.last_synced_at)].filter(Boolean).join(" · "), small, 3);
+    if (link.error_message) flow.text(link.error_message, { size: SIZE.small, bold: true, color: WINE }, 3);
+  }
+  if (!synced) {
+    if (!link) flow.text("아직 수집 전입니다.", small, 3);
+    return;
+  }
+  flow.text(`최근 1년 기여 ${total}회 · 저장소 ${repositories.length}개`, small, 3);
+  for (const { name, description, primary_language: language, topics, html_url: url } of shelf.open ? repositories : repositories.slice(0, REPOSITORIES_SHOWN)) {
+    flow.put(new Link(scene, name, () => openSite(url), { width: flow.width }), 15);
+    const tags = [language, ...topics.slice(0, TOPICS_SHOWN)].filter(Boolean).join(" · ");
+    if (tags) flow.text(tags, small, 3);
+    if (description) flow.text(description, {}, 3);
+  }
+  const more = repositories.length - REPOSITORIES_SHOWN;
+  if (more <= 0) return;
+  const flip = () => {
+    shelf.open = !shelf.open;
+    board.redraw();
+  };
+  flow.put(new Button(scene, shelf.open ? "접기" : `${more}개 더 보기`, flip, { size: SIZE.small, height: 45 }), 18);
 }
 
 export function works(flow: Flow, projects: Project[], tools?: (project: Project) => Node[]) {

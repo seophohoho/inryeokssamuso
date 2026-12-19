@@ -8,7 +8,13 @@ export const SPACE = 24;
 
 export type Shell = Pick<WindowScene, "show" | "say" | "place" | "at">;
 export type Wrong = Record<string, string[]>;
-export type Draw = (board: Board) => Page | Promise<Page>;
+export interface Poll {
+  done: () => Promise<boolean>;
+  every: number;
+  limit: number;
+}
+export type Leaf = Page & { poll?: Poll };
+export type Draw = (board: Board) => Leaf | Promise<Leaf>;
 
 export class Board implements App {
   shell!: Shell;
@@ -110,9 +116,23 @@ export class Board implements App {
     this.shell.say(done);
   }
 
-  private lay(page: Page, at: number) {
+  private lay(page: Leaf, at: number) {
     this.dirty = false;
     this.page = this.trail.length > 1 ? { ...page, back: () => void this.back() } : page;
     this.shell.show(this.page, at);
+    if (page.poll) this.follow(page.poll);
+  }
+
+  private follow({ done, every, limit }: Poll) {
+    const turn = this.turn;
+    const until = Date.now() + limit;
+    const check = async () => {
+      if (turn !== this.turn) return;
+      const finished = await done().catch(() => false);
+      if (turn !== this.turn) return;
+      if (finished) return void this.render(this.shell.at);
+      if (Date.now() + every <= until) window.setTimeout(() => void check(), every);
+    };
+    window.setTimeout(() => void check(), every);
   }
 }

@@ -7,7 +7,7 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
+import { activity, CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, nameplate, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
 import { allChoices, optionsOf } from "./picker";
 
 const TITLE = "팀원 찾기";
@@ -78,6 +78,7 @@ export const studentDetail =
   async (board) => {
     const student = await board.guild.student(id);
     const busy = student.participation_status !== "SEEKING";
+    const shelf = { open: false };
     const letter: Letter = { words: "MatterMost 보내기", send: () => board.guild.contactStudent(id), off: busy, state: "fresh" };
     return {
       title: TITLE,
@@ -85,7 +86,7 @@ export const studentDetail =
       body: (flow) => {
         const { scene } = flow;
         const sheet = paper(scene, busy ? "card_old" : "card", WIDE, 36, (inner) => {
-          inner.text(student.nickname, { size: SIZE.title, bold: true });
+          nameplate(inner, student.nickname, student.github?.login ?? null);
           stateRow(inner, JOINING[student.participation_status], null, busy, 12);
           inner.text(student.introduction ?? "소개가 없습니다.", {}, 30);
           inner.y += 30;
@@ -95,6 +96,7 @@ export const studentDetail =
           inner.pair("관심 분야", listed(student.interest_domains), { label: 162 });
           if (student.technologies.length) inner.pair(TECH, tagBox(scene, inner.width - 162, techNames(student.technologies)), { label: 162 });
           works(inner, student.projects);
+          if (student.github) activity(inner, board, student.github, shelf);
           if (busy) inner.put(text(scene, "지금은 팀 제안을 받지 않습니다.", { size: SIZE.small, width: inner.width, align: "center" }), 36);
           inner.middle(letterButton(scene, board, letter), busy ? 12 : 36);
         });
