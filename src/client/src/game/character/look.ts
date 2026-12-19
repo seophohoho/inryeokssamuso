@@ -1,33 +1,38 @@
 import type { Character, CharacterSave } from "@shared/types/contracts";
 import { BARE, BY_BODY, SLOTS, fitting, type ClosetFile, type Slot } from "./closet";
-import { readHex } from "./dye";
+import { HAIR, readHex, SKIN, type Tint } from "./dye";
 
 const ORDER: Slot[] = ["body", "shoes", "bottom", "top", "glasses", "hair", "hat"];
 
-export type Look = { body: string; hair_color: string | null } & Record<Exclude<Slot, "body">, string | null>;
+export type Look = { body: string; skin_color: string; hair_color: string | null } & Record<Exclude<Slot, "body">, string | null>;
 
 export interface LayerOf {
   file: string;
-  color: string | null;
+  tint: Tint | null;
 }
 
 export const starter = (closet: ClosetFile, body: string) =>
   Object.fromEntries(BY_BODY.map((slot) => [slot, fitting(closet, slot, body)[0]?.name ?? null])) as Pick<Look, (typeof BY_BODY)[number]>;
 
-export const sameLook = (a: Look, b: Look) => a.hair_color === b.hair_color && SLOTS.every((slot) => a[slot] === b[slot]);
+export const sameLook = (a: Look, b: Look) => a.skin_color === b.skin_color && a.hair_color === b.hair_color && SLOTS.every((slot) => a[slot] === b[slot]);
+
+export const dyedSkin = ({ skin_color }: Look) => (skin_color === SKIN.natural ? null : skin_color);
 
 export function lookOf(closet: ClosetFile, saved: Character | null): Look {
-  return mend(closet, saved && { ...saved.outfit, body: saved.avatar_key });
+  return mend(closet, saved && { ...saved.outfit, body: saved.avatar_key, skin_color: saved.skin_color });
 }
 
-export function outfitOf({ body, hair, hair_color, hat, glasses, top, bottom, shoes }: Look): CharacterSave {
-  return { avatar_key: body, outfit: { hair, hair_color, hat, glasses, top: top!, bottom: bottom!, shoes } };
+export function outfitOf({ body, skin_color, hair, hair_color, hat, glasses, top, bottom, shoes }: Look): CharacterSave {
+  return { avatar_key: body, skin_color, outfit: { hair, hair_color, hat, glasses, top: top!, bottom: bottom!, shoes } };
 }
+
+const tinted = (shades: Tint["shades"], color: string | null) => (color ? { shades, color } : null);
 
 function mend(closet: ClosetFile, saved: Partial<Record<keyof Look, unknown>> | null): Look {
   const bodies = closet.items.body;
   const body = (bodies.find((item) => item.name === saved?.body) ?? bodies[0]).name;
-  const look: Look = { body, hat: null, glasses: null, hair_color: readHex(saved?.hair_color), ...starter(closet, body) };
+  const skin_color = readHex(saved?.skin_color) ?? SKIN.natural;
+  const look: Look = { body, skin_color, hat: null, glasses: null, hair_color: readHex(saved?.hair_color), ...starter(closet, body) };
   for (const slot of SLOTS) {
     if (slot === "body") continue;
     const name = saved?.[slot];
@@ -42,7 +47,8 @@ export function layersOf(closet: ClosetFile, look: Look): LayerOf[] {
   return ORDER.flatMap((slot) => {
     const item = closet.items[slot].find((known) => known.name === look[slot]);
     if (!item) return [];
-    if (slot !== "hair") return [{ file: item.file, color: null }];
-    return [{ file: look.hat ? (item.hat_file ?? item.file) : item.file, color: look.hair_color }];
+    if (slot === "body") return [{ file: item.file, tint: tinted(SKIN, dyedSkin(look)) }];
+    if (slot !== "hair") return [{ file: item.file, tint: null }];
+    return [{ file: look.hat ? (item.hat_file ?? item.file) : item.file, tint: tinted(HAIR, look.hair_color) }];
   });
 }

@@ -22,7 +22,7 @@ export interface ClosetFile {
 }
 
 export const SLOT_TITLES: Record<Slot, string> = {
-  body: "몸",
+  body: "피부색",
   hair: "머리",
   hat: "모자",
   glasses: "안경",

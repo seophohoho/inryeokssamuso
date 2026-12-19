@@ -12,7 +12,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { trouble, waiting, type Flow } from "../ui/flow";
 import { MAIN, MIDDLE_FOOT, type App, type Page, type WindowScene } from "../ui/window";
-import { DyeRow } from "../windows/dyes";
+import { DyeRow, hairDye, skinDye } from "../windows/dyes";
 import { drawShelf, dyeShelf } from "../windows/shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "../windows/stage";
 import type { World } from "../world/world";
@@ -39,6 +39,7 @@ export class AvatarForm implements App {
   private closet!: ClosetFile;
   private stage!: Stage;
   private dyes!: DyeRow;
+  private skins!: DyeRow;
   private trying!: Look;
   private tried: Record<string, Partial<Look>> = {};
   private tab: (typeof TABS)[number] = "hair";
@@ -61,7 +62,8 @@ export class AvatarForm implements App {
     this.closet = closetFile(shell);
     const before = this.world.look;
     this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
-    this.dyes = new DyeRow(shell, () => this.trying, (color) => this.tint(color));
+    this.dyes = new DyeRow(shell, hairDye(() => this.trying, (color) => this.tint(color)));
+    this.skins = new DyeRow(shell, skinDye(() => this.trying, (color) => this.paint(color)));
     void this.load();
   }
 
@@ -113,13 +115,14 @@ export class AvatarForm implements App {
   private drawSides(box: Phaser.GameObjects.Container) {
     const { shell } = this;
     this.stage.draw(box);
-    const genders = this.closet.items.body.map(({ name }, i) =>
+    const bodies = this.world.me.has_character ? [] : this.closet.items.body;
+    const genders = bodies.map(({ name }, i) =>
       new Button(shell, wearName("body", name), () => this.turnInto(name), { width: GENDER, on: name === this.trying.body }).setPosition(LEFT + i * (STAGE.w - GENDER), UNDER),
     );
     this.making = new Button(shell, "아바타 생성", () => void this.make(), { look: "main", width: MAKE, off: this.isSaving }).setPosition((WIDTH - MAKE) / 2, MIDDLE_FOOT);
     box.add([...genders, this.making]);
     this.field = this.world.me.has_character ? undefined : this.drawName(box);
-    let y = TOP;
+    let y = this.skins.draw(box, RACK.x, TOP) + 15;
     if (this.tab === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
     else this.dyes.clear();
     return { x: RACK.x, y, w: RACK.w, h: MIDDLE_FOOT - 12 - y };
@@ -182,9 +185,15 @@ export class AvatarForm implements App {
     this.reflect();
   }
 
+  private paint(color: string) {
+    this.trying.skin_color = color;
+    this.reflect();
+  }
+
   private reflect() {
     this.refresh();
     this.dyes.reflect();
+    this.skins.reflect();
     void this.stage.show(this.trying);
   }
 
