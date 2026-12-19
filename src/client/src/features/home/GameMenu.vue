@@ -42,10 +42,6 @@ function logout() {
     <div class="title">
       <h1>
         <img src="/landing/title_logo_4x.png" width="648" height="140" alt="인력싸무소" />
-        <svg class="sparkles" viewBox="0 0 192 42" fill="currentColor" shape-rendering="crispEdges" aria-hidden="true">
-          <path d="M6 8h2v4h2v2h4v2h-4v2H8v4H6v-4H4v-2H0v-2h4v-2h2zM182 0h2v3h2v2h3v2h-3v2h-2v3h-2v-3h-2v-2h-3v-2h3v-2h2z" />
-          <path fill="#fff" d="M6 14h2v2H6zM182 5h2v2h-2zM9 28h2v2h2v2h-2v2H9v-2H7v-2h2zM171 3h2v3h3v2h-3v3h-2v-3h-3V6h3z" />
-        </svg>
       </h1>
       <span class="version">v{{ version }}</span>
       <span class="splash">{{ splash }}</span>
@@ -95,7 +91,6 @@ function logout() {
 }
 
 h1 {
-  position: relative;
   margin: 0;
   filter: drop-shadow(0 6px 0 rgb(14 22 52 / 22%));
 }
@@ -105,14 +100,6 @@ img {
   width: 100%;
   height: auto;
   image-rendering: pixelated;
-}
-
-.sparkles {
-  position: absolute;
-  inset: 0 -12%;
-  width: 124%;
-  color: #ffda59;
-  filter: drop-shadow(0 3px 0 #b07338);
 }
 
 .version,
@@ -132,11 +119,11 @@ img {
 }
 
 .splash {
-  top: 100%;
-  right: -7%;
+  top: 90%;
+  right: max(-17%, 50% - 50vw + 12px);
   font-size: max(14px, 5cqw);
   color: #ffe34d;
-  rotate: -20deg;
+  rotate: -25deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
