@@ -26,7 +26,7 @@
       "type": "object",
       "properties": {
         "seat_id": { "type": "string" },
-        "code": { "type": "string", "enum": ["SEAT_TAKEN", "INVALID_SEAT", "STUDY_FAILED"] }
+        "code": { "type": "string", "enum": ["SEAT_TAKEN", "INVALID_SEAT", "TOO_FAR", "STUDY_FAILED"] }
       },
       "required": ["seat_id", "code"],
       "examples": [{ "seat_id": "50", "code": "SEAT_TAKEN" }]
