@@ -207,7 +207,7 @@ export class HudScene extends Phaser.Scene {
           popup.close();
           void this.returnToMenu();
         }, { look: "main", width: 192, height: BUTTON });
-        flow.row([no, yes], { align: "center", gap: 30, space: 24 });
+        flow.row([yes, no], { align: "center", gap: 30, space: 24 });
       });
       skin.setInteractive({ cursor: "default" });
       popup.frame.add([shade, box.setPosition((WIDTH - box.width) / 2, Math.round((HEIGHT - box.height) / 2))]);
