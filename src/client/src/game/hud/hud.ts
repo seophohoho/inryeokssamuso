@@ -73,7 +73,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   get isBusy() {
-    return this.world.link.state !== "joined" || this.window.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
+    return this.inMenu || this.world.link.state !== "joined" || this.window.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
   }
 
   create() {
@@ -81,7 +81,7 @@ export class HudScene extends Phaser.Scene {
     this.popup = this.scene.get("popup") as PopupScene;
     this.hall = this.scene.get("hall") as HallScene;
     this.curtain = this.scene.get("curtain") as CurtainScene;
-    this.frame = this.add.container();
+    this.frame = this.add.container().setVisible(false);
     const { me, link, events } = this.world;
     this.signs = new Signs(this, this.frame);
     this.others = new Phaser.GameObjects.Container(this);
@@ -194,6 +194,21 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: toast, alpha: 0, delay: TOAST, duration: 250, onComplete: gone });
   }
 
+  private async returnToMenu() {
+    if (this.inMenu || this.world.link.state !== "joined") return;
+    this.inMenu = true;
+    this.hall.rest();
+    this.chat.close();
+    this.frame.setVisible(false);
+    this.scene.stop("hall");
+    const studying = this.world.link.seated;
+    if (studying) this.curtain.show(this, { words: "공부 기록을 저장하는 중..." });
+    await this.world.leaveChannel();
+    if (!this.sys.isActive()) return;
+    if (studying) this.curtain.hide();
+    this.setMenu(this.world.link);
+  }
+
   private async change(channel: number) {
     const { link } = this.world;
     const studying = link.seated;
@@ -233,8 +248,12 @@ export class HudScene extends Phaser.Scene {
     const { mapKey, player } = place;
     this.chat.enter(channel);
     this.hall.events.once(Phaser.Scenes.Events.CREATE, () => {
-      if (firstEntry) this.setMenu();
-      else if (this.world.link.state === "joined") this.curtain.hide();
+      if (firstEntry) {
+        this.frame.setVisible(true);
+        this.setMenu();
+      } else if (this.world.link.state === "joined") {
+        this.curtain.hide();
+      }
     });
     this.scene.launch("hall", { trip: { room: mapKey, x: player.x, y: player.y, facing: player.direction }, zoom: this.hall.magnification });
   }
@@ -246,7 +265,10 @@ export class HudScene extends Phaser.Scene {
   }
 
   private menu() {
-    const left = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
+    const home = new Button(this, "", () => void this.returnToMenu(), { icon: "menu_home", scale: ICON, width: BUTTON, height: BUTTON });
+    this.frame.add(home.setPosition(WIDTH - EDGE - BUTTON, HEIGHT - EDGE - BUTTON));
+    hintOver(home.skin, this.frame, "메인 화면으로 돌아가기", CAP + SPACE);
+    const left = home.x - MENU_KEYS.length * (BUTTON + SPACE);
     let chatting = false;
     MENU_KEYS.forEach((action, i) => {
       const done = () => {
@@ -292,7 +314,7 @@ export class HudScene extends Phaser.Scene {
     if (this.heard.has(event)) return;
     this.heard.add(event);
     if (event.isComposing || event.keyCode === 229) return;
-    if (this.world.link.state !== "joined" || !this.hall.scene.isActive()) return;
+    if (this.inMenu || this.world.link.state !== "joined" || !this.hall.scene.isActive()) return;
     const { keys } = this.world;
     if (keys.listening) {
       event.preventDefault();
