@@ -7,9 +7,9 @@ import { closeField, openedField } from "../ui/field";
 import { paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
-import type { PopupScene } from "../ui/popup";
+import { openPopup, type PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ceil3, SIZE, SOFT } from "../ui/theme";
+import { ceil3, SHADE, SIZE, SOFT } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
@@ -73,7 +73,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   get isBusy() {
-    return this.inMenu || this.world.link.state !== "joined" || this.window.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
+    return this.inMenu || this.world.link.state !== "joined" || this.window.isOpen || this.popup.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
   }
 
   create() {
@@ -194,6 +194,26 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: toast, alpha: 0, delay: TOAST, duration: 250, onComplete: gone });
   }
 
+  private confirmReturn() {
+    if (this.isBusy) return;
+    this.hall.rest();
+    openPopup(this, (popup) => {
+      const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
+      const { box, skin } = paper(popup, "panel", 540, 42, (flow) => {
+        flow.text("메인 화면으로 이동하시겠습니까?", { align: "center", bold: true });
+        if (this.world.link.seated) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
+        const no = new Button(popup, "아니요", () => popup.close(), { width: 192, height: BUTTON });
+        const yes = new Button(popup, "예", () => {
+          popup.close();
+          void this.returnToMenu();
+        }, { look: "main", width: 192, height: BUTTON });
+        flow.row([no, yes], { align: "center", gap: 30, space: 24 });
+      });
+      skin.setInteractive({ cursor: "default" });
+      popup.frame.add([shade, box.setPosition((WIDTH - box.width) / 2, Math.round((HEIGHT - box.height) / 2))]);
+    });
+  }
+
   private async returnToMenu() {
     if (this.inMenu || this.world.link.state !== "joined") return;
     this.inMenu = true;
@@ -265,10 +285,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private menu() {
-    const home = new Button(this, "", () => void this.returnToMenu(), { icon: "menu_home", scale: ICON, width: BUTTON, height: BUTTON });
-    this.frame.add(home.setPosition(WIDTH - EDGE - BUTTON, HEIGHT - EDGE - BUTTON));
-    hintOver(home.skin, this.frame, "메인 화면으로 돌아가기", CAP + SPACE);
-    const left = home.x - MENU_KEYS.length * (BUTTON + SPACE);
+    const left = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
     let chatting = false;
     MENU_KEYS.forEach((action, i) => {
       const done = () => {
@@ -278,7 +295,7 @@ export class HudScene extends Phaser.Scene {
       if (action === "chat") button.skin.on("pointerdown", () => (chatting = this.chat.isOpen));
       this.buttons.set(action, button);
       this.frame.add(button.setPosition(left + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
-      hintOver(button.skin, this.frame, ACTIONS[action].title, CAP + SPACE);
+      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, CAP + SPACE);
     });
     this.caps = new Phaser.GameObjects.Container(this);
     this.frame.add(this.caps);
@@ -298,6 +315,7 @@ export class HudScene extends Phaser.Scene {
     else if (action === "run") world.running = !world.running;
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
+    else if (action === "home") this.confirmReturn();
     else if (action === "wardrobe") this.show(new Wardrobe(world));
     else {
       this.hall.rest();
@@ -337,6 +355,7 @@ export class HudScene extends Phaser.Scene {
     if (this.popup.isOpen || this.window.isOpen) {
       if (!closing) return;
       event.preventDefault();
+      if (event.repeat) return;
       if (this.popup.isOpen) this.popup.close();
       else this.window.close();
       return;
