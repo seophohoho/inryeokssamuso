@@ -1,3 +1,8 @@
+import time
+import uuid
+
+import jwt
+from django.conf import settings
 from django.db import IntegrityError, transaction
 from django.utils import timezone
 
@@ -5,8 +10,11 @@ from accounts import services as account_services
 from accounts.models import User
 from common.exceptions import ApiError
 from metaverse import catalog, selectors
-from metaverse.models import Character, DrinkOrder, PointTransaction, StudySession
+from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
 from profiles import services as profile_services
+
+TICKET_SECONDS = 60
+POSITION_FIELDS = ("map_key", "x", "y", "direction", "updated_at")
 
 
 def finish_onboarding(user, answers, character):
@@ -136,3 +144,68 @@ def end_study(user_id, session_id):
             "earned_points": earned,
             "points": selectors.get_point_balance(user_id),
         }
+
+
+def issue_ticket(user):
+    character = selectors.get_character(user.pk)
+    if character is None:
+        raise ApiError("CHARACTER_REQUIRED", "캐릭터를 먼저 만들어 주세요.", 409)
+    position = selectors.get_position(user.pk)
+    now = int(time.time())
+    claims = {
+        "sub": str(user.pk),
+        "nickname": user.nickname,
+        "avatar_key": character.avatar_key,
+        "skin_color": character.skin_color,
+        "outfit": catalog.full_outfit(character.outfit),
+        "position": position and {name: getattr(position, name) for name in ("map_key", "x", "y", "direction")},
+        "iat": now,
+        "exp": now + TICKET_SECONDS,
+    }
+    ticket = jwt.encode(claims, settings.REALTIME_TICKET_SECRET, algorithm="HS256")
+    return {"ticket": ticket, "expires_in": TICKET_SECONDS}
+
+
+def _require_user(user_id):
+    if not User.objects.filter(pk=user_id, deleted_at__isnull=True).exists():
+        raise ApiError("NOT_FOUND", "사용자가 없습니다.", 404)
+
+
+def save_chat_message(sender_id, channel_no, content, sent_at):
+    _require_user(sender_id)
+    return ChatMessage.objects.create(sender_id=sender_id, channel_no=channel_no, content=content, sent_at=sent_at)
+
+
+def start_study_for(user_id):
+    _require_user(user_id)
+    return start_study(user_id)
+
+
+def end_study_session(session_id):
+    session = selectors.get_study_session(session_id)
+    if session is None:
+        raise ApiError("NOT_FOUND", "공부 기록이 없습니다.", 404)
+    return end_study(session.user_id, session_id)
+
+
+def save_positions(positions):
+    latest = {p["user_id"]: p for p in sorted(positions, key=lambda p: p["updated_at"])}
+    with transaction.atomic():
+        users = User.objects.select_for_update(no_key=True).filter(pk__in=latest, deleted_at__isnull=True)
+        known = list(users.order_by("pk").values_list("pk", flat=True))
+        rows = {row.user_id: row for row in CharacterPosition.objects.filter(user_id__in=known)}
+        changed, added = [], []
+        for user_id in known:
+            value, row = latest[user_id], rows.get(user_id)
+            if row is None:
+                added.append(CharacterPosition(id=uuid.uuid4(), **value))
+            elif row.updated_at < value["updated_at"]:
+                for name in POSITION_FIELDS:
+                    setattr(row, name, value[name])
+                changed.append(row)
+        for row in CharacterPosition.objects.bulk_create(added):
+            row.updated_at = latest[row.user_id]["updated_at"]
+            changed.append(row)
+        CharacterPosition.objects.bulk_update(changed, POSITION_FIELDS)
+    failed = [{"user_id": str(user_id), "code": "NOT_FOUND"} for user_id in latest.keys() - set(known)]
+    return {"saved_count": len(changed), "failed": failed}
