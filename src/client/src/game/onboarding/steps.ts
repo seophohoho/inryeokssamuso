@@ -17,7 +17,7 @@ import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
-import { groupTechnologies } from "./technologies";
+import { CLOUD, groupTechnologies, visibleCloudItems } from "./technologies";
 
 const LABEL = 162;
 const SPACE = 30;
@@ -50,6 +50,7 @@ export class Onboarding implements App {
   private classNo = "";
   private roles: string[] = [];
   private domains: string[] = [];
+  private cloudExpanded = false;
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
   private wrong: { login?: string[]; consent?: string[] } = {};
@@ -222,7 +223,8 @@ export class Onboarding implements App {
     if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
     for (const [title, items] of groupTechnologies(technologies)) {
       flow.text(title, { bold: true }, BETWEEN);
-      const chips = items.map(({ id, name }) => {
+      const cloud = title === CLOUD ? visibleCloudItems(items, this.picked, this.cloudExpanded) : null;
+      const chips = (cloud?.visible ?? items).map(({ id, name }) => {
         const chip: Button = new Button(
           scene,
           `#${name}`,
@@ -234,6 +236,14 @@ export class Onboarding implements App {
         );
         return chip;
       });
+      if (cloud && cloud.primaryCount < items.length) {
+        const label = this.cloudExpanded ? "접기" : "더보기";
+        const toggle = new Button(scene, label, () => {
+          this.cloudExpanded = !this.cloudExpanded;
+          this.draw(this.shell.at);
+        }, { size: SIZE.small, height: 45 });
+        chips.splice(cloud.primaryCount, 0, toggle);
+      }
       flow.row(chips, { gap: 12, space: 9, line: 9 });
     }
   }

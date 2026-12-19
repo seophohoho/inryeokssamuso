@@ -1,5 +1,18 @@
 import type { Technology } from "@shared/types/contracts";
 
+export const CLOUD = "클라우드·인프라";
+const cloudHighlights = ["AWS", "GCP", "Azure", "Docker", "Docker Compose", "Kubernetes", "Terraform", "Nginx", "Linux", "Amazon EC2", "Amazon S3", "Amazon RDS", "AWS Lambda"];
+
+export function visibleCloudItems(items: Technology[], picked: string[], expanded: boolean) {
+  const primary = items.filter(({ name }) => cloudHighlights.includes(name));
+  const extra = items.filter(({ name }) => !cloudHighlights.includes(name));
+
+  return {
+    visible: primary.concat(expanded ? extra : extra.filter(({ id }) => picked.includes(id))),
+    primaryCount: primary.length,
+  };
+}
+
 const categories: Record<string, string[]> = {
   "프로그래밍 언어": ["Python", "Java", "Kotlin", "JavaScript", "TypeScript", "C", "C++", "C#", "Go", "Rust", "Swift", "Dart", "PHP", "Ruby", "Scala", "R", "Lua", "SQL", "Shell", "Bash", "PowerShell", "Elixir", "Haskell", "Zig"],
   "프론트엔드": ["HTML", "CSS", "React", "Next.js", "Vue", "Nuxt", "Angular", "Svelte", "Redux", "Vite", "Tailwind CSS", "D3.js", "Pinia", "Zustand", "TanStack Query", "Sass", "Storybook", "SvelteKit"],
@@ -13,16 +26,19 @@ const categories: Record<string, string[]> = {
   "실시간 통신": ["WebRTC", "WebSocket", "Socket.IO", "SSE", "STOMP"],
   "데이터 엔지니어링·분석": ["Kafka", "RabbitMQ", "Spark", "Hadoop", "Flink", "Airflow", "dbt", "Hive", "BigQuery", "Snowflake", "Tableau", "Pandas", "NumPy", "Databricks", "Apache Beam", "Debezium", "Polars", "Jupyter", "Power BI", "Matplotlib", "Seaborn"],
   "AI·머신러닝": ["scikit-learn", "PyTorch", "TensorFlow", "Keras", "Hugging Face", "LangChain", "LangGraph", "RAG", "LLM", "MLflow", "ONNX", "TensorRT", "YOLO", "OpenCV", "MediaPipe", "XGBoost", "LightGBM", "Transformers", "LlamaIndex", "vLLM", "Ollama", "FAISS", "NLP"],
-  "클라우드·인프라": ["Docker", "Kubernetes", "Helm", "Terraform", "Ansible", "AWS", "GCP", "Azure", "Nginx", "Linux", "Docker Compose", "Cloudflare", "Istio"],
-  "AWS 컴퓨팅·컨테이너": ["Amazon EC2", "AWS Lambda", "Amazon EC2 Auto Scaling", "Amazon ECS", "Amazon EKS", "Amazon ECR", "AWS Fargate", "AWS Elastic Beanstalk", "Amazon Lightsail", "AWS Batch"],
-  "AWS 네트워크·콘텐츠 전송": ["Amazon VPC", "Amazon Route 53", "Amazon CloudFront", "Application Load Balancer", "Network Load Balancer", "AWS Direct Connect", "AWS Transit Gateway", "AWS PrivateLink", "AWS Global Accelerator"],
-  "AWS 스토리지·백업": ["Amazon S3", "Amazon EBS", "Amazon EFS", "Amazon FSx", "AWS Backup", "AWS DataSync", "AWS Storage Gateway"],
-  "AWS 데이터베이스": ["Amazon RDS", "DynamoDB", "Amazon Aurora", "Amazon ElastiCache", "Amazon DocumentDB", "Amazon Neptune", "AWS DMS", "Amazon MemoryDB"],
-  "AWS API·메시징": ["Amazon API Gateway", "AWS AppSync", "Amazon SQS", "Amazon SNS", "Amazon SES", "Amazon EventBridge", "AWS Step Functions", "AWS IoT Core", "Amazon MQ"],
-  "AWS 보안·인증": ["AWS IAM", "AWS IAM Identity Center", "Amazon Cognito", "AWS KMS", "AWS Secrets Manager", "AWS Certificate Manager", "AWS WAF", "AWS Shield", "Amazon GuardDuty", "Amazon Inspector", "Amazon Macie"],
-  "AWS 배포·개발 도구": ["AWS CLI", "AWS CDK", "AWS CloudFormation", "AWS SAM", "AWS CodeBuild", "AWS CodeDeploy", "AWS CodePipeline", "AWS Amplify", "Boto3"],
-  "AWS 모니터링·운영": ["Amazon CloudWatch", "AWS CloudTrail", "AWS X-Ray", "AWS Config", "AWS Systems Manager", "AWS Organizations", "AWS Cost Explorer", "AWS Budgets"],
-  "AWS 데이터 분석·AI": ["Amazon Athena", "AWS Glue", "Amazon Redshift", "Amazon EMR", "Amazon Kinesis Data Streams", "Amazon Data Firehose", "Amazon MSK", "Amazon OpenSearch Service", "Amazon Bedrock", "Amazon SageMaker AI", "Amazon Rekognition", "Amazon Textract", "Amazon Transcribe", "Amazon Polly"],
+  [CLOUD]: [
+    ...cloudHighlights,
+    "Helm", "Ansible", "Cloudflare", "Istio",
+    "Amazon EC2 Auto Scaling", "Amazon ECS", "Amazon EKS", "Amazon ECR", "AWS Fargate", "AWS Elastic Beanstalk", "Amazon Lightsail", "AWS Batch",
+    "Amazon VPC", "Amazon Route 53", "Amazon CloudFront", "Application Load Balancer", "Network Load Balancer", "AWS Direct Connect", "AWS Transit Gateway", "AWS PrivateLink", "AWS Global Accelerator",
+    "Amazon EBS", "Amazon EFS", "Amazon FSx", "AWS Backup", "AWS DataSync", "AWS Storage Gateway",
+    "DynamoDB", "Amazon Aurora", "Amazon ElastiCache", "Amazon DocumentDB", "Amazon Neptune", "AWS DMS", "Amazon MemoryDB",
+    "Amazon API Gateway", "AWS AppSync", "Amazon SQS", "Amazon SNS", "Amazon SES", "Amazon EventBridge", "AWS Step Functions", "AWS IoT Core", "Amazon MQ",
+    "AWS IAM", "AWS IAM Identity Center", "Amazon Cognito", "AWS KMS", "AWS Secrets Manager", "AWS Certificate Manager", "AWS WAF", "AWS Shield", "Amazon GuardDuty", "Amazon Inspector", "Amazon Macie",
+    "AWS CLI", "AWS CDK", "AWS CloudFormation", "AWS SAM", "AWS CodeBuild", "AWS CodeDeploy", "AWS CodePipeline", "AWS Amplify", "Boto3",
+    "Amazon CloudWatch", "AWS CloudTrail", "AWS X-Ray", "AWS Config", "AWS Systems Manager", "AWS Organizations", "AWS Cost Explorer", "AWS Budgets",
+    "Amazon Athena", "AWS Glue", "Amazon Redshift", "Amazon EMR", "Amazon Kinesis Data Streams", "Amazon Data Firehose", "Amazon MSK", "Amazon OpenSearch Service", "Amazon Bedrock", "Amazon SageMaker AI", "Amazon Rekognition", "Amazon Textract", "Amazon Transcribe", "Amazon Polly",
+  ],
   "버전 관리·CI/CD": ["Git", "GitHub Actions", "GitLab CI", "Jenkins", "Argo CD", "GitHub", "GitLab", "Bitbucket", "CircleCI"],
   "모니터링·성능 테스트": ["Prometheus", "Grafana", "ELK Stack", "JMeter", "k6", "OpenTelemetry", "Jaeger", "Loki", "Sentry", "Datadog", "Locust"],
   "임베디드·하드웨어": ["Embedded C", "Assembly", "Embedded Linux", "Linux Device Driver", "Yocto", "RTOS", "FreeRTOS", "Zephyr", "Arduino", "Raspberry Pi", "STM32", "ESP32", "NVIDIA Jetson", "ARM Cortex-M", "FPGA", "Verilog", "SystemVerilog", "VHDL", "PlatformIO", "STM32CubeIDE", "ESP-IDF", "Vivado"],
