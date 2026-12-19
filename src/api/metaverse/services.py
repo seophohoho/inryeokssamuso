@@ -28,16 +28,19 @@ def finish_onboarding(user, answers, character):
 def save_character(user_id, avatar_key, skin_color, outfit, nickname=None):
     if avatar_key not in catalog.avatar_keys():
         raise ApiError("UNKNOWN_AVATAR", "없는 캐릭터입니다.", 400)
-    _check_outfit(user_id, avatar_key, outfit)
+    worn = _worn_items(avatar_key, outfit)
     with transaction.atomic():
         user = User.objects.select_for_update(no_key=True).get(pk=user_id)
         saved = selectors.get_character(user_id)
         if saved is not None and saved.avatar_key != avatar_key:
             raise ApiError("AVATAR_LOCKED", "캐릭터는 아바타를 처음 만들 때만 고를 수 있습니다.", 409)
+        missing = _missing_items(user_id, worn, is_first=saved is None)
         _apply_nickname(user, saved, nickname)
         character, _ = Character.objects.update_or_create(
             user_id=user_id, defaults={"avatar_key": avatar_key, "skin_color": skin_color, "outfit": outfit}
         )
+        if saved is None:
+            _grant_starter(user_id, missing)
     return character
 
 
@@ -50,15 +53,31 @@ def _apply_nickname(user, saved, nickname):
         raise ApiError("NICKNAME_LOCKED", "닉네임은 아바타를 처음 만들 때만 정할 수 있습니다.", 409)
 
 
-def _check_outfit(user_id, avatar_key, outfit):
+def _worn_items(avatar_key, outfit):
     worn = [catalog.item_key_of(slot, outfit[slot]) for slot in catalog.SLOTS if outfit[slot] is not None]
     known = catalog.items()
     for item_key in worn:
         if item_key not in known or avatar_key not in known[item_key]["avatar_keys"]:
             raise ApiError("UNKNOWN_ITEM", "이 캐릭터가 입을 수 없는 옷입니다.", 400)
-    paid = {item_key for item_key in worn if known[item_key]["price"] > 0}
-    if paid and not paid.issubset(selectors.get_owned_item_keys(user_id)):
-        raise ApiError("ITEM_NOT_OWNED", "아직 사지 않은 옷이 있습니다.", 409)
+    return worn
+
+
+def _missing_items(user_id, worn, is_first):
+    owned = set(selectors.get_owned_item_keys(user_id))
+    missing = [item_key for item_key in worn if item_key not in owned]
+    if any(not is_first or not catalog.is_starter(item_key) for item_key in missing):
+        raise ApiError("ITEM_NOT_OWNED", "가지고 있지 않은 옷이 있습니다.", 409)
+    return missing
+
+
+def _grant_starter(user_id, item_keys):
+    grant = PointTransaction.Kind.GRANT
+    PointTransaction.objects.bulk_create(
+        [
+            PointTransaction(user_id=user_id, kind=grant, amount=catalog.points()["starter_points"]),
+            *(PointTransaction(user_id=user_id, kind=grant, amount=0, item_key=item_key) for item_key in item_keys),
+        ]
+    )
 
 
 def buy_item(user_id, item_key):
@@ -67,7 +86,7 @@ def buy_item(user_id, item_key):
         raise ApiError("UNKNOWN_ITEM", "없는 상품입니다.", 400)
     with transaction.atomic():
         User.objects.select_for_update(no_key=True).get(pk=user_id)
-        if item["price"] == 0 or item_key in selectors.get_owned_item_keys(user_id):
+        if item_key in selectors.get_owned_item_keys(user_id):
             raise ApiError("ALREADY_OWNED", "이미 가진 상품입니다.", 409)
         if selectors.get_point_balance(user_id) < item["price"]:
             raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)

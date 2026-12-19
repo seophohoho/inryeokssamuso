@@ -1,11 +1,11 @@
 import * as Phaser from "phaser";
-import type { Me, OnboardingInput } from "@shared/types/contracts";
+import type { Me, MyItems, OnboardingInput } from "@shared/types/contracts";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
 import { profilePage } from "../board/profile";
 import { studentList } from "../board/students";
-import { itemKey, priceOf } from "../character/catalog";
+import { itemKey } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
@@ -28,7 +28,7 @@ export class World {
   points = 0;
   running = false;
   isLoaded = false;
-  private readonly bought = new Set<string>();
+  private readonly owned = new Set<string>();
 
   constructor(
     readonly me: Me,
@@ -51,10 +51,8 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
-    const [character, { points, item_keys }] = await Promise.all([fetchCharacter(), fetchItems()]);
-    this.points = points;
-    for (const key of item_keys) this.bought.add(key);
-    this.isLoaded = true;
+    const [character, items] = await Promise.all([fetchCharacter(), fetchItems()]);
+    this.keep(items);
     const look = lookOf(closet, character);
     if (sameLook(look, this.look)) return;
     this.look = look;
@@ -62,12 +60,12 @@ export class World {
   }
 
   owns(slot: Slot, name: string) {
-    return slot === "body" || priceOf(slot, name) === 0 || this.bought.has(itemKey(slot, name));
+    return slot === "body" || this.owned.has(itemKey(slot, name));
   }
 
   async buy(slot: Slot, name: string) {
     const { item_key, points } = await buyItem(itemKey(slot, name));
-    this.bought.add(item_key);
+    this.owned.add(item_key);
     this.points = points;
   }
 
@@ -80,7 +78,15 @@ export class World {
   async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
     await completeOnboarding({ answers, character: { ...outfitOf(look), nickname } });
     if (nickname) this.me.nickname = nickname;
+    this.isLoaded = false;
     this.dress(look);
+    await fetchItems().then((items) => this.keep(items), () => {});
+  }
+
+  private keep({ points, item_keys }: MyItems) {
+    this.points = points;
+    for (const key of item_keys) this.owned.add(key);
+    this.isLoaded = true;
   }
 
   private dress(look: Look) {

@@ -1,4 +1,5 @@
 import type { Character, CharacterSave } from "@shared/types/contracts";
+import { isStarter } from "./catalog";
 import { BARE, BY_BODY, SLOTS, fitting, type ClosetFile, type Slot } from "./closet";
 import { HAIR, readHex, SKIN, type Tint } from "./dye";
 
@@ -12,7 +13,7 @@ export interface LayerOf {
 }
 
 export const starter = (closet: ClosetFile, body: string) =>
-  Object.fromEntries(BY_BODY.map((slot) => [slot, fitting(closet, slot, body)[0]?.name ?? null])) as Pick<Look, (typeof BY_BODY)[number]>;
+  Object.fromEntries(BY_BODY.map((slot) => [slot, fitting(closet, slot, body).find(({ name }) => isStarter(slot, name))?.name ?? null])) as Pick<Look, (typeof BY_BODY)[number]>;
 
 export const sameLook = (a: Look, b: Look) => a.skin_color === b.skin_color && a.hair_color === b.hair_color && SLOTS.every((slot) => a[slot] === b[slot]);
 
