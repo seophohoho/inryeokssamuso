@@ -16,6 +16,7 @@ from profiles.models import Profile, ProfileProject, ProfileTechnology
 from technologies.models import Technology
 
 LIST_URL = "/api/v1/students"
+PROFILE_URL = "/api/v1/me/profile"
 SUMMARY_FIELDS = {
     "user_id",
     "nickname",
@@ -37,15 +38,6 @@ def make_user(name, with_profile=True, **profile):
     if with_profile:
         Profile.objects.create(user=user, **{"participation_status": "SEEKING", **profile})
     return user
-
-
-def es_response(sources=(), total=None):
-    return {
-        "hits": {
-            "total": {"value": len(sources) if total is None else total, "relation": "eq"},
-            "hits": [{"_source": source} for source in sources],
-        }
-    }
 
 
 class BuildQueryTest(SimpleTestCase):
@@ -129,84 +121,176 @@ class StudentListApiTest(APITestCase):
         self.client = APIClient()
         self.client.force_authenticate(user=self.viewer)
 
-    def get(self, params=None, response=None):
-        with mock.patch.object(search, "search", return_value=response or es_response()) as fake:
-            return self.client.get(LIST_URL, params or {}), fake
+    def get(self, params=None):
+        return self.client.get(LIST_URL, params or {})
+
+    def names(self, params=None):
+        return [item["nickname"] for item in self.get(params).data["data"]["items"]]
+
+    def touch(self, user, minutes):
+        Profile.objects.filter(user=user).update(updated_at=timezone.now() + timedelta(minutes=minutes))
 
     def test_items_follow_the_summary_contract(self):
-        source = {
-            "user_id": str(uuid.uuid4()),
-            "nickname": "api_kim",
-            "participation_status": "SEEKING",
-            "desired_roles": ["백엔드"],
-            "technologies": [{"id": str(uuid.uuid4()), "name": "Django"}],
-            "introduction": "보이면 안 되는 필드",
-        }
-        response, _ = self.get({"page": 2, "size": 5}, es_response([source], total=6))
+        student = make_user(
+            "api_kim",
+            introduction="보이면 안 되는 필드",
+            desired_roles=["백엔드"],
+            campus="DAEJEON",
+            cohort=16,
+            class_no=2,
+        )
+        vue, django = Technology.objects.get(name="Vue"), Technology.objects.get(name="Django")
+        for technology in (vue, django):
+            ProfileTechnology.objects.create(profile=student.profile, technology=technology)
+        response = self.get()
         self.assertEqual(response.status_code, 200)
         self.assertIsNone(response.data["error"])
-        self.assertEqual(response.data["meta"], {"page": 2, "size": 5, "total": 6})
-        item = response.data["data"]["items"][0]
-        self.assertEqual(set(item), SUMMARY_FIELDS)
-        self.assertEqual(item["desired_roles"], ["백엔드"])
-        self.assertEqual(item["interest_domains"], [])
+        self.assertEqual(response.data["meta"], {"page": 1, "size": 20, "total": 1})
+        self.assertEqual(
+            response.data["data"]["items"],
+            [
+                {
+                    "user_id": str(student.pk),
+                    "nickname": "api_kim",
+                    "participation_status": "SEEKING",
+                    "campus": "DAEJEON",
+                    "cohort": 16,
+                    "class_no": 2,
+                    "desired_roles": ["백엔드"],
+                    "interest_domains": [],
+                    "technologies": [
+                        {"id": str(django.pk), "name": "Django"},
+                        {"id": str(vue.pk), "name": "Vue"},
+                    ],
+                }
+            ],
+        )
+        self.assertEqual(set(response.data["data"]["items"][0]), SUMMARY_FIELDS)
 
     def test_empty_result(self):
-        response, _ = self.get()
+        response = self.get()
         self.assertEqual(response.status_code, 200)
         self.assertEqual(response.data["data"], {"items": []})
         self.assertEqual(response.data["meta"]["total"], 0)
 
-    def test_parameters_reach_elasticsearch(self):
-        technology_id = uuid.uuid4()
-        _, fake = self.get(
-            {
-                "keyword": "추천",
-                "technology_ids": f"{technology_id}, ",
-                "participation_status": "IN_TEAM",
-                "desired_role": "백엔드",
-                "interest_domain": "교육",
-                "sort": "relevance",
-                "page": 2,
-                "size": 10,
-            }
-        )
-        index, body = fake.call_args.args
-        self.assertEqual(index, "students")
-        self.assertEqual(
-            body,
-            student_search.build_query(
-                viewer_id=self.viewer.pk,
-                keyword="추천",
-                technology_ids=[technology_id],
-                participation_status="IN_TEAM",
-                desired_role="백엔드",
-                interest_domain="교육",
-                sort="relevance",
-                page=2,
-                size=10,
-            ),
-        )
+    def test_viewer_withdrawn_and_profileless_students_are_left_out(self):
+        make_user("shown")
+        make_user("no_profile", with_profile=False)
+        make_user("withdrawn").delete()
+        response = self.get()
+        self.assertEqual(self.names(), ["shown"])
+        self.assertEqual(response.data["meta"]["total"], 1)
+
+    def test_list_does_not_read_the_search_index(self):
+        make_user("fresh")
+        error = ApiError("SEARCH_UNAVAILABLE", "검색을 잠시 사용할 수 없습니다.", 503)
+        with mock.patch.object(search, "search", side_effect=error) as fake:
+            response = self.get({"participation_status": "SEEKING", "keyword": "fresh"})
+        self.assertEqual(response.status_code, 200)
+        self.assertEqual([item["nickname"] for item in response.data["data"]["items"]], ["fresh"])
+        fake.assert_not_called()
+
+    def test_participation_change_shows_right_away(self):
+        student = make_user("api_kim")
+        owner = APIClient()
+        owner.force_authenticate(user=student)
+        seeking = {"participation_status": "SEEKING"}
+        self.assertEqual(self.names(seeking), ["api_kim"])
+        turned_off = owner.patch(PROFILE_URL, {"participation_status": "NOT_SEEKING"}, format="json")
+        self.assertEqual(turned_off.status_code, 200)
+        self.assertEqual(self.names(seeking), [])
+        self.assertEqual(self.names({"participation_status": "NOT_SEEKING"}), ["api_kim"])
+        turned_on = owner.patch(PROFILE_URL, seeking, format="json")
+        self.assertEqual(turned_on.status_code, 200)
+        self.assertEqual(self.names(seeking), ["api_kim"])
+
+    def test_every_filter_narrows_the_list(self):
+        everything = {"campus": "DAEJEON", "cohort": 16, "class_no": 2}
+        make_user("match", desired_roles=["백엔드", "AI 엔지니어"], interest_domains=["교육"], **everything)
+        make_user("other", desired_roles=["프론트엔드"], interest_domains=["게임"], campus="SEOUL", cohort=15, class_no=3)
+        make_user("in_team", participation_status="IN_TEAM")
+        for params in [
+            {"desired_role": "백엔드"},
+            {"interest_domain": "교육"},
+            {"campus": "DAEJEON"},
+            {"cohort": 16},
+            {"class_no": 2},
+            {"desired_role": "AI 엔지니어", "interest_domain": "교육", **everything},
+        ]:
+            with self.subTest(params=params):
+                self.assertEqual(self.names(params), ["match"])
+        self.assertEqual(self.names({"participation_status": "IN_TEAM"}), ["in_team"])
+        self.assertEqual(self.names({"desired_role": "백"}), [])
 
     def test_blank_parameters_are_ignored(self):
-        _, fake = self.get(
-            {"keyword": "", "technology_ids": "", "participation_status": "", "desired_role": "", "interest_domain": ""}
-        )
-        self.assertEqual(fake.call_args.args[1], student_search.build_query(viewer_id=self.viewer.pk))
+        make_user("api_kim")
+        blank = {"keyword": "", "technology_ids": "", "participation_status": "", "desired_role": "", "interest_domain": ""}
+        self.assertEqual(self.names(blank), ["api_kim"])
 
-    def test_default_sort_follows_the_keyword(self):
-        for params in [{}, {"keyword": "추천"}, {"keyword": "추천", "sort": "latest"}]:
+    def test_any_of_the_technologies_is_enough(self):
+        django, vue, docker = (Technology.objects.get(name=name) for name in ("Django", "Vue", "Docker"))
+        for name, owned in [("both", [django, vue]), ("back", [django]), ("front", [vue]), ("none", [])]:
+            profile = make_user(name).profile
+            for technology in owned:
+                ProfileTechnology.objects.create(profile=profile, technology=technology)
+        self.assertCountEqual(self.names({"technology_ids": f"{django.pk},{vue.pk}"}), ["both", "back", "front"])
+        self.assertCountEqual(self.names({"technology_ids": f"{django.pk}, "}), ["both", "back"])
+        self.assertEqual(self.names({"technology_ids": str(docker.pk)}), [])
+        self.assertEqual(self.get({"technology_ids": f"{django.pk},{vue.pk}"}).data["meta"]["total"], 3)
+
+    def test_keyword_needs_every_word_across_text_fields(self):
+        writer = make_user("Api_Kim", introduction="추천 서비스를 만듭니다.")
+        builder = make_user("builder", introduction="백엔드 개발자")
+        ProfileProject.objects.create(profile=builder.profile, title="도서 추천", description="검색 API")
+        ProfileProject.objects.create(profile=writer.profile, title="지운 프로젝트", description="결제").delete()
+        for keyword, expected in [
+            ("추천", ["Api_Kim", "builder"]),
+            ("추천 서비스", ["Api_Kim"]),
+            ("api_kim 서비스", ["Api_Kim"]),
+            ("백엔드 도서 api", ["builder"]),
+            ("추천 결제", []),
+            ("결제", []),
+            ("없는말", []),
+        ]:
+            with self.subTest(keyword=keyword):
+                self.assertCountEqual(self.names({"keyword": keyword}), expected)
+
+    def test_keyword_wildcards_are_plain_text(self):
+        make_user("plain", introduction="성공률 100% 달성")
+        make_user("other", introduction="성공률 100점")
+        self.assertEqual(self.names({"keyword": "100%"}), ["plain"])
+        self.assertEqual(self.names({"keyword": "_"}), [])
+
+    def test_latest_profile_comes_first_whatever_the_sort(self):
+        for minutes, name in enumerate(["old", "middle", "new"]):
+            self.touch(make_user(name, introduction="추천"), minutes)
+        for params in [{}, {"sort": "latest"}, {"sort": "relevance"}, {"keyword": "추천"}]:
             with self.subTest(params=params):
-                _, fake = self.get(params)
-                expected = student_search.build_query(viewer_id=self.viewer.pk, **params)
-                self.assertEqual(fake.call_args.args[1]["sort"], expected["sort"])
+                self.assertEqual(self.names(params), ["new", "middle", "old"])
 
-    def test_affiliation_filters(self):
-        _, fake = self.get({"campus": "DAEJEON", "cohort": 16, "class_no": 2})
-        self.assertEqual(
-            fake.call_args.args[1]["query"]["bool"]["filter"],
-            [{"term": {"campus": "DAEJEON"}}, {"term": {"cohort": 16}}, {"term": {"class_no": 2}}],
-        )
+    def test_same_time_falls_back_to_user_id(self):
+        users = [make_user(name) for name in ("a", "b", "c")]
+        Profile.objects.update(updated_at=timezone.now())
+        expected = [user.nickname for user in sorted(users, key=lambda user: str(user.pk))]
+        self.assertEqual(self.names(), expected)
+
+    def test_page_and_size_cut_the_list(self):
+        for minutes, name in enumerate(["e", "d", "c", "b", "a"]):
+            self.touch(make_user(name), minutes)
+        response = self.get({"page": 2, "size": 2})
+        self.assertEqual(response.data["meta"], {"page": 2, "size": 2, "total": 5})
+        self.assertEqual([item["nickname"] for item in response.data["data"]["items"]], ["c", "d"])
+        self.assertEqual(self.names({"page": 3, "size": 2}), ["e"])
+        self.assertEqual(self.names({"page": 4, "size": 2}), [])
+
+    def test_query_count_does_not_grow_with_students(self):
+        django = Technology.objects.get(name="Django")
+        for name in ("a", "b", "c"):
+            profile = make_user(name, introduction="추천 서비스").profile
+            ProfileTechnology.objects.create(profile=profile, technology=django)
+        for params in [{}, {"keyword": "추천 서비스", "technology_ids": str(django.pk)}]:
+            with self.subTest(params=params), self.assertNumQueries(3):
+                self.assertEqual(len(self.names(params)), 3)
 
     def test_invalid_parameters(self):
         for field, params in [
@@ -221,18 +305,10 @@ class StudentListApiTest(APITestCase):
             ("page", {"page": 101, "size": 100}),
         ]:
             with self.subTest(params=params):
-                response, fake = self.get(params)
+                response = self.get(params)
                 self.assertEqual(response.status_code, 400)
                 self.assertEqual(response.data["error"]["code"], "VALIDATION_ERROR")
                 self.assertEqual(set(response.data["error"]["fields"]), {field})
-                fake.assert_not_called()
-
-    def test_search_failure_returns_503(self):
-        error = ApiError("SEARCH_UNAVAILABLE", "검색을 잠시 사용할 수 없습니다.", 503)
-        with mock.patch.object(search, "search", side_effect=error):
-            response = self.client.get(LIST_URL)
-        self.assertEqual(response.status_code, 503)
-        self.assertEqual(response.data["error"]["code"], "SEARCH_UNAVAILABLE")
 
     def test_login_is_required(self):
         for url in [LIST_URL, f"{LIST_URL}/{self.viewer.pk}"]:
