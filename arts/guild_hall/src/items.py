@@ -153,20 +153,20 @@ def trim(p):
     return img.crop((mid - 1 - half, y0 - 1, mid + 1 + half, img.height + 1))
 
 
-def foot(name, facing, length, l, d, z):
-    if name in ROUND:
-        pad = ROUND[name][1][0] / 2
+def foot(name, facing, length, l, d, z, round=ROUND, boxed=BOXED):
+    if name in round:
+        pad = round[name][1][0] / 2
         a, b = (d, length - l) if facing == "c" else (l, d)
         a, b = a + pad, b + pad
     else:
-        w, t = BOXED[name][1]
+        w, t = boxed[name][1]
         a, b = (d + t, length - l) if facing == "c" else (l + w, d + t)
     return a - z + 2, b - z + 2
 
 
-def build():
+def build(round=ROUND, boxed=BOXED):
     out = []
-    for group, ways in ((ROUND, (None,)), (BOXED, ("c", "r"))):
+    for group, ways in ((round, (None,)), (boxed, ("c", "r"))):
         for name, (make, _) in group.items():
             for facing in ways:
                 img = trim(make(facing))

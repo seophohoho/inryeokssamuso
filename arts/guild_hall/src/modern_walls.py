@@ -4,6 +4,7 @@ from walls import WALL, Wall
 
 PLINTH, RAIL, COVE = 4, 32, 84
 STONE = ivory(32, WALL, 4, 3)
+RAIL_CAP = ("!P3", ("P1", "P2", "O1"))
 
 
 def glow(z):
@@ -85,8 +86,9 @@ def corner():
     return w
 
 
-def rail(side, kind):
+def rail(side, kind, tones=RAIL_CAP):
     w = Wall()
+    lid, edge = tones
 
     def glass(s, z):
         if z < 3:
@@ -97,15 +99,15 @@ def rail(side, kind):
         return ("!L3" if k == 24 else "!L2") if k in (24, 25, 28) and 9 <= z < 17 else None
 
     def cap(s, z):
-        return ("P1", "P2", "O1")[z]
+        return edge[z]
 
     def part(side, s0=0, s1=32):
         if side == "SW":
             w.c.left(31, s0, s1, 0, 19, glass, 0)
-            w.c.box(s0, s1, 28, 32, 19, 22, "!P3", cap, cap)
+            w.c.box(s0, s1, 28, 32, 19, 22, lid, cap, cap)
         else:
             w.c.right(31, s0, s1, 0, 19, glass, -1)
-            w.c.box(28, 32, s0, s1, 19, 22, "!P3", cap, cap)
+            w.c.box(28, 32, s0, s1, 19, 22, lid, cap, cap)
 
     def stud(a0, a1, b0, b1, h):
         face = lambda s, z: "S0" if z < 3 else ("S2" if s < 2 else "S1")

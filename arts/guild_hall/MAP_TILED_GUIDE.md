@@ -5,7 +5,7 @@
 
 ## 한눈에 보기
 
-1. 원본 저장소가 아니라 **작업 폴더(worktree)** 의 `arts/guild_hall/tiled/`에서 고칠 맵을 연다. 로비는 `guild_hall_example.tmj`, 열람실은 `reading_room.tmj`다.
+1. 원본 저장소가 아니라 **작업 폴더(worktree)** 의 `arts/guild_hall/tiled/`에서 고칠 맵을 연다. 로비는 `guild_hall_example.tmj`, 열람실은 `reading_room.tmj`, 카페는 `cafe.tmj`다.
 2. `보기 > 스냅 > 격자에 스냅`을 켠다.
 3. 레이어를 먼저 고르고, 그다음에 놓거나 옮긴다.
 4. `Cmd+S`로 저장한다.
@@ -157,13 +157,74 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 
 ![facility 위치](guide/03_facility.png)
 
+### 카페 물건
+
+벽과 난간은 `walls` 타일셋의 `cafe_`로 시작하는 그림을 쓴다. 로비 벽(`panel_`)과 섞어 붙이지 않는다. 바닥은 `floor` 타일셋의 `cafe_plank_`(짙은 헤링본 나무)와 `cafe_terrazzo_`(테라조)를 쓴다.
+
+| 그림                                                 | 타일셋         | 크기      | 놓는 곳                                            |
+| ---------------------------------------------------- | -------------- | --------- | -------------------------------------------------- |
+| `wall_cafe_door_c`, `wall_cafe_door_r`               | `wall_objects` | 2칸       | 벽. `Cafe` 간판이 문 위에 붙어 있다                |
+| `front_cafe_door_c`, `front_cafe_door_r`             | `furniture`    | 2칸 × 1칸 | 난간을 두 칸 비운 가장자리 줄. 간판은 없다         |
+| `wall_cafe_window_c`, `wall_cafe_window_r`           | `wall_objects` | 3칸       | 벽. 아치 창문이다                                  |
+| `wall_cafe_shelf_c`, `wall_cafe_shelf_r`             | `wall_objects` | 2칸       | 벽. 나무 벽(`cafe_wood_`) 위가 어울린다            |
+| `wall_menu_board_c`, `wall_menu_board_r`             | `wall_objects` | 2칸       | 벽                                                 |
+| `wall_cafe_lamp_c`, `wall_cafe_lamp_r`               | `wall_objects` | 1칸       | 불빛이 그려진 벽 타일(`cafe_b_`) 칸                |
+| `wall_cafe_clock_c`, `wall_cafe_mirror_c` (`_r`도)   | `wall_objects` | 1칸       | 벽                                                 |
+| `wall_cafe_rack_c`, `wall_cafe_rack_r`               | `wall_objects` | 2칸       | 벽. 검은 철 선반에 텀블러와 컵이 놓여 있다         |
+| `wall_cafe_ivy_c`, `wall_cafe_ivy_r`                 | `wall_objects` | 1칸       | 벽. 작은 선반에 덩굴 화분이 걸려 있다              |
+| `cafe_counter_c`, `cafe_counter_r`                   | `furniture`    | 3칸 × 1칸 | 어디든                                             |
+| `cafe_showcase_c`, `cafe_showcase_r`                 | `furniture`    | 2칸 × 1칸 | 카운터 옆에 한 줄로                                |
+| `cafe_backbar_c`, `cafe_backbar_r`                   | `furniture`    | 3칸 × 1칸 | 벽에 붙은 줄                                       |
+| `cafe_counter_one_c`, `cafe_counter_one_r`           | `furniture`    | 1칸       | 카운터를 한 칸씩 이어 붙일 때                      |
+| `cafe_counter_corner`                                | `furniture`    | 1칸       | 카운터가 꺾이는 칸. `_r` 줄의 오른쪽 끝이자 `_c` 줄의 아래쪽 끝 |
+| `cafe_backbar_one_c`, `cafe_backbar_one_r`           | `furniture`    | 1칸       | 벽에 붙은 줄. 점원 뒤에는 이 한 칸짜리를 쓴다      |
+| `cafe_sink_c`, `cafe_sink_r`                         | `furniture`    | 1칸       | 벽에 붙은 줄. 개수대가 달린 작업대다               |
+| `cafe_fridge_c`, `cafe_fridge_r`                     | `furniture`    | 1칸       | 벽에 붙은 줄. 유리문 음료 냉장고다                 |
+| `cafe_cashier`                                       | `furniture`    | 1칸       | 카운터 바로 뒤 칸. 장식이고 누를 수 없다           |
+| `cafe_barista`                                       | `furniture`    | 1칸       | 카운터 바로 뒤 칸. 음료를 따르며 움직인다          |
+| `cafe_display_c`, `cafe_display_r`                   | `furniture`    | 2칸 × 1칸 | 어디든. 높은 진열 선반이다. 파티션으로도 쓴다      |
+| `cafe_display_low_c`, `cafe_display_low_r`           | `furniture`    | 2칸 × 1칸 | 어디든. 2단 낮은 진열대다                          |
+| `cafe_planter_c`, `cafe_planter_r`                   | `furniture`    | 2칸 × 1칸 | 어디든. 긴 화단이다. 낮은 칸막이로도 쓴다          |
+| `cafe_palm`, `cafe_snake_plant`, `cafe_olive`        | `furniture`    | 1칸       | 어디든. 야자, 산세베리아, 올리브 나무 화분이다     |
+| `cafe_table`                                         | `furniture`    | 1칸       | 어디든                                             |
+| `cafe_table_long_c`, `cafe_table_long_r`             | `furniture`    | 3칸 × 1칸 | 어디든. 펜던트 조명 세 개가 같이 그려져 있다       |
+| `cafe_table_rect_c`, `cafe_table_rect_r`             | `furniture`    | 2칸 × 1칸 | 어디든. 사각 탁자다                                |
+| `cafe_bar_c`, `cafe_bar_r`                           | `furniture`    | 3칸 × 1칸 | 창문 아래 벽에 붙은 줄. 상판은 칸의 앞쪽 절반이다  |
+| `cafe_chair_c`, `cafe_chair_r`                       | `furniture`    | 1칸       | 탁자 뒤쪽(화면에서 위쪽)에 바로 붙은 칸            |
+| `cafe_chair_back_c`, `cafe_chair_back_r`             | `furniture`    | 1칸       | 탁자 앞쪽(화면에서 아래쪽)에 바로 붙은 칸          |
+| `cafe_bentwood_c`, `cafe_bentwood_back_c` (`_r`도)   | `furniture`    | 1칸       | 긴 탁자 옆. 놓는 규칙은 `cafe_chair`와 같다        |
+| `cafe_stool_c`, `cafe_stool_r`                       | `furniture`    | 1칸       | 창가 바 테이블 앞쪽(화면에서 아래쪽)에 바로 붙은 칸 |
+| `cafe_sofa_c`, `cafe_sofa_r`                         | `furniture`    | 1칸       | 사각 탁자 뒤쪽에 바로 붙은 칸. 높은 나무 등판이 있다 |
+| `cafe_sofa_back_c`, `cafe_sofa_back_r`               | `furniture`    | 1칸       | 사각 탁자 앞쪽에 바로 붙은 칸. 등판이 낮다         |
+| `cafe_partition_c`, `cafe_partition_r`               | `furniture`    | 2칸 × 1칸 | 어디든. 높은 나무 파티션이다. 두 칸을 모두 막는다  |
+| `cafe_partition_low_c`, `cafe_partition_low_r`       | `furniture`    | 2칸 × 1칸 | 어디든. 낮은 유리 파티션이다. 두 칸을 모두 막는다  |
+| `cafe_plant`                                         | `furniture`    | 1칸       | 어디든                                             |
+| `item_espresso_c`, `item_cafe_register_c` (`_r`도)   | `tabletop`     | -         | 카운터 위                                          |
+| `item_cake`, `item_cafe_cup`, `item_cafe_grinder`, `item_cafe_sprig` | `tabletop` | - | 카운터나 탁자 위                                |
+| `item_espresso_back_c`, `item_cafe_brewer_c`, `item_cafe_syrups_c`, `item_cafe_stand_c` (`_r`도) | `tabletop` | - | 카운터나 작업대 위. `item_espresso_back`은 손님 쪽에서 보는 머신 뒷면이다 |
+| `item_cafe_blender`, `item_cafe_dispenser`, `item_cafe_tower`, `item_cafe_cups`, `item_cafe_dripper`, `item_cafe_kettle`, `item_cafe_jar`, `item_cafe_tumbler` | `tabletop` | - | 카운터나 작업대 위 |
+
+- 카페 의자는 네 가지다. 등나무 의자(`cafe_chair`), 나무 의자(`cafe_bentwood`), 바 의자(`cafe_stool`), 소파(`cafe_sofa`). 모두 앉으면 공부가 시작된다. 놓는 규칙은 열람실 의자와 같다.
+- 사각 탁자에는 긴 쪽마다 2개씩, 의자나 소파를 4개까지 붙인다.
+- 소파는 한 칸이 한 자리다. 옆으로 이어 놓으면 긴 소파가 된다. 소파 칸은 통째로 막히므로 소파 끝 칸 옆에 걸어 들어갈 빈칸을 둔다.
+- 작은 탁자(`cafe_table`)에는 네 방향에 하나씩, 의자를 4개까지 붙인다. `_c` 의자는 왼쪽 위와 오른쪽 아래, `_r` 의자는 오른쪽 위와 왼쪽 아래 칸이다.
+- 긴 탁자에는 한쪽 3개씩 6개까지 붙인다. 탁자와 의자는 이름 끝 글자가 같은 것끼리 쓴다.
+- 창가 바 테이블에는 벽 반대쪽에만 바 의자를 3개까지 붙인다. 바 의자는 벽을 보고 앉는다.
+- 펜던트 조명만 따로 놓을 수 없다. 긴 탁자 그림에 들어 있다.
+- 탁자 위에 물건을 놓을 때는 가운데에 놓는다. 가장자리는 앉았을 때 노트북이 올라오는 자리다.
+- 카페 맵의 의자는 50개로 맞춘다. 수를 바꾸려면 `verify.py`의 숫자도 함께 고친다.
+- ㄴ자 카운터는 `_r` 줄(쇼케이스, `cafe_counter_one_r`)을 놓고, 오른쪽 끝에 `cafe_counter_corner`, 그 위쪽으로 `cafe_counter_one_c`를 벽까지 잇는다. 두 줄 모두 손님 쪽 면이 화면에 보인다.
+- 점원(`cafe_cashier`, `cafe_barista`)은 카운터 바로 뒤 칸에 세운다. 점원 뒤 벽 줄에는 한 칸짜리(`cafe_backbar_one`, `cafe_sink`, `cafe_fridge`)를 쓴다. 3칸 작업대 앞에서는 오른쪽 끝 칸 앞에만 세울 수 있다. 어기면 `drawn in the wrong order`가 나온다.
+- 점원 바로 앞 카운터 칸과, 화면에서 점원 바로 아래에 오는 칸(모서리 칸)에는 키 큰 소품을 가운데에 놓지 않는다. 점원의 손을 가린다.
+- `cafe_barista_2`부터 `cafe_barista_4`까지는 움직임의 다음 장면이다. 맵에는 `cafe_barista`만 놓는다.
+
 게임은 그림이 아니라 `facility` 속성을 보고 창을 연다.
 
 누를 수 있는 물건은 코드의 목록(`src/client/src/game/world/usables.ts`)이 그림 이름으로 정한다.
 
 - 목록에서 켠 그림만 테두리가 켜지고 눌린다. 그 위에는 이름표가 항상 보인다. 가까이 가거나 가리키면 이름 아래에 누르는 방법이 함께 보인다.
 - 목록에 없거나 꺼 둔 그림은 `facility` 값이 있어도 눌리지 않는다.
-- 지금 켜진 것은 게시판 세 개, 안내원, 유리문, 앞쪽 유리문, 열람실 의자다.
+- 지금 켜진 것은 게시판 세 개, 안내원, 유리문, 앞쪽 유리문, 카페 문, 앞쪽 카페 문, 열람실 의자, 카페 의자다.
 
 | 물건           | `facility` 값       | 열리는 창     |
 | -------------- | ------------------- | ------------- |
@@ -188,7 +249,7 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 
 | 문                 | `to` 값  |
 | ------------------ | -------- |
-| 왼쪽 벽의 유리문   | `휴게실` |
+| 왼쪽 벽의 카페 문  | `카페`   |
 | 오른쪽 벽의 유리문 | `열람실` |
 
 1. `S`로 문을 고른다.
@@ -196,14 +257,17 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 3. 이름은 `to`, 종류는 `string`으로 만든다.
 4. 가려는 맵의 이름을 적는다.
 
-- 문 위 이름표에 이 값이 보인다. `to`가 없으면 `유리문`으로 보인다.
+- 문 위 이름표에 이 값이 보인다. `to`가 없으면 `유리문`이나 `카페 문`으로 보인다.
 - 그 이름의 맵이 있으면 문을 눌렀을 때 그 맵으로 옮겨 간다. 멀리서 눌러도 옮겨 간다.
 - 옮겨 간 맵에서는 떠나온 맵으로 돌아가는 문 앞에 선다. 그래서 가는 맵에도 `to`에 떠나온 맵 이름을 적은 문이 있어야 하고, 그 문 앞 한 칸은 비워 둔다.
 - 돌아오는 문이 없거나 문 앞이 막혔으면 `export.py`가 `has no free door back`을 내고 멈춘다.
 - 열람실 맵은 `reading_room.tmj`다. 로비로 돌아가는 문은 아래쪽 난간 줄에 선 유리문(`front_glass_door_r`)이다. `furniture` 레이어에 있다.
 - 아래쪽과 오른쪽 가장자리에는 벽이 없어 벽에 다는 유리문(`wall_glass_door`)을 쓸 수 없다. 그쪽에 입구를 내려면 맨 가장자리 줄의 난간을 두 칸 비우고 앞쪽 유리문(`front_glass_door`)을 놓는다. 그림은 벽 유리문과 같다. 아래쪽은 `_r`, 오른쪽은 `_c`를 쓴다.
 - 앞쪽 유리문은 키가 커서 화면에서 바로 위쪽(왼쪽 위 대각선) 두 칸쯤을 가린다. 그 자리에는 책상과 의자를 놓지 않는다.
-- 휴게실 맵은 아직 없다. 그 문은 눌러도 안내 문구만 나온다.
+- 카페 맵의 배치는 Tiled에서 직접 고친다. 스크립트(`tiled.py`)는 `cafe.tmj`가 이미 있으면 덮어쓰지 않는다.
+- 카페 맵은 `cafe.tmj`다. 로비로 돌아가는 문은 오른쪽 난간 줄에 선 카페 문(`front_cafe_door_c`)이다. `furniture` 레이어에 있다.
+- 카페로 가는 문에는 카페 문(`wall_cafe_door`, `front_cafe_door`)을 쓴다. 놓는 규칙은 유리문과 같다.
+- `to`에 적은 이름의 맵이 없으면 그 문은 눌러도 안내 문구만 나온다.
 
 ## 맵 이름
 
@@ -213,6 +277,7 @@ Tiled에서 불이 멈춰 있으면 `보기 > 타일 애니메이션 표시`를 
 | ------------------------ | -------- | ------------------------------- |
 | `guild_hall_example.tmj` | `로비`   | 들어간다                        |
 | `reading_room.tmj`       | `열람실` | 들어간다                        |
+| `cafe.tmj`               | `카페`   | 들어간다                        |
 | `guild_hall_empty.tmj`   | `로비`   | 안 들어간다. Tiled에서만 쓴다   |
 
 1. 메뉴에서 `맵 > 맵 속성`을 누른다.
@@ -263,14 +328,15 @@ python3 arts/guild_hall/src/verify.py
 | `room differs in`                               | 두 맵의 방 모양이 다르다. 아래를 본다                 |
 | `lands in front of the door back`               | `export.py`를 다시 실행한다. 그래도 나오면 문 앞을 비운다 |
 | `seats.json lists exactly the chairs`           | 의자를 고친 뒤 `export.py`를 실행하지 않았다          |
-| `has no desk under its laptop`                  | 열람실 의자가 책상에서 떨어졌다. 책상에 붙인다        |
+| `has no desk under its laptop`                  | 의자가 책상이나 탁자에서 떨어졌다. 바로 붙인다        |
 | `cannot be reached from the door`               | 그 의자까지 가는 길이 막혔다. 길을 한 칸 비운다       |
 | `60 chairs`가 아닌 숫자                         | 열람실 의자 수가 60개가 아니다                        |
+| `50 chairs`가 아닌 숫자                         | 카페 의자 수가 50개가 아니다                          |
 
 ## 하면 안 되는 것
 
 - `tiled.py --maps`를 실행하지 않는다. 손으로 고친 맵을 스크립트의 배치로 **덮어쓴다.**
-- 로비의 `floor`, `footing`, `walls`, `front_walls`는 한쪽만 고치지 않는다. `guild_hall_empty.tmj`도 똑같이 고친다. 열람실 맵은 짝이 없다.
+- 로비의 `floor`, `footing`, `walls`, `front_walls`는 한쪽만 고치지 않는다. `guild_hall_empty.tmj`도 똑같이 고친다. 열람실과 카페 맵은 짝이 없다.
 - 레이어 이름과 순서를 바꾸거나 새 레이어를 만들지 않는다.
 - `.tsj` 파일(타일셋)은 Tiled에서 고치지 않는다. 스크립트가 다시 만든다.
 
@@ -280,5 +346,5 @@ python3 arts/guild_hall/src/verify.py
 - [ ] `export.py`를 실행했다.
 - [ ] `verify.py`가 모두 통과했다.
 - [ ] 입구에서 안내 데스크와 게시판 3개까지 걸어가서 `E`로 열어 봤다.
-- [ ] 문을 고쳤으면 로비와 열람실을 오가 봤다.
+- [ ] 문을 고쳤으면 로비와 열람실, 로비와 카페를 오가 봤다.
 - [ ] 바뀐 `.tmj`와 `src/client/public/game`의 파일을 함께 커밋했다.

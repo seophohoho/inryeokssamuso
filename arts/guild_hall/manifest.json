@@ -920,6 +920,38 @@
         "group": null,
         "dc": 0,
         "dr": 0
+      },
+      {
+        "id": 92,
+        "name": "cafe_terrazzo_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 93,
+        "name": "cafe_terrazzo_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 94,
+        "name": "cafe_plank_a",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
+      },
+      {
+        "id": 95,
+        "name": "cafe_plank_b",
+        "connects": [],
+        "group": null,
+        "dc": 0,
+        "dr": 0
       }
     ]
   },
@@ -1357,6 +1389,242 @@
             -32,
             0,
             0
+          ]
+        ]
+      },
+      {
+        "id": 30,
+        "name": "cafe_a_nw",
+        "side": "NW",
+        "file": "out/walls/cafe_a_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 31,
+        "name": "cafe_a_ne",
+        "side": "NE",
+        "file": "out/walls/cafe_a_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 32,
+        "name": "cafe_b_nw",
+        "side": "NW",
+        "file": "out/walls/cafe_b_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 33,
+        "name": "cafe_b_ne",
+        "side": "NE",
+        "file": "out/walls/cafe_b_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 34,
+        "name": "cafe_post_nw",
+        "side": "NW",
+        "file": "out/walls/cafe_post_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 35,
+        "name": "cafe_post_ne",
+        "side": "NE",
+        "file": "out/walls/cafe_post_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 36,
+        "name": "cafe_end_nw",
+        "side": "NW",
+        "file": "out/walls/cafe_end_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 37,
+        "name": "cafe_end_ne",
+        "side": "NE",
+        "file": "out/walls/cafe_end_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 38,
+        "name": "cafe_corner",
+        "side": "CORNER",
+        "file": "out/walls/cafe_corner.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ],
+          [
+            -32,
+            -32,
+            0,
+            -28
+          ]
+        ]
+      },
+      {
+        "id": 39,
+        "name": "cafe_rail_sw",
+        "side": "SW",
+        "file": "out/walls/cafe_rail_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 40,
+        "name": "cafe_rail_post_sw",
+        "side": "SW",
+        "file": "out/walls/cafe_rail_post_sw.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 41,
+        "name": "cafe_rail_se",
+        "side": "SE",
+        "file": "out/walls/cafe_rail_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 42,
+        "name": "cafe_rail_post_se",
+        "side": "SE",
+        "file": "out/walls/cafe_rail_post_se.png",
+        "bodies": [
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 43,
+        "name": "cafe_rail_corner",
+        "side": "FRONT",
+        "file": "out/walls/cafe_rail_corner.png",
+        "bodies": [
+          [
+            -32,
+            -6,
+            0,
+            0
+          ],
+          [
+            -6,
+            -32,
+            0,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 44,
+        "name": "cafe_wood_nw",
+        "side": "NW",
+        "file": "out/walls/cafe_wood_nw.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            -28,
+            0
+          ]
+        ]
+      },
+      {
+        "id": 45,
+        "name": "cafe_wood_ne",
+        "side": "NE",
+        "file": "out/walls/cafe_wood_ne.png",
+        "bodies": [
+          [
+            -32,
+            -32,
+            0,
+            -28
           ]
         ]
       }
@@ -5158,6 +5426,2332 @@
       "body": null,
       "near": null,
       "outline": null
+    },
+    {
+      "name": "front_cafe_door_c",
+      "file": "out/props/front_cafe_door_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/front_cafe_door_c_outline.png"
+    },
+    {
+      "name": "front_cafe_door_r",
+      "file": "out/props/front_cafe_door_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/front_cafe_door_r_outline.png"
+    },
+    {
+      "name": "cafe_counter_c",
+      "file": "out/props/cafe_counter_c.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_counter_c_outline.png"
+    },
+    {
+      "name": "cafe_counter_r",
+      "file": "out/props/cafe_counter_r.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_counter_r_outline.png"
+    },
+    {
+      "name": "cafe_table",
+      "file": "out/props/cafe_table.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_table_outline.png"
+    },
+    {
+      "name": "cafe_table_long_c",
+      "file": "out/props/cafe_table_long_c.png",
+      "width": 192,
+      "height": 176,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_table_long_c_outline.png"
+    },
+    {
+      "name": "cafe_table_long_r",
+      "file": "out/props/cafe_table_long_r.png",
+      "width": 192,
+      "height": 176,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_table_long_r_outline.png"
+    },
+    {
+      "name": "cafe_chair_c",
+      "file": "out/props/cafe_chair_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -16,
+        -23,
+        -1,
+        -9
+      ],
+      "seat": {
+        "x": -5,
+        "y": -16,
+        "facing": "SE",
+        "laptop": {
+          "x": -5,
+          "y": -25,
+          "opening": [
+            "reading_laptop_closed_c",
+            "reading_laptop_half_c"
+          ],
+          "typing": [
+            "reading_laptop_open_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_chair_c_outline.png"
+    },
+    {
+      "name": "cafe_chair_r",
+      "file": "out/props/cafe_chair_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -16,
+        -9,
+        -1
+      ],
+      "seat": {
+        "x": -16,
+        "y": -5,
+        "facing": "SW",
+        "laptop": {
+          "x": -25,
+          "y": -5,
+          "opening": [
+            "reading_laptop_closed_r",
+            "reading_laptop_half_r"
+          ],
+          "typing": [
+            "reading_laptop_open_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_chair_r_outline.png"
+    },
+    {
+      "name": "cafe_chair_back_c",
+      "file": "out/props/cafe_chair_back_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -31,
+        -23,
+        -16,
+        -9
+      ],
+      "seat": {
+        "x": -27,
+        "y": -16,
+        "facing": "NW",
+        "laptop": {
+          "x": -48,
+          "y": -25,
+          "opening": [
+            "reading_laptop_back_closed_c",
+            "reading_laptop_back_half_c"
+          ],
+          "typing": [
+            "reading_laptop_back_open_c",
+            "reading_laptop_back_open_2_c",
+            "reading_laptop_back_open_3_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_chair_back_c_outline.png"
+    },
+    {
+      "name": "cafe_chair_back_r",
+      "file": "out/props/cafe_chair_back_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -31,
+        -9,
+        -16
+      ],
+      "seat": {
+        "x": -16,
+        "y": -27,
+        "facing": "NE",
+        "laptop": {
+          "x": -25,
+          "y": -48,
+          "opening": [
+            "reading_laptop_back_closed_r",
+            "reading_laptop_back_half_r"
+          ],
+          "typing": [
+            "reading_laptop_back_open_r",
+            "reading_laptop_back_open_2_r",
+            "reading_laptop_back_open_3_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_chair_back_r_outline.png"
+    },
+    {
+      "name": "cafe_showcase_c",
+      "file": "out/props/cafe_showcase_c.png",
+      "width": 128,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_showcase_c_outline.png"
+    },
+    {
+      "name": "cafe_showcase_r",
+      "file": "out/props/cafe_showcase_r.png",
+      "width": 128,
+      "height": 120,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_showcase_r_outline.png"
+    },
+    {
+      "name": "cafe_backbar_c",
+      "file": "out/props/cafe_backbar_c.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_backbar_c_outline.png"
+    },
+    {
+      "name": "cafe_backbar_r",
+      "file": "out/props/cafe_backbar_r.png",
+      "width": 192,
+      "height": 120,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_backbar_r_outline.png"
+    },
+    {
+      "name": "cafe_bar_c",
+      "file": "out/props/cafe_bar_c.png",
+      "width": 192,
+      "height": 82,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_bar_c_outline.png"
+    },
+    {
+      "name": "cafe_bar_r",
+      "file": "out/props/cafe_bar_r.png",
+      "width": 192,
+      "height": 82,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_bar_r_outline.png"
+    },
+    {
+      "name": "cafe_bentwood_c",
+      "file": "out/props/cafe_bentwood_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -16,
+        -23,
+        -1,
+        -9
+      ],
+      "seat": {
+        "x": -5,
+        "y": -16,
+        "facing": "SE",
+        "laptop": {
+          "x": -5,
+          "y": -25,
+          "opening": [
+            "reading_laptop_closed_c",
+            "reading_laptop_half_c"
+          ],
+          "typing": [
+            "reading_laptop_open_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_bentwood_c_outline.png"
+    },
+    {
+      "name": "cafe_bentwood_r",
+      "file": "out/props/cafe_bentwood_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -16,
+        -9,
+        -1
+      ],
+      "seat": {
+        "x": -16,
+        "y": -5,
+        "facing": "SW",
+        "laptop": {
+          "x": -25,
+          "y": -5,
+          "opening": [
+            "reading_laptop_closed_r",
+            "reading_laptop_half_r"
+          ],
+          "typing": [
+            "reading_laptop_open_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_bentwood_r_outline.png"
+    },
+    {
+      "name": "cafe_bentwood_back_c",
+      "file": "out/props/cafe_bentwood_back_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -31,
+        -23,
+        -16,
+        -9
+      ],
+      "seat": {
+        "x": -27,
+        "y": -16,
+        "facing": "NW",
+        "laptop": {
+          "x": -48,
+          "y": -25,
+          "opening": [
+            "reading_laptop_back_closed_c",
+            "reading_laptop_back_half_c"
+          ],
+          "typing": [
+            "reading_laptop_back_open_c",
+            "reading_laptop_back_open_2_c",
+            "reading_laptop_back_open_3_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_bentwood_back_c_outline.png"
+    },
+    {
+      "name": "cafe_bentwood_back_r",
+      "file": "out/props/cafe_bentwood_back_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -31,
+        -9,
+        -16
+      ],
+      "seat": {
+        "x": -16,
+        "y": -27,
+        "facing": "NE",
+        "laptop": {
+          "x": -25,
+          "y": -48,
+          "opening": [
+            "reading_laptop_back_closed_r",
+            "reading_laptop_back_half_r"
+          ],
+          "typing": [
+            "reading_laptop_back_open_r",
+            "reading_laptop_back_open_2_r",
+            "reading_laptop_back_open_3_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_bentwood_back_r_outline.png"
+    },
+    {
+      "name": "cafe_stool_c",
+      "file": "out/props/cafe_stool_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -31,
+        -23,
+        -16,
+        -9
+      ],
+      "seat": {
+        "x": -27,
+        "y": -16,
+        "facing": "NW",
+        "laptop": {
+          "x": -48,
+          "y": -25,
+          "opening": [
+            "reading_laptop_back_closed_c",
+            "reading_laptop_back_half_c"
+          ],
+          "typing": [
+            "reading_laptop_back_open_c",
+            "reading_laptop_back_open_2_c",
+            "reading_laptop_back_open_3_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_stool_c_outline.png"
+    },
+    {
+      "name": "cafe_stool_r",
+      "file": "out/props/cafe_stool_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -23,
+        -31,
+        -9,
+        -16
+      ],
+      "seat": {
+        "x": -16,
+        "y": -27,
+        "facing": "NE",
+        "laptop": {
+          "x": -25,
+          "y": -48,
+          "opening": [
+            "reading_laptop_back_closed_r",
+            "reading_laptop_back_half_r"
+          ],
+          "typing": [
+            "reading_laptop_back_open_r",
+            "reading_laptop_back_open_2_r",
+            "reading_laptop_back_open_3_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_stool_r_outline.png"
+    },
+    {
+      "name": "cafe_plant",
+      "file": "out/props/cafe_plant.png",
+      "width": 64,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_plant_outline.png"
+    },
+    {
+      "name": "cafe_table_rect_c",
+      "file": "out/props/cafe_table_rect_c.png",
+      "width": 128,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_table_rect_c_outline.png"
+    },
+    {
+      "name": "cafe_table_rect_r",
+      "file": "out/props/cafe_table_rect_r.png",
+      "width": 128,
+      "height": 64,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_table_rect_r_outline.png"
+    },
+    {
+      "name": "cafe_partition_c",
+      "file": "out/props/cafe_partition_c.png",
+      "width": 128,
+      "height": 112,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_partition_c_outline.png"
+    },
+    {
+      "name": "cafe_partition_r",
+      "file": "out/props/cafe_partition_r.png",
+      "width": 128,
+      "height": 112,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_partition_r_outline.png"
+    },
+    {
+      "name": "cafe_partition_low_c",
+      "file": "out/props/cafe_partition_low_c.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_partition_low_c_outline.png"
+    },
+    {
+      "name": "cafe_partition_low_r",
+      "file": "out/props/cafe_partition_low_r.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_partition_low_r_outline.png"
+    },
+    {
+      "name": "cafe_sofa_c",
+      "file": "out/props/cafe_sofa_c.png",
+      "width": 64,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "seat": {
+        "x": -5,
+        "y": -16,
+        "facing": "SE",
+        "laptop": {
+          "x": -5,
+          "y": -25,
+          "opening": [
+            "reading_laptop_closed_c",
+            "reading_laptop_half_c"
+          ],
+          "typing": [
+            "reading_laptop_open_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_sofa_c_outline.png"
+    },
+    {
+      "name": "cafe_sofa_r",
+      "file": "out/props/cafe_sofa_r.png",
+      "width": 64,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "seat": {
+        "x": -16,
+        "y": -5,
+        "facing": "SW",
+        "laptop": {
+          "x": -25,
+          "y": -5,
+          "opening": [
+            "reading_laptop_closed_r",
+            "reading_laptop_half_r"
+          ],
+          "typing": [
+            "reading_laptop_open_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_sofa_r_outline.png"
+    },
+    {
+      "name": "cafe_sofa_back_c",
+      "file": "out/props/cafe_sofa_back_c.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "seat": {
+        "x": -27,
+        "y": -16,
+        "facing": "NW",
+        "laptop": {
+          "x": -48,
+          "y": -25,
+          "opening": [
+            "reading_laptop_back_closed_c",
+            "reading_laptop_back_half_c"
+          ],
+          "typing": [
+            "reading_laptop_back_open_c",
+            "reading_laptop_back_open_2_c",
+            "reading_laptop_back_open_3_c"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_sofa_back_c_outline.png"
+    },
+    {
+      "name": "cafe_sofa_back_r",
+      "file": "out/props/cafe_sofa_back_r.png",
+      "width": 64,
+      "height": 64,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "seat": {
+        "x": -16,
+        "y": -27,
+        "facing": "NE",
+        "laptop": {
+          "x": -25,
+          "y": -48,
+          "opening": [
+            "reading_laptop_back_closed_r",
+            "reading_laptop_back_half_r"
+          ],
+          "typing": [
+            "reading_laptop_back_open_r",
+            "reading_laptop_back_open_2_r",
+            "reading_laptop_back_open_3_r"
+          ]
+        }
+      },
+      "near": 16,
+      "outline": "out/outlines/cafe_sofa_back_r_outline.png"
+    },
+    {
+      "name": "cafe_counter_corner",
+      "file": "out/props/cafe_counter_corner.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_counter_corner_outline.png"
+    },
+    {
+      "name": "cafe_counter_one_c",
+      "file": "out/props/cafe_counter_one_c.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_counter_one_c_outline.png"
+    },
+    {
+      "name": "cafe_counter_one_r",
+      "file": "out/props/cafe_counter_one_r.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_counter_one_r_outline.png"
+    },
+    {
+      "name": "cafe_backbar_one_c",
+      "file": "out/props/cafe_backbar_one_c.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_backbar_one_c_outline.png"
+    },
+    {
+      "name": "cafe_backbar_one_r",
+      "file": "out/props/cafe_backbar_one_r.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_backbar_one_r_outline.png"
+    },
+    {
+      "name": "cafe_sink_c",
+      "file": "out/props/cafe_sink_c.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_sink_c_outline.png"
+    },
+    {
+      "name": "cafe_sink_r",
+      "file": "out/props/cafe_sink_r.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_sink_r_outline.png"
+    },
+    {
+      "name": "cafe_fridge_c",
+      "file": "out/props/cafe_fridge_c.png",
+      "width": 64,
+      "height": 112,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_fridge_c_outline.png"
+    },
+    {
+      "name": "cafe_fridge_r",
+      "file": "out/props/cafe_fridge_r.png",
+      "width": 64,
+      "height": 112,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_fridge_r_outline.png"
+    },
+    {
+      "name": "cafe_display_c",
+      "file": "out/props/cafe_display_c.png",
+      "width": 128,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_display_c_outline.png"
+    },
+    {
+      "name": "cafe_display_r",
+      "file": "out/props/cafe_display_r.png",
+      "width": 128,
+      "height": 128,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": true,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_display_r_outline.png"
+    },
+    {
+      "name": "cafe_display_low_c",
+      "file": "out/props/cafe_display_low_c.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_display_low_c_outline.png"
+    },
+    {
+      "name": "cafe_display_low_r",
+      "file": "out/props/cafe_display_low_r.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_display_low_r_outline.png"
+    },
+    {
+      "name": "cafe_planter_c",
+      "file": "out/props/cafe_planter_c.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_planter_c_outline.png"
+    },
+    {
+      "name": "cafe_planter_r",
+      "file": "out/props/cafe_planter_r.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_planter_r_outline.png"
+    },
+    {
+      "name": "cafe_palm",
+      "file": "out/props/cafe_palm.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_palm_outline.png"
+    },
+    {
+      "name": "cafe_snake_plant",
+      "file": "out/props/cafe_snake_plant.png",
+      "width": 64,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_snake_plant_outline.png"
+    },
+    {
+      "name": "cafe_olive",
+      "file": "out/props/cafe_olive.png",
+      "width": 64,
+      "height": 112,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_olive_outline.png"
+    },
+    {
+      "name": "cafe_cashier",
+      "file": "out/props/cafe_cashier.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/cafe_cashier_outline.png"
+    },
+    {
+      "name": "cafe_barista",
+      "file": "out/props/cafe_barista.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "frames": [
+        "cafe_barista",
+        "cafe_barista_2",
+        "cafe_barista_3",
+        "cafe_barista_4"
+      ],
+      "ms": 260,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": null
+    },
+    {
+      "name": "cafe_barista_2",
+      "file": "out/props/cafe_barista_2.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "frames": [
+        "cafe_barista_2",
+        "cafe_barista_3",
+        "cafe_barista_4",
+        "cafe_barista"
+      ],
+      "ms": 260,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": null
+    },
+    {
+      "name": "cafe_barista_3",
+      "file": "out/props/cafe_barista_3.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "frames": [
+        "cafe_barista_3",
+        "cafe_barista_4",
+        "cafe_barista",
+        "cafe_barista_2"
+      ],
+      "ms": 260,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": null
+    },
+    {
+      "name": "cafe_barista_4",
+      "file": "out/props/cafe_barista_4.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "frames": [
+        "cafe_barista_4",
+        "cafe_barista",
+        "cafe_barista_2",
+        "cafe_barista_3"
+      ],
+      "ms": 260,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": null
+    },
+    {
+      "name": "wall_cafe_door_c",
+      "file": "out/props/wall_cafe_door_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_door_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_door_r",
+      "file": "out/props/wall_cafe_door_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_door_r_outline.png"
+    },
+    {
+      "name": "wall_menu_board_c",
+      "file": "out/props/wall_menu_board_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_menu_board_c_outline.png"
+    },
+    {
+      "name": "wall_menu_board_r",
+      "file": "out/props/wall_menu_board_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_menu_board_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_window_c",
+      "file": "out/props/wall_cafe_window_c.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 1,
+        "r": 3
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -96,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_window_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_window_r",
+      "file": "out/props/wall_cafe_window_r.png",
+      "width": 192,
+      "height": 160,
+      "footprint": {
+        "c": 3,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -96,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_window_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_shelf_c",
+      "file": "out/props/wall_cafe_shelf_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_shelf_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_shelf_r",
+      "file": "out/props/wall_cafe_shelf_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_shelf_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_clock_c",
+      "file": "out/props/wall_cafe_clock_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_clock_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_clock_r",
+      "file": "out/props/wall_cafe_clock_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_clock_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_lamp_c",
+      "file": "out/props/wall_cafe_lamp_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_lamp_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_lamp_r",
+      "file": "out/props/wall_cafe_lamp_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_lamp_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_mirror_c",
+      "file": "out/props/wall_cafe_mirror_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_mirror_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_mirror_r",
+      "file": "out/props/wall_cafe_mirror_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_mirror_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_rack_c",
+      "file": "out/props/wall_cafe_rack_c.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_rack_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_rack_r",
+      "file": "out/props/wall_cafe_rack_r.png",
+      "width": 128,
+      "height": 144,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_rack_r_outline.png"
+    },
+    {
+      "name": "wall_cafe_ivy_c",
+      "file": "out/props/wall_cafe_ivy_c.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        -24,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_ivy_c_outline.png"
+    },
+    {
+      "name": "wall_cafe_ivy_r",
+      "file": "out/props/wall_cafe_ivy_r.png",
+      "width": 64,
+      "height": 128,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "wall",
+      "collidable": false,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        -24
+      ],
+      "near": 16,
+      "outline": "out/outlines/wall_cafe_ivy_r_outline.png"
+    },
+    {
+      "name": "item_cake",
+      "file": "out/props/item_cake.png",
+      "width": 16,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cake_outline.png"
+    },
+    {
+      "name": "item_cafe_cup",
+      "file": "out/props/item_cafe_cup.png",
+      "width": 12,
+      "height": 10,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_cup_outline.png"
+    },
+    {
+      "name": "item_cafe_grinder",
+      "file": "out/props/item_cafe_grinder.png",
+      "width": 14,
+      "height": 21,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_grinder_outline.png"
+    },
+    {
+      "name": "item_cafe_sprig",
+      "file": "out/props/item_cafe_sprig.png",
+      "width": 14,
+      "height": 21,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_sprig_outline.png"
+    },
+    {
+      "name": "item_cafe_blender",
+      "file": "out/props/item_cafe_blender.png",
+      "width": 12,
+      "height": 23,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_blender_outline.png"
+    },
+    {
+      "name": "item_cafe_dispenser",
+      "file": "out/props/item_cafe_dispenser.png",
+      "width": 14,
+      "height": 25,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_dispenser_outline.png"
+    },
+    {
+      "name": "item_cafe_tower",
+      "file": "out/props/item_cafe_tower.png",
+      "width": 14,
+      "height": 31,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_tower_outline.png"
+    },
+    {
+      "name": "item_cafe_cups",
+      "file": "out/props/item_cafe_cups.png",
+      "width": 24,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_cups_outline.png"
+    },
+    {
+      "name": "item_cafe_dripper",
+      "file": "out/props/item_cafe_dripper.png",
+      "width": 10,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_dripper_outline.png"
+    },
+    {
+      "name": "item_cafe_kettle",
+      "file": "out/props/item_cafe_kettle.png",
+      "width": 20,
+      "height": 13,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_kettle_outline.png"
+    },
+    {
+      "name": "item_cafe_jar",
+      "file": "out/props/item_cafe_jar.png",
+      "width": 10,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_jar_outline.png"
+    },
+    {
+      "name": "item_cafe_tumbler",
+      "file": "out/props/item_cafe_tumbler.png",
+      "width": 10,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_tumbler_outline.png"
+    },
+    {
+      "name": "item_espresso_c",
+      "file": "out/props/item_espresso_c.png",
+      "width": 48,
+      "height": 34,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_espresso_c_outline.png"
+    },
+    {
+      "name": "item_espresso_r",
+      "file": "out/props/item_espresso_r.png",
+      "width": 48,
+      "height": 34,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_espresso_r_outline.png"
+    },
+    {
+      "name": "item_cafe_register_c",
+      "file": "out/props/item_cafe_register_c.png",
+      "width": 20,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_register_c_outline.png"
+    },
+    {
+      "name": "item_cafe_register_r",
+      "file": "out/props/item_cafe_register_r.png",
+      "width": 20,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_register_r_outline.png"
+    },
+    {
+      "name": "item_espresso_back_c",
+      "file": "out/props/item_espresso_back_c.png",
+      "width": 48,
+      "height": 33,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_espresso_back_c_outline.png"
+    },
+    {
+      "name": "item_espresso_back_r",
+      "file": "out/props/item_espresso_back_r.png",
+      "width": 48,
+      "height": 33,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_espresso_back_r_outline.png"
+    },
+    {
+      "name": "item_cafe_brewer_c",
+      "file": "out/props/item_cafe_brewer_c.png",
+      "width": 28,
+      "height": 31,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_brewer_c_outline.png"
+    },
+    {
+      "name": "item_cafe_brewer_r",
+      "file": "out/props/item_cafe_brewer_r.png",
+      "width": 28,
+      "height": 31,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_brewer_r_outline.png"
+    },
+    {
+      "name": "item_cafe_syrups_c",
+      "file": "out/props/item_cafe_syrups_c.png",
+      "width": 32,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_syrups_c_outline.png"
+    },
+    {
+      "name": "item_cafe_syrups_r",
+      "file": "out/props/item_cafe_syrups_r.png",
+      "width": 32,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_syrups_r_outline.png"
+    },
+    {
+      "name": "item_cafe_stand_c",
+      "file": "out/props/item_cafe_stand_c.png",
+      "width": 18,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_stand_c_outline.png"
+    },
+    {
+      "name": "item_cafe_stand_r",
+      "file": "out/props/item_cafe_stand_r.png",
+      "width": 18,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_cafe_stand_r_outline.png"
     }
   ],
   "characters": [
