@@ -128,7 +128,7 @@ class CollectTest(unittest.TestCase):
         result = run(repo, account_id="kim", since="start")
         self.assertEqual(result, {"accounts": 1, "succeeded": 1, "rejected": 0})
         self.assertEqual(repo.targets, ("kim", "start"))
-        user, raw_items, repositories, seen, contributions, counts = repo.saved["kim"]
+        user, raw_items, repositories, seen, contributions, profile_technology_ids, counts = repo.saved["kim"]
         self.assertEqual(user, {"id": 10, "login": "kim"})
         self.assertEqual(
             set(raw_items),
@@ -141,7 +141,20 @@ class CollectTest(unittest.TestCase):
         self.assertEqual(repositories[0]["technology_ids"], ["t1", "t2"])
         self.assertEqual(seen, [1])
         self.assertEqual(contributions, {date(2026, 12, 12): 2})
+        self.assertEqual(profile_technology_ids, ["t1", "t2"])
         self.assertEqual(counts, (1, 1, 0))
+
+    def test_forked_and_archived_repositories_add_nothing_to_the_profile(self):
+        repo = FakeRepo([account("kim")])
+        repositories = [
+            {**REPOSITORY, "id": 1, "language": None, "topics": []},
+            {**REPOSITORY, "id": 2, "language": "Python", "topics": [], "fork": True},
+            {**REPOSITORY, "id": 3, "language": None, "topics": ["django"], "archived": True},
+        ]
+        run(repo, FakeClient(repositories=repositories))
+        _, _, saved, _, _, profile_technology_ids, _ = repo.saved["kim"]
+        self.assertEqual([item["technology_ids"] for item in saved], [[], ["t1"], ["t2"]])
+        self.assertEqual(profile_technology_ids, [])
 
     def test_stale_runs_are_closed_before_new_ones_start(self):
         repo = FakeRepo([account("kim")])
@@ -151,7 +164,7 @@ class CollectTest(unittest.TestCase):
     def test_broken_repository_stays_visible_and_is_counted(self):
         repo = FakeRepo([account("kim")])
         run(repo, FakeClient(repositories=[REPOSITORY, {**REPOSITORY, "id": 2, "name": None}]))
-        _, raw_items, repositories, seen, _, counts = repo.saved["kim"]
+        _, raw_items, repositories, seen, _, _, counts = repo.saved["kim"]
         self.assertEqual([item["github_repo_id"] for item in repositories], [1])
         self.assertEqual(seen, [1, 2])
         self.assertIn((github_repository.REPOSITORY, "2"), raw_items)

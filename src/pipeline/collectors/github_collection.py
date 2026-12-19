@@ -86,8 +86,11 @@ def _collect_account(conn, run_id, account, lookup, client, repo):
         (github_repository.CONTRIBUTION_CALENDAR, github_repository.CALENDAR_KEY): calendar,
         **{(github_repository.REPOSITORY, str(id_)): item for id_, item in seen.items()},
     }
+    profile_technology_ids = github_processor.pick_profile_technologies(repositories)
     counts = (len(payloads), len(repositories), failed)
-    repo.save_account(conn, run_id, account, user, raw_items, repositories, list(seen), contributions, counts)
+    repo.save_account(
+        conn, run_id, account, user, raw_items, repositories, list(seen), contributions, profile_technology_ids, counts
+    )
 
 
 def _fail(conn, run_id, message):
