@@ -23,6 +23,9 @@ x-api: &api
     AIRFLOW_API_URL: http://airflow:8080
     MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_BASE_URL: ${LLM_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+    LLM_MODEL: ${LLM_MODEL:-gpt-5.4-nano}
   volumes:
     - ./src/api:/app/api
     - ./src/shared:/app/shared:ro

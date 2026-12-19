@@ -8,7 +8,7 @@ export type CampusCode = "DAEJEON";
 export type Cohort = 16 | 17;
 export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type DateString = string;
-export type Direction = "UP" | "DOWN" | "LEFT" | "RIGHT";
+export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
 export type ContestEligibility =
   "누구나" | "일반인" | "대학생" | "대학원생" | "고등학생" | "중학생" | "청소년" | "기타";
@@ -35,6 +35,7 @@ export type ContestRegion =
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
+export type MatchType = "EXACT" | "SIMILAR";
 export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
@@ -118,6 +119,9 @@ export interface Me {
   has_character: boolean;
   needs_onboarding: boolean;
 }
+export interface NicknameAvailability {
+  available: boolean;
+}
 export interface PasswordReset {
   mattermost_username: MattermostUsername;
   code: VerificationCode;
@@ -125,6 +129,15 @@ export interface PasswordReset {
 }
 export interface Withdrawal {
   password: string;
+}
+export interface DrinkOrder {
+  drink_key: string;
+}
+export interface DrinkOrderResult {
+  id: Uuid;
+  drink_key: string;
+  price: number;
+  points: number;
 }
 export interface Outfit {
   hair: string | null;
@@ -134,13 +147,17 @@ export interface Outfit {
   top: string;
   bottom: string;
   shoes: string | null;
+  laptop?: string;
 }
 export interface CharacterSave {
   avatar_key: string;
+  skin_color: string;
   outfit: Outfit;
+  nickname?: string;
 }
 export interface Character {
   avatar_key: string;
+  skin_color: string;
   outfit: Outfit;
   updated_at: Timestamp;
 }
@@ -278,6 +295,12 @@ export interface OnboardingInput {
   cohort?: Cohort | null;
   class_no?: ClassNo | null;
   technology_ids?: Uuid[];
+  desired_roles?: string[];
+  interest_domains?: string[];
+}
+export interface OnboardingCompletion {
+  answers: OnboardingInput;
+  character: CharacterSave;
 }
 export interface GithubRepository {
   name: string;
@@ -320,7 +343,6 @@ export interface StudentDetail {
   github: GithubSummary | null;
 }
 export interface Channel {
-  map_key: string;
   channel_no: number;
   room_id: string;
   user_count: number;
@@ -329,13 +351,15 @@ export interface Channel {
 export interface ChannelList {
   items: Channel[];
 }
-export interface MoveInput {
-  seq: number;
-  up: boolean;
-  down: boolean;
-  left: boolean;
-  right: boolean;
+export interface MoveReport {
+  epoch: number;
+  x: number;
+  y: number;
+  direction: Direction;
+  heading: Direction;
+  moving: boolean;
   run: boolean;
+  sent_at: number;
 }
 export interface ChatSend {
   client_message_id: string;
@@ -345,6 +369,13 @@ export interface SeatTake {
   seat_id: string;
 }
 export interface SeatLeave {}
+export interface MapTravel {
+  map_key: string;
+}
+export interface CharacterChanged {}
+export interface TimeSyncRequest {
+  client_sent: number;
+}
 export interface PositionRecord {
   user_id: Uuid;
   map_key: string;
@@ -365,7 +396,6 @@ export interface PositionsSaveResult {
 }
 export interface ChatCreateRequest {
   sender_id: Uuid;
-  map_key: string;
   channel_no: number;
   content: string;
   sent_at: Timestamp;
@@ -376,41 +406,56 @@ export interface ChatCreateResult {
 export interface StudyStartRequest {
   user_id: Uuid;
 }
+export interface StudyEndRequest {
+  status: "ENDED";
+}
 export interface Player {
   user_id: Uuid;
   nickname: string;
   avatar_key: string;
+  skin_color: string;
+  outfit: Outfit;
   x: number;
   y: number;
   direction: Direction;
+  heading: Direction;
   moving: boolean;
-  input_seq: number;
+  run: boolean;
+  moved_at: number;
+  epoch: number;
 }
-export interface RoomState {
-  map_key: string;
-  channel_no: number;
+export interface Seat {
+  user_id: Uuid;
+  started_at: Timestamp;
+}
+export interface MapState {
   players: {
     [k: string]: Player;
   };
   seats: {
-    [k: string]: Uuid;
+    [k: string]: Seat;
+  };
+}
+export interface RoomState {
+  channel_no: number;
+  maps: {
+    [k: string]: MapState;
   };
 }
 export interface ChatMessage {
   id: Uuid;
   sender: UserRef;
-  map_key: string;
   channel_no: number;
   content: string;
   sent_at: Timestamp;
 }
 export interface ChatFailed {
   client_message_id: string;
-  code: "SAVE_FAILED" | "INVALID_CONTENT";
+  code: "SAVE_FAILED" | "INVALID_CONTENT" | "TOO_FAST";
 }
 export interface SeatFailed {
   seat_id: string;
-  code: "SEAT_TAKEN" | "INVALID_SEAT" | "STUDY_FAILED";
+  code: "SEAT_TAKEN" | "INVALID_SEAT" | "TOO_FAR" | "STUDY_FAILED";
 }
 export interface StudyEndResult {
   id: Uuid;
@@ -419,6 +464,17 @@ export interface StudyEndResult {
   minutes: number;
   earned_points: number;
   points: number;
+}
+export interface StudyEndFailed {
+  id: Uuid;
+}
+export interface TravelFailed {
+  map_key: string;
+  code: "INVALID_MAP";
+}
+export interface TimeSyncResult {
+  client_sent: number;
+  server_now: number;
 }
 export interface Position {
   map_key: string;
@@ -430,6 +486,8 @@ export interface TicketClaims {
   sub: Uuid;
   nickname: string;
   avatar_key: string;
+  skin_color: string;
+  outfit: Outfit;
   position: Position | null;
   iat: number;
   exp: number;
@@ -449,6 +507,7 @@ export interface RecommendationRequest {
   kind: RecommendationKind;
   post_id?: Uuid | null;
   conditions?: Conditions;
+  include_similar?: boolean;
   size?: number;
 }
 export interface Evidence {
@@ -459,6 +518,7 @@ export interface Evidence {
 }
 export interface TeammateItem {
   rank: number;
+  match_type: MatchType;
   score: number;
   reason: string;
   evidence: Evidence[];
@@ -563,35 +623,6 @@ export interface ItemPurchaseResult {
   item_key: string;
   points: number;
 }
-export interface Rect {
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-export interface Facility {
-  facility_key: string;
-  x: number;
-  y: number;
-  width: number;
-  height: number;
-}
-export interface Map {
-  map_key: string;
-  width: number;
-  height: number;
-  spawn: {
-    x: number;
-    y: number;
-    direction: Direction;
-  };
-  walls: Rect[];
-  facilities: Facility[];
-}
-export interface MapsConfig {
-  default_map_key: string;
-  maps: Map[];
-}
 export interface AffiliationsConfig {
   campuses: {
     campus_code: string;
@@ -612,14 +643,23 @@ export interface AvatarsConfig {
 export interface ItemsConfig {
   items: {
     item_key: string;
-    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes";
+    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop";
     avatar_keys: string[];
     price: number;
+    starter?: boolean;
   }[];
 }
 export interface PointsConfig {
+  starter_points: number;
   study_points_per_minute: number;
   study_max_minutes: number;
+}
+export interface DrinksConfig {
+  drinks: {
+    drink_key: string;
+    name: string;
+    price: number;
+  }[];
 }
 export interface SeatsConfig {
   maps: {
@@ -632,11 +672,16 @@ export interface RealtimeConfig {
   channel_count: number;
   channel_capacity: number;
   patch_rate_ms: number;
+  report_timeout_ms: number;
+  report_repeat_ms: number;
   move_speed_px_per_s: number;
   run_speed_px_per_s: number;
   player_size_px: number;
   position_save_interval_ms: number;
   chat_max_length: number;
+  chat_min_interval_ms: number;
+  django_timeout_ms: number;
+  reconnect_window_ms: number;
   close_codes: {
     session_replaced: number;
   };

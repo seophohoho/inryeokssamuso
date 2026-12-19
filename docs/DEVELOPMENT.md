@@ -73,6 +73,7 @@ docker compose exec api python manage.py createsuperuser
 | 바꾼 것 | 할 일 |
 |---|---|
 | Python, Vue, TypeScript 소스, DAG | 없음. 저장하면 반영된다 |
+| `src/shared/config`의 JSON | 화면과 실시간 서버는 저장하면 반영된다. API는 `docker compose restart api`. 화면에 `설정 값이 없습니다`가 뜨면 `docker compose restart client` |
 | `package.json`, `requirements.txt` | `docker compose up -d --build -V` |
 | `infra/nginx/default.conf` | `docker compose restart nginx` |
 | `.env`, `docker-compose.yml` | `docker compose up -d` |
@@ -98,6 +99,23 @@ docker compose logs migrate
 - `--no-header`는 생성 파일의 머리 주석을 뺀다.
 - 만든 파일은 내 폴더의 `src/api/<앱>/migrations/`에 생긴다. 코드와 함께 커밋한다.
 - 적용된 마이그레이션이 다른 브랜치로 옮기면 사라질 수 있다. 구조가 꼬이면 `docker compose down -v`로 지우고 다시 띄운다.
+
+## 시험 데이터
+
+추천과 Agent를 개발할 때 쓰는 시험용 교육생과 모집글이다. 실제 테이블에 넣기 때문에 실제 데이터가 들어와도 읽는 쪽 코드를 바꾸지 않아도 된다.
+
+```sh
+docker compose exec api python manage.py seed_test_data
+docker compose exec api python manage.py seed_test_data --clear
+```
+
+- 교육생 20명의 프로필, 프로젝트, 보유 기술과 모집글 8건을 넣는다. 여러 번 실행해도 같은 결과다.
+- 기술 이름은 기술 마이그레이션이 채운 목록에 있어야 한다. 없는 이름이 있으면 명령이 멈춘다.
+- 모집글의 종류는 개발 관련 공모전에 연결되면 `CONTEST`나 `HACKATHON`, 연결이 없으면 `PROJECT`다. 공모전 연결은 개발 관련 공모전이 있을 때만 된다.
+- 시험 계정은 닉네임이 `seed_`로 시작하고 로그인할 수 없다. `--clear`는 이 계정과 딸린 데이터만 지운다.
+- `DJANGO_DEBUG=true`가 아니면 실행을 거부한다. 운영 환경에서는 쓰지 않는다.
+- 시험 데이터는 각자 로컬 DB에만 둔다. 내용은 `src/api/profiles/seed_data.py`에서 고친다.
+- 검색에 반영하려면 `student_index_sync`, `recruitment_post_index_sync`가 돈 뒤여야 한다.
 
 ## 새 worktree에서 시작하기
 
@@ -213,6 +231,7 @@ curl http://localhost:8090/api/v2/monitor/health
 docker compose exec api python manage.py check
 docker compose exec client pnpm typecheck
 docker compose exec realtime pnpm typecheck
+docker compose exec realtime pnpm test
 ```
 
 계약 타입 생성은 [src/shared](../src/shared/README.md)를 본다.

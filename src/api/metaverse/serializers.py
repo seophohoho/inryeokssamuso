@@ -1,35 +1,95 @@
 from django.utils import timezone
 from rest_framework import serializers
 
+from accounts.models import NICKNAME_MAX_LENGTH
 from metaverse import catalog
+from metaverse.models import Direction
+from profiles.serializers import OnboardingSerializer
+from recruitment.selectors import WITHDRAWN_NICKNAME
+
+HEX_COLOR = r"^#[0-9a-f]{6}$"
 
 
 class OutfitSerializer(serializers.Serializer):
     hair = serializers.CharField(max_length=50, allow_null=True)
-    hair_color = serializers.RegexField(r"^#[0-9a-f]{6}$", allow_null=True)
+    hair_color = serializers.RegexField(HEX_COLOR, allow_null=True)
     hat = serializers.CharField(max_length=50, allow_null=True)
     glasses = serializers.CharField(max_length=50, allow_null=True)
     top = serializers.CharField(max_length=50)
     bottom = serializers.CharField(max_length=50)
     shoes = serializers.CharField(max_length=50, allow_null=True)
+    laptop = serializers.CharField(max_length=50, required=False)
 
 
 class CharacterSerializer(serializers.Serializer):
     avatar_key = serializers.CharField(max_length=50)
+    skin_color = serializers.RegexField(HEX_COLOR)
     outfit = OutfitSerializer()
+    nickname = serializers.CharField(max_length=NICKNAME_MAX_LENGTH, required=False)
+
+
+class OnboardingCompletionSerializer(serializers.Serializer):
+    answers = OnboardingSerializer()
+    character = CharacterSerializer()
 
 
 class ItemPurchaseSerializer(serializers.Serializer):
     item_key = serializers.CharField(max_length=80)
 
 
+class DrinkOrderSerializer(serializers.Serializer):
+    drink_key = serializers.CharField(max_length=50)
+
+
 class StudyEndSerializer(serializers.Serializer):
     status = serializers.ChoiceField(choices=["ENDED"])
+
+
+class PositionSerializer(serializers.Serializer):
+    user_id = serializers.UUIDField()
+    map_key = serializers.CharField(max_length=50)
+    x = serializers.FloatField()
+    y = serializers.FloatField()
+    direction = serializers.ChoiceField(choices=Direction.choices)
+    updated_at = serializers.DateTimeField()
+
+
+class PositionsSaveSerializer(serializers.Serializer):
+    positions = PositionSerializer(many=True)
+
+
+class ChatMessageCreateSerializer(serializers.Serializer):
+    sender_id = serializers.UUIDField()
+    channel_no = serializers.IntegerField(min_value=1, max_value=32767)
+    content = serializers.CharField(max_length=500)
+    sent_at = serializers.DateTimeField()
+
+
+class ChatMessageQuerySerializer(serializers.Serializer):
+    channel_no = serializers.IntegerField(min_value=1, max_value=32767)
+    size = serializers.IntegerField(min_value=1, max_value=100, default=50)
+    before = serializers.DateTimeField(required=False)
+
+
+class StudyStartSerializer(serializers.Serializer):
+    user_id = serializers.UUIDField()
+
+
+def chat_message_data(message):
+    nickname = message.sender.nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
+    return {
+        "id": str(message.pk),
+        "sender": {"user_id": str(message.sender_id), "nickname": nickname},
+        "channel_no": message.channel_no,
+        "content": message.content,
+        "sent_at": timezone.localtime(message.sent_at).isoformat(),
+    }
 
 
 def character_data(character):
     return {
         "avatar_key": character.avatar_key,
-        "outfit": {name: character.outfit.get(name) for name in (*catalog.SLOTS, "hair_color")},
+        "skin_color": character.skin_color,
+        "outfit": catalog.full_outfit(character.outfit),
         "updated_at": timezone.localtime(character.updated_at).isoformat(),
     }

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ChatLine } from "./sample";
+import type { ChatLine } from "./chat";
 import { saying } from "./saying";
 
 const MOST = 8;

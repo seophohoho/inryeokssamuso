@@ -16,7 +16,7 @@
 - `src/api` Django, DRF. REST API, 인증, 영속 데이터, AI와 추천
 - `src/realtime` Colyseus. 실시간 게임 서버
 - `src/pipeline` Airflow, Python. 수집, 정제, 임베딩, 집계
-- `src/shared` JSON, Schema. 서비스 간 계약, 스키마, 정적 설정. 로직 금지
+- `src/shared` JSON, Schema, TypeScript. 서비스 간 계약, 스키마, 정적 설정. 로직은 `src/shared/logic`의 순수 계산(입출력·상태 없음)만 허용
 - `infra` Docker, Nginx. 배포, DB, ES 설정
 - `docs` Markdown. 문서
 - `tests` 통합 테스트

@@ -15,6 +15,10 @@ import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
 
 const TITLE = "상점";
 const CALM = "공부 모드를 1분 하면 1포인트를 얻습니다.";
+const WORDS = {
+  wear: { ask: "옷을 골라 보세요", use: "입기", used: "갈아입었습니다.", bought: "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다." },
+  gear: { ask: "노트북을 골라 보세요", use: "쓰기", used: "노트북을 바꿨습니다.", bought: "샀습니다. 바로 쓰거나 옷장에서 바꿀 수 있습니다." },
+};
 
 export class Shop implements App {
   private shell!: WindowScene;
@@ -34,13 +38,17 @@ export class Shop implements App {
     this.shell = shell;
     this.closet = closetFile(shell);
     const before = this.world.look;
-    this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
+    this.stage = new Stage(shell, this.closet, () => [before, this.world.look, ...this.world.inUse]);
     void this.load();
   }
 
   shut() {
     this.isShut = true;
     this.stage.shut();
+  }
+
+  private get words() {
+    return this.slot === "laptop" ? WORDS.gear : WORDS.wear;
   }
 
   private get trying(): Look {
@@ -63,7 +71,7 @@ export class Shop implements App {
 
   private draw(at = 0) {
     const { shell, world, slot } = this;
-    const goods = fitting(this.closet, slot, world.look.body).filter(({ name }) => priceOf(slot, name) > 0);
+    const goods = fitting(this.closet, slot, world.look.body);
     let refresh = () => {};
     this.shell.show(
       {
@@ -93,6 +101,7 @@ export class Shop implements App {
             body: world.look.body,
             names: goods.map(({ name }) => name),
             tall: MAIN.y + MAIN.h - TOP,
+            large: slot === "laptop",
             chosen: () => this.picked,
             pick: (name) => {
               this.picked = name;
@@ -123,7 +132,7 @@ export class Shop implements App {
     this.purse.add([coin.setOrigin(0, 0.5).setPosition(right - amount.width - 36, LINE), amount.setOrigin(0, 0.5).setPosition(right - amount.width, LINE)]);
 
     this.label.removeAll(true);
-    const name = text(shell, picked ? wearName(slot, picked) : "옷을 골라 보세요", { size: SIZE.body, bold: true, width: STAGE.w });
+    const name = text(shell, picked ? wearName(slot, picked) : this.words.ask, { size: SIZE.body, bold: true, width: STAGE.w });
     this.label.add(name);
     if (picked) {
       const price = priceOf(slot, picked);
@@ -132,11 +141,11 @@ export class Shop implements App {
       const words = owned ? "이미 가진 상품입니다." : short > 0 ? `${price}포인트 (${short} 모자람)` : `${price}포인트`;
       const y = name.height + 6;
       this.label.add([icon(shell, owned ? "tick" : "coin").setPosition(0, y), text(shell, words, { size: SIZE.small }).setPosition(36, y)]);
-      this.deal.setWords(owned ? "입기" : "사기").setOff(this.isBusy || (owned ? world.look[slot] === picked : short > 0));
+      this.deal.setWords(owned ? this.words.use : "사기").setOff(this.isBusy || (owned ? world.look[slot] === picked : short > 0));
     } else {
       this.deal.setWords("사기").setOff(true);
     }
-    void this.stage.show(this.trying);
+    void this.stage.show(this.trying, slot === "laptop");
   }
 
   private async trade() {
@@ -145,7 +154,7 @@ export class Shop implements App {
     const owned = world.owns(slot, picked);
     this.isBusy = true;
     this.reflect();
-    let words = owned ? "갈아입었습니다." : "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다.";
+    let words = owned ? this.words.used : this.words.bought;
     try {
       await (owned ? world.wear({ ...world.look, [slot]: picked }) : world.buy(slot, picked));
     } catch (error) {

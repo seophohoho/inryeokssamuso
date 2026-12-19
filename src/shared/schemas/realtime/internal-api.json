@@ -12,7 +12,7 @@
         "updated_at": { "$ref": "../common.json#/$defs/timestamp" }
       },
       "required": ["user_id", "map_key", "x", "y", "direction", "updated_at"],
-      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00" }]
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N", "updated_at": "2026-12-15T17:00:10+09:00" }]
     },
     "positions_save_request": {
       "type": "object",
@@ -20,7 +20,7 @@
         "positions": { "type": "array", "items": { "$ref": "#/$defs/position_record" } }
       },
       "required": ["positions"],
-      "examples": [{ "positions": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00" }] }]
+      "examples": [{ "positions": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N", "updated_at": "2026-12-15T17:00:10+09:00" }] }]
     },
     "positions_save_result": {
       "type": "object",
@@ -45,13 +45,12 @@
       "type": "object",
       "properties": {
         "sender_id": { "$ref": "../common.json#/$defs/uuid" },
-        "map_key": { "type": "string", "maxLength": 50 },
         "channel_no": { "type": "integer", "minimum": 1 },
         "content": { "type": "string", "minLength": 1, "maxLength": 500 },
         "sent_at": { "$ref": "../common.json#/$defs/timestamp" }
       },
-      "required": ["sender_id", "map_key", "channel_no", "content", "sent_at"],
-      "examples": [{ "sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00" }]
+      "required": ["sender_id", "channel_no", "content", "sent_at"],
+      "examples": [{ "sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00" }]
     },
     "chat_create_result": {
       "type": "object",
@@ -68,6 +67,14 @@
       },
       "required": ["user_id"],
       "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f" }]
+    },
+    "study_end_request": {
+      "type": "object",
+      "properties": {
+        "status": { "type": "string", "enum": ["ENDED"] }
+      },
+      "required": ["status"],
+      "examples": [{ "status": "ENDED" }]
     }
   }
 }

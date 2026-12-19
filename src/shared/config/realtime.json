@@ -3,11 +3,16 @@
   "channel_count": 5,
   "channel_capacity": 50,
   "patch_rate_ms": 50,
+  "report_timeout_ms": 1500,
+  "report_repeat_ms": 250,
   "move_speed_px_per_s": 96,
   "run_speed_px_per_s": 160,
   "player_size_px": 32,
   "position_save_interval_ms": 10000,
   "chat_max_length": 500,
+  "chat_min_interval_ms": 1000,
+  "django_timeout_ms": 5000,
+  "reconnect_window_ms": 10000,
   "close_codes": {
     "session_replaced": 4101
   },

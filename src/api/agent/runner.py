@@ -1,0 +1,86 @@
+import json
+import logging
+import uuid
+
+from agent import llm, prompts, tools
+from agent.models import AgentMessage
+from agent.selectors import recent_messages
+from common.exceptions import ApiError
+
+logger = logging.getLogger(__name__)
+HISTORY_LIMIT = 20
+MAX_ROUNDS = 3
+CHUNK_SIZE = 6
+FAILURE_NOTICE = "응답을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
+STREAM_ERROR = {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다."}
+
+
+def event(name, data):
+    return f"event: {name}\ndata: {json.dumps(data, ensure_ascii=False, default=str)}\n\n"
+
+
+def _history(conversation):
+    rows = recent_messages(conversation, HISTORY_LIMIT)
+    return [{"role": row.role.lower(), "content": row.content} for row in rows if row.role != AgentMessage.Role.TOOL]
+
+
+def _chunks(text):
+    for start in range(0, len(text), CHUNK_SIZE):
+        yield text[start : start + CHUNK_SIZE]
+
+
+def _save_tool_message(conversation, name, arguments, result, shown):
+    payload = {"arguments": arguments, **(shown or {})}
+    return AgentMessage.objects.create(
+        conversation=conversation,
+        role=AgentMessage.Role.TOOL,
+        content=json.dumps(result, ensure_ascii=False, default=str)[:2000],
+        tool_name=name,
+        tool_payload=json.loads(json.dumps(payload, ensure_ascii=False, default=str)),
+    )
+
+
+def stream_reply(user, conversation):
+    message_id = uuid.uuid4()
+    yield event("message_start", {"message_id": str(message_id)})
+    try:
+        messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
+        definitions = tools.definitions()
+        text = ""
+        for round_number in range(MAX_ROUNDS + 1):
+            reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
+            calls = reply.get("tool_calls") or []
+            if not calls:
+                text = (reply.get("content") or "").strip()
+                break
+            messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
+            for call in calls:
+                name = call["function"]["name"]
+                raw = call["function"].get("arguments") or "{}"
+                try:
+                    arguments = json.loads(raw)
+                except ValueError:
+                    arguments = {}
+                yield event("tool_call", {"tool_name": name, "arguments": arguments})
+                result, shown = tools.run(user, name, raw)
+                _save_tool_message(conversation, name, arguments, result, shown)
+                done = {"tool_name": name}
+                if shown and shown.get("recommendation_id"):
+                    done["recommendation_id"] = shown["recommendation_id"]
+                yield event("tool_result", done)
+                messages.append(
+                    {"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False, default=str)}
+                )
+        if not text:
+            raise ApiError("AI_UNAVAILABLE", STREAM_ERROR["message"], 503)
+        for chunk in _chunks(text):
+            yield event("delta", {"text": chunk})
+        AgentMessage.objects.create(id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=text)
+        conversation.save(update_fields=["title"])
+        yield event("done", {"message_id": str(message_id)})
+    except Exception:
+        logger.exception("agent reply failed")
+        AgentMessage.objects.create(
+            id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=FAILURE_NOTICE
+        )
+        yield event("error", STREAM_ERROR)

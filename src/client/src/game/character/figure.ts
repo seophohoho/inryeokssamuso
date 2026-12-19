@@ -1,5 +1,5 @@
 import type * as Phaser from "phaser";
-import type { Spot } from "../world/room";
+import type { Spot } from "@shared/logic/room";
 import type { ClosetFile } from "./closet";
 import type { Look } from "./look";
 import { bringSheets, sheetKeys } from "./sheets";
@@ -26,6 +26,8 @@ export class Figure {
   private action = "";
   private clock = 0;
   private frame = 0;
+  private worn: Look | null = null;
+  private wanted: Look | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
@@ -40,13 +42,20 @@ export class Figure {
     return { x: this.shadow.x, y: this.shadow.y };
   }
 
+  get looks() {
+    return [this.worn, this.wanted].filter((look) => look !== null);
+  }
+
   async wear(look: Look) {
     const turn = ++this.turn;
+    this.wanted = look;
     await bringSheets(this.scene, this.closet, look);
     if (turn === this.turn && this.scene.scene.isActive()) this.dress(look);
   }
 
   dress(look: Look) {
+    this.worn = look;
+    if (this.wanted === look) this.wanted = null;
     const { anchor, frame_width: w, frame_height: h } = this.closet.shape;
     const keys = sheetKeys(this.scene, this.closet, look);
     while (this.images.length > keys.length) this.images.pop()!.destroy();
@@ -54,6 +63,12 @@ export class Figure {
       if (this.images[i]) this.images[i].setTexture(key, this.frame);
       else this.images.push(this.scene.add.image(0, 0, key, this.frame).setOrigin(anchor.x / w, anchor.y / h));
     });
+  }
+
+  destroy() {
+    this.turn++;
+    this.shadow.destroy();
+    for (const image of this.images.splice(0)) image.destroy();
   }
 
   lift(depth: number) {

@@ -278,7 +278,8 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
-| outfit | jsonb | | | 부위별 옷 이름과 머리색. 기본값 `{}` |
+| skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
+| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`). 기본값 `{}`. `laptop`이 없는 옛 행은 기본 노트북으로 읽는다 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -290,7 +291,7 @@ erDiagram
 | map_key | varchar(50) | | | 접속한 맵 |
 | x | double precision | | | |
 | y | double precision | | | |
-| direction | varchar(10) | | | `UP`, `DOWN`, `LEFT`, `RIGHT` |
+| direction | varchar(10) | | | `N`, `NE`, `E`, `SE`, `S`, `SW`, `W`, `NW` |
 | updated_at | timestamptz | | | |
 
 #### chat_messages
@@ -298,12 +299,13 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | sender_id | uuid | FK | | users |
-| map_key | varchar(50) | | | 대화한 맵 |
 | channel_no | smallint | | | 대화한 채널 번호 |
 | content | varchar(500) | | | |
 | sent_at | timestamptz | | | 실시간 서버가 받은 시각 |
 | created_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | |
+
+인덱스: `(channel_no, sent_at)`
 
 #### study_sessions
 
@@ -321,10 +323,10 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
-| kind | varchar(20) | | | `STUDY`, `PURCHASE` |
-| amount | integer | | | 적립은 양수, 구매는 음수 |
+| kind | varchar(20) | | | `STUDY`, `PURCHASE`, `ORDER`, `GRANT` |
+| amount | integer | | | 적립은 양수, 구매는 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0 |
 | study_session_id | uuid | FK, UK | O | 적립의 근거 |
-| item_key | varchar(80) | | O | 산 상품. `config/items.json`의 키 |
+| item_key | varchar(80) | | O | 사거나 받은 상품. `config/items.json`의 키 |
 | created_at | timestamptz | | | |
 
 - 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.
@@ -386,6 +388,7 @@ erDiagram
 |---|---|---|---|---|
 | request_id | uuid | FK, UK | | (request_id, rank) 유일 |
 | rank | smallint | UK | | |
+| match_type | varchar(10) | | O | 팀원 추천만 쓴다. `EXACT`(조건 일치), `SIMILAR`(유사) |
 | score | double precision | | | |
 | reason | text | | | 추천 이유 |
 | evidence | jsonb | | | 근거(출처 종류, 출처 ID, 발췌) |
@@ -762,6 +765,6 @@ erDiagram
 2. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
 3. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
 4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
-5. 채팅은 같은 맵의 같은 채널에만 보인다. 1:1 대화는 없다.
+5. 채팅은 같은 채널에만 보인다. 맵은 가리지 않는다. 1:1 대화는 없다.
 6. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
 7. 일별 집계의 날짜는 한국 시간 기준이다.

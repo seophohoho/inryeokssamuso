@@ -263,6 +263,18 @@ def post_document(withdrawn=False):
 
 
 class DocumentTest(unittest.TestCase):
+    def test_student_text_uses_introduction_and_projects_only(self):
+        document = {
+            "introduction": " 소개 ",
+            "projects": [{"title": "제목", "description": "설명"}, {"title": "둘째", "description": None}],
+            "github_repositories": [{"name": "repo", "description": "무시"}],
+        }
+        self.assertEqual(students.build_text(document), "소개\n제목\n설명\n둘째")
+        self.assertEqual(students.build_text({"introduction": None, "projects": []}), "")
+
+    def test_post_text_is_title_and_description(self):
+        self.assertEqual(recruitment_posts.build_text({"title": "제목", "description": "본문"}), "제목\n본문")
+
     def test_student_values(self):
         document = student_document()
         self.assertEqual(document["technology_ids"], ["t1"])

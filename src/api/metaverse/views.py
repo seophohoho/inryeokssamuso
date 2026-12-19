@@ -1,11 +1,26 @@
+from datetime import UTC
+
 from django.utils import timezone
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from common.exceptions import ApiError
+from common.internal import InternalAPIView
 from common.responses import success
 from metaverse import selectors, services
-from metaverse.serializers import CharacterSerializer, ItemPurchaseSerializer, StudyEndSerializer, character_data
+from metaverse.serializers import (
+    CharacterSerializer,
+    ChatMessageCreateSerializer,
+    ChatMessageQuerySerializer,
+    DrinkOrderSerializer,
+    ItemPurchaseSerializer,
+    OnboardingCompletionSerializer,
+    PositionsSaveSerializer,
+    StudyEndSerializer,
+    StudyStartSerializer,
+    character_data,
+    chat_message_data,
+)
 
 
 class MyCharacterView(APIView):
@@ -24,6 +39,16 @@ class MyCharacterView(APIView):
         return success(character_data(character))
 
 
+class MyOnboardingCompletionView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = OnboardingCompletionSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        character = services.finish_onboarding(request.user, **serializer.validated_data)
+        return success(character_data(character))
+
+
 class MyItemsView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -36,19 +61,67 @@ class MyItemsView(APIView):
         return success(services.buy_item(request.user.pk, serializer.validated_data["item_key"]), status=201)
 
 
-class MyStudySessionsView(APIView):
+class MyDrinkOrdersView(APIView):
     permission_classes = [IsAuthenticated]
 
     def post(self, request):
-        session = services.start_study(request.user.pk)
+        serializer = DrinkOrderSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(services.order_drink(request.user.pk, serializer.validated_data["drink_key"]), status=201)
+
+
+class RealtimeTicketView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        return success(services.issue_ticket(request.user), status=201)
+
+
+class ChatMessagesView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = ChatMessageQuerySerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        messages, last = selectors.get_chat_messages(**serializer.validated_data)
+        cursor = last and last.astimezone(UTC).isoformat().replace("+00:00", "Z")
+        return success({"items": [chat_message_data(m) for m in messages]}, meta={"next_cursor": cursor})
+
+
+class InternalChatMessagesView(InternalAPIView):
+    def post(self, request):
+        serializer = ChatMessageCreateSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        message = services.save_chat_message(**serializer.validated_data)
+        return success({"id": str(message.pk)}, status=201)
+
+
+class InternalStudySessionsView(InternalAPIView):
+    def post(self, request):
+        serializer = StudyStartSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        session = services.start_study_for(serializer.validated_data["user_id"])
         started_at = timezone.localtime(session.started_at).isoformat()
         return success({"id": str(session.pk), "started_at": started_at}, status=201)
 
 
-class MyStudySessionView(APIView):
-    permission_classes = [IsAuthenticated]
-
+class InternalStudySessionView(InternalAPIView):
     def patch(self, request, session_id):
         serializer = StudyEndSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return success(services.end_study(request.user.pk, session_id))
+        return success(services.end_study_session(session_id))
+
+
+class InternalPositionsView(InternalAPIView):
+    def put(self, request):
+        serializer = PositionsSaveSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(services.save_positions(serializer.validated_data["positions"]))
+
+
+class InternalCharacterView(InternalAPIView):
+    def get(self, request, user_id):
+        character = selectors.get_character(user_id)
+        if character is None:
+            raise ApiError("NOT_FOUND", "캐릭터가 없습니다.", 404)
+        return success(character_data(character))

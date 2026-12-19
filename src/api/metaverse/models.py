@@ -7,15 +7,20 @@ from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
 
 
 class Direction(models.TextChoices):
-    UP = "UP"
-    DOWN = "DOWN"
-    LEFT = "LEFT"
-    RIGHT = "RIGHT"
+    N = "N"
+    NE = "NE"
+    E = "E"
+    SE = "SE"
+    S = "S"
+    SW = "SW"
+    W = "W"
+    NW = "NW"
 
 
 class Character(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
     avatar_key = models.CharField(max_length=50)
+    skin_color = models.CharField(max_length=7)
     outfit = models.JSONField(db_default={})
 
     class Meta:
@@ -35,13 +40,13 @@ class CharacterPosition(UUIDModel, UpdatedModel):
 
 class ChatMessage(UUIDModel, CreatedModel, SoftDeleteModel):
     sender = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="chat_messages")
-    map_key = models.CharField(max_length=50)
     channel_no = models.SmallIntegerField()
     content = models.CharField(max_length=500)
     sent_at = models.DateTimeField()
 
     class Meta:
         db_table = "chat_messages"
+        indexes = [models.Index(fields=["channel_no", "sent_at"], name="chat_messages_channel_sent_idx")]
 
 
 class StudySession(UUIDModel):
@@ -61,10 +66,20 @@ class StudySession(UUIDModel):
         ]
 
 
+class DrinkOrder(UUIDModel, CreatedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="drink_orders")
+    drink_key = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = "drink_orders"
+
+
 class PointTransaction(UUIDModel, CreatedModel):
     class Kind(models.TextChoices):
         STUDY = "STUDY"
         PURCHASE = "PURCHASE"
+        ORDER = "ORDER"
+        GRANT = "GRANT"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
     kind = models.CharField(max_length=20, choices=Kind.choices)
@@ -73,6 +88,7 @@ class PointTransaction(UUIDModel, CreatedModel):
         StudySession, models.PROTECT, null=True, blank=True, related_name="point_transaction"
     )
     item_key = models.CharField(max_length=80, null=True, blank=True)
+    drink_order = models.OneToOneField(DrinkOrder, models.PROTECT, null=True, blank=True, related_name="point_transaction")
 
     class Meta:
         db_table = "point_transactions"

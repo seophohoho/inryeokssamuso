@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 import { createConversation, sendMessage } from "../data/agent";
-import { sampleAnswer } from "../data/sample";
 import { PX } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -9,7 +8,7 @@ import { BARK, ceil3, CREAM, INK, SIZE, SOFT } from "../ui/theme";
 import { MAIN, PAD, WIDE, type App, type WindowScene } from "../ui/window";
 
 const TITLE = "안내원";
-const CALM = "공모전, 교육생, 모집 중인 팀을 물어보세요.";
+const CALM = "공모전, 팀원, 교육생을 물어보세요.";
 const ROW = 57;
 const SPACE = 9;
 const CHIP = 54;
@@ -24,19 +23,18 @@ const HEADLINE = 100;
 const WAITING = "답을 만드는 중입니다.";
 const EMPTY = "답을 만들지 못했습니다.";
 const CUT = "답을 끝까지 만들지 못했습니다.";
-const SAMPLE = "견본: 서버 연결 전 예시입니다.";
+const FAILED = "안내원을 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.";
 
 const SUGGESTIONS = [
   { icon: "search", words: "마감이 가까운 공모전 알려줘" },
   { icon: "team", words: "Django 할 줄 아는 백엔드 팀원 찾아줘" },
-  { icon: "pin", words: "지금 모집 중인 팀 보여줘", paint: BARK },
+  { icon: "pin", words: "대전 16기 AI 하는 교육생 보여줘", paint: BARK },
 ];
 
 const TOOLS = [
   ["contest", "공모전"],
-  ["teammate", "교육생"],
-  ["team", "모집 팀"],
-  ["post", "모집글"],
+  ["teammate", "팀원"],
+  ["student", "교육생"],
 ];
 
 const searching = (tool: string) => `${TOOLS.find(([key]) => tool.includes(key))?.[1] ?? "자료"} 찾는 중입니다.`;
@@ -165,7 +163,7 @@ export class Reception implements App {
       if (!reply.words) reply.note = EMPTY;
     } catch {
       if (reply.words) reply.note = CUT;
-      else Object.assign(reply, { words: sampleAnswer(content), note: SAMPLE });
+      else reply.note = FAILED;
     }
     if (abort.signal.aborted) return;
     reply.status = undefined;

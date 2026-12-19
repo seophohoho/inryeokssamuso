@@ -11,6 +11,7 @@ from technologies import selectors as technology_selectors
 
 AFFILIATION_FIELDS = ("campus", "cohort", "class_no")
 PROFILE_FIELDS = (*AFFILIATION_FIELDS, "introduction", "participation_status", "desired_roles", "interest_domains")
+ONBOARDING_FIELDS = (*AFFILIATION_FIELDS, "desired_roles", "interest_domains")
 PROJECT_FIELDS = ("title", "description", "role", "url", "started_on", "ended_on")
 
 
@@ -51,6 +52,10 @@ def update_profile(user_id, changes):
     return selectors.get_profile_detail(user_id)
 
 
+def mark_updated(user_id, at):
+    Profile.objects.filter(user_id=user_id).update(updated_at=at)
+
+
 def add_project(user_id, data):
     with transaction.atomic():
         profile = _lock_profile(user_id)
@@ -80,26 +85,35 @@ def remove_project(user_id, project_id):
 
 
 def complete_onboarding(user, data):
+    github_user = prepare_onboarding(user, data)
+    with transaction.atomic():
+        apply_onboarding(user, data, github_user)
+    return selectors.get_profile_detail(user.pk)
+
+
+def prepare_onboarding(user, data):
     _get_profile(user.pk)
     technology_ids = data.get("technology_ids")
     if technology_ids is not None and technology_selectors.count_existing(technology_ids) != len(technology_ids):
         raise ApiError("VALIDATION_ERROR", "존재하지 않는 기술이 있습니다.", 400)
-    github_user = _lookup_github(data.get("github_login"))
-    with transaction.atomic():
-        profile = _lock_profile(user.pk)
-        fields = [field for field in AFFILIATION_FIELDS if field in data]
-        for field in fields:
-            setattr(profile, field, data[field])
-        if profile.onboarded_at is None:
-            profile.onboarded_at = timezone.now()
-            fields.append("onboarded_at")
-        if fields or technology_ids is not None or github_user is not None:
-            profile.save(update_fields=[*fields, "updated_at"])
-        if technology_ids is not None:
-            _replace_technologies(profile, technology_ids)
-        if github_user is not None:
-            github_services.link_account(user, github_user)
-    return selectors.get_profile_detail(user.pk)
+    return _lookup_github(data.get("github_login"))
+
+
+def apply_onboarding(user, data, github_user):
+    technology_ids = data.get("technology_ids")
+    profile = _lock_profile(user.pk)
+    fields = [field for field in ONBOARDING_FIELDS if field in data]
+    for field in fields:
+        setattr(profile, field, data[field])
+    if profile.onboarded_at is None:
+        profile.onboarded_at = timezone.now()
+        fields.append("onboarded_at")
+    if fields or technology_ids is not None or github_user is not None:
+        profile.save(update_fields=[*fields, "updated_at"])
+    if technology_ids is not None:
+        _replace_technologies(profile, technology_ids)
+    if github_user is not None:
+        github_services.link_account(user, github_user)
 
 
 def _get_profile(user_id):

@@ -7,25 +7,46 @@
         "user_id": { "$ref": "../common.json#/$defs/uuid" },
         "nickname": { "type": "string" },
         "avatar_key": { "type": "string" },
+        "skin_color": { "type": "string", "pattern": "^#[0-9a-f]{6}$" },
+        "outfit": { "$ref": "../character.json#/$defs/outfit" },
         "x": { "type": "number" },
         "y": { "type": "number" },
         "direction": { "$ref": "../common.json#/$defs/direction" },
+        "heading": { "$ref": "../common.json#/$defs/direction" },
         "moving": { "type": "boolean" },
-        "input_seq": { "type": "integer", "minimum": 0 }
+        "run": { "type": "boolean" },
+        "moved_at": { "type": "number" },
+        "epoch": { "type": "integer", "minimum": 0 }
       },
-      "required": ["user_id", "nickname", "avatar_key", "x", "y", "direction", "moving", "input_seq"],
-      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "x": 320.0, "y": 240.0, "direction": "DOWN", "moving": false, "input_seq": 0 }]
+      "required": ["user_id", "nickname", "avatar_key", "skin_color", "outfit", "x", "y", "direction", "heading", "moving", "run", "moved_at", "epoch"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic" }, "x": 320.0, "y": 240.0, "direction": "S", "heading": "S", "moving": false, "run": false, "moved_at": 1797312600000, "epoch": 0 }]
+    },
+    "seat": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "../common.json#/$defs/uuid" },
+        "started_at": { "$ref": "../common.json#/$defs/timestamp" }
+      },
+      "required": ["user_id", "started_at"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "started_at": "2026-12-17T13:00:00+09:00" }]
+    },
+    "map_state": {
+      "type": "object",
+      "properties": {
+        "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } },
+        "seats": { "type": "object", "additionalProperties": { "$ref": "#/$defs/seat" } }
+      },
+      "required": ["players", "seats"],
+      "examples": [{ "players": {}, "seats": {} }]
     },
     "room_state": {
       "type": "object",
       "properties": {
-        "map_key": { "type": "string" },
         "channel_no": { "type": "integer", "minimum": 1 },
-        "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } },
-        "seats": { "type": "object", "additionalProperties": { "$ref": "../common.json#/$defs/uuid" } }
+        "maps": { "type": "object", "additionalProperties": { "$ref": "#/$defs/map_state" } }
       },
-      "required": ["map_key", "channel_no", "players", "seats"],
-      "examples": [{ "map_key": "plaza", "channel_no": 1, "players": {}, "seats": {} }]
+      "required": ["channel_no", "maps"],
+      "examples": [{ "channel_no": 1, "maps": { "cafe": { "players": {}, "seats": {} } } }]
     }
   }
 }

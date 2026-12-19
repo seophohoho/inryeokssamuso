@@ -5,17 +5,24 @@ from indexers import client, embedding, repository
 logger = logging.getLogger(__name__)
 INDEX = "contests"
 LOAD_CHUNK = 500
+DEV_FILTER = [{"term": {"is_dev_related": True}}]
 
 
 def attach_embeddings(documents, embedder):
+    targets = [document for document in documents if document.get("is_dev_related") is True]
+    for document in documents:
+        if document.get("is_dev_related") is not True:
+            document["embedding"] = None
+    if not targets:
+        return 0
     try:
-        vectors = embedder.embed([embedder.build_text(document) for document in documents])
+        vectors = embedder.embed([embedder.build_text(document) for document in targets])
     except embedder.EmbeddingError as error:
         logger.warning("%s 임베딩 없이 색인하고 다음 실행에서 다시 만듭니다.", error)
-        for document in documents:
+        for document in targets:
             document["embedding"] = None
         return 0
-    for document, vector in zip(documents, vectors):
+    for document, vector in zip(targets, vectors):
         document["embedding"] = vector
     return len(vectors)
 
@@ -32,7 +39,7 @@ def sync(conn, es=client, repo=repository, embedder=embedding):
     can_embed = embedder.configured()
     missing = set()
     if can_embed:
-        missing = (set(es.search_missing_embedding(INDEX)) & set(alive)) - changed
+        missing = (set(es.search_missing_embedding(INDEX, DEV_FILTER)) & set(alive)) - changed
     to_index = sorted(changed | missing)
     actions = []
     embedded = 0

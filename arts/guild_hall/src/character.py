@@ -14,6 +14,7 @@ SITS = FRAMES[5:]
 SEATED = ("SW", "NW", "NE", "SE")
 SIT = 5.0
 TYPING = (0, 1, 0, 2)
+REACH = (36, 104, 126, 92)
 LIGHT = (-0.52, 0.50, 0.69)
 SOFT = [(dx, dy, math.exp(-(dx * dx + dy * dy) / 5)) for dx in range(-3, 4) for dy in range(-3, 4)]
 VIEW = (0.0, 1 / math.hypot(1, TILT), TILT / math.hypot(1, TILT))
@@ -122,12 +123,12 @@ def pose(frame, figure=MALE):
         for c, r, part in list(chain(hip, joint, *figure["leg"][:2], "leg%d" % side)) + list(chain(joint, ankle, *figure["leg"][1:], "leg%d" % side)):
             add(c, r, part)
         add((ankle[0] + side * 0.2, ankle[1] + (0.4 if lifted else 1.2), max(1.5 + drop, ankle[2] - 0.4)), figure["foot"], "leg%d" % side)
-        arm = math.radians(30 if seated else -26 * swing)
+        arm = math.radians(REACH[0] if seated else -26 * swing)
         shoulder = (side * figure["shoulder"][0], 0, figure["shoulder"][1])
         elbow = bend(shoulder, 5.2, arm)
         elbow = (elbow[0] + side * figure["flare"], elbow[1], elbow[2])
-        lift = 1.3 if tap and (tap == 1) == (side < 0) else 0.0
-        wrist = bend(elbow, 4.8, math.radians(84 + lift * 9) if seated else arm + math.radians(22 if walking else 8))
+        raised = tap and (tap == 1) == (side < 0)
+        wrist = bend(elbow, 4.8, math.radians(REACH[2 if raised else 3 if tap else 1]) if seated else arm + math.radians(22 if walking else 8))
         wrist = (wrist[0] + side * (-2.4 if seated else figure["splay"]), wrist[1], wrist[2])
         for c, r, part in list(chain(shoulder, elbow, *figure["arm"][:2], "arm%d" % side)) + list(chain(elbow, wrist, *figure["arm"][1:], "arm%d" % side)):
             add(c, r, part)
@@ -263,7 +264,7 @@ def build(figure=MALE):
         "frames": list(FRAMES),
         "animations": {
             kind + "_" + d: {"frames": [j * n + i for i in spots], "fps": fps}
-            for kind, spots, fps in (("idle", [0], 1), ("walk", [FRAMES.index(f) for f in WALKS], 8), ("sit", [first + k for k in TYPING], 7))
+            for kind, spots, fps in (("idle", [0], 1), ("walk", [FRAMES.index(f) for f in WALKS], 8), ("sit", [first + k for k in TYPING], 10))
             for j, d in enumerate(DIRECTIONS)
             if drawn(d, FRAMES[spots[0]])
         },

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ChatLine } from "./sample";
+import type { ChatLine } from "./chat";
 import { outline, text } from "../ui/flow";
 import { ACCENT, BARK, CREAM, INK, LINEN, SIZE } from "../ui/theme";
 

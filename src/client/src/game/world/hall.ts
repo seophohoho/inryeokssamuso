@@ -1,21 +1,23 @@
 import * as Phaser from "phaser";
-import realtime from "@shared/config/realtime.json";
+import { realtime } from "../realtime";
+import type { Player, SeatFailed } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
+import type { LiveMap, Place } from "../net/link";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { FACILITIES, nameOf } from "./names";
-import { advance, buildRoom, project, type Box, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "./room";
+import { Remote } from "./remote";
+import { COMPASS, MAX_STEP_MS, buildRoom, compass, project, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
 import type { World } from "./world";
 
-const ENTRANCE: Trip = { room: "guild_hall_example", x: 288, y: 480, facing: "N" };
 const FADE = 160;
 const DARK = [0x2e, 0x2e, 0x30] as const;
 const WALK = realtime.move_speed_px_per_s;
@@ -28,9 +30,10 @@ const HEAD = 54;
 const OPENING = 220;
 const TYPED = 450;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
-const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1], W: [-1, 0], NW: [-1, -1], N: [0, -1], NE: [1, -1], E: [1, 0], SE: [1, 1] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
+
+const framesOf = ({ laptop: { kinds } }: Seat, kind?: string | null): LaptopFrames => kinds[kind ?? ""] ?? Object.values(kinds)[0];
 
 interface Unit {
   title: string;
@@ -62,6 +65,12 @@ interface Seated {
   clock: number;
 }
 
+interface Person {
+  thing: Thing | null;
+  figure: Figure | null;
+  box: Box;
+}
+
 export class HallScene extends Phaser.Scene {
   private room!: Room;
   private figure!: Figure;
@@ -78,9 +87,19 @@ export class HallScene extends Phaser.Scene {
   private walking = false;
   private target: Thing | null = null;
   private seated: Seated | null = null;
-  private trip = ENTRANCE;
+  private asked: Thing | null = null;
+  private readonly remotes = new Map<string, Remote>();
+  private readonly sitters = new Map<string, Seated>();
+  private chairs = new Map<string, Thing>();
+  private bound: LiveMap | null = null;
+  private unbind = () => {};
+  private sent = "";
+  private sentAt = 0;
+  private epoch = -1;
+  private trip!: Trip;
   private zoom?: number | null;
   private leaving = false;
+  private traveling = false;
   private facing = "N";
   private turning = 0;
   private cursor = "";
@@ -92,16 +111,24 @@ export class HallScene extends Phaser.Scene {
     super("hall");
   }
 
-  init({ trip = ENTRANCE, zoom }: { trip?: Trip; zoom?: number | null }) {
+  init({ trip, zoom }: { trip: Trip; zoom?: number | null }) {
     this.trip = trip;
     this.zoom = zoom;
     this.leaving = false;
+    this.traveling = false;
     this.things = [];
     this.furniture = [];
     this.units = [];
     this.usables = [];
     this.target = null;
     this.seated = null;
+    this.asked = null;
+    this.remotes.clear();
+    this.sitters.clear();
+    this.world.crowd.clear();
+    this.bound = null;
+    this.sent = "";
+    this.epoch = -1;
     this.dragging = this.grabbing = this.walking = false;
     this.facing = this.trip.facing;
     this.cursor = "";
@@ -119,14 +146,15 @@ export class HallScene extends Phaser.Scene {
     this.room = buildRoom(roomsFile(this), room);
     this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
-    this.figure = new Figure(this, closet, this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
+    this.figure = this.newFigure();
     this.figure.dress(this.world.look);
-    this.stand(false, 0);
+    this.figure.stand(project(x, y), "idle_" + this.facing, 0);
+    this.order();
     this.bodies = this.add.graphics().setDepth(FRONT * 2);
     this.drawBodies();
 
     const { cols, rows } = this.room;
-    if (this.trip !== ENTRANCE) this.cameras.main.fadeIn(FADE, ...DARK);
+    this.cameras.main.fadeIn(FADE, ...DARK);
     this.view = new View(this.cameras.main, { left: -rows * 32, right: cols * 32, top: -WALL, bottom: (cols + rows) * 16 }, this.onPlayer, this.zoom);
     this.release = listen(this, {
       hold: () => {
@@ -151,21 +179,44 @@ export class HallScene extends Phaser.Scene {
 
     const change = () => this.drawBodies();
     const wear = () => void this.wear();
-    const blur = () => this.held.clear();
+    const blur = () => {
+      this.held.clear();
+      this.stop();
+    };
+    const sync = () => this.sync();
+    const refused = ({ seat_id }: SeatFailed) => {
+      if (this.asked?.seat!.id === seat_id) this.asked = null;
+    };
+    const settled = () => (this.traveling = false);
+    const resumed = () => {
+      this.traveling = false;
+      this.sent = "";
+    };
+    const quit = () => {
+      this.leaving = true;
+      this.unbind();
+    };
+    const { link } = this.world;
     this.world.events.on("option", change).on("wear", wear);
-    this.game.events.on(Phaser.Core.Events.BLUR, blur);
+    link.events.on("patch", sync).on("seat_failed", refused).on("travel_failed", settled).on("resumed", resumed).on("entered", quit);
+    this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.world.events.off("option", change).off("wear", wear);
-      this.game.events.off(Phaser.Core.Events.BLUR, blur);
+      link.events.off("patch", sync).off("seat_failed", refused).off("travel_failed", settled).off("resumed", resumed).off("entered", quit);
+      this.unbind();
+      this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur);
+      for (const remote of this.remotes.values()) remote.overhead.destroy();
     });
+    this.sync();
+    this.sweep();
   }
 
   press(action: Action, { code, repeat }: KeyboardEvent) {
-    if (this.leaving) return;
+    if (this.leaving || this.traveling) return;
     const way = WAYS[action];
-    if (way && !(repeat && this.seated)) this.held.set(code, way);
+    if (way && !(repeat && (this.seated || this.asked))) this.held.set(code, way);
     if (action !== "use" || repeat) return;
-    if (this.seated) this.rise();
+    if (this.seated || this.asked) this.rise();
     else if (this.target) this.use(this.target);
   }
 
@@ -181,36 +232,219 @@ export class HallScene extends Phaser.Scene {
     return this.room.name;
   }
 
+  get magnification() {
+    return this.view?.scale;
+  }
+
+  get since() {
+    return this.seated ? this.startedAt(this.seated.chair.seat!.id) : null;
+  }
+
+  say(userId: string, words: string) {
+    this.remotes.get(userId)?.overhead.say(words);
+  }
+
   update(_: number, ms: number) {
     this.release();
-    const [x, y] = this.hud.isBusy || this.leaving ? [0, 0] : this.heading();
+    this.adopt();
+    const [x, y] = this.hud.isBusy || this.leaving || this.traveling ? [0, 0] : this.heading();
     const speed = this.world.running ? RUN : WALK;
     const before = this.walking;
+    const from = this.at;
     this.walking = false;
     if (x || y) {
       this.rise();
-      const next = Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
-      this.turn(next, ms);
-      const reach = ((speed * Math.min(ms, 50)) / 1000) / Math.hypot(x + y, y - x);
-      const to = advance(this.room, this.at, (x + y) * reach, (y - x) * reach);
+      this.turn(compass(x, y), ms);
+      const to = stride(this.room, this.at, x, y, speed, ms);
       this.walking = Math.hypot(to.x - this.at.x, to.y - this.at.y) > 0.01;
       this.at = to;
     } else {
       this.turning = 0;
     }
-    if (this.seated) this.settle(this.seated, ms);
-    else this.stand(this.walking, (ms * speed) / WALK);
+    this.report(from, this.walking ? compass(x, y) : this.facing, ms);
+    if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
+    else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, (ms * speed) / WALK);
+    this.others(ms);
+    this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
-    const { spot } = this.figure;
-    this.hud.follow(this.view.toScreen({ x: spot.x, y: spot.y - HEAD }));
+    this.hud.follow(this.over(this.figure));
+    for (const remote of this.remotes.values()) remote.overhead.follow(this.over(remote.figure));
     if (!this.leaving) this.light();
   }
 
   private async wear() {
     const { look } = this.world;
     await this.figure.wear(look);
-    if (look === this.world.look && !this.hud.isBusy) dropSheets(this, closetFile(this), [look]);
+    if (look === this.world.look && !this.hud.isBusy) this.sweep();
+  }
+
+  private sweep() {
+    if (this.scene.isActive("window")) return;
+    dropSheets(this, closetFile(this), [this.world.look, ...this.world.inUse]);
+  }
+
+  private newFigure() {
+    const figure = new Figure(this, closetFile(this), this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
+    this.world.crowd.add(figure);
+    return figure;
+  }
+
+  private over({ spot }: Figure) {
+    return this.view.toScreen({ x: spot.x, y: spot.y - HEAD });
+  }
+
+  private mapState() {
+    return this.world.link.map(this.trip.room);
+  }
+
+  private mySeat() {
+    let found: string | null = null;
+    this.mapState()?.seats.forEach((seat, id) => {
+      if (seat.user_id === this.world.me.user_id) found = id;
+    });
+    return found as string | null;
+  }
+
+  private startedAt(seatId: string) {
+    const seat = this.mapState()?.seats.get(seatId);
+    return seat ? this.world.link.localTime(seat.started_at) : null;
+  }
+
+  private sync() {
+    if (this.leaving) return;
+    const { place } = this.world.link;
+    if (place && place.mapKey !== this.trip.room) return this.arrive(place);
+    const map = this.mapState();
+    if (map && map !== this.bound) this.bind(map);
+  }
+
+  private bind(map: LiveMap) {
+    this.unbind();
+    for (const userId of [...this.remotes.keys()]) this.part(userId);
+    for (const userId of [...this.sitters.keys()]) this.stopSitting(userId);
+    this.bound = map;
+    this.unbind = this.world.link.watchMap(map, {
+      join: (player, userId) => this.join(player, userId),
+      change: (player, userId) => {
+        const remote = this.remotes.get(userId);
+        if (remote) this.show(remote, player);
+      },
+      part: (userId) => {
+        this.part(userId);
+        this.sweep();
+      },
+      take: (userId, seatId) => this.take(userId, seatId),
+      free: (userId, seatId) => this.free(userId, seatId),
+    });
+    if (this.seated && map.seats.get(this.seated.chair.seat!.id)?.user_id !== this.world.me.user_id) this.getUp();
+    this.sweep();
+  }
+
+  private join(player: Player, userId: string) {
+    if (userId === this.world.me.user_id) return;
+    const remote = new Remote(
+      this.newFigure(),
+      this.hud.stranger(player.nickname, () => {
+        const taken = this.sitters.get(userId);
+        return taken ? this.startedAt(taken.chair.seat!.id) : null;
+      }),
+      this.room,
+      this.at.half,
+    );
+    this.remotes.set(userId, remote);
+    this.show(remote, player);
+  }
+
+  private show(remote: Remote, player: Player) {
+    void remote.dress(closetFile(this), player)?.then(() => {
+      if (this.scene.isActive()) this.sweep();
+    });
+    remote.sample(player);
+  }
+
+  private part(userId: string) {
+    const remote = this.remotes.get(userId);
+    if (!remote) return;
+    this.world.crowd.delete(remote.figure);
+    remote.destroy();
+    this.remotes.delete(userId);
+  }
+
+  private take(userId: string, seatId: string) {
+    if (userId === this.world.me.user_id) {
+      if (this.asked?.seat!.id !== seatId) return;
+      this.seated = this.sitDown(this.asked, this.world.look.laptop);
+      this.asked = null;
+      return;
+    }
+    const chair = this.chairs.get(seatId);
+    if (!chair) return;
+    this.stopSitting(userId);
+    const made = this.sitDown(chair, this.remotes.get(userId)?.look?.laptop);
+    if (!this.remotes.has(userId)) made.clock = framesOf(chair.seat!).opening.length * OPENING;
+    this.sitters.set(userId, made);
+  }
+
+  private free(userId: string, seatId: string) {
+    if (userId === this.world.me.user_id) {
+      if (this.seated?.chair.seat!.id === seatId) this.getUp();
+    } else if (this.sitters.get(userId)?.chair.seat!.id === seatId) {
+      this.stopSitting(userId);
+    }
+  }
+
+  private others(ms: number) {
+    const now = this.world.link.now();
+    for (const [userId, remote] of this.remotes) {
+      const seated = this.sitters.get(userId);
+      if (seated) {
+        this.settle(seated, remote.figure, ms, remote.look?.laptop);
+        continue;
+      }
+      const { x, y, direction, moving, run } = remote.view(now);
+      remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && run ? (ms * RUN) / WALK : ms);
+    }
+  }
+
+  private adopt() {
+    const player = this.mapState()?.players.get(this.world.me.user_id);
+    if (!player || player.epoch === this.epoch) return;
+    this.epoch = player.epoch;
+    this.at = { ...this.at, x: player.x, y: player.y };
+    this.sent = "";
+  }
+
+  private report(from: Spot, heading: string, ms: number) {
+    const moving = this.walking;
+    const run = moving && this.world.running;
+    const state = `${moving},${heading},${run},${this.facing}`;
+    const now = performance.now();
+    if (state === this.sent && !(moving && now - this.sentAt >= realtime.report_repeat_ms)) return;
+    this.sent = state;
+    this.sentAt = now;
+    this.tell(from, heading, moving, run, Math.min(ms, MAX_STEP_MS));
+  }
+
+  private stop() {
+    this.sent = `false,${this.facing},false,${this.facing}`;
+    this.tell(this.at, this.facing, false, false, 0);
+  }
+
+  private tell({ x, y }: Spot, heading: string, moving: boolean, run: boolean, ago: number) {
+    const { link } = this.world;
+    if (this.epoch < 0) return;
+    link.send("move_report", { epoch: this.epoch, x, y, direction: this.facing, heading, moving, run, sent_at: link.now() - ago });
+  }
+
+  private arrive({ mapKey, player }: Place) {
+    const trip = { room: mapKey, x: player.x, y: player.y, facing: player.direction };
+    this.leaving = true;
+    this.unbind();
+    this.hud.label([]);
+    const camera = this.cameras.main;
+    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ trip, zoom: this.view.scale }));
+    camera.fadeOut(FADE, ...DARK);
   }
 
   private place({ key, piece, flip, x, y, boxes, facility, to, trip, seat }: Placed): Thing {
@@ -260,6 +494,7 @@ export class HallScene extends Phaser.Scene {
     }
     this.units = gather(this.things).map((things) => this.unite(things));
     this.usables = this.units.flatMap(({ things }) => things);
+    this.chairs = new Map(this.things.flatMap((thing) => (thing.seat ? [[thing.seat.id, thing] as const] : [])));
   }
 
   private unite(things: Thing[]) {
@@ -295,43 +530,72 @@ export class HallScene extends Phaser.Scene {
     thing.riders.forEach((rider, i) => this.raise(rider, depth + (i + 1) * 1e-2));
   }
 
-  private stand(walking: boolean, ms: number) {
-    const { x, y, half } = this.at;
-    this.figure.stand(project(x, y), (walking ? "walk_" : "idle_") + this.facing, ms);
-    const me = { thing: null, box: [x - half, y - half, x + half, y + half] as Box };
-    sortByFloor<{ thing: Thing | null; box: Box }>([...this.furniture.map((thing) => ({ thing, box: thing.box! })), me]).forEach(({ thing }, i) => {
+  private order() {
+    const person = (figure: Figure, x: number, y: number): Person => {
+      const { half } = this.at;
+      return { thing: null, figure, box: [x - half, y - half, x + half, y + half] };
+    };
+    const people = this.seated ? [] : [person(this.figure, this.at.x, this.at.y)];
+    for (const [userId, remote] of this.remotes) {
+      if (!this.sitters.has(userId)) people.push(person(remote.figure, remote.at.x, remote.at.y));
+    }
+    const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.box! }));
+    sortByFloor([...furniture, ...people]).forEach(({ thing, figure }, i) => {
       if (thing) this.raise(thing, SORTED + i);
-      else this.figure.lift(SORTED + i);
+      else figure!.lift(SORTED + i);
     });
+    if (this.seated) this.lean(this.seated, this.figure);
+    for (const [userId, seated] of this.sitters) {
+      const remote = this.remotes.get(userId);
+      if (remote) this.lean(seated, remote.figure);
+    }
   }
 
-  private settle(seated: Seated, ms: number) {
-    const { chair, desk, laptop } = seated;
-    const { facing, laptop: { opening, typing }, ...spot } = chair.seat!;
-    const typed = seated.clock - opening.length * OPENING;
-    laptop.setFrame(typed < 0 ? opening[Math.floor(seated.clock / OPENING)] : typing[Math.floor(typed / TYPED) % typing.length]);
-    seated.clock += ms;
-    this.figure.stand(project(spot.x, spot.y), "sit_" + facing, typed < 0 ? 0 : ms);
-    this.sorted(this.furniture).forEach((thing, i) => this.raise(thing, SORTED + i));
-    this.figure.lift(chair.depth + (facing.startsWith("S") ? 0.5 : -0.5));
+  private lean({ chair, desk, laptop }: Seated, figure: Figure) {
+    figure.lift(chair.depth + (chair.seat!.facing.startsWith("S") ? 0.5 : -0.5));
     laptop.setDepth(desk.depth + 0.25);
   }
 
-  private sit(chair: Thing) {
-    this.held.clear();
-    const { x, y, opening } = chair.seat!.laptop;
+  private settle(seated: Seated, figure: Figure, ms: number, kind?: string | null) {
+    const { facing, x, y } = seated.chair.seat!;
+    const { opening, typing } = framesOf(seated.chair.seat!, kind);
+    const typed = seated.clock - opening.length * OPENING;
+    seated.laptop.setFrame(typed < 0 ? opening[Math.floor(seated.clock / OPENING)] : typing[Math.floor(typed / TYPED) % typing.length]);
+    seated.clock += ms;
+    figure.stand(project(x, y), "sit_" + facing, typed < 0 ? 0 : ms);
+  }
+
+  private sitDown(chair: Thing, kind?: string | null): Seated {
+    const { x, y } = chair.seat!.laptop;
+    const { opening } = framesOf(chair.seat!, kind);
     const top = project(x, y);
     const desk = this.sorted(this.furniture).filter((thing) => !thing.seat && this.isSolid(thing.image, top.x, top.y - 2)).pop() ?? chair;
     const laptop = this.add.image(Math.round(top.x), Math.floor(top.y), "hall", opening[0]).setOrigin(0.5, 1).setFlipX(chair.image.flipX);
-    this.seated = { chair, desk, laptop, clock: 0 };
-    this.world.study.start();
+    return { chair, desk, laptop, clock: 0 };
+  }
+
+  private stopSitting(userId: string) {
+    this.sitters.get(userId)?.laptop.destroy();
+    this.sitters.delete(userId);
+  }
+
+  private getUp() {
+    this.seated?.laptop.destroy();
+    this.seated = null;
   }
 
   private rise() {
-    if (!this.seated) return;
-    this.seated.laptop.destroy();
-    this.seated = null;
-    this.world.study.stop();
+    if (!this.seated && !this.asked) return;
+    this.getUp();
+    this.asked = null;
+    this.world.link.send("seat_leave");
+  }
+
+  private ask(chair: Thing) {
+    if (this.asked || this.mySeat()) return;
+    this.asked = chair;
+    this.stop();
+    this.world.link.send("seat_take", { seat_id: chair.seat!.id });
   }
 
   private isSolid(image: Picture, x: number, y: number) {
@@ -355,13 +619,13 @@ export class HallScene extends Phaser.Scene {
   }
 
   private click(thing: Thing | null) {
-    if (thing && !thing.seat && !this.leaving) this.use(thing);
+    if (thing && !thing.seat && !this.leaving && !this.traveling) this.use(thing);
   }
 
   private use(thing: Thing) {
     this.held.clear();
     if (thing.seat) {
-      if (isNear(this.at, thing)) this.sit(thing);
+      if (isNear(this.at, thing)) this.ask(thing);
     } else if (thing.trip) {
       this.travel(thing.trip);
     } else {
@@ -369,13 +633,10 @@ export class HallScene extends Phaser.Scene {
     }
   }
 
-  private travel(trip: Trip) {
+  private travel({ room }: Trip) {
     this.rise();
-    this.leaving = true;
-    this.hud.label([]);
-    const camera = this.cameras.main;
-    camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ trip, zoom: this.view.scale }));
-    camera.fadeOut(FADE, ...DARK);
+    this.traveling = true;
+    this.world.link.send("map_travel", { map_key: room });
   }
 
   private titleOf({ facility, to, name }: Thing) {

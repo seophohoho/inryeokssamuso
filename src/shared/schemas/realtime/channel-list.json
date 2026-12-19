@@ -4,14 +4,13 @@
     "channel": {
       "type": "object",
       "properties": {
-        "map_key": { "type": "string", "maxLength": 50 },
         "channel_no": { "type": "integer", "minimum": 1 },
         "room_id": { "type": "string" },
         "user_count": { "type": "integer", "minimum": 0 },
         "capacity": { "type": "integer", "minimum": 1 }
       },
-      "required": ["map_key", "channel_no", "room_id", "user_count", "capacity"],
-      "examples": [{ "map_key": "plaza", "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50 }]
+      "required": ["channel_no", "room_id", "user_count", "capacity"],
+      "examples": [{ "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50 }]
     },
     "channel_list": {
       "type": "object",
@@ -19,7 +18,7 @@
         "items": { "type": "array", "items": { "$ref": "#/$defs/channel" } }
       },
       "required": ["items"],
-      "examples": [{ "items": [{ "map_key": "plaza", "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50 }] }]
+      "examples": [{ "items": [{ "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50 }] }]
     }
   }
 }

@@ -5,6 +5,7 @@ from pathlib import Path
 from PIL import Image
 
 import hud
+import modern_study
 import panel
 import window
 
@@ -13,13 +14,16 @@ OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
+ROOMS_FILE = SEATS.with_name("rooms.json")
 
-ROOMS = ("guild_hall_example", "reading_room")
+ROOMS = ("guild_hall_example", "reading_room", "cafe")
 WIDE, GAP = 2048, 2
 DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
 CROP = {"body": (8, 0, 32), "hair": (8, 1, 32), "hat": (8, 0, 32), "glasses": (8, 4, 32), "top": (8, 19, 32), "bottom": (8, 31, 32), "shoes": (16, 43, 16)}
-LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes"}
+LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes", "laptop": "laptops"}
+THUMB = 32
+VIEWS = {"laptop": ("open", False), "laptop_screen": ("open_3", True)}
 STANDS = {"hair": "cloth", "hat": "cloth", "glasses": "cloth", "top": "wood", "bottom": "wood", "shoes": "wood"}
 STARTER = ("shoes", "bottom", "top", "hair")
 OLD = {"frame", "planks", "paper", "paper_b", "paper_old", "nail", "mirror", "cubby", "cubby_hover", "cubby_on"}
@@ -29,8 +33,8 @@ def load(path):
     return Image.open(path).convert("RGBA")
 
 
-def dump(name, data):
-    (CLIENT / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
+def dump(name, data, path=None):
+    (path or CLIENT / (name + ".json")).write_text(json.dumps(data, ensure_ascii=False, separators=(",", ":")) + "\n", encoding="utf-8")
 
 
 def pack(name, pictures):
@@ -193,9 +197,10 @@ def export_rooms(manifest):
     pieces = {key: {**piece, **({"seat": seats[key]} if key in seats else {})} for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
-    keep |= {key for piece in pieces.values() if "seat" in piece for stage in ("opening", "typing") for key in piece["seat"]["laptop"][stage]}
-    link(rooms, pieces, manifest["characters"][0]["body_half"])
-    dump("rooms", {"pieces": pieces, "rooms": rooms})
+    keep |= {key for piece in pieces.values() if "seat" in piece for frames in piece["seat"]["laptop"]["kinds"].values() for stage in ("opening", "typing") for key in frames[stage]}
+    half = manifest["characters"][0]["body_half"]
+    link(rooms, pieces, half)
+    dump("rooms", {"half": half, "pieces": pieces, "rooms": rooms}, ROOMS_FILE)
     listed = [{"map_key": key, "seat_ids": sorted((thing["seat_id"] for layer in room["layers"] for thing in layer["things"] if "seat_id" in thing), key=int)}
               for key, room in rooms.items()]
     SEATS.write_text(json.dumps({"maps": listed}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
@@ -218,8 +223,7 @@ def export_closet(manifest):
         closet["items"][slot] = [{
             "name": item["name"],
             "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
-            "file": stem(item["file"]),
-            **({"hat_file": stem(item["hat_file"])} if "hat_file" in item else {}),
+            **{key: stem(item[key]) for key in ("file", "hat_file") if key in item},
         } for item in manifest[name]]
     folder = CLIENT / "characters"
     shutil.rmtree(folder, ignore_errors=True)
@@ -237,9 +241,19 @@ def export_closet(manifest):
         x, y, size = CROP[slot]
         return img.crop((x, y, x + size, y + size))
 
+    def centered(img):
+        out = Image.new("RGBA", (THUMB, THUMB), (0, 0, 0, 0))
+        out.alpha_composite(img, ((THUMB - img.width) // 2, (THUMB - img.height) // 2))
+        return out
+
     shelf, hairs = {}, {}
+    for item in closet["items"]["laptop"]:
+        for view, (stage, away) in VIEWS.items():
+            shelf["%s/%s" % (view, item["name"])] = centered(load(OUT / "props" / (modern_study.laptop_name(item["name"], stage, away, "c") + ".png")))
     for slot, items in closet["items"].items():
         for item in items:
+            if "file" not in item:
+                continue
             img = load(OUT / (item["file"] + ".png"))
             if slot == "body":
                 for part in STARTER:

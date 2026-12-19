@@ -1,7 +1,10 @@
 import threading
 import uuid
 from datetime import timedelta
+from unittest import mock
 
+import jwt
+from django.conf import settings
 from django.db import connection
 from django.test import SimpleTestCase, TransactionTestCase
 from django.utils import timezone
@@ -9,12 +12,23 @@ from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common.exceptions import ApiError
+from github_data import github
+from github_data.models import GithubAccount
 from metaverse import catalog, selectors, services
-from metaverse.models import Character, PointTransaction, StudySession
+from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
+from profiles.models import Profile
+from recruitment.models import RecruitmentPost
 
 PAID_TOP = "top/male_hoodie"
 OTHER_TOP = "top/male_coat"
-FREE_TOP = "top/male_tee"
+STARTER_TOP = "top/male_tee"
+OTHER_STARTER_TOP = "top/male_graphic"
+HAT = "hat/cap"
+STARTER_LAPTOP = "laptop/basic"
+PAID_LAPTOP = "laptop/baekbook"
+STARTER_KEYS = {"hair/male_crop", "top/male_tee", "bottom/male_jeans", "shoes/male_sneakers", STARTER_LAPTOP}
+DRINK = "americano"
+SKIN = "#dea57c"
 
 OUTFIT = {
     "hair": "male_crop",
@@ -24,6 +38,14 @@ OUTFIT = {
     "top": "male_tee",
     "bottom": "male_jeans",
     "shoes": "male_sneakers",
+}
+SAVED_OUTFIT = {**OUTFIT, "laptop": "basic"}
+FEMALE_OUTFIT = {
+    **OUTFIT,
+    "hair": "female_pixie",
+    "top": "female_tee",
+    "bottom": "female_jeans",
+    "shoes": "female_sneakers",
 }
 
 
@@ -44,12 +66,27 @@ class CatalogTest(SimpleTestCase):
             self.assertEqual(item_key.split("/")[0], item["slot"])
             self.assertIn(item["slot"], catalog.SLOTS)
             self.assertTrue(set(item["avatar_keys"]) <= catalog.avatar_keys())
-            self.assertGreaterEqual(item["price"], 0)
+            self.assertGreater(item["price"], 0)
 
-    def test_every_avatar_can_dress_for_free(self):
+    def test_every_drink_has_a_name_and_a_price(self):
+        self.assertIn(DRINK, catalog.drinks())
+        for drink in catalog.drinks().values():
+            self.assertTrue(drink["name"])
+            self.assertGreater(drink["price"], 0)
+
+    def test_the_starter_laptop_is_the_default(self):
+        self.assertEqual(catalog.default_laptop(), "basic")
+        self.assertEqual(catalog.full_outfit(OUTFIT), SAVED_OUTFIT)
+        self.assertEqual(catalog.full_outfit({**OUTFIT, "laptop": "baekbook"})["laptop"], "baekbook")
+
+    def test_every_avatar_has_starter_clothes_and_a_laptop(self):
         for avatar_key in catalog.avatar_keys():
-            free = {i["slot"] for i in catalog.items().values() if i["price"] == 0 and avatar_key in i["avatar_keys"]}
-            self.assertEqual(free, set(catalog.SLOTS))
+            slots = {
+                item["slot"]
+                for item_key, item in catalog.items().items()
+                if catalog.is_starter(item_key) and avatar_key in item["avatar_keys"]
+            }
+            self.assertEqual(slots, {"hair", "top", "bottom", "shoes", "laptop"})
 
 
 class ApiCase(APITestCase):
@@ -70,8 +107,9 @@ class LoginRequiredTest(APITestCase):
             ("put", "/api/v1/me/character"),
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
-            ("post", "/api/v1/me/study-sessions"),
-            ("patch", f"/api/v1/me/study-sessions/{uuid.uuid4()}"),
+            ("post", "/api/v1/me/drink-orders"),
+            ("post", "/api/v1/realtime/tickets"),
+            ("get", "/api/v1/chat-messages?channel_no=1"),
         ]:
             response = getattr(self.client, method)(path, {}, format="json")
             self.assertEqual(response.status_code, 401, path)
@@ -80,23 +118,43 @@ class LoginRequiredTest(APITestCase):
 class CharacterTest(ApiCase):
     path = "/api/v1/me/character"
 
-    def put(self, avatar_key="base", **changes):
-        return self.client.put(self.path, {"avatar_key": avatar_key, "outfit": {**OUTFIT, **changes}}, format="json")
+    def put(self, avatar_key="base", skin_color=SKIN, **changes):
+        body = {"avatar_key": avatar_key, "skin_color": skin_color, "outfit": {**OUTFIT, **changes}}
+        if not Character.objects.filter(user=self.user).exists():
+            body["nickname"] = self.user.nickname
+        return self.client.put(self.path, body, format="json")
 
     def test_missing_character_is_404(self):
         self.assert_error(self.client.get(self.path), 404, "NOT_FOUND")
 
-    def test_free_outfit_is_saved_and_read_back(self):
+    def test_starter_outfit_is_saved_and_read_back(self):
         self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
         data = self.client.get(self.path).data["data"]
         self.assertEqual(data["avatar_key"], "base")
-        self.assertEqual(data["outfit"], {**OUTFIT, "hair_color": "#a1b2c3"})
+        self.assertEqual(data["skin_color"], SKIN)
+        self.assertEqual(data["outfit"], {**SAVED_OUTFIT, "hair_color": "#a1b2c3"})
+
+    def test_skin_color_is_saved_and_changed(self):
+        self.assertEqual(self.put(skin_color="#3a2b1c").data["data"]["skin_color"], "#3a2b1c")
+        self.assertEqual(self.put(skin_color="#00ff80").status_code, 200)
+        self.assertEqual(self.client.get(self.path).data["data"]["skin_color"], "#00ff80")
+        self.assertEqual(Character.objects.get().skin_color, "#00ff80")
 
     def test_saving_twice_keeps_one_row(self):
         self.put()
-        self.put(hat="cap")
+        services.buy_item(self.user.pk, HAT)
+        self.assertEqual(self.put(hat="cap").status_code, 200)
         self.assertEqual(Character.objects.count(), 1)
         self.assertEqual(Character.objects.get().outfit["hat"], "cap")
+
+    def test_avatar_is_chosen_only_once(self):
+        self.assertEqual(self.put(avatar_key="base_female", **FEMALE_OUTFIT).status_code, 200)
+        self.assert_error(self.put(), 409, "AVATAR_LOCKED")
+        services.buy_item(self.user.pk, HAT)
+        self.assertEqual(self.put(avatar_key="base_female", **{**FEMALE_OUTFIT, "hat": "cap"}).status_code, 200)
+        character = Character.objects.get()
+        self.assertEqual(character.avatar_key, "base_female")
+        self.assertEqual(character.outfit["hat"], "cap")
 
     def test_unbought_clothes_are_refused(self):
         self.assert_error(self.put(top="male_hoodie"), 409, "ITEM_NOT_OWNED")
@@ -107,6 +165,65 @@ class CharacterTest(ApiCase):
         services.buy_item(self.user.pk, PAID_TOP)
         self.assertEqual(self.put(top="male_hoodie").status_code, 200)
 
+    def test_first_character_gives_only_the_chosen_clothes_and_points(self):
+        self.put()
+        items = selectors.get_my_items(self.user.pk)
+        self.assertEqual(items["points"], 60)
+        self.assertEqual(set(items["item_keys"]), STARTER_KEYS)
+        grants = PointTransaction.objects.filter(user=self.user, kind=PointTransaction.Kind.GRANT)
+        self.assertEqual(sorted(grants.values_list("amount", flat=True)), [0, 0, 0, 0, 0, 60])
+
+    def test_saving_again_gives_nothing_more(self):
+        self.put()
+        self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
+        self.assertEqual(selectors.get_point_balance(self.user.pk), 60)
+        self.assertEqual(PointTransaction.objects.count(), 6)
+
+    def test_unchosen_starter_clothes_must_be_bought(self):
+        self.put()
+        self.assert_error(self.put(top="male_graphic"), 409, "ITEM_NOT_OWNED")
+        services.buy_item(self.user.pk, OTHER_STARTER_TOP)
+        self.assertEqual(self.put(top="male_graphic").status_code, 200)
+
+    def test_first_character_cannot_wear_clothes_outside_the_starter_set(self):
+        for changes in (
+            {"hat": "cap"},
+            {"glasses": "wire"},
+            {"hair": "male_spiky"},
+            {"shoes": "male_hightops"},
+            {"laptop": "baekbook"},
+        ):
+            self.assert_error(self.put(**changes), 409, "ITEM_NOT_OWNED")
+        self.assertFalse(Character.objects.exists())
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_bought_laptop_is_saved_and_read_back(self):
+        self.put()
+        self.assert_error(self.put(laptop="baekbook"), 409, "ITEM_NOT_OWNED")
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PAID_LAPTOP)
+        self.assertEqual(self.put(laptop="baekbook").status_code, 200)
+        self.assertEqual(self.client.get(self.path).data["data"]["outfit"]["laptop"], "baekbook")
+        self.assertEqual(Character.objects.get().outfit["laptop"], "baekbook")
+
+    def test_laptop_left_out_becomes_the_starter_one(self):
+        self.put()
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PAID_LAPTOP)
+        self.put(laptop="baekbook")
+        self.assertEqual(self.put().data["data"]["outfit"]["laptop"], "basic")
+
+    def test_first_character_with_a_bought_laptop_is_not_given_the_starter_one(self):
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PAID_LAPTOP)
+        self.assertEqual(self.put(laptop="baekbook").status_code, 200)
+        self.assertNotIn(STARTER_LAPTOP, selectors.get_my_items(self.user.pk)["item_keys"])
+        self.assert_error(self.put(), 409, "ITEM_NOT_OWNED")
+
+    def test_character_saved_before_laptops_reads_the_starter_one(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        self.assertEqual(self.client.get(self.path).data["data"]["outfit"], SAVED_OUTFIT)
+
     def test_clothes_of_another_body_are_refused(self):
         self.assert_error(self.put(top="female_tee"), 400, "UNKNOWN_ITEM")
         self.assert_error(self.put(avatar_key="base_female"), 400, "UNKNOWN_ITEM")
@@ -114,11 +231,137 @@ class CharacterTest(ApiCase):
     def test_unknown_names_are_refused(self):
         self.assert_error(self.put(avatar_key="ghost"), 400, "UNKNOWN_AVATAR")
         self.assert_error(self.put(hat="crown"), 400, "UNKNOWN_ITEM")
+        self.assert_error(self.put(laptop="abacus"), 400, "UNKNOWN_ITEM")
 
     def test_bad_shape_is_refused(self):
         self.assert_error(self.put(hair_color="red"), 400, "VALIDATION_ERROR")
         self.assert_error(self.put(top=None), 400, "VALIDATION_ERROR")
         self.assert_error(self.client.put(self.path, {"avatar_key": "base"}, format="json"), 400, "VALIDATION_ERROR")
+
+    def test_bad_skin_color_is_refused(self):
+        for skin_color in ("red", "#DEA57C", "#dea57", "#dea57c0", "", None):
+            self.assert_error(self.put(skin_color=skin_color), 400, "VALIDATION_ERROR")
+        body = {"avatar_key": "base", "outfit": OUTFIT, "nickname": self.user.nickname}
+        self.assert_error(self.client.put(self.path, body, format="json"), 400, "VALIDATION_ERROR")
+        self.assertFalse(Character.objects.exists())
+
+
+class NicknameTest(ApiCase):
+    path = "/api/v1/me/character"
+
+    def put(self, **body):
+        return self.client.put(
+            self.path, {"avatar_key": "base", "skin_color": SKIN, "outfit": OUTFIT, **body}, format="json"
+        )
+
+    def test_first_character_needs_a_nickname(self):
+        self.assert_error(self.put(), 400, "NICKNAME_REQUIRED")
+        self.assertFalse(Character.objects.exists())
+
+    def test_first_character_sets_the_nickname_and_refreshes_search(self):
+        long_ago = timezone.now() - timedelta(days=1)
+        profile = Profile.objects.create(user=self.user, participation_status="SEEKING")
+        post = RecruitmentPost.objects.create(
+            author=self.user, kind="OTHER", title="구합니다", description="설명", roles=[], status="OPEN"
+        )
+        Profile.objects.filter(pk=profile.pk).update(updated_at=long_ago)
+        RecruitmentPost.objects.filter(pk=post.pk).update(updated_at=long_ago)
+        self.assertEqual(self.put(nickname="새 이름").status_code, 200)
+        self.user.refresh_from_db()
+        profile.refresh_from_db()
+        post.refresh_from_db()
+        self.assertEqual(self.user.nickname, "새 이름")
+        self.assertGreater(profile.updated_at, long_ago)
+        self.assertGreater(post.updated_at, long_ago)
+
+    def test_taken_nickname_saves_nothing(self):
+        make_user("seller")
+        self.assert_error(self.put(nickname="seller"), 409, "NICKNAME_TAKEN")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "buyer")
+        self.assertFalse(Character.objects.exists())
+
+    def test_nickname_is_set_only_once(self):
+        self.put(nickname="처음")
+        self.assert_error(self.put(nickname="나중"), 409, "NICKNAME_LOCKED")
+        self.assertEqual(self.put().status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "처음")
+
+    def test_blank_and_long_nicknames_are_refused(self):
+        self.assert_error(self.put(nickname="   "), 400, "VALIDATION_ERROR")
+        self.assert_error(self.put(nickname="가" * 31), 400, "VALIDATION_ERROR")
+
+
+class OnboardingCompletionTest(ApiCase):
+    path = "/api/v1/me/onboarding/completion"
+
+    def setUp(self):
+        super().setUp()
+        Profile.objects.create(user=self.user, participation_status="SEEKING")
+
+    def post(self, answers, **character):
+        saved = {"avatar_key": "base", "skin_color": "#3a2b1c", "outfit": OUTFIT, **character}
+        body = {"answers": answers, "character": saved}
+        return self.client.post(self.path, body, format="json")
+
+    def assert_nothing_saved(self):
+        profile = Profile.objects.get(user=self.user)
+        self.assertIsNone(profile.onboarded_at)
+        self.assertIsNone(profile.campus)
+        self.assertFalse(Character.objects.exists())
+        self.assertFalse(GithubAccount.objects.exists())
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_answers_and_character_are_saved_together(self):
+        answers = {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}
+        found = {"login": "octocat", "github_user_id": 1}
+        with mock.patch("profiles.services.github.fetch_user", return_value=found):
+            self.assertEqual(self.post(answers, nickname="새 이름").status_code, 200)
+        profile = Profile.objects.get(user=self.user)
+        self.assertEqual(profile.campus, "DAEJEON")
+        self.assertIsNotNone(profile.onboarded_at)
+        self.assertEqual(GithubAccount.objects.get(user=self.user).login, "octocat")
+        self.assertEqual(Character.objects.get(user=self.user).avatar_key, "base")
+        self.assertEqual(Character.objects.get(user=self.user).skin_color, "#3a2b1c")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "새 이름")
+
+    def test_empty_answers_finish_onboarding(self):
+        self.assertEqual(self.post({}, nickname="새 이름").status_code, 200)
+        self.assertIsNotNone(Profile.objects.get(user=self.user).onboarded_at)
+        items = selectors.get_my_items(self.user.pk)
+        self.assertEqual(items["points"], 60)
+        self.assertEqual(set(items["item_keys"]), STARTER_KEYS)
+
+    def test_taken_nickname_saves_nothing(self):
+        make_user("seller")
+        found = {"login": "octocat", "github_user_id": 1}
+        with mock.patch("profiles.services.github.fetch_user", return_value=found):
+            response = self.post(
+                {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}, nickname="seller"
+            )
+        self.assert_error(response, 409, "NICKNAME_TAKEN")
+        self.assert_nothing_saved()
+
+    def test_unknown_github_user_saves_nothing(self):
+        with mock.patch("profiles.services.github.fetch_user", side_effect=github.GithubUserNotFound):
+            response = self.post({"github_login": "nobody", "github_consent": True}, nickname="새 이름")
+        self.assert_error(response, 400, "GITHUB_USER_NOT_FOUND")
+        self.assert_nothing_saved()
+
+    def test_failed_answers_roll_back_the_character_and_nickname(self):
+        with mock.patch("profiles.services.apply_onboarding", side_effect=ApiError("NOT_FOUND", "프로필이 없습니다.", 404)):
+            self.assert_error(self.post({}, nickname="새 이름"), 404, "NOT_FOUND")
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "buyer")
+        self.assert_nothing_saved()
+
+    def test_answer_errors_name_the_field(self):
+        response = self.post({"campus": "MARS"}, nickname="새 이름")
+        self.assert_error(response, 400, "VALIDATION_ERROR")
+        self.assertIn("answers.campus", response.data["error"]["fields"])
+        self.assert_nothing_saved()
 
 
 class ShopTest(ApiCase):
@@ -151,8 +394,20 @@ class ShopTest(ApiCase):
         self.assert_error(self.buy(PAID_TOP), 409, "ALREADY_OWNED")
         self.assertEqual(PointTransaction.objects.filter(item_key=PAID_TOP).count(), 1)
 
-    def test_free_item_needs_no_purchase(self):
-        self.assert_error(self.buy(FREE_TOP), 409, "ALREADY_OWNED")
+    def test_granted_item_is_not_sold_again(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, self.user.nickname)
+        self.assert_error(self.buy(STARTER_TOP), 409, "ALREADY_OWNED")
+        self.assert_error(self.buy(STARTER_LAPTOP), 409, "ALREADY_OWNED")
+
+    def test_a_laptop_is_bought_like_clothes(self):
+        price = catalog.items()[PAID_LAPTOP]["price"]
+        give_points(self.user, price)
+        self.assertEqual(self.buy(PAID_LAPTOP).data["data"], {"item_key": PAID_LAPTOP, "points": 0})
+        self.assertEqual(self.client.get(self.path).data["data"]["item_keys"], [PAID_LAPTOP])
+
+    def test_the_starter_laptop_is_sold_to_an_account_without_it(self):
+        give_points(self.user, catalog.items()[STARTER_LAPTOP]["price"])
+        self.assertEqual(self.buy(STARTER_LAPTOP).status_code, 201)
 
     def test_unknown_item_is_refused(self):
         self.assert_error(self.buy("top/crown"), 400, "UNKNOWN_ITEM")
@@ -164,56 +419,55 @@ class ShopTest(ApiCase):
         self.assertEqual(self.client.get(self.path).data["data"], {"points": 0, "item_keys": []})
 
 
-class StudyTest(ApiCase):
-    path = "/api/v1/me/study-sessions"
+class DrinkOrderTest(ApiCase):
+    path = "/api/v1/me/drink-orders"
 
-    def start(self, minutes_ago=0):
-        session_id = self.client.post(self.path).data["data"]["id"]
-        started_at = timezone.now() - timedelta(minutes=minutes_ago, seconds=1)
-        StudySession.objects.filter(pk=session_id).update(started_at=started_at)
-        return session_id
+    def order(self, drink_key=DRINK):
+        return self.client.post(self.path, {"drink_key": drink_key}, format="json")
 
-    def end(self, session_id):
-        return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
+    def test_ordering_takes_points_and_leaves_a_record(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price + 3)
+        response = self.order()
+        self.assertEqual(response.status_code, 201)
+        order = DrinkOrder.objects.get(user=self.user)
+        self.assertEqual(response.data["data"], {"id": str(order.pk), "drink_key": DRINK, "price": price, "points": 3})
+        self.assertEqual(order.drink_key, DRINK)
+        self.assertEqual(order.point_transaction.amount, -price)
+        self.assertEqual(order.point_transaction.kind, PointTransaction.Kind.ORDER)
 
-    def test_minutes_become_points(self):
-        response = self.end(self.start(minutes_ago=25))
-        self.assertEqual(response.status_code, 200)
-        data = response.data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (25, 25, 25))
+    def test_same_drink_can_be_ordered_again(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price * 2)
+        self.assertEqual(self.order().status_code, 201)
+        self.assertEqual(self.order().data["data"]["points"], 0)
+        self.assertEqual(DrinkOrder.objects.filter(user=self.user, drink_key=DRINK).count(), 2)
 
-    def test_less_than_a_minute_gives_nothing(self):
-        data = self.end(self.start()).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
-        self.assertFalse(PointTransaction.objects.exists())
+    def test_exact_price_is_enough_and_one_less_is_not(self):
+        price = catalog.drinks()[DRINK]["price"]
+        give_points(self.user, price - 1)
+        self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
+        self.assertEqual(DrinkOrder.objects.count(), 0)
+        give_points(self.user, 1)
+        self.assertEqual(self.order().status_code, 201)
 
-    def test_points_stop_at_the_limit(self):
-        limit = catalog.points()["study_max_minutes"]
-        data = self.end(self.start(minutes_ago=limit + 300)).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
+    def test_unknown_drink_is_refused(self):
+        give_points(self.user, 1000)
+        self.assert_error(self.order("soju"), 400, "UNKNOWN_DRINK")
 
-    def test_ending_twice_pays_once(self):
-        session_id = self.start(minutes_ago=10)
-        self.end(session_id)
-        self.assert_error(self.end(session_id), 409, "STUDY_ALREADY_ENDED")
-        self.assertEqual(selectors.get_point_balance(self.user.pk), 10)
+    def test_missing_drink_key_is_refused(self):
+        self.assertEqual(self.client.post(self.path, {}, format="json").status_code, 400)
 
-    def test_starting_again_discards_the_open_session(self):
-        first = self.start(minutes_ago=600)
-        second = self.start(minutes_ago=3)
-        self.assert_error(self.end(first), 409, "STUDY_ALREADY_ENDED")
-        self.assertEqual(self.end(second).data["data"]["points"], 3)
-        self.assertIsNotNone(StudySession.objects.get(pk=first).discarded_at)
+    def test_a_drink_is_not_an_owned_item(self):
+        give_points(self.user, 1000)
+        self.order()
+        self.assertEqual(self.client.get("/api/v1/me/items").data["data"]["item_keys"], [])
 
-    def test_session_of_another_user_is_404(self):
-        session = services.start_study(make_user("other").pk)
-        self.assert_error(self.end(session.pk), 404, "NOT_FOUND")
-        session.refresh_from_db()
-        self.assertIsNone(session.ended_at)
-
-    def test_only_ended_is_accepted(self):
-        response = self.client.patch(f"{self.path}/{self.start()}", {"status": "PAUSED"}, format="json")
-        self.assert_error(response, 400, "VALIDATION_ERROR")
+    def test_other_users_points_are_separate(self):
+        other = make_user("other")
+        give_points(other, 1000)
+        services.order_drink(other.pk, DRINK)
+        self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
 
 
 class RaceTest(TransactionTestCase):
@@ -249,6 +503,13 @@ class RaceTest(TransactionTestCase):
         self.assertEqual(results, ["NOT_ENOUGH_POINTS", "OK"])
         self.assertGreaterEqual(selectors.get_point_balance(user.pk), 0)
 
+    def test_drinks_ordered_at_once_do_not_overdraw(self):
+        user = make_user()
+        give_points(user, catalog.drinks()[DRINK]["price"] * 2)
+        results = self.race(*[lambda: services.order_drink(user.pk, DRINK)] * 4)
+        self.assertEqual(results, ["NOT_ENOUGH_POINTS"] * 2 + ["OK"] * 2)
+        self.assertEqual(selectors.get_point_balance(user.pk), 0)
+
     def test_same_item_bought_at_once_is_sold_once(self):
         user = make_user()
         give_points(user, 1000)
@@ -263,7 +524,252 @@ class RaceTest(TransactionTestCase):
         self.assertEqual(results, ["OK"] + ["STUDY_ALREADY_ENDED"] * 3)
         self.assertEqual(selectors.get_point_balance(user.pk), 7)
 
+    def test_avatar_made_at_once_is_granted_once(self):
+        user = make_user()
+        results = self.race(*[lambda: services.save_character(user.pk, "base", SKIN, OUTFIT, "새 이름")] * 4)
+        self.assertEqual(results, ["NICKNAME_LOCKED"] * 3 + ["OK"])
+        self.assertEqual(selectors.get_point_balance(user.pk), 60)
+
+    def test_one_nickname_goes_to_one_user(self):
+        users = [make_user("first"), make_user("second")]
+        results = self.race(
+            *[lambda user=user: services.save_character(user.pk, "base", SKIN, OUTFIT, "같은 이름") for user in users]
+        )
+        self.assertEqual(results, ["NICKNAME_TAKEN", "OK"])
+
     def test_only_one_session_stays_open(self):
         user = make_user()
         self.race(*[lambda: services.start_study(user.pk)] * 4)
         self.assertEqual(StudySession.objects.filter(ended_at__isnull=True, discarded_at__isnull=True).count(), 1)
+
+
+class RealtimeTicketTest(ApiCase):
+    path = "/api/v1/realtime/tickets"
+
+    def claims(self):
+        response = self.client.post(self.path)
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(response.data["data"]["expires_in"], 60)
+        return jwt.decode(response.data["data"]["ticket"], settings.REALTIME_TICKET_SECRET, algorithms=["HS256"])
+
+    def test_needs_a_character(self):
+        self.assert_error(self.client.post(self.path), 409, "CHARACTER_REQUIRED")
+
+    def test_carries_the_user_and_no_position_at_first(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        claims = self.claims()
+        self.assertEqual(claims["sub"], str(self.user.pk))
+        self.assertEqual(claims["nickname"], self.user.nickname)
+        self.assertEqual(claims["avatar_key"], "base")
+        self.assertEqual((claims["skin_color"], claims["outfit"]), (SKIN, SAVED_OUTFIT))
+        self.assertIsNone(claims["position"])
+        self.assertEqual(claims["exp"] - claims["iat"], 60)
+
+    def test_carries_the_saved_position(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        saved = {"map_key": "cafe", "x": 440.0, "y": 224.0, "direction": "NW"}
+        CharacterPosition.objects.create(user=self.user, **saved)
+        self.assertEqual(self.claims()["position"], saved)
+
+
+class InternalCase(APITestCase):
+    def setUp(self):
+        self.user = make_user()
+        self.client = APIClient()
+        self.client.credentials(HTTP_X_INTERNAL_KEY=settings.INTERNAL_API_KEY)
+
+    def assert_error(self, response, status, code):
+        self.assertEqual(response.status_code, status, response.data)
+        self.assertEqual(response.data["error"]["code"], code)
+
+
+class InternalKeyTest(InternalCase):
+    def test_refuses_a_missing_or_wrong_key(self):
+        for key in ("", "wrong", "틀린 키"):
+            self.client.credentials(HTTP_X_INTERNAL_KEY=key)
+            for method, path in [
+                ("put", "/internal/v1/positions"),
+                ("get", f"/internal/v1/characters/{uuid.uuid4()}"),
+                ("post", "/internal/v1/chat-messages"),
+                ("post", "/internal/v1/study-sessions"),
+                ("patch", f"/internal/v1/study-sessions/{uuid.uuid4()}"),
+            ]:
+                response = getattr(self.client, method)(path, {}, format="json")
+                self.assert_error(response, 401, "INTERNAL_AUTH_FAILED")
+
+    def test_a_logged_in_user_without_the_key_is_refused(self):
+        self.client.credentials()
+        self.client.force_authenticate(user=self.user)
+        response = self.client.post("/internal/v1/study-sessions", {"user_id": str(self.user.pk)}, format="json")
+        self.assert_error(response, 401, "INTERNAL_AUTH_FAILED")
+
+
+class InternalStudyTest(InternalCase):
+    path = "/internal/v1/study-sessions"
+
+    def start(self, user_id):
+        return self.client.post(self.path, {"user_id": str(user_id)}, format="json")
+
+    def end(self, session_id):
+        return self.client.patch(f"{self.path}/{session_id}", {"status": "ENDED"}, format="json")
+
+    def studied(self, minutes):
+        session_id = self.start(self.user.pk).data["data"]["id"]
+        started_at = timezone.now() - timedelta(minutes=minutes, seconds=1)
+        StudySession.objects.filter(pk=session_id).update(started_at=started_at)
+        return session_id
+
+    def test_less_than_a_minute_gives_nothing(self):
+        data = self.end(self.studied(0)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_points_stop_at_the_limit(self):
+        limit = catalog.points()["study_max_minutes"]
+        data = self.end(self.studied(limit + 300)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
+
+    def test_starting_again_discards_the_open_session(self):
+        first = self.studied(600)
+        second = self.studied(3)
+        self.assert_error(self.end(first), 409, "STUDY_ALREADY_ENDED")
+        self.assertEqual(self.end(second).data["data"]["points"], 3)
+        self.assertIsNotNone(StudySession.objects.get(pk=first).discarded_at)
+
+    def test_only_ended_is_accepted(self):
+        response = self.client.patch(f"{self.path}/{self.studied(0)}", {"status": "PAUSED"}, format="json")
+        self.assert_error(response, 400, "VALIDATION_ERROR")
+
+    def test_start_and_end_give_points(self):
+        response = self.start(self.user.pk)
+        self.assertEqual(response.status_code, 201, response.data)
+        session_id = response.data["data"]["id"]
+        StudySession.objects.filter(pk=session_id).update(started_at=timezone.now() - timedelta(minutes=5))
+        response = self.end(session_id)
+        self.assertEqual(response.data["data"]["earned_points"], 5)
+        self.assert_error(self.end(session_id), 409, "STUDY_ALREADY_ENDED")
+
+    def test_unknown_user_and_session(self):
+        self.assert_error(self.start(uuid.uuid4()), 404, "NOT_FOUND")
+        self.assert_error(self.end(uuid.uuid4()), 404, "NOT_FOUND")
+
+
+class ChatMessageTest(InternalCase):
+    def send(self, content, channel_no=1, sent_at=None, sender_id=None):
+        body = {
+            "sender_id": str(sender_id or self.user.pk),
+            "channel_no": channel_no,
+            "content": content,
+            "sent_at": (sent_at or timezone.now()).isoformat(),
+        }
+        return self.client.post("/internal/v1/chat-messages", body, format="json")
+
+    def history(self, **query):
+        self.client.force_authenticate(user=self.user)
+        return self.client.get("/api/v1/chat-messages", query)
+
+    def test_saves_a_message(self):
+        response = self.send("안녕하세요")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertEqual(str(ChatMessage.objects.get().pk), response.data["data"]["id"])
+
+    def test_refuses_an_unknown_sender_and_bad_content(self):
+        self.assert_error(self.send("hi", sender_id=uuid.uuid4()), 404, "NOT_FOUND")
+        self.assert_error(self.send(" "), 400, "VALIDATION_ERROR")
+        self.assert_error(self.send("a" * 501), 400, "VALIDATION_ERROR")
+
+    def test_pages_back_from_the_newest_in_one_channel(self):
+        base = timezone.now()
+        for n in range(5):
+            self.send(f"m{n}", sent_at=base + timedelta(seconds=n))
+        self.send("other", channel_no=2, sent_at=base)
+        first = self.history(channel_no=1, size=2)
+        self.assertEqual([m["content"] for m in first.data["data"]["items"]], ["m4", "m3"])
+        second = self.history(channel_no=1, size=2, before=first.data["meta"]["next_cursor"])
+        self.assertEqual([m["content"] for m in second.data["data"]["items"]], ["m2", "m1"])
+        third = self.history(channel_no=1, size=2, before=second.data["meta"]["next_cursor"])
+        self.assertEqual([m["content"] for m in third.data["data"]["items"]], ["m0"])
+        self.assertIsNone(third.data["meta"]["next_cursor"])
+
+    def test_history_hides_the_name_of_a_withdrawn_sender(self):
+        sender = make_user("api_gone")
+        self.send("bye", sender_id=sender.pk)
+        sender.delete()
+        items = self.history(channel_no=1).data["data"]["items"]
+        self.assertEqual(items[0]["sender"], {"user_id": str(sender.pk), "nickname": "탈퇴한 사용자"})
+
+    def test_history_needs_a_channel(self):
+        self.assert_error(self.history(), 400, "VALIDATION_ERROR")
+
+
+class InternalPositionTest(InternalCase):
+    def record(self, user_id, x=1.0, seconds=0):
+        at = self.base + timedelta(seconds=seconds)
+        return {"user_id": str(user_id), "map_key": "cafe", "x": x, "y": 2.0, "direction": "SE", "updated_at": at.isoformat()}
+
+    def save(self, *records):
+        response = self.client.put("/internal/v1/positions", {"positions": list(records)}, format="json")
+        self.assertEqual(response.status_code, 200, response.data)
+        return response.data["data"]
+
+    def setUp(self):
+        super().setUp()
+        self.base = timezone.now() - timedelta(minutes=1)
+
+    def test_creates_then_updates_and_ignores_older_values(self):
+        self.assertEqual(self.save(self.record(self.user.pk, 1.0, 10))["saved_count"], 1)
+        self.assertEqual(CharacterPosition.objects.get().updated_at, self.base + timedelta(seconds=10))
+        self.assertEqual(self.save(self.record(self.user.pk, 2.0, 5))["saved_count"], 0)
+        self.assertEqual(CharacterPosition.objects.get().x, 1.0)
+        self.assertEqual(self.save(self.record(self.user.pk, 3.0, 20))["saved_count"], 1)
+        self.assertEqual(CharacterPosition.objects.get().x, 3.0)
+
+    def test_keeps_the_newest_of_a_repeated_user(self):
+        self.save(self.record(self.user.pk, 2.0, 2), self.record(self.user.pk, 1.0, 1))
+        self.assertEqual(CharacterPosition.objects.get().x, 2.0)
+
+    def test_saves_many_with_the_same_number_of_queries(self):
+        others = [make_user(f"user{n}") for n in range(5)]
+        CharacterPosition.objects.create(user=others[0], map_key="cafe", x=0, y=0, direction="S")
+        CharacterPosition.objects.update(updated_at=self.base)
+        records = [self.record(u.pk, seconds=30) for u in others]
+        with self.assertNumQueries(6):
+            self.assertEqual(self.save(*records)["saved_count"], 5)
+
+    def test_reports_unknown_users_and_saves_the_rest(self):
+        missing = uuid.uuid4()
+        result = self.save(self.record(self.user.pk), self.record(missing))
+        self.assertEqual(result, {"saved_count": 1, "failed": [{"user_id": str(missing), "code": "NOT_FOUND"}]})
+
+    def test_returns_the_saved_character(self):
+        path = f"/internal/v1/characters/{self.user.pk}"
+        self.assert_error(self.client.get(path), 404, "NOT_FOUND")
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        data = self.client.get(path).data["data"]
+        self.assertEqual((data["avatar_key"], data["outfit"]), ("base", SAVED_OUTFIT))
+
+
+class PositionRaceTest(TransactionTestCase):
+    def test_saving_a_new_position_at_the_same_time_keeps_the_newest(self):
+        user = make_user()
+        base = timezone.now()
+        barrier = threading.Barrier(4)
+        errors = []
+
+        def run(n):
+            try:
+                barrier.wait()
+                value = {"user_id": user.pk, "map_key": "cafe", "x": float(n), "y": 0.0, "direction": "S"}
+                services.save_positions([{**value, "updated_at": base + timedelta(seconds=n)}])
+            except Exception as error:
+                errors.append(error)
+            finally:
+                connection.close()
+
+        threads = [threading.Thread(target=run, args=(n,)) for n in range(4)]
+        for thread in threads:
+            thread.start()
+        for thread in threads:
+            thread.join()
+        self.assertEqual(errors, [])
+        self.assertEqual(CharacterPosition.objects.get().x, 3.0)

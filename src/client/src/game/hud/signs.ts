@@ -4,7 +4,7 @@ import { text } from "../ui/flow";
 import { Keycap } from "../ui/keycap";
 import { Skin } from "../ui/skin";
 import { ceil3, SIZE, SOFT } from "../ui/theme";
-import type { Spot } from "../world/room";
+import type { Spot } from "@shared/logic/room";
 
 export interface Sign {
   title: string;

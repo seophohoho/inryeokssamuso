@@ -115,10 +115,12 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M01 | POST | `/api/v1/auth/password-resets` | PG |
 | M01 | GET | `/api/v1/me` | PG |
 | M01 | DELETE | `/api/v1/me` | PG |
+| M01 | GET | `/api/v1/me/nickname-availability` | PG |
 | M02 | GET | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/profile` | PG |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
+| M02, S03 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
@@ -151,8 +153,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S03 | PUT | `/api/v1/me/character` | PG |
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
-| 공부 모드 | POST | `/api/v1/me/study-sessions` | PG |
-| 공부 모드 | PATCH | `/api/v1/me/study-sessions/{session_id}` | PG |
+| 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
 | S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S07 | GET | `/api/v1/chat-messages` | PG |
@@ -212,7 +213,7 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 `privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
 
-닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 인게임에서 바꿀 수 있게 할 예정이다.
+닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
 
@@ -326,13 +327,29 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim", "mattermost_username": "kim_backend", "is_staff": false, "has_profile": true, "needs_onboarding": false, "has_character": true}, "error": null, "meta": {}}
 ```
 
-`needs_onboarding`는 프로필이 있고 `onboarded_at`이 비어 있을 때 `true`다. 화면은 이 값이 `true`면 어느 화면에서든 `/onboarding`으로 보낸다.
+`needs_onboarding`는 프로필이 있고 `onboarded_at`이 비어 있을 때 `true`다. 화면은 이 값이 `true`면 게임(`/`)에 들어올 때 게임 안 온보딩을 띄운다. `false`여도 `has_character`가 `false`면 온보딩의 아바타 생성 단계를 띄운다. 다른 화면은 막지 않는다.
 
 오류: `401 AUTH_REQUIRED`
 
 ```json
 {"data": null, "error": {"code": "AUTH_REQUIRED", "message": "로그인이 필요합니다."}, "meta": {}}
 ```
+
+### `GET /api/v1/me/nickname-availability`
+
+`nickname`(1~30자)을 다른 사용자가 쓰는지 알려 준다. 자기 닉네임은 쓸 수 있는 이름으로 본다. 대소문자가 다르면 다른 이름이다.
+
+```
+GET /api/v1/me/nickname-availability?nickname=api_kim
+```
+
+```json
+{"data": {"available": true}, "error": null, "meta": {}}
+```
+
+확인한 뒤 저장하기 전에 다른 사람이 가져갈 수 있다. 저장할 때 `409 NICKNAME_TAKEN`으로 다시 막는다.
+
+오류: `400 VALIDATION_ERROR`, `401 AUTH_REQUIRED`
 
 ### `DELETE /api/v1/me`
 
@@ -440,17 +457,19 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 ### `PUT /api/v1/me/onboarding`
 
-가입 직후 NPC 질문의 답을 한 번에 저장한다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
+NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1/me/onboarding/completion`을 부른다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
 
 ```json
-{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
+{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["교육"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
 ```
 
 - `github_login`은 GitHub에 실제로 있는지 서버가 확인한다. 확인은 DB 저장 전에 하며, 못 하면 아무것도 저장하지 않는다(fail-closed).
 - `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
 - `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
 - `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
-- 소속, 기술, GitHub 가운데 하나라도 저장하면 프로필의 `updated_at`이 바뀐다.
+- `desired_roles`, `interest_domains`는 `choices.json`의 목록에 있는 값만 각각 10개까지 받는다. 프로필 `PUT`, `PATCH`의 자유 입력은 그대로다.
+- 직무, 관심 분야를 보내면 목록을 통째로 바꾼다. 보내지 않으면 그대로 둔다.
+- 소속, 직무, 관심 분야, 기술, GitHub 가운데 하나라도 저장하면 프로필의 `updated_at`이 바뀐다.
 
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
@@ -469,6 +488,22 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 ```
 
 GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디를 적어도 막지 못한다.
+
+### `POST /api/v1/me/onboarding/completion`
+
+온보딩의 마지막 [아바타 생성]에서 질문의 답과 아바타를 함께 저장한다.
+
+```json
+{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "nickname": "api_kim"}}
+```
+
+- `answers`는 `PUT /api/v1/me/onboarding`, `character`는 `PUT /api/v1/me/character`의 요청과 같고 규칙도 같다. 둘 다 필수이며 답이 없으면 `answers`에 `{}`를 보낸다.
+- 한 트랜잭션으로 저장한다. 하나라도 실패하면 아무것도 저장하지 않는다.
+- GitHub 아이디는 트랜잭션을 열기 전에 확인한다. 외부 응답을 기다리는 동안 행을 잠그지 않는다.
+
+응답 `200`: `GET /api/v1/me/character`와 같은 형식.
+
+오류: 위 두 API의 오류와 같다. `VALIDATION_ERROR`의 `fields` 이름은 `answers.campus`처럼 앞에 `answers.`나 `character.`가 붙는다.
 
 ### `POST /api/v1/me/profile/projects`
 
@@ -893,16 +928,18 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 `kind`: `TEAMMATE`(팀원 추천), `TEAM`(내게 맞는 팀), `CONTEST`(내게 맞는 공모전). 결과가 나올 때까지 기다리는 동기 요청이다. 30초를 넘기면 `503`이다.
 
-`TEAMMATE`는 `conditions`가 필수이고 `post_id`는 선택이다. `TEAM`과 `CONTEST`는 내 프로필을 기준으로 한다.
+`TEAMMATE`는 `conditions`가 필수이고 `post_id`와 `include_similar`는 선택이다. `TEAM`과 `CONTEST`는 내 프로필을 기준으로 한다.
+
+`TEAMMATE`는 먼저 조건에 정확히 맞는 사람만 찾는다. `roles` 중 하나를 희망 역할로 갖고 `technology_ids`를 모두 보유한 사람이다. `post_id`만 주면 모집글의 역할과 기술이 조건이 된다. 정확히 맞는 사람이 `size`보다 적으면 있는 만큼만 돌려주고 빈 목록일 수도 있다. `include_similar`가 `true`이면 모자란 자리를 조건과 완전히 같지는 않지만 비슷한 사람으로 채운다. 항목의 `match_type`은 `EXACT`(조건 일치) 또는 `SIMILAR`(유사)이고, `EXACT`가 항상 앞선다. 조건에 역할도 기술도 없으면 모두 `SIMILAR`다.
 
 ```json
-{"kind": "TEAMMATE", "post_id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "size": 5}
+{"kind": "TEAMMATE", "post_id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "include_similar": false, "size": 5}
 ```
 
 응답 `201`. 항목의 대상은 `kind`에 따라 `student`, `post`, `contest` 중 하나다.
 
 ```json
-{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`(남의 모집글), `404 NOT_FOUND`(모집글 또는 내 프로필 없음), `503 AI_UNAVAILABLE`, `503 SEARCH_UNAVAILABLE`
@@ -1008,6 +1045,20 @@ event: done
 data: {"message_id": "e5f6a7b8-c9d0-4e1f-a3b4-c5d6e7f8a9b0"}
 ```
 
+Agent는 대화 기록 최근 20개를 모델에 보내고, 모델이 부른 도구를 서버가 실행한 뒤 결과를 다시 모델에 준다. 도구 호출은 한 답변에 최대 3번이다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `recommend_teammates` | `roles`, `technology_names`, `include_similar`, `size`로 팀원 추천. 결과가 `recommendation_id`로 저장된다 |
+| `search_contests` | 키워드, 종류, 접수 중 여부, 정렬로 공모전 검색 |
+| `search_students` | 키워드, 기술, 희망 직무, 참여 상태, 캠퍼스, 기수, 반으로 교육생 조회 |
+
+- `tool_result`에는 `recommendation_id`가 팀원 추천일 때만 들어 있다. 카드는 `GET /api/v1/recommendations/{id}`로 불러온다.
+- 공모전·교육생 검색 결과는 스트림에 싣지 않는다. `done` 뒤에 메시지 목록을 다시 불러오면 `role`이 `TOOL`인 메시지의 `tool_payload`에 `arguments`와 `contests` 또는 `students`가 들어 있다.
+- `delta`는 완성된 답변을 6글자씩 나눠 보낸다. 모델 응답 자체는 한 번에 받는다.
+- 기술 이름은 서버가 기술 목록의 ID로 바꾼다. 목록에 없는 이름은 조건에서 빼고 모델에게 알려 안내하게 한다.
+- 답변을 만들지 못하면 `ASSISTANT` 메시지로 실패 안내 문장을 저장해 대화 기록의 순서를 지킨다.
+
 스트림 도중 실패하면 `error` 이벤트를 보내고 끝낸다.
 
 ```
@@ -1028,36 +1079,32 @@ data: {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다
 1. 화면이 `POST /api/v1/realtime/tickets`로 입장권을 받는다.
 2. 화면이 실시간 서버의 `GET /channels`로 채널 목록을 받고 사용자가 채널을 고른다.
 3. 화면이 고른 채널의 `room_id`에 입장권을 넣어 들어간다.
-4. 실시간 서버는 Django를 부르지 않고 서명과 만료만 확인한다.
+4. 실시간 서버는 들어올 때 Django를 부르지 않고 서명과 만료만 확인한다. 입장권이 틀리면 `4102`로 거절한다.
 
-같은 맵을 정해진 수의 채널(룸)로 나눈다. 채널 수와 정원은 `src/shared/config/realtime.json`에 있다. 가득 찬 채널에는 들어갈 수 없다. 같은 사용자가 다시 접속하면 옛 접속을 끊는다.
+채널 하나가 룸 하나이고, 룸 하나에 모든 맵이 들어 있다. 채널 수(5)와 정원(50)은 `src/shared/config/realtime.json`에 있다. 가득 찬 채널에는 들어갈 수 없다. 같은 사용자가 다시 접속하면 옛 접속을 `4101`로 끊는다.
+
+네트워크가 끊기면 실시간 서버가 `reconnect_window_ms`(10초) 동안 자리를 잡아 둔다. 화면은 재접속 토큰으로 이어 붙이며 입장권을 다시 받지 않는다. 탭 닫기와 새로고침은 바로 내보낸다.
 
 룸 안의 상태와 메시지는 [src/shared](../src/shared/README.md#실시간-메시지)에 있다.
 
 ### `GET /channels` (실시간 서버)
 
-Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/channels`로 부른다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다.
-
-`?map_key=plaza`
+Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/channels`로 부른다. 인증 없이 본다. 조회한 순간의 인원이며 자동으로 갱신하지 않는다. 인원은 채널 전체 인원이고 맵별 인원은 주지 않는다.
 
 ```json
-{"data": {"items": [{"map_key": "plaza", "channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50}]}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"map_key": ["없는 맵입니다."]}}, "meta": {}}
+{"data": {"items": [{"channel_no": 1, "room_id": "Xk3f9aQ2b", "user_count": 12, "capacity": 50}]}, "error": null, "meta": {}}
 ```
 
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 - `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
 - `null`은 안 입은 것이다. `top`과 `bottom`은 비울 수 없다. `hair_color`의 `null`은 원래 머리색이다.
+- `laptop`은 앉았을 때 책상에 놓이는 노트북이다. 응답에는 항상 들어 있다. 저장한 적이 없으면 기본 노트북(`basic`)이다.
+- `skin_color`는 피부색이다. `#`과 소문자 16진수 여섯 자리(`#rrggbb`)다. 비울 수 없다. 몸 그림에 그려진 색은 `#dea57c`다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
 
@@ -1068,20 +1115,28 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `PUT /api/v1/me/character`
 
 ```json
-{"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}}
+{"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "nickname": "api_kim"}
 ```
+
+- `skin_color`는 필수다. 없거나 `null`이거나 형식이 다르면 `400 VALIDATION_ERROR`다. 서버는 형식만 보고 어떤 색인지는 가리지 않는다.
+- `outfit.laptop`은 빼도 된다. 빼면 기본 노트북(`basic`)으로 저장한다. `null`은 보낼 수 없다. 노트북도 옷과 같이 가진 것만 쓸 수 있다. 기본 노트북은 시작 아이템이라 캐릭터를 처음 만들 때 받는다.
+- `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
+- `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
+- 캐릭터가 있으면 `nickname`을 보낼 수 없다.
+- 캐릭터를 처음 만들 때는 `config/items.json`에서 `starter`가 `true`인 옷만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
+- 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
-오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음)
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷·노트북이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(가지고 있지 않은 옷·노트북. 처음 만들 때는 시작 아이템이 아닌 것), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
 
 ```json
-{"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "아직 사지 않은 옷이 있습니다."}, "meta": {}}
+{"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "가지고 있지 않은 옷이 있습니다."}, "meta": {}}
 ```
 
 ### `GET /api/v1/me/items`
 
-남은 포인트와 산 상품이다. 상품 목록과 가격은 `config/items.json`을 화면이 직접 읽는다. 가격이 0인 상품은 처음부터 모두가 가진 것이라 `item_keys`에 없다.
+남은 포인트와 가진 상품이다. 상품 목록과 가격은 `config/items.json`을 화면이 직접 읽는다. 아바타를 처음 만들 때 지급한 옷과 기본 노트북도 `item_keys`에 들어간다.
 
 ```json
 {"data": {"points": 120, "item_keys": ["top/male_hoodie"]}, "error": null, "meta": {}}
@@ -1101,47 +1156,29 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 {"data": {"item_key": "top/male_hoodie", "points": 60}, "error": null, "meta": {}}
 ```
 
-오류: `400 UNKNOWN_ITEM`, `409 ALREADY_OWNED`(가격이 0인 상품 포함), `409 NOT_ENOUGH_POINTS`
+오류: `400 UNKNOWN_ITEM`, `409 ALREADY_OWNED`(아바타를 만들 때 받은 옷 포함), `409 NOT_ENOUGH_POINTS`
 
 ```json
 {"data": null, "error": {"code": "NOT_ENOUGH_POINTS", "message": "포인트가 모자랍니다."}, "meta": {}}
 ```
 
-### `POST /api/v1/me/study-sessions`
+### `POST /api/v1/me/drink-orders`
 
-공부 모드를 시작한다. 본문은 없다. 끝나지 않은 기록이 있으면 버리고(0포인트) 새로 시작한다.
-
-응답 `201`
+카페에서 음료를 주문한다. 가격은 서버가 `config/drinks.json`에서 읽어 포인트에서 뺀다. 같은 음료를 여러 번 주문할 수 있다. 주문은 가진 상품(`item_keys`)에 들어가지 않는다.
 
 ```json
-{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"drink_key": "americano"}
 ```
 
-오류: `409 STUDY_ALREADY_STARTED`(같은 순간에 두 번 시작)
+응답 `201`. `points`는 주문한 뒤 남은 포인트다.
 
 ```json
-{"data": null, "error": {"code": "STUDY_ALREADY_STARTED", "message": "공부 모드가 이미 시작됐습니다."}, "meta": {}}
+{"data": {"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "americano", "price": 5, "points": 55}, "error": null, "meta": {}}
 ```
 
-### `PATCH /api/v1/me/study-sessions/{session_id}`
+오류: `400 UNKNOWN_DRINK`, `409 NOT_ENOUGH_POINTS`
 
-공부 모드를 끝내고 포인트를 받는다. 시간은 서버가 시작과 끝의 차이로 잰다. 1분 미만은 버린다. 분당 포인트와 한 번에 인정하는 최대 시간은 `config/points.json`에 있다.
-
-```json
-{"status": "ENDED"}
-```
-
-응답 `200`
-
-```json
-{"data": {"id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145}, "error": null, "meta": {}}
-```
-
-오류: `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
-
-```json
-{"data": null, "error": {"code": "STUDY_ALREADY_ENDED", "message": "이미 끝난 공부 기록입니다."}, "meta": {}}
-```
+서버는 같은 주문이 두 번 온 것을 가려내지 않는다. 요청마다 주문 하나를 만든다. 화면은 아직 이 API를 부르지 않는다. 주문 화면은 기획이 정해진 뒤에 붙인다.
 
 ### `POST /api/v1/realtime/tickets`
 
@@ -1156,7 +1193,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
 
 ```json
-{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "position": {"map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN"}, "iat": 1797312600, "exp": 1797312660}
+{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "position": {"map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N"}, "iat": 1797312600, "exp": 1797312660}
 ```
 
 오류: `409 CHARACTER_REQUIRED`
@@ -1167,16 +1204,16 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 ### `GET /api/v1/chat-messages`
 
-cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_key`와 `channel_no`는 필수다. 그 맵의 그 채널에서 나눈 대화만 준다.
+cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필수다. 그 채널에서 나눈 대화를 맵과 상관없이 새것부터 준다. `next_cursor`는 이번에 준 것 중 가장 오래된 메시지의 보낸 시각(UTC)이고, 더 없으면 `null`이다.
 
 ```json
-{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
+{"data": {"items": [{"id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1", "sender": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim"}, "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}]}, "error": null, "meta": {"next_cursor": null}}
 ```
 
 오류: `400 VALIDATION_ERROR`
 
 ```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"map_key": ["필수입니다."]}}, "meta": {}}
+{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"channel_no": ["이 필드는 필수 항목입니다."]}}, "meta": {}}
 ```
 
 ### `POST /api/v1/events/mode-switches`
@@ -1262,22 +1299,24 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 - 실시간 서버만 부른다. 화면에는 열지 않는다.
 - `X-Internal-Key` 헤더에 `INTERNAL_API_KEY` 값을 보낸다. 쿠키와 CSRF는 쓰지 않는다.
 - 응답 봉투는 화면용과 같다.
+- 실시간 서버는 5초까지 기다리고 다시 시도하지 않는다.
 
 | 기능 | 메서드 | 경로 | 부르는 때 |
 |---|---|---|---|
-| S04 | PUT | `/internal/v1/positions` | 10초마다, 퇴장할 때 |
+| S04 | PUT | `/internal/v1/positions` | 움직인 사람이 있으면 10초마다, 퇴장할 때 |
+| S03 | GET | `/internal/v1/characters/{user_id}` | 룸에 있는 사람이 옷을 갈아입었다고 알릴 때 |
 | S07 | POST | `/internal/v1/chat-messages` | 채팅 메시지마다 |
 | 공부 모드 | POST | `/internal/v1/study-sessions` | 의자에 앉을 때 |
-| 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 접속이 끊길 때 |
+| 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 맵을 옮기거나 나갈 때 |
 
 파이프라인(Airflow)은 내부 API를 거치지 않고 PostgreSQL에 직접 쓴다.
 
 ### `PUT /internal/v1/positions`
 
-여러 사람의 위치를 한 번에 저장한다. 퇴장할 때도 한 건짜리 목록으로 부른다. 저장된 것보다 `updated_at`이 오래된 값은 무시한다.
+여러 사람의 위치를 한 번에 저장한다. 퇴장할 때도 한 건짜리 목록으로 부른다. 저장된 것보다 `updated_at`이 오래된 값은 무시한다. 한 요청에 같은 사람이 두 번 있으면 새것만 쓴다. `saved_count`는 새로 만들거나 고친 수다.
 
 ```json
-{"positions": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "x": 320.0, "y": 240.0, "direction": "DOWN", "updated_at": "2026-12-15T17:00:10+09:00"}]}
+{"positions": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N", "updated_at": "2026-12-15T17:00:10+09:00"}]}
 ```
 
 응답 `200`. 일부만 실패해도 `200`이고 `failed`에 담는다.
@@ -1292,12 +1331,18 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 {"data": null, "error": {"code": "INTERNAL_AUTH_FAILED", "message": "내부 인증에 실패했습니다."}, "meta": {}}
 ```
 
+### `GET /internal/v1/characters/{user_id}`
+
+응답 `200`. 내용은 `GET /api/v1/me/character`와 같다.
+
+오류: `401 INTERNAL_AUTH_FAILED`, `404 NOT_FOUND`(캐릭터가 없음)
+
 ### `POST /internal/v1/chat-messages`
 
 실시간 서버는 저장에 성공한 뒤에 같은 채널에 전달한다. 저장에 실패하면 전달하지 않고 보낸 사람에게만 `chat_failed`를 보낸다.
 
 ```json
-{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "map_key": "plaza", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
+{"sender_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "channel_no": 1, "content": "안녕하세요", "sent_at": "2026-12-15T17:00:00+09:00"}
 ```
 
 응답 `201`
@@ -1314,7 +1359,7 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 
 ### `POST /internal/v1/study-sessions`
 
-앉은 사람의 공부 모드를 시작한다. 하는 일은 `POST /api/v1/me/study-sessions`와 같다. 실시간 서버는 성공한 뒤에 룸 상태의 `seats`에 앉힌다. 실패하면 앉히지 않고 그 사람에게만 `seat_failed`(`STUDY_FAILED`)를 보낸다.
+앉은 사람의 공부 모드를 시작한다. 끝나지 않은 기록이 있으면 버리고(0포인트) 새로 시작한다. 실시간 서버는 성공한 뒤에 룸 상태의 `seats`에 앉힌다. 실패하면 앉히지 않고 그 사람에게만 `seat_failed`(`STUDY_FAILED`)를 보낸다.
 
 ```json
 {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f"}
@@ -1330,7 +1375,7 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 
 ### `PATCH /internal/v1/study-sessions/{session_id}`
 
-공부 모드를 끝내고 포인트를 준다. 하는 일과 응답은 `PATCH /api/v1/me/study-sessions/{session_id}`와 같다. `session_id`는 시작할 때 받은 `id`다. 시간은 Django가 시작과 끝의 차이로 잰다. 실시간 서버는 응답을 일어난 사람에게만 `study_ended`로 보낸다.
+공부 모드를 끝내고 포인트를 준다. `session_id`는 시작할 때 받은 `id`다. 시간은 Django가 시작과 끝의 차이로 잰다. 1분 미만은 버린다. 분당 포인트와 한 번에 인정하는 최대 시간은 `config/points.json`에 있다. 실시간 서버는 응답을 일어난 사람에게만 `study_ended`로 보낸다.
 
 ```json
 {"status": "ENDED"}
@@ -1343,8 +1388,6 @@ cursor 방식. `?map_key=plaza&channel_no=1&size=50&before=<next_cursor>`. `map_
 ```
 
 오류: `401 INTERNAL_AUTH_FAILED`, `400 VALIDATION_ERROR`, `404 NOT_FOUND`, `409 STUDY_ALREADY_ENDED`(이미 끝났거나 버려진 기록)
-
-실시간 서버를 만들기 전에는 화면이 `/api/v1/me/study-sessions`를 직접 부른다.
 
 ## Django가 바깥을 부르는 곳
 
@@ -1375,13 +1418,13 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 9. 가입하면 바로 로그인한다.
 10. 생성은 `201`을 쓴다. SPEC의 상태 코드에 `201`, `401`, `403`, `409`, `429`를 더했다.
 11. 위치 일괄 저장은 되는 것만 저장하고, 더 오래된 위치는 버린다.
-12. 채널은 맵마다 5개다. 임시값이며 `config/realtime.json`에서 바꾼다.
+12. 채널은 모두 5개이고 채널 하나에 모든 맵이 있다. 임시값이며 `config/realtime.json`에서 바꾼다.
 13. 채널 목록은 실시간 서버의 HTTP로 한 번 조회한다. 인증은 없고 인원 수만 보인다.
-14. 맵은 `plaza` 하나, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
+14. 맵은 로비(`guild_hall_example`), 열람실(`reading_room`), 카페(`cafe`) 셋, 캐릭터는 `base`와 `base_female` 둘, 시설은 `recruitment_board` 하나로 시작한다.
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
-16. 상태 값은 룸 안에서 `session_id`를 키로 하는 `players`다.
+16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
 20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 
@@ -1390,12 +1433,8 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 항목 | 정하는 때 |
 |---|---|
 | 운영 서버의 gunicorn 워커 종류와 수 | 배포 |
-| 대각선 이동 허용 여부, 서버 계산 주기 | 실시간 구현 |
-| 키를 뗀 신호를 놓쳤을 때의 정지 처리 | 실시간 구현 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
 | 맵·시설의 실제 구성 | 메타버스 화면 구현 |
-| 다른 사용자의 옷차림을 룸 상태에 싣는 방법 | 실시간 구현 |
 | 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |
-| 내부 API 호출의 제한 시간과 실패할 때 재시도 | 실시간 구현 |

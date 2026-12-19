@@ -28,6 +28,7 @@ export class PopupScene extends Phaser.Scene {
   frame!: Phaser.GameObjects.Container;
   private build!: Build;
   private shut?: () => void;
+  private sticky = false;
 
   constructor() {
     super("popup");
@@ -45,15 +46,16 @@ export class PopupScene extends Phaser.Scene {
     this.build(this);
   }
 
-  show(from: Phaser.Scene, build: Build, shut?: () => void) {
+  show(from: Phaser.Scene, build: Build, shut?: () => void, sticky = false) {
     this.isOpen = true;
     this.build = build;
     this.shut = shut;
+    this.sticky = sticky;
     from.scene.launch("popup");
   }
 
-  close() {
-    if (!this.isOpen) return;
+  close(force = false) {
+    if (!this.isOpen || (this.sticky && !force)) return;
     closeField();
     this.isOpen = false;
     this.shut?.();
@@ -63,9 +65,9 @@ export class PopupScene extends Phaser.Scene {
 
 const popupOf = (scene: Phaser.Scene) => scene.scene.get("popup") as PopupScene;
 
-export const openPopup = (scene: Phaser.Scene, build: Build, shut?: () => void) => {
+export const openPopup = (scene: Phaser.Scene, build: Build, shut?: () => void, sticky?: boolean) => {
   if (openedField()) closeField();
-  popupOf(scene).show(scene, build, shut);
+  popupOf(scene).show(scene, build, shut, sticky);
 };
 
 export function placeBeside({ x, y }: Corner, below: number, w: number, h: number) {

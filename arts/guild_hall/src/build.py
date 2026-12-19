@@ -4,6 +4,9 @@ from pathlib import Path
 from palette import hexes
 import bottom_female
 import bottom_male
+import cafe_floor
+import cafe_shop
+import cafe_walls
 import character
 import collision
 import floor
@@ -38,9 +41,9 @@ def main():
     for name in ("props", "walls", "outlines", "characters", "characters/hair", "characters/top", "characters/bottom",
                  "characters/hair_hat", "characters/hat", "characters/glasses", "characters/shoe"):
         (out / name).mkdir(parents=True, exist_ok=True)
-    floor_img, floor_meta = floor.build(modern_floor.catalog())
+    floor_img, floor_meta = floor.build(modern_floor.catalog() + cafe_floor.catalog())
     floor_img.save(out / "floor.png")
-    wall_img, wall_meta, pieces = walls.build(modern_walls.catalog())
+    wall_img, wall_meta, pieces = walls.build(modern_walls.catalog() + cafe_walls.catalog())
     wall_img.save(out / "walls.png")
     for img, meta in zip(pieces, wall_meta):
         img.save(ROOT / meta["file"])
@@ -48,7 +51,8 @@ def main():
     prop_meta = []
     for img, meta in (props.build() + props.build(modern_props.CATALOG) + props.build(modern_xmas.CATALOG) + props.build(modern_study.CATALOG)
                       + props.build(modern_reading.CATALOG) + wallprops.build() + wallprops.build(modern_wallprops.PIECES)
-                      + wallprops.build(modern_reading.PIECES) + items.build() + modern_study.laptops() + modern_fire.build()):
+                      + wallprops.build(modern_reading.PIECES) + items.build() + modern_study.laptops() + modern_fire.build()
+                      + props.build(cafe_shop.CATALOG) + wallprops.build(cafe_shop.PIECES) + items.build(cafe_shop.ROUND, cafe_shop.BOXED)):
         img.save(ROOT / meta["file"])
         body = collision.prop_body(meta)
         near = collision.NEAR_OVER_BAR.get(meta["name"], collision.NEAR) if body else None
@@ -99,6 +103,7 @@ def main():
         "shoes": shoe_meta,
         "hats": hat_meta,
         "glasses": glasses_meta,
+        "laptops": [{"name": kind, "bodies": [meta["name"] for meta in body_metas]} for kind in modern_study.LAPTOPS],
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

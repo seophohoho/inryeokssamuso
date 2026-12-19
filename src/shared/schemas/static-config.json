@@ -1,56 +1,6 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
-    "rect": {
-      "type": "object",
-      "properties": {
-        "x": { "type": "number", "minimum": 0 },
-        "y": { "type": "number", "minimum": 0 },
-        "width": { "type": "number", "exclusiveMinimum": 0 },
-        "height": { "type": "number", "exclusiveMinimum": 0 }
-      },
-      "required": ["x", "y", "width", "height"],
-      "examples": [{ "x": 0, "y": 0, "width": 64, "height": 64 }]
-    },
-    "facility": {
-      "type": "object",
-      "properties": {
-        "facility_key": { "type": "string", "maxLength": 50 },
-        "x": { "type": "number", "minimum": 0 },
-        "y": { "type": "number", "minimum": 0 },
-        "width": { "type": "number", "exclusiveMinimum": 0 },
-        "height": { "type": "number", "exclusiveMinimum": 0 }
-      },
-      "required": ["facility_key", "x", "y", "width", "height"]
-    },
-    "map": {
-      "type": "object",
-      "properties": {
-        "map_key": { "type": "string", "maxLength": 50 },
-        "width": { "type": "integer", "minimum": 1 },
-        "height": { "type": "integer", "minimum": 1 },
-        "spawn": {
-          "type": "object",
-          "properties": {
-            "x": { "type": "number" },
-            "y": { "type": "number" },
-            "direction": { "$ref": "common.json#/$defs/direction" }
-          },
-          "required": ["x", "y", "direction"]
-        },
-        "walls": { "type": "array", "items": { "$ref": "#/$defs/rect" } },
-        "facilities": { "type": "array", "items": { "$ref": "#/$defs/facility" } }
-      },
-      "required": ["map_key", "width", "height", "spawn", "walls", "facilities"]
-    },
-    "maps_config": {
-      "type": "object",
-      "properties": {
-        "default_map_key": { "type": "string" },
-        "maps": { "type": "array", "minItems": 1, "items": { "$ref": "#/$defs/map" } }
-      },
-      "required": ["default_map_key", "maps"]
-    },
     "affiliations_config": {
       "type": "object",
       "properties": {
@@ -106,9 +56,10 @@
             "type": "object",
             "properties": {
               "item_key": { "type": "string", "pattern": "^[a-z]+/[a-z0-9_]+$", "maxLength": 80 },
-              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes"] },
+              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes", "laptop"] },
               "avatar_keys": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 50 } },
-              "price": { "type": "integer", "minimum": 0 }
+              "price": { "type": "integer", "minimum": 1 },
+              "starter": { "type": "boolean" }
             },
             "required": ["item_key", "slot", "avatar_keys", "price"]
           }
@@ -119,10 +70,30 @@
     "points_config": {
       "type": "object",
       "properties": {
+        "starter_points": { "type": "integer", "minimum": 1 },
         "study_points_per_minute": { "type": "integer", "minimum": 1 },
         "study_max_minutes": { "type": "integer", "minimum": 1 }
       },
-      "required": ["study_points_per_minute", "study_max_minutes"]
+      "required": ["starter_points", "study_points_per_minute", "study_max_minutes"]
+    },
+    "drinks_config": {
+      "type": "object",
+      "properties": {
+        "drinks": {
+          "type": "array",
+          "minItems": 1,
+          "items": {
+            "type": "object",
+            "properties": {
+              "drink_key": { "type": "string", "pattern": "^[a-z0-9_]+$", "maxLength": 50 },
+              "name": { "type": "string", "maxLength": 20 },
+              "price": { "type": "integer", "minimum": 1 }
+            },
+            "required": ["drink_key", "name", "price"]
+          }
+        }
+      },
+      "required": ["drinks"]
     },
     "seats_config": {
       "type": "object",
@@ -148,11 +119,16 @@
         "channel_count": { "type": "integer", "minimum": 1 },
         "channel_capacity": { "type": "integer", "minimum": 1 },
         "patch_rate_ms": { "type": "integer", "minimum": 1 },
+        "report_timeout_ms": { "type": "integer", "minimum": 1 },
+        "report_repeat_ms": { "type": "integer", "minimum": 1 },
         "move_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
         "run_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
         "player_size_px": { "type": "number", "exclusiveMinimum": 0 },
         "position_save_interval_ms": { "type": "integer", "minimum": 1 },
         "chat_max_length": { "type": "integer", "minimum": 1, "maximum": 500 },
+        "chat_min_interval_ms": { "type": "integer", "minimum": 0 },
+        "django_timeout_ms": { "type": "integer", "minimum": 1 },
+        "reconnect_window_ms": { "type": "integer", "minimum": 1000 },
         "close_codes": {
           "type": "object",
           "properties": {
@@ -168,7 +144,7 @@
           "required": ["invalid_ticket"]
         }
       },
-      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "move_speed_px_per_s", "run_speed_px_per_s", "player_size_px", "position_save_interval_ms", "chat_max_length", "close_codes", "join_error_codes"]
+      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
     }
   }
 }

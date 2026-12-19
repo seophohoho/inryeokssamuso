@@ -8,6 +8,7 @@ from accounts.csrf import CsrfProtected
 from accounts.serializers import (
     AccountCreateSerializer,
     CodeRequestSerializer,
+    NicknameSerializer,
     PasswordResetSerializer,
     SessionCreateSerializer,
     WithdrawalSerializer,
@@ -109,3 +110,13 @@ class MeView(APIView):
         serializer.is_valid(raise_exception=True)
         services.withdraw(request.user, serializer.validated_data["password"])
         return clear_auth_cookies(success(None))
+
+
+class NicknameAvailabilityView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        serializer = NicknameSerializer(data=request.query_params)
+        serializer.is_valid(raise_exception=True)
+        nickname = serializer.validated_data["nickname"]
+        return success({"available": not selectors.exists_other_user_with_nickname(nickname, request.user.pk)})

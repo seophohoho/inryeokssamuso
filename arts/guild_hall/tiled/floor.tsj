@@ -1025,6 +1025,50 @@
      "value": "base"
     }
    ]
+  },
+  {
+   "id": 92,
+   "type": "cafe_terrazzo_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "type": "cafe_terrazzo_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "type": "cafe_plank_a",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "type": "cafe_plank_b",
+   "properties": [
+    {
+     "name": "group",
+     "type": "string",
+     "value": "base"
+    }
+   ]
   }
  ]
 }
