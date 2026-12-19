@@ -16,6 +16,7 @@ class Direction(models.TextChoices):
 class Character(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
     avatar_key = models.CharField(max_length=50)
+    skin_color = models.CharField(max_length=7)
     outfit = models.JSONField(db_default={})
 
     class Meta:

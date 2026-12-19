@@ -21,6 +21,7 @@ PAID_TOP = "top/male_hoodie"
 OTHER_TOP = "top/male_coat"
 FREE_TOP = "top/male_tee"
 DRINK = "americano"
+SKIN = "#dea57c"
 
 OUTFIT = {
     "hair": "male_crop",
@@ -30,6 +31,13 @@ OUTFIT = {
     "top": "male_tee",
     "bottom": "male_jeans",
     "shoes": "male_sneakers",
+}
+FEMALE_OUTFIT = {
+    **OUTFIT,
+    "hair": "female_pixie",
+    "top": "female_tee",
+    "bottom": "female_jeans",
+    "shoes": "female_sneakers",
 }
 
 
@@ -93,8 +101,8 @@ class LoginRequiredTest(APITestCase):
 class CharacterTest(ApiCase):
     path = "/api/v1/me/character"
 
-    def put(self, avatar_key="base", **changes):
-        body = {"avatar_key": avatar_key, "outfit": {**OUTFIT, **changes}}
+    def put(self, avatar_key="base", skin_color=SKIN, **changes):
+        body = {"avatar_key": avatar_key, "skin_color": skin_color, "outfit": {**OUTFIT, **changes}}
         if not Character.objects.filter(user=self.user).exists():
             body["nickname"] = self.user.nickname
         return self.client.put(self.path, body, format="json")
@@ -106,13 +114,28 @@ class CharacterTest(ApiCase):
         self.assertEqual(self.put(hair_color="#a1b2c3").status_code, 200)
         data = self.client.get(self.path).data["data"]
         self.assertEqual(data["avatar_key"], "base")
+        self.assertEqual(data["skin_color"], SKIN)
         self.assertEqual(data["outfit"], {**OUTFIT, "hair_color": "#a1b2c3"})
+
+    def test_skin_color_is_saved_and_changed(self):
+        self.assertEqual(self.put(skin_color="#3a2b1c").data["data"]["skin_color"], "#3a2b1c")
+        self.assertEqual(self.put(skin_color="#00ff80").status_code, 200)
+        self.assertEqual(self.client.get(self.path).data["data"]["skin_color"], "#00ff80")
+        self.assertEqual(Character.objects.get().skin_color, "#00ff80")
 
     def test_saving_twice_keeps_one_row(self):
         self.put()
         self.put(hat="cap")
         self.assertEqual(Character.objects.count(), 1)
         self.assertEqual(Character.objects.get().outfit["hat"], "cap")
+
+    def test_avatar_is_chosen_only_once(self):
+        self.assertEqual(self.put(avatar_key="base_female", **FEMALE_OUTFIT).status_code, 200)
+        self.assert_error(self.put(), 409, "AVATAR_LOCKED")
+        self.assertEqual(self.put(avatar_key="base_female", **{**FEMALE_OUTFIT, "hat": "cap"}).status_code, 200)
+        character = Character.objects.get()
+        self.assertEqual(character.avatar_key, "base_female")
+        self.assertEqual(character.outfit["hat"], "cap")
 
     def test_unbought_clothes_are_refused(self):
         self.assert_error(self.put(top="male_hoodie"), 409, "ITEM_NOT_OWNED")
@@ -136,12 +159,21 @@ class CharacterTest(ApiCase):
         self.assert_error(self.put(top=None), 400, "VALIDATION_ERROR")
         self.assert_error(self.client.put(self.path, {"avatar_key": "base"}, format="json"), 400, "VALIDATION_ERROR")
 
+    def test_bad_skin_color_is_refused(self):
+        for skin_color in ("red", "#DEA57C", "#dea57", "#dea57c0", "", None):
+            self.assert_error(self.put(skin_color=skin_color), 400, "VALIDATION_ERROR")
+        body = {"avatar_key": "base", "outfit": OUTFIT, "nickname": self.user.nickname}
+        self.assert_error(self.client.put(self.path, body, format="json"), 400, "VALIDATION_ERROR")
+        self.assertFalse(Character.objects.exists())
+
 
 class NicknameTest(ApiCase):
     path = "/api/v1/me/character"
 
     def put(self, **body):
-        return self.client.put(self.path, {"avatar_key": "base", "outfit": OUTFIT, **body}, format="json")
+        return self.client.put(
+            self.path, {"avatar_key": "base", "skin_color": SKIN, "outfit": OUTFIT, **body}, format="json"
+        )
 
     def test_first_character_needs_a_nickname(self):
         self.assert_error(self.put(), 400, "NICKNAME_REQUIRED")
@@ -190,7 +222,8 @@ class OnboardingCompletionTest(ApiCase):
         Profile.objects.create(user=self.user, participation_status="SEEKING")
 
     def post(self, answers, **character):
-        body = {"answers": answers, "character": {"avatar_key": "base", "outfit": OUTFIT, **character}}
+        saved = {"avatar_key": "base", "skin_color": "#3a2b1c", "outfit": OUTFIT, **character}
+        body = {"answers": answers, "character": saved}
         return self.client.post(self.path, body, format="json")
 
     def assert_nothing_saved(self):
@@ -210,6 +243,7 @@ class OnboardingCompletionTest(ApiCase):
         self.assertIsNotNone(profile.onboarded_at)
         self.assertEqual(GithubAccount.objects.get(user=self.user).login, "octocat")
         self.assertEqual(Character.objects.get(user=self.user).avatar_key, "base")
+        self.assertEqual(Character.objects.get(user=self.user).skin_color, "#3a2b1c")
         self.user.refresh_from_db()
         self.assertEqual(self.user.nickname, "새 이름")
 
@@ -450,7 +484,7 @@ class RaceTest(TransactionTestCase):
     def test_one_nickname_goes_to_one_user(self):
         users = [make_user("first"), make_user("second")]
         results = self.race(
-            *[lambda user=user: services.save_character(user.pk, "base", OUTFIT, "같은 이름") for user in users]
+            *[lambda user=user: services.save_character(user.pk, "base", SKIN, OUTFIT, "같은 이름") for user in users]
         )
         self.assertEqual(results, ["NICKNAME_TAKEN", "OK"])
 

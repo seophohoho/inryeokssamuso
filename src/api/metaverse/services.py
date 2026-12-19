@@ -17,21 +17,24 @@ def finish_onboarding(user, answers, character):
     return saved
 
 
-def save_character(user_id, avatar_key, outfit, nickname=None):
+def save_character(user_id, avatar_key, skin_color, outfit, nickname=None):
     if avatar_key not in catalog.avatar_keys():
         raise ApiError("UNKNOWN_AVATAR", "없는 캐릭터입니다.", 400)
     _check_outfit(user_id, avatar_key, outfit)
     with transaction.atomic():
         user = User.objects.select_for_update(no_key=True).get(pk=user_id)
-        _apply_nickname(user, nickname)
+        saved = selectors.get_character(user_id)
+        if saved is not None and saved.avatar_key != avatar_key:
+            raise ApiError("AVATAR_LOCKED", "캐릭터는 아바타를 처음 만들 때만 고를 수 있습니다.", 409)
+        _apply_nickname(user, saved, nickname)
         character, _ = Character.objects.update_or_create(
-            user_id=user_id, defaults={"avatar_key": avatar_key, "outfit": outfit}
+            user_id=user_id, defaults={"avatar_key": avatar_key, "skin_color": skin_color, "outfit": outfit}
         )
     return character
 
 
-def _apply_nickname(user, nickname):
-    if selectors.get_character(user.pk) is None:
+def _apply_nickname(user, saved, nickname):
+    if saved is None:
         if nickname is None:
             raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 400)
         account_services.change_nickname(user, nickname)

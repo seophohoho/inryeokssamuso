@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import type { Slot } from "../character/closet";
-import { dyeOnto } from "../character/dye";
+import { dyeOnto, HAIR } from "../character/dye";
 import { icon, text, type Flow, type Node } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { onTap } from "../ui/tap";
@@ -37,7 +37,7 @@ export function dyeShelf({ textures }: Phaser.Scene, color: string | null) {
     }
   }
   const canvas = textures.get(DYED) as Phaser.Textures.CanvasTexture;
-  dyeOnto(canvas.context, image, color);
+  dyeOnto(canvas.context, image, color ? { shades: HAIR, color } : null);
   canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 

@@ -1,15 +1,15 @@
 import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
-import { BARE, BY_BODY, fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
-import { sameLook, starter, type Look } from "../character/look";
+import { BARE, fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
+import { sameLook, type Look } from "../character/look";
 import { wearName } from "../character/names";
 import { Button } from "../ui/button";
 import { trouble, waiting, type Flow } from "../ui/flow";
 import { SIZE, SOFT } from "../ui/theme";
 import { MAIN, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
-import { DyeRow } from "./dyes";
+import { DyeRow, hairDye, skinDye } from "./dyes";
 import { drawShelf, dyeShelf } from "./shelf";
 import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
 
@@ -22,7 +22,6 @@ export class Wardrobe implements App {
   private closet!: ClosetFile;
   private stage!: Stage;
   private trying!: Look;
-  private tried: Record<string, Partial<Look>> = {};
   private slot: Slot = "top";
   private room = 0;
   private isShut = false;
@@ -31,6 +30,7 @@ export class Wardrobe implements App {
   private wearing!: Button;
   private undoing!: Button;
   private dyes!: DyeRow;
+  private skins!: DyeRow;
 
   constructor(private readonly world: World) {}
 
@@ -39,7 +39,8 @@ export class Wardrobe implements App {
     this.closet = closetFile(shell);
     const before = this.world.look;
     this.stage = new Stage(shell, this.closet, () => [before, this.world.look]);
-    this.dyes = new DyeRow(shell, () => this.trying, (color) => this.tint(color));
+    this.dyes = new DyeRow(shell, hairDye(() => this.trying, (color) => this.tint(color)));
+    this.skins = new DyeRow(shell, skinDye(() => this.trying, (color) => this.paint(color)));
     void this.load();
   }
 
@@ -93,12 +94,16 @@ export class Wardrobe implements App {
     let y = TOP;
     if (this.slot === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
     else this.dyes.clear();
+    if (this.slot === "body") y = this.skins.draw(box, RACK.x, y) + 15;
+    else this.skins.clear();
     this.room = MAIN.y + MAIN.h - y;
     return { x: RACK.x, y, w: RACK.w, h: this.room };
   }
 
   private drawShelf(flow: Flow) {
     const { slot, closet, trying, world } = this;
+    this.refresh = () => {};
+    if (slot === "body") return;
     const owned = fitting(closet, slot, trying.body).filter(({ name }) => world.owns(slot, name) || name === trying[slot]);
     this.refresh = drawShelf(flow, {
       shell: this.shell,
@@ -107,7 +112,10 @@ export class Wardrobe implements App {
       names: [...(BARE[slot] ? [null] : []), ...owned.map(({ name }) => name)],
       tall: this.room,
       chosen: () => this.trying[slot],
-      pick: (name) => this.pick(name),
+      pick: (name) => {
+        this.trying[slot] = name;
+        this.reflect();
+      },
       tip: (words, name) => {
         words.text(name ? wearName(slot, name) : BARE[slot]!, { bold: true });
         words.text(name === world.look[slot] ? "지금 입고 있습니다." : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
@@ -115,21 +123,14 @@ export class Wardrobe implements App {
     });
   }
 
-  private pick(name: string | null) {
-    const { trying, slot } = this;
-    if (slot === "body") {
-      if (!name || name === trying.body) return;
-      this.tried[trying.body] = Object.fromEntries(BY_BODY.map((key) => [key, trying[key]]));
-      Object.assign(trying, this.tried[name] ?? starter(this.closet, name), { body: name });
-    } else {
-      trying[slot] = name;
-    }
-    this.reflect();
-  }
-
   private tint(color: string | null) {
     this.trying.hair_color = color;
     dyeShelf(this.shell, color);
+    this.reflect();
+  }
+
+  private paint(color: string) {
+    this.trying.skin_color = color;
     this.reflect();
   }
 
@@ -140,12 +141,12 @@ export class Wardrobe implements App {
     this.undoing.setOff(same);
     this.refresh();
     this.dyes.reflect();
+    this.skins.reflect();
     void this.stage.show(trying);
   }
 
   private undo() {
     this.trying = { ...this.world.look };
-    this.tried = {};
     dyeShelf(this.shell, this.trying.hair_color);
     this.draw();
   }

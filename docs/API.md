@@ -496,7 +496,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 온보딩의 마지막 [아바타 생성]에서 질문의 답과 아바타를 함께 저장한다.
 
 ```json
-{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}}
+{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}}
 ```
 
 - `answers`는 `PUT /api/v1/me/onboarding`, `character`는 `PUT /api/v1/me/character`의 요청과 같고 규칙도 같다. 둘 다 필수이며 답이 없으면 `answers`에 `{}`를 보낸다.
@@ -1106,11 +1106,12 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 - `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
 - `null`은 안 입은 것이다. `top`과 `bottom`은 비울 수 없다. `hair_color`의 `null`은 원래 머리색이다.
+- `skin_color`는 피부색이다. `#`과 소문자 16진수 여섯 자리(`#rrggbb`)다. 비울 수 없다. 몸 그림에 그려진 색은 `#dea57c`다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
 
@@ -1121,16 +1122,18 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `PUT /api/v1/me/character`
 
 ```json
-{"avatar_key": "base", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}
+{"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers"}, "nickname": "api_kim"}
 ```
 
+- `skin_color`는 필수다. 없거나 `null`이거나 형식이 다르면 `400 VALIDATION_ERROR`다. 서버는 형식만 보고 어떤 색인지는 가리지 않는다.
+- `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
 - 캐릭터가 있으면 `nickname`을 보낼 수 없다.
 - 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
-오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄)
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(값이 있는 옷인데 사지 않음), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
 
 ```json
 {"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "아직 사지 않은 옷이 있습니다."}, "meta": {}}

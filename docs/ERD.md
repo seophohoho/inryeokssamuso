@@ -278,6 +278,7 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
+| skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
 | outfit | jsonb | | | 부위별 옷 이름과 머리색. 기본값 `{}` |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
