@@ -96,6 +96,16 @@ const NAMES: Record<Slot, Record<string, string>> = {
     female_suede: "회색 스니커즈", female_suede_pink: "분홍 스니커즈", female_panda: "흑백 스니커즈", female_canvas: "검정 캔버스화",
     female_clog: "흰 클로그", female_clog_pink: "분홍 클로그", female_mule: "스웨이드 뮬",
   },
+  laptop: {
+    basic: "기본 노트북",
+    baekbook: "백북(실버)",
+    baekbook_gray: "백북(스페이스 그레이)",
+    baekbook_black: "백북(스페이스 블랙)",
+    baekbook_midnight: "백북(미드나이트)",
+    baekbook_sky: "백북(스카이 블루)",
+    baekbook_starlight: "백북(스타라이트)",
+    baekbook_red: "백북(레드)",
+  },
 };
 
 export const wearName = (slot: Slot, name: string) => NAMES[slot][name] ?? name;

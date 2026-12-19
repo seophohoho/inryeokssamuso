@@ -48,6 +48,7 @@ test("로비 입구에 서고 같은 맵 사람만 보인다", async () => {
   await until(() => a.map().players.size === 2);
   assert.equal(a.room.state.maps.size, 1);
   assert.deepEqual([a.me().x, a.me().y, a.me().direction, a.me().outfit.top, a.me().skin_color], [288, 480, "N", "hoodie_01", "#dea57c"]);
+  assert.equal(a.me().outfit.laptop, "basic");
   const c = await join({ position: LIBRARY });
   assert.deepEqual([...c.room.state.maps.keys()], ["reading_room"]);
   await sleep(150);
@@ -352,6 +353,7 @@ test("옷을 갈아입으면 Django에 물어 바꾸고 몰린 알림은 합친�
   await until(() => watcher.map().players.get(a.userId).outfit.hat === "cap_01");
   assert.equal(watcher.map().players.get(a.userId).skin_color, "#3a2b1c");
   assert.equal(watcher.map().players.get(a.userId).avatar_key, "cat_02");
+  assert.equal(watcher.map().players.get(a.userId).outfit.laptop, "baekbook");
   await sleep(500);
   assert.equal(calls.filter((call) => call.path === `/characters/${a.userId}`).length, 2);
 });

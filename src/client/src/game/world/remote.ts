@@ -16,8 +16,8 @@ interface Sample {
 }
 
 function lookFrom(closet: ClosetFile, { avatar_key, skin_color, outfit }: Player) {
-  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null } = outfit;
-  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes } } as Character);
+  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null, laptop } = outfit;
+  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes, laptop } } as Character);
 }
 
 export class Remote {

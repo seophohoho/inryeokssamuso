@@ -103,6 +103,7 @@ def main():
         "shoes": shoe_meta,
         "hats": hat_meta,
         "glasses": glasses_meta,
+        "laptops": [{"name": kind, "bodies": [meta["name"] for meta in body_metas]} for kind in modern_study.LAPTOPS],
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

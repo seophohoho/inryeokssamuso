@@ -28,6 +28,7 @@ def finish_onboarding(user, answers, character):
 def save_character(user_id, avatar_key, skin_color, outfit, nickname=None):
     if avatar_key not in catalog.avatar_keys():
         raise ApiError("UNKNOWN_AVATAR", "없는 캐릭터입니다.", 400)
+    outfit = catalog.full_outfit(outfit)
     worn = _worn_items(avatar_key, outfit)
     with transaction.atomic():
         user = User.objects.select_for_update(no_key=True).get(pk=user_id)

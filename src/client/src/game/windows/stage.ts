@@ -9,6 +9,7 @@ import { MAIN, PAD, type WindowScene } from "../ui/window";
 
 const SCALE = 5;
 const FLOOR = 18;
+const GEAR = { scale: 8, views: ["laptop", "laptop_screen"] };
 
 export const LEFT = MAIN.x + PAD;
 export const TOP = MAIN.y + 6;
@@ -22,6 +23,7 @@ export class Stage {
   private side = 0;
   private turn = 0;
   private look!: Look;
+  private gear = false;
 
   constructor(
     private readonly shell: WindowScene,
@@ -42,16 +44,22 @@ export class Stage {
     box.add([back, this.glass, left, right, label]);
   }
 
-  async show(look: Look) {
+  async show(look: Look, gear = false) {
     const turn = ++this.turn;
     const { shell, closet } = this;
     this.look = { ...look };
+    this.gear = gear;
     await bringSheets(shell, closet, look);
     if (turn !== this.turn) return;
-    const { directions, animations } = closet.shape;
+    const { directions, animations, frame_width: w, frame_height: h } = closet.shape;
     const frame = animations[`idle_${directions[this.side]}`].frames[0];
     this.glass.removeAll(true);
-    for (const key of sheetKeys(shell, closet, this.look)) this.glass.add(new Phaser.GameObjects.Image(shell, 0, 0, key, frame).setOrigin(0).setScale(SCALE));
+    if (gear) {
+      const picture = new Phaser.GameObjects.Image(shell, (w * SCALE) / 2, (h * SCALE) / 2, "shelf", `${GEAR.views[this.side % GEAR.views.length]}/${look.laptop}`);
+      this.glass.add(picture.setScale(GEAR.scale));
+    } else {
+      for (const key of sheetKeys(shell, closet, this.look)) this.glass.add(new Phaser.GameObjects.Image(shell, 0, 0, key, frame).setOrigin(0).setScale(SCALE));
+    }
     dropSheets(shell, closet, [...this.worn(), this.look], true);
   }
 
@@ -64,6 +72,6 @@ export class Stage {
   private rotate(step: number) {
     const { length } = this.closet.shape.directions;
     this.side = (this.side + step + length) % length;
-    void this.show(this.look);
+    void this.show(this.look, this.gear);
   }
 }

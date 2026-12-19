@@ -18,6 +18,7 @@ class OutfitSerializer(serializers.Serializer):
     top = serializers.CharField(max_length=50)
     bottom = serializers.CharField(max_length=50)
     shoes = serializers.CharField(max_length=50, allow_null=True)
+    laptop = serializers.CharField(max_length=50, required=False)
 
 
 class CharacterSerializer(serializers.Serializer):

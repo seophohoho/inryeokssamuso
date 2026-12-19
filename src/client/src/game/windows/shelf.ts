@@ -50,7 +50,7 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     const { x, y } = spot(i);
     const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
-    const pictures = [...(slot === "body" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" ? DYED : "shelf", `${slot}/${name}`]] : [])];
+    const pictures = [...(slot === "body" || slot === "laptop" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" ? DYED : "shelf", `${slot}/${name}`]] : [])];
     for (const [atlas, frame] of pictures) {
       const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
       box.add(picture.setScale(side / picture.width));

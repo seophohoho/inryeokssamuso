@@ -9,10 +9,15 @@ export interface Walker extends Spot {
   half: number;
 }
 
+export interface LaptopFrames {
+  opening: string[];
+  typing: string[];
+}
+
 export interface Seat extends Spot {
   id: string;
   facing: string;
-  laptop: Spot & { opening: string[]; typing: string[] };
+  laptop: Spot & { kinds: Record<string, LaptopFrames> };
 }
 
 export interface Piece {

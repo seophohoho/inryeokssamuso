@@ -1,9 +1,9 @@
 import type { Character, CharacterSave } from "@shared/types/contracts";
 import { isStarter } from "./catalog";
-import { BARE, BY_BODY, SLOTS, fitting, type ClosetFile, type Slot } from "./closet";
+import { BARE, BY_BODY, SLOTS, fitting, type ClosetFile, type Slot, type Worn } from "./closet";
 import { HAIR, readHex, SKIN, type Tint } from "./dye";
 
-const ORDER: Slot[] = ["body", "shoes", "bottom", "top", "glasses", "hair", "hat"];
+const ORDER: Worn[] = ["body", "shoes", "bottom", "top", "glasses", "hair", "hat"];
 
 export type Look = { body: string; skin_color: string; hair_color: string | null } & Record<Exclude<Slot, "body">, string | null>;
 
@@ -12,8 +12,9 @@ export interface LayerOf {
   tint: Tint | null;
 }
 
-export const starter = (closet: ClosetFile, body: string) =>
-  Object.fromEntries(BY_BODY.map((slot) => [slot, fitting(closet, slot, body).find(({ name }) => isStarter(slot, name))?.name ?? null])) as Pick<Look, (typeof BY_BODY)[number]>;
+const given = (closet: ClosetFile, slot: Slot, body: string) => fitting(closet, slot, body).find(({ name }) => isStarter(slot, name))?.name ?? null;
+
+export const starter = (closet: ClosetFile, body: string) => Object.fromEntries(BY_BODY.map((slot) => [slot, given(closet, slot, body)])) as Pick<Look, (typeof BY_BODY)[number]>;
 
 export const sameLook = (a: Look, b: Look) => a.skin_color === b.skin_color && a.hair_color === b.hair_color && SLOTS.every((slot) => a[slot] === b[slot]);
 
@@ -23,8 +24,8 @@ export function lookOf(closet: ClosetFile, saved: Character | null): Look {
   return mend(closet, saved && { ...saved.outfit, body: saved.avatar_key, skin_color: saved.skin_color });
 }
 
-export function outfitOf({ body, skin_color, hair, hair_color, hat, glasses, top, bottom, shoes }: Look): CharacterSave {
-  return { avatar_key: body, skin_color, outfit: { hair, hair_color, hat, glasses, top: top!, bottom: bottom!, shoes } };
+export function outfitOf({ body, skin_color, hair, hair_color, hat, glasses, top, bottom, shoes, laptop }: Look): CharacterSave {
+  return { avatar_key: body, skin_color, outfit: { hair, hair_color, hat, glasses, top: top!, bottom: bottom!, shoes, laptop: laptop! } };
 }
 
 const tinted = (shades: Tint["shades"], color: string | null) => (color ? { shades, color } : null);
@@ -33,7 +34,7 @@ function mend(closet: ClosetFile, saved: Partial<Record<keyof Look, unknown>> | 
   const bodies = closet.items.body;
   const body = (bodies.find((item) => item.name === saved?.body) ?? bodies[0]).name;
   const skin_color = readHex(saved?.skin_color) ?? SKIN.natural;
-  const look: Look = { body, skin_color, hat: null, glasses: null, hair_color: readHex(saved?.hair_color), ...starter(closet, body) };
+  const look: Look = { body, skin_color, hat: null, glasses: null, laptop: given(closet, "laptop", body), hair_color: readHex(saved?.hair_color), ...starter(closet, body) };
   for (const slot of SLOTS) {
     if (slot === "body") continue;
     const name = saved?.[slot];
