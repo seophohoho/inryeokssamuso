@@ -5,7 +5,7 @@
 ## 준비
 
 - Docker Desktop(Docker Engine 25 이상, Compose v2)
-- Docker에 할당한 메모리. 컨테이너 묶음 하나가 가만히 있어도 약 2.6GB를 쓴다(Airflow 약 1.2GB, Elasticsearch 약 0.9GB). worktree를 늘리면 그만큼 곱해진다.
+- Docker에 할당한 메모리. 컨테이너 묶음 하나가 가만히 있어도 약 3.4GB를 쓴다(Airflow 컨테이너 넷 약 1.7GB, Elasticsearch 약 1.0GB). worktree를 늘리면 그만큼 곱해진다.
 
 ## 처음 실행
 
@@ -66,6 +66,8 @@ docker compose exec api python manage.py createsuperuser
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | | | O |
 | `DJANGO_INTERNAL_URL` | | O | |
 
+`airflow` 열은 Airflow 컨테이너 모두가 받는다.
+
 새 변수가 필요하면 `.env.example`과 `docker-compose.yml`의 해당 서비스에 함께 넣는다.
 
 ## 코드를 고친 뒤
@@ -88,7 +90,7 @@ pnpm install --lockfile-only
 
 ## 마이그레이션
 
-`up`을 할 때마다 `migrate` 컨테이너가 한 번 실행되고 꺼진다. 실패하면 api와 airflow가 뜨지 않는다.
+`up`을 할 때마다 `migrate` 컨테이너가 한 번 실행되고 꺼진다. 실패하면 api와 Airflow 컨테이너가 뜨지 않는다.
 
 ```sh
 docker compose exec api python manage.py makemigrations --no-header
@@ -209,6 +211,8 @@ git branch -d <브랜치>
 ### 파이프라인 (Airflow)
 
 - `dags/`에는 순서만 적고 로직은 패키지에 둔다.
+- Airflow는 구성 요소마다 컨테이너가 다르다(D400). `airflow`가 화면과 API, `airflow-scheduler`가 작업 실행, `airflow-dag-processor`가 DAG 읽기, `airflow-triggerer`가 지연 작업을 맡는다. 오류로 죽으면 그 컨테이너만 다시 뜬다.
+- 작업이 돌지 않으면 `docker compose ps`에서 `unhealthy`인 컨테이너를 찾고 `docker compose logs <서비스>`를 본다.
 - 새 DAG는 꺼진 상태로 생긴다. Airflow 화면이나 아래 명령으로 켜야 실행된다. 수동 실행 요청도 켜져 있어야 돈다.
 
 ```sh

@@ -20,7 +20,7 @@ scp scripts/deploy/*.sh 사용자@서버:배포경로/scripts/deploy/
 scp -r infra/postgres/init 사용자@서버:배포경로/infra/postgres/
 ```
 
-3. 서버에서 `sh scripts/deploy/deploy.sh <IMAGE_TAG>`를 실행한다.
+3. 서버에서 `sh scripts/deploy/deploy.sh <IMAGE_TAG>`를 실행한다. 컨테이너를 띄운 뒤 DAG를 다시 읽고 등록된 DAG를 모두 켠다(D399). 일부러 꺼 둔 DAG도 다시 켜진다.
 
 자동 검사가 없으므로 올리기 전에 검사 명령(api의 `manage.py check`, client와 realtime의 `pnpm typecheck`)을 직접 돌린다.
 
@@ -32,7 +32,8 @@ AGENTS.md는 `master`로 push하거나 MR을 보내지 말라고 한다. 자동 
 - Postgres, Elasticsearch, Airflow는 서버의 `127.0.0.1`에만 열린다(D88). 보려면 SSH 터널을 쓴다.
 - Elasticsearch 보안(D76)과 Airflow 로그인(D81)은 꺼져 있다. 포트를 밖에 열면 누구나 읽고 쓴다.
 - `api`는 gunicorn sync 워커, timeout 30초다(D89). 워커 수는 `GUNICORN_WORKERS`로 정한다.
-- `migrate`는 일회용 컨테이너다. 마이그레이션과 `collectstatic`을 실행하고 끝난다. `api`와 `airflow`는 이것이 끝난 뒤에 뜬다.
+- `migrate`는 일회용 컨테이너다. 마이그레이션과 `collectstatic`을 실행하고 끝난다. `api`와 Airflow 컨테이너는 이것이 끝난 뒤에 뜬다.
+- Airflow는 구성 요소마다 컨테이너가 다르다(D400). `airflow`(api-server), `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`가 계속 떠 있고, `airflow-init`은 Airflow DB를 준비하고 끝난다. 하나가 죽으면 그 컨테이너만 다시 뜬다.
 - `certbot`은 12시간마다 갱신을 시도한다. `web`은 6시간마다 인증서를 다시 고르고 reload한다.
 
 ## 서버 준비 (서버가 생긴 뒤)
@@ -124,6 +125,12 @@ docker compose --env-file 임시.env -p insaprod -f docker-compose.prod.yml up -
 - ES, Airflow, Postgres는 `127.0.0.1`에만 열림(같은 망의 다른 IP로 접속 거부).
 - gunicorn 실행 인자: sync, 워커 2, timeout 30.
 - ES nori 플러그인, Airflow 토큰과 DAG 목록.
+
+2026-12-20 로컬에서 운영 모드로 확인한 것(D399·D400):
+
+- Airflow 컨테이너 넷이 healthy.
+- 배포 스크립트의 DAG 다시 읽기와 모두 켜기. 이미 켜져 있어도 오류 없이 끝남.
+- 켠 뒤 `healthcheck` DAG 실행 성공, 작업 로그를 Airflow 화면 API로 읽음.
 
 확인하지 못한 것:
 
