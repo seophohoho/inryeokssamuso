@@ -22,7 +22,8 @@ class FakeEs:
     def search_versions(self, index):
         return self.indexed
 
-    def search_missing_embedding(self, index):
+    def search_missing_embedding(self, index, filters=None):
+        self.missing_filters = filters
         return self.missing
 
     def bulk(self, actions):
@@ -31,8 +32,9 @@ class FakeEs:
 
 
 class FakeRepo:
-    def __init__(self, alive):
+    def __init__(self, alive, dev=None):
         self.alive = alive
+        self.dev = dev or {}
         self.loaded = []
 
     def load_versions(self, conn):
@@ -40,7 +42,7 @@ class FakeRepo:
 
     def load_documents(self, conn, ids):
         self.loaded.extend(ids)
-        return [{"id": id_, "source_title": id_} for id_ in ids]
+        return [{"id": id_, "source_title": id_, "is_dev_related": self.dev.get(id_, True)} for id_ in ids]
 
 
 class FakeEmbedder:
@@ -119,6 +121,37 @@ class EmbeddingSyncTest(unittest.TestCase):
         result = contests.sync(None, es=es, repo=repo, embedder=FakeEmbedder())
         self.assertEqual(result, {"indexed": 1, "deleted": 0, "embedded": 1})
         self.assertEqual(repo.loaded, ["b"])
+
+    def test_only_dev_related_documents_are_embedded(self):
+        es = FakeEs(indexed={})
+        embedder = FakeEmbedder()
+        repo = FakeRepo({"dev": 1, "other": 1, "pending": 1}, dev={"other": False, "pending": None})
+        result = contests.sync(None, es=es, repo=repo, embedder=embedder)
+        self.assertEqual(result, {"indexed": 3, "deleted": 0, "embedded": 1})
+        self.assertEqual(len(embedder.texts), 1)
+        docs = {action[0]["update"]["_id"]: action[1]["doc"] for action in es.actions}
+        self.assertIsNotNone(docs["dev"]["embedding"])
+        self.assertIsNone(docs["other"]["embedding"])
+        self.assertIsNone(docs["pending"]["embedding"])
+
+    def test_embedding_is_cleared_when_a_document_becomes_unrelated(self):
+        es = FakeEs(indexed={"a": 1})
+        embedder = FakeEmbedder()
+        contests.sync(None, es=es, repo=FakeRepo({"a": 2}, dev={"a": False}), embedder=embedder)
+        self.assertEqual(embedder.texts, [])
+        self.assertIsNone(es.actions[0][1]["doc"]["embedding"])
+
+    def test_backfill_only_looks_for_dev_related_documents(self):
+        es = FakeEs(indexed={"a": 1}, missing=[])
+        contests.sync(None, es=es, repo=FakeRepo({"a": 1}), embedder=FakeEmbedder())
+        self.assertEqual(es.missing_filters, [{"term": {"is_dev_related": True}}])
+
+    def test_all_unrelated_batch_makes_no_embedding_call(self):
+        es = FakeEs(indexed={})
+        embedder = FakeEmbedder()
+        result = contests.sync(None, es=es, repo=FakeRepo({"a": 1, "b": 1}, dev={"a": False, "b": False}), embedder=embedder)
+        self.assertEqual(result["embedded"], 0)
+        self.assertEqual(embedder.texts, [])
 
     def test_unchanged_documents_with_embedding_are_not_embedded_again(self):
         es = FakeEs(indexed={"a": 1})
