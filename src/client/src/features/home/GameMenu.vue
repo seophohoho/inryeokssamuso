@@ -78,7 +78,7 @@ function logout() {
   align-items: center;
   justify-content: center;
   justify-content: safe center;
-  gap: clamp(36px, 9svh, 104px);
+  gap: clamp(42px, 11svh, 104px);
   padding: 24px 16px max(24px, 17svh);
   overflow: auto;
   background: #19264b;
@@ -136,7 +136,7 @@ img {
   right: 0;
   font-size: max(14px, 5cqw);
   color: #ffe34d;
-  rotate: -10deg;
+  rotate: -15deg;
 }
 
 @media (prefers-reduced-motion: no-preference) {
@@ -216,7 +216,7 @@ button:active:enabled {
 }
 
 .picking {
-  gap: clamp(44px, 7svh, 56px);
+  gap: clamp(44px, 8.5svh, 68px);
   padding-bottom: max(24px, 9svh);
 }
 
@@ -226,7 +226,7 @@ button:active:enabled {
 
 @media (max-width: 720px) and (min-height: 561px) {
   .game-menu:not(.picking) {
-    gap: max(48px, 9vmin, 6svh);
+    gap: max(48px, 11vmin, 6svh);
     padding-bottom: min(36svh, 320px);
   }
 }
