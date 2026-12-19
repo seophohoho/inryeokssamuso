@@ -39,6 +39,7 @@ export interface Page {
   title: string;
   calm: string;
   tabs?: Tabs;
+  corner?: (scene: Phaser.Scene) => Node;
   back?: () => void;
   head?: (flow: Flow) => void;
   foot?: (scene: Phaser.Scene) => Node[];
@@ -112,6 +113,10 @@ export class WindowScene extends Phaser.Scene {
     this.calm = page.calm;
     this.hush();
     if (page.tabs) this.drawTabs(page.tabs);
+    if (page.corner) {
+      const badge = page.corner(this);
+      this.fixed.add(badge.setPosition(X + W - badge.displayWidth, Y - badge.displayHeight - EDGE));
+    }
     if (page.back) this.fixed.add(new Button(this, "", page.back, { icon: "back", width: BACK, height: BACK }).setPosition(MAIN.x + PAD, LINE - BACK / 2));
     if (page.foot) this.drawFoot(page.foot(this), page.centered);
     const top = page.head ? this.drawHead(page.head) : MAIN.y;

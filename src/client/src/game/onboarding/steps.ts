@@ -1,4 +1,4 @@
-import type * as Phaser from "phaser";
+import * as Phaser from "phaser";
 import choices from "@shared/config/choices.json";
 import profileSchema from "@shared/schemas/profile.json";
 import type { OnboardingInput, Technology } from "@shared/types/contracts";
@@ -9,14 +9,16 @@ import type { Look } from "../character/look";
 import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { paper, type Flow, type Node } from "../ui/flow";
+import { paper, text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
-import { SIZE, SOFT } from "../ui/theme";
+import { Skin } from "../ui/skin";
+import { BLUE, TRACK, SIZE, SOFT, ceil3 } from "../ui/theme";
 import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
+import { CLOUD, groupTechnologies, visibleCloudItems } from "./technologies";
 
 const LABEL = 162;
 const SPACE = 30;
@@ -28,6 +30,21 @@ const LOGIN_LABEL = 195;
 const ROWS = 3;
 const MOST = 10;
 const QUESTIONS: Step[] = ["github", "affiliation", "interest", "tech"];
+
+function questionBadge(scene: Phaser.Scene, current: number) {
+  const label = text(scene, `질문 ${current} / ${QUESTIONS.length}`, { bold: true });
+  const height = 60;
+  const start = ceil3(label.width) + 42;
+  const width = start + QUESTIONS.length * 27 + 15;
+  const badge = new Phaser.GameObjects.Container(scene).setSize(width, height);
+  badge.add(new Skin(scene, "panel", width, height));
+  badge.add(label.setOrigin(0, 0.5).setPosition(21, height / 2));
+  QUESTIONS.forEach((_, index) => {
+    const color = index < current ? BLUE : TRACK;
+    badge.add(new Phaser.GameObjects.Rectangle(scene, start + index * 27, 21, 21, 18, color).setOrigin(0));
+  });
+  return badge;
+}
 
 const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
 
@@ -49,6 +66,7 @@ export class Onboarding implements App {
   private classNo = "";
   private roles: string[] = [];
   private domains: string[] = [];
+  private cloudExpanded = false;
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
   private wrong: { login?: string[]; consent?: string[] } = {};
@@ -89,7 +107,8 @@ export class Onboarding implements App {
   }
 
   private page(): Page {
-    const shared = { calm: `질문 ${QUESTIONS.indexOf(this.step) + 1} / ${QUESTIONS.length}`, centered: true };
+    const current = QUESTIONS.indexOf(this.step) + 1;
+    const shared = { calm: "", centered: true, corner: (scene: Phaser.Scene) => questionBadge(scene, current) };
     if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
     if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
     if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
@@ -219,19 +238,31 @@ export class Onboarding implements App {
       return;
     }
     if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
-    const chips = technologies.map(({ id, name }) => {
-      const chip: Button = new Button(
-        scene,
-        `#${name}`,
-        () => {
-          this.picked = this.picked.includes(id) ? this.picked.filter((other) => other !== id) : [...this.picked, id];
-          chip.setOn(this.picked.includes(id));
-        },
-        { size: SIZE.small, height: 45, on: this.picked.includes(id) },
-      );
-      return chip;
-    });
-    flow.row(chips, { space: 9, line: 9, align: "center" });
+    for (const [title, items] of groupTechnologies(technologies)) {
+      flow.text(title, { bold: true }, BETWEEN);
+      const cloud = title === CLOUD ? visibleCloudItems(items, this.picked, this.cloudExpanded) : null;
+      const chips = (cloud?.visible ?? items).map(({ id, name }) => {
+        const chip: Button = new Button(
+          scene,
+          `#${name}`,
+          () => {
+            this.picked = this.picked.includes(id) ? this.picked.filter((other) => other !== id) : [...this.picked, id];
+            chip.setOn(this.picked.includes(id));
+          },
+          { size: SIZE.small, height: 45, on: this.picked.includes(id) },
+        );
+        return chip;
+      });
+      if (cloud && cloud.primaryCount < items.length) {
+        const label = this.cloudExpanded ? "접기" : "더보기";
+        const toggle = new Button(scene, label, () => {
+          this.cloudExpanded = !this.cloudExpanded;
+          this.draw(this.shell.at);
+        }, { size: SIZE.small, height: 45 });
+        chips.splice(cloud.primaryCount, 0, toggle);
+      }
+      flow.row(chips, { gap: 12, space: 9, line: 9 });
+    }
   }
 
   private skipTech() {
