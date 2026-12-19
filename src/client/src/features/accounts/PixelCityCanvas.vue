@@ -1174,3 +1174,15 @@ onBeforeUnmount(() => {
 <template>
   <canvas ref="canvas" class="landing-canvas" aria-hidden="true"></canvas>
 </template>
+
+<style scoped>
+canvas {
+  position: absolute;
+  inset: 0;
+  width: 100%;
+  height: 100%;
+  display: block;
+  z-index: 0;
+  image-rendering: pixelated;
+}
+</style>

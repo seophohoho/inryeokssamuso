@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, SeatFailed } from "@shared/types/contracts";
-import type { LinkState } from "../net/link";
+import type { Link, LinkState } from "../net/link";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { closeField, openedField } from "../ui/field";
@@ -63,8 +63,12 @@ export class HudScene extends Phaser.Scene {
   private curtain!: CurtainScene;
   private hall!: HallScene;
   private sent = 0;
+  private inMenu = true;
 
-  constructor(private readonly world: World) {
+  constructor(
+    private readonly world: World,
+    private readonly setMenu: (link?: Link) => void,
+  ) {
     super("hud");
   }
 
@@ -117,10 +121,7 @@ export class HudScene extends Phaser.Scene {
       events.off("say", say).off("keys", mark);
       for (const [name, handler] of Object.entries(heard)) link.events.off(name, handler);
     });
-    if (link.state === "idle") {
-      this.curtain.show(this, {});
-      this.pick();
-    }
+    this.setMenu(link);
     this.input.keyboard!.on("keydown", (event: KeyboardEvent) => this.press(event));
     this.input.keyboard!.on("keyup", (event: KeyboardEvent) => this.hall.lift(event.code));
   }
@@ -206,7 +207,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private block(state: LinkState) {
-    if (state === "joined" || state === "idle") return;
+    if (this.inMenu || state === "joined" || state === "idle") return;
     const { link } = this.world;
     this.hush();
     this.window.close();
@@ -227,10 +228,13 @@ export class HudScene extends Phaser.Scene {
   private arrive() {
     const { place, channel } = this.world.link;
     if (!place) return;
+    const firstEntry = this.inMenu;
+    this.inMenu = false;
     const { mapKey, player } = place;
     this.chat.enter(channel);
     this.hall.events.once(Phaser.Scenes.Events.CREATE, () => {
-      if (this.world.link.state === "joined") this.curtain.hide();
+      if (firstEntry) this.setMenu();
+      else if (this.world.link.state === "joined") this.curtain.hide();
     });
     this.scene.launch("hall", { trip: { room: mapKey, x: player.x, y: player.y, facing: player.direction }, zoom: this.hall.magnification });
   }

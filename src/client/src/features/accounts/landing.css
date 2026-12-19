@@ -348,16 +348,6 @@
   overflow: clip;
 }
 
-.landing-canvas {
-  position: absolute;
-  inset: 0;
-  width: 100%;
-  height: 100%;
-  display: block;
-  z-index: 0;
-  image-rendering: pixelated;
-}
-
 .landing-frame {
   position: relative;
   z-index: 1;
