@@ -33,6 +33,7 @@ export type ContestRegion =
   | "경남"
   | "제주";
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type MatchType = "EXACT" | "SIMILAR";
@@ -277,6 +278,8 @@ export interface ProfileInput {
   desired_roles: string[];
   interest_domains: string[];
   technology_ids: Uuid[];
+  github_login?: string | null;
+  github_consent?: boolean;
 }
 export interface ProfilePatch {
   introduction?: string | null;
@@ -315,6 +318,15 @@ export interface GithubSummary {
   last_synced_at: Timestamp | null;
   total_contributions: number;
   repositories: GithubRepository[];
+}
+export interface GithubLink {
+  login: string;
+  consented_at: Timestamp;
+  sync_status: GithubSyncStatus;
+  last_synced_at: Timestamp | null;
+  repository_count: number;
+  total_contributions: number;
+  error_message: string | null;
 }
 export interface StudentSummary {
   user_id: Uuid;

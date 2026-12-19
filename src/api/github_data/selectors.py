@@ -15,6 +15,10 @@ SYNC_STATUS = {
 }
 
 
+def get_linked_login(user_id):
+    return GithubAccount.objects.filter(user_id=user_id).values_list("login", flat=True).first()
+
+
 def get_link_detail(user_id):
     account = GithubAccount.objects.filter(user_id=user_id).first()
     if account is None:

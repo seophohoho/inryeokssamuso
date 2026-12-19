@@ -21,9 +21,17 @@ class AffiliationSerializer(serializers.Serializer):
     class_no = serializers.ChoiceField(choices=affiliations.classes(), allow_null=True, required=False)
 
 
-class OnboardingSerializer(AffiliationSerializer):
+class GithubConsentSerializer(serializers.Serializer):
     github_login = serializers.RegexField(GITHUB_LOGIN_PATTERN, allow_null=True, required=False)
     github_consent = serializers.BooleanField(required=False, default=False, write_only=True)
+
+    def validate(self, attrs):
+        if attrs.get("github_login") and not attrs.get("github_consent"):
+            raise serializers.ValidationError({"github_consent": ["GitHub 공개 활동 수집에 동의해야 합니다."]})
+        return attrs
+
+
+class OnboardingSerializer(GithubConsentSerializer, AffiliationSerializer):
     technology_ids = serializers.ListField(child=serializers.UUIDField(), required=False)
     desired_roles = serializers.ListField(
         child=serializers.ChoiceField(choices=choices.roles()), max_length=TAG_MAX_COUNT, required=False
@@ -31,11 +39,6 @@ class OnboardingSerializer(AffiliationSerializer):
     interest_domains = serializers.ListField(
         child=serializers.ChoiceField(choices=choices.interest_domains()), max_length=TAG_MAX_COUNT, required=False
     )
-
-    def validate(self, attrs):
-        if attrs.get("github_login") and not attrs.get("github_consent"):
-            raise serializers.ValidationError({"github_consent": ["GitHub 공개 활동 수집에 동의해야 합니다."]})
-        return attrs
 
     def validate_technology_ids(self, value):
         return _without_duplicates(value)
@@ -69,6 +72,10 @@ class ProfileSerializer(AffiliationSerializer):
 
     def validate_technology_ids(self, value):
         return _without_duplicates(value)
+
+
+class ProfileSaveSerializer(GithubConsentSerializer, ProfileSerializer):
+    pass
 
 
 class ProjectSerializer(serializers.Serializer):
