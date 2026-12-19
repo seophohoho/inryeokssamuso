@@ -81,13 +81,16 @@ def start_run(conn, account_id):
     return run_id
 
 
-def save_account(conn, run_id, account, user, raw_items, repositories, seen_repo_ids, contributions, counts):
+def save_account(
+    conn, run_id, account, user, raw_items, repositories, seen_repo_ids, contributions, profile_technology_ids, counts
+):
     with conn.cursor() as cur:
         cur.execute("UPDATE profiles SET updated_at = now() WHERE user_id = %s", (account["user_id"],))
         _update_account(cur, account, user)
         _save_raw_items(cur, run_id, account["id"], raw_items)
         _save_repositories(cur, account["id"], repositories, seen_repo_ids)
         _save_contributions(cur, account["id"], contributions)
+        _add_profile_technologies(cur, account["user_id"], profile_technology_ids)
     repository.finish_run(conn, run_id, repository.SUCCEEDED, *counts)
 
 
@@ -169,6 +172,18 @@ def _save_contributions(cur, account_id, contributions):
         "contribution_count = EXCLUDED.contribution_count, collected_at = EXCLUDED.collected_at",
         [(account_id, contributed_on, count) for contributed_on, count in contributions.items()],
         "(%s, %s, %s, now())",
+    )
+
+
+def _add_profile_technologies(cur, user_id, technology_ids):
+    _insert_many(
+        cur,
+        "INSERT INTO profile_technologies (profile_id, technology_id) "
+        "SELECT p.id, v.technology_id FROM (VALUES %s) AS v (user_id, technology_id) "
+        "JOIN profiles p ON p.user_id = v.user_id "
+        "ON CONFLICT (profile_id, technology_id) DO NOTHING",
+        [(user_id, technology_id) for technology_id in technology_ids],
+        "(%s::uuid, %s::uuid)",
     )
 
 

@@ -4,6 +4,7 @@ from rest_framework.exceptions import ValidationError
 
 from common.exceptions import ApiError
 from github_data import github
+from github_data import selectors as github_selectors
 from github_data import services as github_services
 from profiles import selectors
 from profiles.models import Profile, ProfileProject, ProfileTechnology
@@ -24,17 +25,19 @@ def create_for_signup(user, affiliation):
     )
 
 
-def save_profile(user_id, data):
+def save_profile(user, data):
     _check_technologies(data["technology_ids"])
+    github_user = _lookup_changed_github(user, data)
     values = {field: data.get(field) for field in PROFILE_FIELDS}
     with transaction.atomic():
         profile, _ = Profile.objects.update_or_create(
-            user_id=user_id,
+            user_id=user.pk,
             defaults=values,
             create_defaults={**values, "onboarded_at": timezone.now()},
         )
         _replace_technologies(profile, data["technology_ids"])
-    return selectors.get_profile_detail(user_id)
+        _apply_github(user, data, github_user)
+    return selectors.get_profile_detail(user.pk)
 
 
 def update_profile(user_id, changes):
@@ -151,6 +154,23 @@ def _lookup_github(login):
         raise ApiError("GITHUB_USER_NOT_FOUND", "GitHub에서 찾을 수 없는 아이디입니다.", 400) from error
     except github.GithubUnavailable as error:
         raise ApiError("GITHUB_UNAVAILABLE", "GitHub 확인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.", 503) from error
+
+
+def _lookup_changed_github(user, data):
+    login = data.get("github_login")
+    linked = github_selectors.get_linked_login(user.pk)
+    if not login or (linked is not None and linked.lower() == login.lower()):
+        return None
+    return _lookup_github(login)
+
+
+def _apply_github(user, data, github_user):
+    if "github_login" not in data:
+        return
+    if data["github_login"] is None:
+        github_services.unlink(user)
+    elif github_user is not None:
+        github_services.link_account(user, github_user)
 
 
 def _replace_technologies(profile, technology_ids):

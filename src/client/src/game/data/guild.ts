@@ -23,4 +23,5 @@ export const createGuild = (userId: string) => ({
   setSeeking: server.setSeeking,
   saveProject: server.saveProject,
   removeProject: server.removeProject,
+  github: server.fetchGithub,
 });

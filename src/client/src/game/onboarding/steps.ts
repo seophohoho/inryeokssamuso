@@ -4,12 +4,12 @@ import profileSchema from "@shared/schemas/profile.json";
 import type { OnboardingInput, Technology } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
-import { CAMPUSES, CLASSES, COHORTS, warn } from "../board/parts";
+import { CAMPUSES, CLASSES, COHORTS, consentCard, warn } from "../board/parts";
 import type { Look } from "../character/look";
 import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { paper, text, type Flow, type Node } from "../ui/flow";
+import { text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { Skin } from "../ui/skin";
@@ -21,7 +21,6 @@ import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
 import { CLOUD, groupTechnologies, visibleCloudItems } from "./technologies";
 
 const LABEL = 162;
-const SPACE = 30;
 const LINE = 57;
 const BETWEEN = 24;
 const CHOICE = 330;
@@ -134,20 +133,7 @@ export class Onboarding implements App {
     warn(row, this.wrong.login);
     flow.y = row.y;
     flow.text("아바타를 생성할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT, align: "center" }, 6);
-    const card = paper(scene, "card", WIDE, 24, (inner) => {
-      const half = (inner.width - SPACE) / 2;
-      const ends = CONSENT.columns.map((sections, i) => {
-        const column = inner.column(i * (half + SPACE), half);
-        sections.forEach(({ heading, items }, j) => {
-          column.text(heading, { size: SIZE.small, bold: true }, j ? 9 : 0);
-          for (const item of items) column.text(`· ${item}`, { size: SIZE.small, spacing: 3 });
-        });
-        return column.y;
-      });
-      inner.y = Math.max(...ends);
-      inner.text(CONSENT.refusal, { size: SIZE.small, color: SOFT }, 9);
-    });
-    flow.put(card.box, 12);
+    flow.put(consentCard(scene, WIDE), 12);
     const agree = (consent: boolean) => {
       this.consent = consent;
       this.wrong.consent = undefined;

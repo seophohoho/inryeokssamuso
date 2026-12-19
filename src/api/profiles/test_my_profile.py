@@ -10,6 +10,7 @@ from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common.exceptions import ApiError
+from github_data import github
 from github_data.models import GithubAccount
 from profiles import services
 from profiles import choices
@@ -170,6 +171,108 @@ class PutProfileTest(ApiCase):
             self.assert_error(
                 self.put(**{field: ["가" * (TAG_MAX_LENGTH + 1)]}), 400, "VALIDATION_ERROR", f"{field}.0"
             )
+
+
+class PutProfileGithubTest(ApiCase):
+    FOUND = {"login": "example-kim", "github_user_id": 1234}
+
+    def put(self, found=FOUND, **changes):
+        with mock.patch("profiles.services.github.fetch_user", return_value=found) as self.fetch_user:
+            return self.send("put", PROFILE_PATH, profile_body(**changes))
+
+    def link(self, **more):
+        return self.put(github_login="example-kim", github_consent=True, **more)
+
+    def refuse(self, error):
+        body = profile_body(introduction="새 소개", github_login="example-kim", github_consent=True)
+        with mock.patch("profiles.services.github.fetch_user", side_effect=error):
+            return self.send("put", PROFILE_PATH, body)
+
+    def account(self):
+        return GithubAccount.objects.filter(user=self.user).first()
+
+    def introduction(self):
+        return Profile.objects.get(user=self.user).introduction
+
+    def test_login_is_linked_with_the_profile(self):
+        with mock.patch("github_data.airflow.request_collection") as request_collection:
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.link(introduction="새 소개")
+        self.assertEqual(response.status_code, 200, response.data)
+        account = self.account()
+        self.assertEqual((account.login, account.github_user_id), ("example-kim", 1234))
+        request_collection.assert_called_once_with(account.pk)
+        self.assertEqual(self.introduction(), "새 소개")
+
+    def test_consent_is_required(self):
+        self.assert_error(self.put(github_login="example-kim"), 400, "VALIDATION_ERROR", "github_consent")
+        self.assertIsNone(self.account())
+
+    def test_patch_leaves_the_link_alone(self):
+        self.link()
+        response = self.send("patch", PROFILE_PATH, {"github_login": None, "github_consent": False})
+        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(self.account().login, "example-kim")
+
+    def test_malformed_login_is_refused(self):
+        self.assert_error(self.put(github_login="-kim", github_consent=True), 400, "VALIDATION_ERROR", "github_login")
+
+    def test_unknown_login_saves_nothing(self):
+        self.assert_error(self.refuse(github.GithubUserNotFound("example-kim")), 400, "GITHUB_USER_NOT_FOUND")
+        self.assertIsNone(self.introduction())
+        self.assertIsNone(self.account())
+
+    def test_unreachable_github_saves_nothing(self):
+        self.assert_error(self.refuse(github.GithubUnavailable("503")), 503, "GITHUB_UNAVAILABLE")
+        self.assertIsNone(self.introduction())
+        self.assertIsNone(self.account())
+
+    def test_login_of_another_user_saves_nothing(self):
+        GithubAccount.objects.create(
+            user=make_user("other"), login="example-kim", github_user_id=1234, consented_at=timezone.now()
+        )
+        self.assert_error(self.link(introduction="새 소개"), 409, "GITHUB_ALREADY_LINKED")
+        self.assertIsNone(self.introduction())
+        self.assertIsNone(self.account())
+
+    def test_same_login_is_not_checked_again(self):
+        self.link()
+        with mock.patch("github_data.airflow.request_collection") as request_collection:
+            with self.captureOnCommitCallbacks(execute=True):
+                response = self.put(github_login="Example-Kim", github_consent=True, introduction="새 소개")
+        self.assertEqual(response.status_code, 200, response.data)
+        self.fetch_user.assert_not_called()
+        request_collection.assert_not_called()
+        self.assertEqual(self.introduction(), "새 소개")
+
+    def test_other_login_replaces_the_link(self):
+        self.link()
+        other = {"login": "example-lee", "github_user_id": 5678}
+        response = self.put(found=other, github_login="example-lee", github_consent=True)
+        self.assertEqual(response.status_code, 200, response.data)
+        account = self.account()
+        self.assertEqual((account.login, account.github_user_id), ("example-lee", 5678))
+
+    def test_null_login_unlinks(self):
+        self.link()
+        self.assertEqual(self.put(github_login=None).status_code, 200)
+        self.assertIsNone(self.account())
+
+    def test_null_login_without_a_link_changes_nothing(self):
+        self.assertEqual(self.put(github_login=None).status_code, 200)
+        self.assertIsNone(self.account())
+
+    def test_missing_login_keeps_the_link(self):
+        self.link()
+        self.assertEqual(self.put().status_code, 200)
+        self.assertEqual(self.account().login, "example-kim")
+
+    def test_unlinked_login_can_be_linked_again(self):
+        self.link()
+        self.put(github_login=None)
+        self.assertEqual(self.link().status_code, 200)
+        self.fetch_user.assert_called_once_with("example-kim")
+        self.assertEqual(self.account().github_user_id, 1234)
 
 
 class PatchProfileTest(ApiCase):
@@ -398,7 +501,7 @@ class RaceTest(TransactionTestCase):
     def test_profile_created_at_once(self):
         user = make_user(with_profile=False)
         ids = [Technology.objects.create(name="테스트 기술").pk]
-        results = self.race(*[lambda: services.save_profile(user.pk, profile_body(technology_ids=ids))] * 4)
+        results = self.race(*[lambda: services.save_profile(user, profile_body(technology_ids=ids))] * 4)
         self.assertEqual(results, ["OK"] * 4)
         self.assertEqual(Profile.objects.filter(user=user).count(), 1)
         self.assertEqual(ProfileTechnology.objects.filter(profile__user=user).count(), 1)

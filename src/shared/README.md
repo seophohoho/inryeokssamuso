@@ -8,7 +8,7 @@
 |---|---|---|
 | `schemas/common.json` | ID, 시각, 오류, 응답 봉투, 페이지, 사용자·기술 참조 | api, client, realtime |
 | `schemas/auth.json` | 가입·로그인·재설정·탈퇴 본문, 내 정보 | api, client |
-| `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약 | api, client |
+| `schemas/profile.json` | 프로필, 프로젝트, 교육생, GitHub 요약과 연동 상태 | api, client |
 | `schemas/recruitment-post.json` | 모집글 | api, client |
 | `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |

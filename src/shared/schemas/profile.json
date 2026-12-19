@@ -82,7 +82,9 @@
         "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
-        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
+        "github_login": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+        "github_consent": { "type": "boolean" }
       },
       "required": ["introduction", "participation_status", "desired_roles", "interest_domains", "technology_ids"],
       "examples": [
@@ -159,6 +161,27 @@
       "required": ["login", "last_synced_at", "total_contributions", "repositories"],
       "examples": [
         { "login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "repositories": [] }
+      ]
+    },
+    "github_sync_status": {
+      "type": "string",
+      "enum": ["PENDING", "COLLECTING", "SUCCEEDED", "FAILED"],
+      "examples": ["SUCCEEDED"]
+    },
+    "github_link": {
+      "type": "object",
+      "properties": {
+        "login": { "type": "string", "maxLength": 39 },
+        "consented_at": { "$ref": "common.json#/$defs/timestamp" },
+        "sync_status": { "$ref": "#/$defs/github_sync_status" },
+        "last_synced_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
+        "repository_count": { "type": "integer", "minimum": 0 },
+        "total_contributions": { "type": "integer", "minimum": 0 },
+        "error_message": { "type": ["string", "null"] }
+      },
+      "required": ["login", "consented_at", "sync_status", "last_synced_at", "repository_count", "total_contributions", "error_message"],
+      "examples": [
+        { "login": "example-kim", "consented_at": "2026-12-15T14:00:00+09:00", "sync_status": "SUCCEEDED", "last_synced_at": "2026-12-15T14:01:00+09:00", "repository_count": 12, "total_contributions": 412, "error_message": null }
       ]
     },
     "student_summary": {

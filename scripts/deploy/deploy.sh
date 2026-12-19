@@ -14,4 +14,6 @@ mv "$tmp" .env
 
 docker compose -f docker-compose.prod.yml pull
 docker compose -f docker-compose.prod.yml up -d --remove-orphans
+docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags reserialize
+docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags unpause --treat-dag-id-as-regex --yes '.*'
 docker image prune -f

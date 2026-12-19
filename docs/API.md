@@ -117,7 +117,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M01 | DELETE | `/api/v1/me` | PG |
 | M01 | GET | `/api/v1/me/nickname-availability` | PG |
 | M02 | GET | `/api/v1/me/profile` | PG |
-| M02 | PUT | `/api/v1/me/profile` | PG |
+| M02 | PUT | `/api/v1/me/profile` | PG, GitHub |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
 | M02, S03 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
@@ -410,11 +410,22 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 - `desired_roles`, `interest_domains`는 각각 10개, 하나에 50자까지다.
 - `desired_roles`, `interest_domains`, `technology_ids`에서 겹치는 값은 하나만 남긴다.
 - 내용이 같아도 저장하면 `updated_at`이 바뀐다.
+- `github_login`, `github_consent`는 선택이다. 프로필 수정 화면이 GitHub 연동을 함께 저장할 때 보낸다(D409). 프로필과 한 트랜잭션이다.
+  - `github_login`을 보내지 않으면 연동을 건드리지 않는다(D412).
+  - `null`이면 연동을 해제한다(D411). 연동이 없으면 아무 일도 없다.
+  - 지금 연동한 아이디와 같으면(대소문자 무시) GitHub에 묻지 않고 수집도 다시 요청하지 않는다(D410).
+  - 다른 아이디면 `github_consent: true`가 있어야 한다. DB 저장 전에 GitHub에 실제로 있는지 확인하고, 못 하면 프로필까지 아무것도 저장하지 않는다(fail-closed). 저장한 뒤 수집 작업 실행을 요청한다.
 
 글자 수와 개수는 임시값이고 서버만 검사한다. `src/shared`의 스키마에는 없다.
 
 ```json
 {"introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
+```
+
+GitHub 연동을 함께 저장할 때
+
+```json
+{"introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "github_login": "example-kim", "github_consent": true}
 ```
 
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
@@ -423,7 +434,14 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 VALIDATION_ERROR`
+오류
+
+| code | 상태 | 뜻 |
+|---|---|---|
+| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 동의 없이 보낸 `github_login` |
+| GITHUB_USER_NOT_FOUND | 400 | GitHub에 없는 아이디 |
+| GITHUB_ALREADY_LINKED | 409 | 다른 사용자가 이미 연결한 GitHub 계정 |
+| GITHUB_UNAVAILABLE | 503 | GitHub 장애, 호출 횟수 초과, 시간 초과 |
 
 ```json
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"technology_ids": ["없는 기술입니다."]}}, "meta": {}}
@@ -431,7 +449,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 ### `PATCH /api/v1/me/profile`
 
-보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다. 필드와 제한은 `PUT`과 같다. `technology_ids`를 보내면 목록을 통째로 바꾼다.
+보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다. 필드와 제한은 `PUT`과 같다. `github_login`, `github_consent`는 받지 않고 보내도 무시한다. `technology_ids`를 보내면 목록을 통째로 바꾼다.
 
 ```json
 {"participation_status": "IN_TEAM"}
@@ -466,6 +484,7 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 - `github_login`은 GitHub에 실제로 있는지 서버가 확인한다. 확인은 DB 저장 전에 하며, 못 하면 아무것도 저장하지 않는다(fail-closed).
 - `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
 - `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
+- GitHub을 연동하면 수집할 때마다 fork와 archived가 아닌 저장소의 기술이 프로필에 더해진다(D403·D404). 뺀 기술도 다음 수집 때 다시 더해진다.
 - `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
 - `desired_roles`, `interest_domains`는 `choices.json`의 목록에 있는 값만 각각 10개까지 받는다. 프로필 `PUT`, `PATCH`의 자유 입력은 그대로다.
 - 직무, 관심 분야를 보내면 목록을 통째로 바꾼다. 보내지 않으면 그대로 둔다.
@@ -876,7 +895,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `GET /api/v1/me/github`
 
-화면은 `PENDING`이나 `COLLECTING`인 동안 주기적으로 다시 조회한다.
+화면은 `PENDING`이나 `COLLECTING`인 동안 3초마다 다시 조회하고 1분 뒤 멈춘다(D406). 응답 형식은 `profile.json`의 `github_link`다.
 
 ```json
 {"data": {"login": "example-kim", "consented_at": "2026-12-15T14:00:00+09:00", "sync_status": "SUCCEEDED", "last_synced_at": "2026-12-15T14:01:00+09:00", "repository_count": 12, "total_contributions": 412, "error_message": null}, "error": null, "meta": {}}

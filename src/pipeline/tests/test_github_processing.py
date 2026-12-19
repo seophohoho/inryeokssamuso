@@ -83,6 +83,15 @@ class TechnologyTest(unittest.TestCase):
     def test_no_language_and_no_topics(self):
         self.assertEqual(github.match_technologies({"primary_language": None, "topics": []}, {"python": "t1"}), [])
 
+    def test_profile_takes_technologies_of_own_active_repositories_once(self):
+        repositories = [
+            {"is_fork": False, "is_archived": False, "technology_ids": ["t2", "t1"]},
+            {"is_fork": False, "is_archived": False, "technology_ids": ["t1"]},
+            {"is_fork": True, "is_archived": False, "technology_ids": ["t3"]},
+            {"is_fork": False, "is_archived": True, "technology_ids": ["t4"]},
+        ]
+        self.assertEqual(github.pick_profile_technologies(repositories), ["t1", "t2"])
+
 
 if __name__ == "__main__":
     unittest.main()

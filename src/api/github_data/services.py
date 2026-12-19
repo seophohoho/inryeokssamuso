@@ -16,15 +16,20 @@ def connect(user, login):
 
 
 def disconnect(user):
+    if not unlink(user):
+        raise ApiError("NOT_FOUND", "연동한 GitHub 계정이 없습니다.", 404)
+
+
+def unlink(user):
     now = timezone.now()
     with transaction.atomic():
-        Profile.objects.filter(user=user).update(updated_at=now)
         disconnected = GithubAccount.objects.filter(user=user).update(
             github_user_id=None, deleted_at=now, updated_at=now
         )
-        if not disconnected:
-            raise ApiError("NOT_FOUND", "연동한 GitHub 계정이 없습니다.", 404)
-        GithubRepository.objects.filter(github_account__user=user).delete()
+        if disconnected:
+            Profile.objects.filter(user=user).update(updated_at=now)
+            GithubRepository.objects.filter(github_account__user=user).delete()
+    return bool(disconnected)
 
 
 def _save_link(user, login, github_user_id):

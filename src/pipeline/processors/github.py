@@ -38,6 +38,18 @@ def match_technologies(repository, lookup):
     return sorted({lookup[name.lower()] for name in names if name and name.lower() in lookup}, key=str)
 
 
+def pick_profile_technologies(repositories):
+    return sorted(
+        {
+            technology_id
+            for repository in repositories
+            if not repository["is_fork"] and not repository["is_archived"]
+            for technology_id in repository["technology_ids"]
+        },
+        key=str,
+    )
+
+
 def _build_repository(payload):
     if not isinstance(payload.get("id"), int) or not payload.get("name") or not payload.get("html_url"):
         raise ValueError("필수 값이 없습니다.")

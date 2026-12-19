@@ -167,6 +167,8 @@ erDiagram
 | profile_id | uuid | FK, UK | | (profile_id, technology_id) 유일 |
 | technology_id | uuid | FK, UK | | technologies |
 
+사용자가 고른 기술과 GitHub 수집이 더한 기술이 함께 들어간다. 출처는 구별하지 않는다(D403).
+
 ### A-2. 모집·알림
 
 ```mermaid

@@ -4,7 +4,7 @@ from rest_framework.views import APIView
 from common.exceptions import ApiError
 from common.responses import success
 from profiles import selectors, services
-from profiles.serializers import OnboardingSerializer, ProfileSerializer, ProjectSerializer
+from profiles.serializers import OnboardingSerializer, ProfileSaveSerializer, ProfileSerializer, ProjectSerializer
 
 
 class MyProfileView(APIView):
@@ -17,9 +17,9 @@ class MyProfileView(APIView):
         return success(detail)
 
     def put(self, request):
-        serializer = ProfileSerializer(data=request.data)
+        serializer = ProfileSaveSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return success(services.save_profile(request.user.pk, serializer.validated_data))
+        return success(services.save_profile(request.user, serializer.validated_data))
 
     def patch(self, request):
         serializer = ProfileSerializer(data=request.data, partial=True)
