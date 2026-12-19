@@ -386,6 +386,7 @@ erDiagram
 |---|---|---|---|---|
 | request_id | uuid | FK, UK | | (request_id, rank) 유일 |
 | rank | smallint | UK | | |
+| match_type | varchar(10) | | O | 팀원 추천만 쓴다. `EXACT`(조건 일치), `SIMILAR`(유사) |
 | score | double precision | | | |
 | reason | text | | | 추천 이유 |
 | evidence | jsonb | | | 근거(출처 종류, 출처 ID, 발췌) |
