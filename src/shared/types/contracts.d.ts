@@ -150,11 +150,13 @@ export interface Outfit {
 }
 export interface CharacterSave {
   avatar_key: string;
+  skin_color: string;
   outfit: Outfit;
   nickname?: string;
 }
 export interface Character {
   avatar_key: string;
+  skin_color: string;
   outfit: Outfit;
   updated_at: Timestamp;
 }
