@@ -1047,6 +1047,20 @@ event: done
 data: {"message_id": "e5f6a7b8-c9d0-4e1f-a3b4-c5d6e7f8a9b0"}
 ```
 
+Agent는 대화 기록 최근 20개를 모델에 보내고, 모델이 부른 도구를 서버가 실행한 뒤 결과를 다시 모델에 준다. 도구 호출은 한 답변에 최대 3번이다.
+
+| 도구 | 하는 일 |
+|---|---|
+| `recommend_teammates` | `roles`, `technology_names`, `include_similar`, `size`로 팀원 추천. 결과가 `recommendation_id`로 저장된다 |
+| `search_contests` | 키워드, 종류, 접수 중 여부, 정렬로 공모전 검색 |
+| `search_students` | 키워드, 기술, 희망 직무, 참여 상태, 캠퍼스, 기수, 반으로 교육생 조회 |
+
+- `tool_result`에는 `recommendation_id`가 팀원 추천일 때만 들어 있다. 카드는 `GET /api/v1/recommendations/{id}`로 불러온다.
+- 공모전·교육생 검색 결과는 스트림에 싣지 않는다. `done` 뒤에 메시지 목록을 다시 불러오면 `role`이 `TOOL`인 메시지의 `tool_payload`에 `arguments`와 `contests` 또는 `students`가 들어 있다.
+- `delta`는 완성된 답변을 6글자씩 나눠 보낸다. 모델 응답 자체는 한 번에 받는다.
+- 기술 이름은 서버가 기술 목록의 ID로 바꾼다. 목록에 없는 이름은 조건에서 빼고 모델에게 알려 안내하게 한다.
+- 답변을 만들지 못하면 `ASSISTANT` 메시지로 실패 안내 문장을 저장해 대화 기록의 순서를 지킨다.
+
 스트림 도중 실패하면 `error` 이벤트를 보내고 끝낸다.
 
 ```

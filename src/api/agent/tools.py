@@ -1,0 +1,212 @@
+import json
+
+from rest_framework.exceptions import ValidationError
+
+from common.exceptions import ApiError
+from contests import search as contest_search
+from contests.models import Contest
+from profiles import affiliations, choices, student_search
+from recommendations import services as recommendation_services
+from recommendations.serializers import RecommendationInputSerializer
+from technologies.models import Technology, TechnologyAlias
+
+MAX_RESULTS = 8
+ELIGIBILITY_FIELDS = ("누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타")
+
+
+def _definition(name, description, properties, required=()):
+    return {
+        "type": "function",
+        "function": {
+            "name": name,
+            "description": description,
+            "parameters": {"type": "object", "properties": properties, "required": list(required)},
+        },
+    }
+
+
+def _roles(description):
+    return {"type": "array", "items": {"type": "string", "enum": choices.roles()}, "description": description}
+
+
+def _technology_names(description):
+    return {"type": "array", "items": {"type": "string"}, "description": description}
+
+
+def _size():
+    return {"type": "integer", "minimum": 1, "maximum": MAX_RESULTS, "description": "가져올 개수. 기본 5"}
+
+
+def definitions():
+    return [
+        _definition(
+            "recommend_teammates",
+            "조건에 맞는 팀원 후보를 추천한다. 기본은 조건에 정확히 맞는 사람만 찾는다.",
+            {
+                "roles": _roles("찾는 역할. 하나라도 희망하면 일치로 본다."),
+                "technology_names": _technology_names("반드시 갖춰야 하는 기술 이름 목록"),
+                "include_similar": {
+                    "type": "boolean",
+                    "description": "정확히 맞는 사람이 모자랄 때 비슷한 사람으로 채울지. 사용자가 원할 때만 true",
+                },
+                "size": _size(),
+            },
+        ),
+        _definition(
+            "search_contests",
+            "공모전과 해커톤을 검색한다.",
+            {
+                "keyword": {"type": "string", "description": "검색어"},
+                "kind": {"type": "string", "enum": [kind for kind, _ in Contest.Kind.choices]},
+                "open_only": {"type": "boolean", "description": "접수 마감 전인 것만"},
+                "sort": {"type": "string", "enum": ["latest", "deadline"], "description": "deadline은 마감 임박 순"},
+                "size": _size(),
+            },
+        ),
+        _definition(
+            "search_students",
+            "교육생을 조건으로 조회한다. 순위를 매기지 않고 조건에 맞는 사람을 보여 준다.",
+            {
+                "keyword": {"type": "string", "description": "소개와 프로젝트에서 찾을 말"},
+                "technology_names": _technology_names("갖춰야 하는 기술 이름 목록"),
+                "desired_role": {"type": "string", "enum": choices.roles()},
+                "participation_status": {"type": "string", "enum": ["SEEKING", "IN_TEAM", "NOT_SEEKING"]},
+                "campus": {"type": "string", "enum": affiliations.campus_codes()},
+                "cohort": {"type": "integer", "enum": affiliations.cohorts()},
+                "class_no": {"type": "integer", "enum": affiliations.classes()},
+                "size": _size(),
+            },
+        ),
+    ]
+
+
+def resolve_technologies(names):
+    found, unknown = [], []
+    for name in names or []:
+        cleaned = str(name).strip()
+        if not cleaned:
+            continue
+        technology = Technology.objects.filter(name__iexact=cleaned).first()
+        if technology is None:
+            alias = TechnologyAlias.objects.filter(alias__iexact=cleaned).select_related("technology").first()
+            technology = alias.technology if alias else None
+        if technology is None:
+            unknown.append(cleaned)
+        elif technology not in found:
+            found.append(technology)
+    return found, unknown
+
+
+def _size_of(arguments):
+    value = arguments.get("size")
+    if isinstance(value, int) and 1 <= value <= MAX_RESULTS:
+        return value
+    return 5
+
+
+def _student_line(item):
+    return {
+        "nickname": item["nickname"],
+        "participation_status": item["participation_status"],
+        "campus": item.get("campus"),
+        "cohort": item.get("cohort"),
+        "class_no": item.get("class_no"),
+        "desired_roles": item["desired_roles"],
+        "technologies": [technology["name"] for technology in item["technologies"]],
+    }
+
+
+def _contest_line(item):
+    return {
+        "id": str(item["id"]),
+        "title": item["source_title"],
+        "kind": item["kind"],
+        "organizer": item.get("organizer"),
+        "apply_ends_on": item.get("apply_ends_on"),
+        "summary": item.get("summary"),
+    }
+
+
+def recommend_teammates(user, arguments):
+    technologies, unknown = resolve_technologies(arguments.get("technology_names"))
+    roles = [role for role in arguments.get("roles") or [] if role in choices.roles()]
+    if not roles and not technologies:
+        return {"error": "역할이나 기술 중 하나는 필요합니다.", "unknown_technologies": unknown}, None
+    size = _size_of(arguments)
+    include_similar = bool(arguments.get("include_similar"))
+    serializer = RecommendationInputSerializer(
+        data={
+            "kind": "TEAMMATE",
+            "conditions": {"roles": roles, "technology_ids": [str(technology.pk) for technology in technologies]},
+            "include_similar": include_similar,
+            "size": size,
+        }
+    )
+    serializer.is_valid(raise_exception=True)
+    data = recommendation_services.create_recommendation(user, serializer.validated_data)
+    items = data["items"]
+    exact = [item for item in items if item["match_type"] == "EXACT"]
+    result = {
+        "requested_size": size,
+        "exact_count": len(exact),
+        "similar_included": include_similar,
+        "unknown_technologies": unknown,
+        "candidates": [
+            {
+                "rank": item["rank"],
+                "match_type": item["match_type"],
+                "reason": item["reason"],
+                **_student_line(item["student"]),
+            }
+            for item in items
+        ],
+    }
+    return result, {"recommendation_id": data["id"], "items": items}
+
+
+def search_contests(user, arguments):
+    params = {"size": _size_of(arguments), "sort": arguments.get("sort") or "latest"}
+    for name in ("keyword", "kind"):
+        if arguments.get(name):
+            params[name] = arguments[name]
+    params["open_only"] = bool(arguments.get("open_only"))
+    items, total = contest_search.search_contests(**params)
+    return {"total": total, "contests": [_contest_line(item) for item in items]}, {"contests": items}
+
+
+def search_students(user, arguments):
+    technologies, unknown = resolve_technologies(arguments.get("technology_names"))
+    params = {"viewer_id": user.pk, "size": _size_of(arguments)}
+    for name in ("keyword", "desired_role", "participation_status", "campus", "cohort", "class_no"):
+        if arguments.get(name) not in (None, ""):
+            params[name] = arguments[name]
+    if technologies:
+        params["technology_ids"] = [technology.pk for technology in technologies]
+    items, total = student_search.search_students(**params)
+    result = {"total": total, "unknown_technologies": unknown, "students": [_student_line(item) for item in items]}
+    return result, {"students": items}
+
+
+HANDLERS = {
+    "recommend_teammates": recommend_teammates,
+    "search_contests": search_contests,
+    "search_students": search_students,
+}
+
+
+def run(user, name, raw_arguments):
+    handler = HANDLERS.get(name)
+    if handler is None:
+        return {"error": "알 수 없는 도구입니다."}, None
+    try:
+        arguments = json.loads(raw_arguments or "{}")
+    except ValueError:
+        return {"error": "도구 인자를 읽을 수 없습니다."}, None
+    if not isinstance(arguments, dict):
+        return {"error": "도구 인자를 읽을 수 없습니다."}, None
+    try:
+        return handler(user, arguments)
+    except ApiError as error:
+        return {"error": error.message}, None
+    except ValidationError:
+        return {"error": "조건이 올바르지 않습니다."}, None

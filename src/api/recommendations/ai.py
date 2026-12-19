@@ -23,7 +23,7 @@ def _unavailable(error=None):
     return ApiError("AI_UNAVAILABLE", UNAVAILABLE, 503)
 
 
-def _post(path, payload, timeout):
+def post(path, payload, timeout):
     key = os.environ.get("LLM_API_KEY")
     if not key:
         raise _unavailable()
@@ -41,7 +41,7 @@ def _post(path, payload, timeout):
 
 
 def embed(text):
-    result = _post("/embeddings", {"model": EMBEDDING_MODEL, "input": [text[:MAX_QUERY_CHARS]]}, EMBEDDING_TIMEOUT)
+    result = post("/embeddings", {"model": EMBEDDING_MODEL, "input": [text[:MAX_QUERY_CHARS]]}, EMBEDDING_TIMEOUT)
     try:
         return result["data"][0]["embedding"]
     except (KeyError, IndexError, TypeError) as error:
@@ -49,7 +49,7 @@ def embed(text):
 
 
 def chat(messages):
-    result = _post("/chat/completions", {"model": chat_model(), "messages": messages}, CHAT_TIMEOUT)
+    result = post("/chat/completions", {"model": chat_model(), "messages": messages}, CHAT_TIMEOUT)
     try:
         return result["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as error:
