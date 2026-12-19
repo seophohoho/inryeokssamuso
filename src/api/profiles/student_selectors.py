@@ -1,10 +1,11 @@
-from django.db.models import F
+from django.db.models import Exists, F, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
 from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
 from profiles import selectors, student_search
+from profiles.models import Profile, ProfileProject, ProfileTechnology
 
 PROFILE_FIELDS = (
     "introduction",
@@ -17,10 +18,53 @@ PROFILE_FIELDS = (
     "technologies",
     "projects",
 )
+LATEST = ("-updated_at", "user_id")
 
 
-def search_students(**params):
-    return student_search.search_students(**params)
+def search_students(
+    *,
+    viewer_id,
+    keyword=None,
+    technology_ids=None,
+    participation_status=None,
+    desired_role=None,
+    interest_domain=None,
+    campus=None,
+    cohort=None,
+    class_no=None,
+    sort=None,
+    page=1,
+    size=20,
+):
+    exact = {"participation_status": participation_status, "campus": campus, "cohort": cohort, "class_no": class_no}
+    profiles = (
+        Profile.objects.filter(user__deleted_at__isnull=True)
+        .exclude(user_id=viewer_id)
+        .filter(**{field: value for field, value in exact.items() if value not in (None, "")})
+    )
+    if desired_role:
+        profiles = profiles.filter(desired_roles__contains=[desired_role])
+    if interest_domain:
+        profiles = profiles.filter(interest_domains__contains=[interest_domain])
+    if technology_ids:
+        owned = ProfileTechnology.objects.filter(profile=OuterRef("pk"), technology_id__in=technology_ids)
+        profiles = profiles.filter(Exists(owned))
+    for word in (keyword or "").split():
+        projects = ProfileProject.objects.filter(
+            Q(title__icontains=word) | Q(description__icontains=word), profile=OuterRef("pk")
+        )
+        profiles = profiles.filter(
+            Q(user__nickname__icontains=word) | Q(introduction__icontains=word) | Exists(projects)
+        )
+    total = profiles.count()
+    start = (page - 1) * size
+    technologies = ProfileTechnology.objects.select_related("technology").order_by("technology__name")
+    found = (
+        profiles.annotate(nickname=F("user__nickname"))
+        .prefetch_related(Prefetch("profile_technologies", queryset=technologies))
+        .order_by(*LATEST)[start : start + size]
+    )
+    return [_summary(profile) for profile in found], total
 
 
 def list_student_choices():
@@ -40,6 +84,22 @@ def get_student_detail(user_id):
         "mattermost_username": user.mattermost_username,
         **{field: profile[field] for field in PROFILE_FIELDS},
         "github": _github_summary(user.pk),
+    }
+
+
+def _summary(profile):
+    return {
+        "user_id": str(profile.user_id),
+        "nickname": profile.nickname,
+        "participation_status": profile.participation_status,
+        "campus": profile.campus,
+        "cohort": profile.cohort,
+        "class_no": profile.class_no,
+        "desired_roles": profile.desired_roles,
+        "interest_domains": profile.interest_domains,
+        "technologies": [
+            {"id": str(item.technology_id), "name": item.technology.name} for item in profile.profile_technologies.all()
+        ],
     }
 
 

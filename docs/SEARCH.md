@@ -41,6 +41,8 @@
 | embedding | dense_vector | 추천 |
 | embedding_hash | keyword | 동기화만 쓴다. 응답에 내보내지 않는다 |
 
+`GET /students` 목록은 이 색인을 읽지 않고 PostgreSQL을 읽는다(D413). 위 표의 keyword 검색, 필터, 정렬, 목록 응답은 에이전트의 교육생 검색이 쓴다. `GET /choices`의 집계와 추천도 이 색인을 읽는다.
+
 ### recruitment_posts
 
 | 필드 | 타입 | 쓰임 |
