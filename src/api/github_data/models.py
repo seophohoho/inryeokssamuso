@@ -11,9 +11,21 @@ class GithubAccount(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel):
     github_user_id = models.BigIntegerField(null=True, blank=True, unique=True)
     consented_at = models.DateTimeField()
     last_synced_at = models.DateTimeField(null=True, blank=True)
+    access_token_encrypted = models.TextField(null=True, blank=True)
 
     class Meta:
         db_table = "github_accounts"
+
+
+class GithubAuthorization(UUIDModel, CreatedModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="github_authorization")
+    github_user_id = models.BigIntegerField()
+    login = models.CharField(max_length=39)
+    access_token_encrypted = models.TextField()
+    expires_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "github_authorizations"
 
 
 class GithubRawItem(UUIDModel):

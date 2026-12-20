@@ -83,7 +83,7 @@
         "desired_roles": { "type": "array", "items": { "type": "string" } },
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
-        "github_login": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+        "github": { "type": "string", "enum": ["connect", "disconnect"] },
         "github_consent": { "type": "boolean" }
       },
       "required": ["introduction", "participation_status", "desired_roles", "interest_domains", "technology_ids"],
@@ -108,7 +108,7 @@
     "onboarding_input": {
       "type": "object",
       "properties": {
-        "github_login": { "type": ["string", "null"], "pattern": "^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$" },
+        "github": { "type": "string", "enum": ["connect"] },
         "github_consent": { "type": "boolean" },
         "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
         "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
@@ -120,7 +120,7 @@
       "additionalProperties": false,
       "examples": [
         {},
-        { "github_login": "octocat", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "desired_roles": ["백엔드"], "interest_domains": ["교육"] }
+        { "github": "connect", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "desired_roles": ["백엔드"], "interest_domains": ["교육"] }
       ]
     },
     "onboarding_completion": {
@@ -162,6 +162,31 @@
       "examples": [
         { "login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "repositories": [] }
       ]
+    },
+    "github_oauth_start": {
+      "type": "object",
+      "properties": { "authorize_url": { "type": "string" } },
+      "required": ["authorize_url"],
+      "examples": [{ "authorize_url": "https://github.com/login/oauth/authorize?client_id=example&state=signed" }]
+    },
+    "github_oauth_callback": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 200 },
+        "state": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["code", "state"],
+      "additionalProperties": false,
+      "examples": [{ "code": "1a2b3c", "state": "signed" }]
+    },
+    "github_authorization": {
+      "type": "object",
+      "properties": {
+        "login": { "type": "string", "maxLength": 39 },
+        "expires_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["login", "expires_at"],
+      "examples": [{ "login": "example-kim", "expires_at": "2026-12-15T14:30:00+09:00" }]
     },
     "github_sync_status": {
       "type": "string",

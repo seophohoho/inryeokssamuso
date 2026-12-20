@@ -1,4 +1,5 @@
 import { loadChoices } from "./choices";
+import { authorizeGithub } from "./githubAuth";
 import * as server from "./server";
 
 export type Guild = ReturnType<typeof createGuild>;
@@ -24,4 +25,5 @@ export const createGuild = (userId: string) => ({
   saveProject: server.saveProject,
   removeProject: server.removeProject,
   github: server.fetchGithub,
+  authorizeGithub,
 });

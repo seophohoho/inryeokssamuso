@@ -4,16 +4,17 @@ from datetime import timedelta
 from unittest import mock
 
 import jwt
+from cryptography.fernet import Fernet
 from django.conf import settings
 from django.db import connection
-from django.test import SimpleTestCase, TransactionTestCase
+from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common.exceptions import ApiError
-from github_data import github
-from github_data.models import GithubAccount
+from github_data import crypto
+from github_data.models import GithubAccount, GithubAuthorization
 from metaverse import catalog, selectors, services
 from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
 from profiles.models import Profile
@@ -345,11 +346,20 @@ class OnboardingCompletionTest(ApiCase):
         self.assertFalse(GithubAccount.objects.exists())
         self.assertFalse(PointTransaction.objects.exists())
 
+    def authorize_github(self):
+        GithubAuthorization.objects.create(
+            user=self.user,
+            github_user_id=1,
+            login="octocat",
+            access_token_encrypted=crypto.encrypt("token"),
+            expires_at=timezone.now() + timedelta(minutes=30),
+        )
+
+    @override_settings(GITHUB_TOKEN_ENCRYPTION_KEY=Fernet.generate_key().decode())
     def test_answers_and_character_are_saved_together(self):
-        answers = {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}
-        found = {"login": "octocat", "github_user_id": 1}
-        with mock.patch("profiles.services.github.fetch_user", return_value=found):
-            self.assertEqual(self.post(answers, nickname="새 이름").status_code, 200)
+        self.authorize_github()
+        answers = {"github": "connect", "github_consent": True, "campus": "DAEJEON"}
+        self.assertEqual(self.post(answers, nickname="새 이름").status_code, 200)
         profile = Profile.objects.get(user=self.user)
         self.assertEqual(profile.campus, "DAEJEON")
         self.assertIsNotNone(profile.onboarded_at)
@@ -366,20 +376,19 @@ class OnboardingCompletionTest(ApiCase):
         self.assertEqual(items["points"], 60)
         self.assertEqual(set(items["item_keys"]), STARTER_KEYS)
 
+    @override_settings(GITHUB_TOKEN_ENCRYPTION_KEY=Fernet.generate_key().decode())
     def test_taken_nickname_saves_nothing(self):
         make_user("seller")
-        found = {"login": "octocat", "github_user_id": 1}
-        with mock.patch("profiles.services.github.fetch_user", return_value=found):
-            response = self.post(
-                {"github_login": "octocat", "github_consent": True, "campus": "DAEJEON"}, nickname="seller"
-            )
+        self.authorize_github()
+        response = self.post(
+            {"github": "connect", "github_consent": True, "campus": "DAEJEON"}, nickname="seller"
+        )
         self.assert_error(response, 409, "NICKNAME_TAKEN")
         self.assert_nothing_saved()
 
-    def test_unknown_github_user_saves_nothing(self):
-        with mock.patch("profiles.services.github.fetch_user", side_effect=github.GithubUserNotFound):
-            response = self.post({"github_login": "nobody", "github_consent": True}, nickname="새 이름")
-        self.assert_error(response, 400, "GITHUB_USER_NOT_FOUND")
+    def test_missing_github_authorization_saves_nothing(self):
+        response = self.post({"github": "connect", "github_consent": True}, nickname="새 이름")
+        self.assert_error(response, 400, "GITHUB_AUTHORIZATION_REQUIRED")
         self.assert_nothing_saved()
 
     def test_failed_answers_roll_back_the_character_and_nickname(self):

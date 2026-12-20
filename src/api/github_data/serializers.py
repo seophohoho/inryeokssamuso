@@ -1,8 +1,6 @@
 from rest_framework import serializers
 
-from profiles.serializers import GITHUB_LOGIN_PATTERN
 
-
-class GithubLinkSerializer(serializers.Serializer):
-    login = serializers.RegexField(GITHUB_LOGIN_PATTERN)
-    consent = serializers.BooleanField(required=False, default=False)
+class GithubCallbackSerializer(serializers.Serializer):
+    code = serializers.CharField(max_length=200)
+    state = serializers.CharField(max_length=500)

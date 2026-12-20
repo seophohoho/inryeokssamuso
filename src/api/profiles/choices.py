@@ -3,6 +3,9 @@ from functools import cache
 
 from django.conf import settings
 
+GITHUB_CONNECT = "connect"
+GITHUB_DISCONNECT = "disconnect"
+
 
 @cache
 def _config():

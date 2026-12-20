@@ -3,15 +3,16 @@ import uuid
 from datetime import timedelta
 from unittest import mock
 
+from cryptography.fernet import Fernet
 from django.db import connection
-from django.test import TransactionTestCase
+from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
 from accounts.models import User
 from common.exceptions import ApiError
-from github_data import github
-from github_data.models import GithubAccount
+from github_data import crypto
+from github_data.models import GithubAccount, GithubAuthorization
 from profiles import services
 from profiles import choices
 from profiles.models import Profile, ProfileProject, ProfileTechnology
@@ -22,6 +23,7 @@ PROFILE_PATH = "/api/v1/me/profile"
 PROJECTS_PATH = "/api/v1/me/profile/projects"
 ONBOARDING_PATH = "/api/v1/me/onboarding"
 LONG_AGO = timedelta(days=1)
+TOKEN_KEY = Fernet.generate_key().decode()
 
 PROJECT = {
     "title": "도서 추천 서비스",
@@ -173,20 +175,34 @@ class PutProfileTest(ApiCase):
             )
 
 
-class PutProfileGithubTest(ApiCase):
-    FOUND = {"login": "example-kim", "github_user_id": 1234}
+def authorize_github(user, github_user_id=1234, login="example-kim"):
+    GithubAuthorization.objects.update_or_create(
+        user=user,
+        defaults={
+            "github_user_id": github_user_id,
+            "login": login,
+            "access_token_encrypted": crypto.encrypt("token"),
+            "expires_at": timezone.now() + timedelta(minutes=30),
+        },
+    )
 
-    def put(self, found=FOUND, **changes):
-        with mock.patch("profiles.services.github.fetch_user", return_value=found) as self.fetch_user:
+
+@override_settings(GITHUB_TOKEN_ENCRYPTION_KEY=TOKEN_KEY)
+class PutProfileGithubTest(ApiCase):
+    def setUp(self):
+        super().setUp()
+        patcher = mock.patch("github_data.oauth.revoke_grant")
+        self.revoke_grant = patcher.start()
+        self.addCleanup(patcher.stop)
+
+    def put(self, **changes):
+        with self.captureOnCommitCallbacks(execute=True):
             return self.send("put", PROFILE_PATH, profile_body(**changes))
 
-    def link(self, **more):
-        return self.put(github_login="example-kim", github_consent=True, **more)
-
-    def refuse(self, error):
-        body = profile_body(introduction="새 소개", github_login="example-kim", github_consent=True)
-        with mock.patch("profiles.services.github.fetch_user", side_effect=error):
-            return self.send("put", PROFILE_PATH, body)
+    def link(self, github_user_id=1234, login="example-kim", **more):
+        authorize_github(self.user, github_user_id, login)
+        with mock.patch("github_data.airflow.request_collection") as self.request_collection:
+            return self.put(github="connect", github_consent=True, **more)
 
     def account(self):
         return GithubAccount.objects.filter(user=self.user).first()
@@ -194,40 +210,35 @@ class PutProfileGithubTest(ApiCase):
     def introduction(self):
         return Profile.objects.get(user=self.user).introduction
 
-    def test_login_is_linked_with_the_profile(self):
-        with mock.patch("github_data.airflow.request_collection") as request_collection:
-            with self.captureOnCommitCallbacks(execute=True):
-                response = self.link(introduction="새 소개")
+    def test_authorized_account_is_linked_with_the_profile(self):
+        response = self.link(introduction="새 소개")
         self.assertEqual(response.status_code, 200, response.data)
         account = self.account()
         self.assertEqual((account.login, account.github_user_id), ("example-kim", 1234))
-        request_collection.assert_called_once_with(account.pk)
+        self.request_collection.assert_called_once_with(account.pk)
         self.assertEqual(self.introduction(), "새 소개")
 
     def test_consent_is_required(self):
-        self.assert_error(self.put(github_login="example-kim"), 400, "VALIDATION_ERROR", "github_consent")
+        authorize_github(self.user)
+        self.assert_error(self.put(github="connect"), 400, "VALIDATION_ERROR", "github_consent")
         self.assertIsNone(self.account())
 
     def test_patch_leaves_the_link_alone(self):
         self.link()
-        response = self.send("patch", PROFILE_PATH, {"github_login": None, "github_consent": False})
+        response = self.send("patch", PROFILE_PATH, {"github": "disconnect"})
         self.assertEqual(response.status_code, 200, response.data)
         self.assertEqual(self.account().login, "example-kim")
 
-    def test_malformed_login_is_refused(self):
-        self.assert_error(self.put(github_login="-kim", github_consent=True), 400, "VALIDATION_ERROR", "github_login")
+    def test_unknown_action_is_refused(self):
+        self.assert_error(self.put(github="example-kim"), 400, "VALIDATION_ERROR", "github")
 
-    def test_unknown_login_saves_nothing(self):
-        self.assert_error(self.refuse(github.GithubUserNotFound("example-kim")), 400, "GITHUB_USER_NOT_FOUND")
+    def test_without_authorization_saves_nothing(self):
+        response = self.put(github="connect", github_consent=True, introduction="새 소개")
+        self.assert_error(response, 400, "GITHUB_AUTHORIZATION_REQUIRED")
         self.assertIsNone(self.introduction())
         self.assertIsNone(self.account())
 
-    def test_unreachable_github_saves_nothing(self):
-        self.assert_error(self.refuse(github.GithubUnavailable("503")), 503, "GITHUB_UNAVAILABLE")
-        self.assertIsNone(self.introduction())
-        self.assertIsNone(self.account())
-
-    def test_login_of_another_user_saves_nothing(self):
+    def test_account_of_another_user_saves_nothing(self):
         GithubAccount.objects.create(
             user=make_user("other"), login="example-kim", github_user_id=1234, consented_at=timezone.now()
         )
@@ -235,44 +246,27 @@ class PutProfileGithubTest(ApiCase):
         self.assertIsNone(self.introduction())
         self.assertIsNone(self.account())
 
-    def test_same_login_is_not_checked_again(self):
+    def test_other_account_replaces_the_link(self):
         self.link()
-        with mock.patch("github_data.airflow.request_collection") as request_collection:
-            with self.captureOnCommitCallbacks(execute=True):
-                response = self.put(github_login="Example-Kim", github_consent=True, introduction="새 소개")
-        self.assertEqual(response.status_code, 200, response.data)
-        self.fetch_user.assert_not_called()
-        request_collection.assert_not_called()
-        self.assertEqual(self.introduction(), "새 소개")
-
-    def test_other_login_replaces_the_link(self):
-        self.link()
-        other = {"login": "example-lee", "github_user_id": 5678}
-        response = self.put(found=other, github_login="example-lee", github_consent=True)
-        self.assertEqual(response.status_code, 200, response.data)
+        self.assertEqual(self.link(5678, "example-lee").status_code, 200)
         account = self.account()
         self.assertEqual((account.login, account.github_user_id), ("example-lee", 5678))
 
-    def test_null_login_unlinks(self):
+    def test_disconnect_unlinks(self):
         self.link()
-        self.assertEqual(self.put(github_login=None).status_code, 200)
+        self.assertEqual(self.put(github="disconnect").status_code, 200)
+        self.assertIsNone(self.account())
+        self.revoke_grant.assert_called_once_with("token")
+
+    def test_disconnect_without_a_link_changes_nothing(self):
+        self.assertEqual(self.put(github="disconnect").status_code, 200)
         self.assertIsNone(self.account())
 
-    def test_null_login_without_a_link_changes_nothing(self):
-        self.assertEqual(self.put(github_login=None).status_code, 200)
-        self.assertIsNone(self.account())
-
-    def test_missing_login_keeps_the_link(self):
+    def test_missing_action_keeps_the_link(self):
         self.link()
         self.assertEqual(self.put().status_code, 200)
         self.assertEqual(self.account().login, "example-kim")
-
-    def test_unlinked_login_can_be_linked_again(self):
-        self.link()
-        self.put(github_login=None)
-        self.assertEqual(self.link().status_code, 200)
-        self.fetch_user.assert_called_once_with("example-kim")
-        self.assertEqual(self.account().github_user_id, 1234)
+        self.revoke_grant.assert_not_called()
 
 
 class PatchProfileTest(ApiCase):
@@ -442,15 +436,16 @@ class UpdatedAtTest(ApiCase):
         self.assert_touched(lambda: self.send("put", ONBOARDING_PATH, {"technology_ids": [str(self.vue.pk)]}))
 
     def send_github(self):
-        found = {"login": "example-kim", "github_user_id": 1234}
-        with mock.patch("profiles.services.github.fetch_user", return_value=found):
-            return self.send("put", ONBOARDING_PATH, {"github_login": "example-kim", "github_consent": True})
+        authorize_github(self.user)
+        return self.send("put", ONBOARDING_PATH, {"github": "connect", "github_consent": True})
 
+    @override_settings(GITHUB_TOKEN_ENCRYPTION_KEY=TOKEN_KEY)
     def test_github_after_onboarding(self):
         Profile.objects.filter(user=self.user).update(onboarded_at=timezone.now())
         self.assert_touched(self.send_github)
         self.assert_touched(self.send_github)
 
+    @override_settings(GITHUB_TOKEN_ENCRYPTION_KEY=TOKEN_KEY)
     def test_refused_github_changes_nothing(self):
         GithubAccount.objects.create(
             user=make_user("other"), login="example-kim", github_user_id=1234, consented_at=timezone.now()

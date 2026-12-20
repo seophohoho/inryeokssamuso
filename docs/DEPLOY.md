@@ -46,6 +46,7 @@ AGENTS.md는 `master`로 push하거나 MR을 보내지 말라고 한다. 자동 
    - `GUNICORN_WORKERS`
    - `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `AIRFLOW_FERNET_KEY`, `AIRFLOW_JWT_SECRET`
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`
+   - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
    - `IMAGE_TAG`는 `deploy.sh`가 쓴다. 비워 둬도 된다.
 4. 서버에서 `docker login`을 한다. 읽기 전용 Docker Hub 토큰을 쓴다.
 5. 도메인의 A 레코드가 서버를 가리키게 하고, 방화벽에서 80과 443을 연다.

@@ -77,6 +77,11 @@ export class Board implements App {
     return this.render();
   }
 
+  watch() {
+    const turn = this.turn;
+    return () => turn === this.turn;
+  }
+
   redraw() {
     if (this.page) this.shell.show(this.page, this.shell.at);
   }

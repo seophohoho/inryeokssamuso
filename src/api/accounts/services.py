@@ -17,6 +17,7 @@ from accounts.tokens import (
     same_hash,
 )
 from common.exceptions import ApiError
+from github_data import services as github_services
 from notifications import mattermost
 from profiles import services as profile_services
 from recruitment.models import RecruitmentPost
@@ -250,6 +251,7 @@ def withdraw(user, password):
         raise ApiError("INVALID_CREDENTIALS", "비밀번호가 맞지 않습니다.", 400)
     now = timezone.now()
     with transaction.atomic():
+        github_services.unlink(user)
         user.delete()
         _revoke_all_tokens(user.pk, now)
         RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)

@@ -6,7 +6,9 @@ import type {
   ContactResult,
   ContestDetail,
   ContestSummary,
+  GithubAuthorization,
   GithubLink,
+  GithubOauthStart,
   ItemPurchaseResult,
   MyItems,
   NicknameAvailability,
@@ -113,6 +115,8 @@ export const saveProject = (id: string | null, value: ProjectInput) =>
   id ? write<Project>("PUT", `/me/profile/projects/${id}`, value) : write<Project>("POST", "/me/profile/projects", value);
 export const removeProject = (id: string) => write("DELETE", `/me/profile/projects/${id}`);
 export const fetchGithub = () => readOrNull<GithubLink>("/me/github");
+export const startGithubAuthorization = async () => (await write<GithubOauthStart>("POST", "/me/github/oauth/start")).authorize_url;
+export const fetchGithubAuthorization = () => readOrNull<GithubAuthorization>("/me/github/authorization");
 export const fetchCharacter = () => readOrNull<Character>("/me/character");
 export const saveCharacter = (value: CharacterSave) => write<Character>("PUT", "/me/character", value);
 export const checkNickname = async (nickname: string) =>

@@ -280,7 +280,7 @@ export interface ProfileInput {
   desired_roles: string[];
   interest_domains: string[];
   technology_ids: Uuid[];
-  github_login?: string | null;
+  github?: "connect" | "disconnect";
   github_consent?: boolean;
 }
 export interface ProfilePatch {
@@ -294,7 +294,7 @@ export interface ProfilePatch {
   technology_ids?: Uuid[];
 }
 export interface OnboardingInput {
-  github_login?: string | null;
+  github?: "connect";
   github_consent?: boolean;
   campus?: CampusCode | null;
   cohort?: Cohort | null;
@@ -320,6 +320,17 @@ export interface GithubSummary {
   last_synced_at: Timestamp | null;
   total_contributions: number;
   repositories: GithubRepository[];
+}
+export interface GithubOauthStart {
+  authorize_url: string;
+}
+export interface GithubOauthCallback {
+  code: string;
+  state: string;
+}
+export interface GithubAuthorization {
+  login: string;
+  expires_at: Timestamp;
 }
 export interface GithubLink {
   login: string;

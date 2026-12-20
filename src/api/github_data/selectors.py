@@ -4,7 +4,7 @@ from django.db.models import Sum
 from django.utils import timezone
 
 from collection.models import CollectionRun
-from github_data.models import GithubAccount, GithubDailyContribution, GithubRepository
+from github_data.models import GithubAccount, GithubAuthorization, GithubDailyContribution, GithubRepository
 
 CONTRIBUTION_WINDOW = timedelta(days=365)
 PENDING = "PENDING"
@@ -15,8 +15,11 @@ SYNC_STATUS = {
 }
 
 
-def get_linked_login(user_id):
-    return GithubAccount.objects.filter(user_id=user_id).values_list("login", flat=True).first()
+def get_authorization(user_id):
+    pending = GithubAuthorization.objects.filter(user_id=user_id, expires_at__gt=timezone.now()).first()
+    if pending is None:
+        return None
+    return {"login": pending.login, "expires_at": timezone.localtime(pending.expires_at).isoformat()}
 
 
 def get_link_detail(user_id):

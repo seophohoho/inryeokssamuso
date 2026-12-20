@@ -2,9 +2,9 @@ from django.core.validators import URLValidator
 from rest_framework import serializers
 
 from profiles import affiliations, choices
+from profiles.choices import GITHUB_CONNECT, GITHUB_DISCONNECT
 from profiles.models import Profile, ProfileProject
 
-GITHUB_LOGIN_PATTERN = r"^[A-Za-z0-9](?:[A-Za-z0-9]|-(?=[A-Za-z0-9])){0,38}$"
 INTRODUCTION_MAX_LENGTH = 1000
 PROJECT_DESCRIPTION_MAX_LENGTH = 2000
 TAG_MAX_LENGTH = 50
@@ -22,11 +22,11 @@ class AffiliationSerializer(serializers.Serializer):
 
 
 class GithubConsentSerializer(serializers.Serializer):
-    github_login = serializers.RegexField(GITHUB_LOGIN_PATTERN, allow_null=True, required=False)
+    github = serializers.ChoiceField(choices=[GITHUB_CONNECT], required=False)
     github_consent = serializers.BooleanField(required=False, default=False, write_only=True)
 
     def validate(self, attrs):
-        if attrs.get("github_login") and not attrs.get("github_consent"):
+        if attrs.get("github") == GITHUB_CONNECT and not attrs.get("github_consent"):
             raise serializers.ValidationError({"github_consent": ["GitHub 공개 활동 수집에 동의해야 합니다."]})
         return attrs
 
@@ -75,7 +75,7 @@ class ProfileSerializer(AffiliationSerializer):
 
 
 class ProfileSaveSerializer(GithubConsentSerializer, ProfileSerializer):
-    pass
+    github = serializers.ChoiceField(choices=[GITHUB_CONNECT, GITHUB_DISCONNECT], required=False)
 
 
 class ProjectSerializer(serializers.Serializer):
