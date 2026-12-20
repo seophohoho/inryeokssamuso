@@ -8,17 +8,8 @@ import ChannelPanel from "./ChannelPanel.vue";
 
 defineProps<{ link: Link }>();
 const emit = defineEmits<{ logout: [] }>();
-const splashes = [
-  "오늘부터 한 팀!",
-  "버그도 팀원인가요?",
-  "같이 짤래, 코드?",
-  "오늘도 잔디 한 칸!",
-  "빌드 한 번에 성공!",
-  "회의는 딱 5분만!",
-  "내 로컬에선 됐는데!",
-  "열람실 옆자리 비었어!",
-];
-const splash = splashes[Math.floor(Math.random() * splashes.length)];
+const splashes: string[] = [];
+const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.length)] : "";
 const time = useCityTime();
 const picking = ref(false);
 const leaving = ref(false);
@@ -44,7 +35,7 @@ function logout() {
         <img src="/landing/title_logo_4x.png" width="648" height="140" alt="인력싸무소" />
       </h1>
       <span class="version">v{{ version }}</span>
-      <span class="splash">{{ splash }}</span>
+      <span v-if="splash" class="splash">{{ splash }}</span>
     </div>
     <ChannelPanel v-if="picking" class="channels" :link="link" @back="back" />
     <div class="actions">
