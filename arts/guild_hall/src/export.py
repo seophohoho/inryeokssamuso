@@ -1,4 +1,5 @@
 import json
+import re
 import shutil
 from pathlib import Path
 
@@ -14,6 +15,8 @@ OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
+DYE = ROOT.parent.parent / "src" / "client" / "src" / "game" / "character" / "dye.ts"
+REALTIME = ROOT.parent.parent / "src" / "shared" / "config" / "realtime.json"
 ROOMS_FILE = SEATS.with_name("rooms.json")
 
 ROOMS = ("guild_hall_example", "reading_room", "cafe")
@@ -21,8 +24,11 @@ WIDE, GAP = 2048, 2
 DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
 CROP = {"body": (8, 0, 32), "hair": (8, 1, 32), "hat": (8, 0, 32), "glasses": (8, 4, 32), "top": (8, 19, 32), "bottom": (8, 31, 32), "shoes": (16, 43, 16)}
-LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes", "laptop": "laptops"}
+LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes", "laptop": "laptops",
+         "vehicle": "vehicles"}
 THUMB = 32
+PARKED = 64
+PARKED_FACING = "SE"
 VIEWS = {"laptop": ("open", False), "laptop_screen": ("open_3", True)}
 STANDS = {"hair": "cloth", "hat": "cloth", "glasses": "cloth", "top": "wood", "bottom": "wood", "shoes": "wood"}
 STARTER = ("shoes", "bottom", "top", "hair")
@@ -213,9 +219,11 @@ def stem(path):
 
 def export_closet(manifest):
     shape = manifest["characters"][0]
+    smoke = manifest["ride"]["smoke"]
+    ride = {**manifest["ride"], "smoke": {**smoke, "file": stem(smoke["file"])}}
     closet = {
         "shape": {"frame_width": shape["frame_width"], "frame_height": shape["frame_height"], "anchor": shape["anchor"], "directions": shape["directions"],
-                  "animations": shape["animations"], "half": shape["body_half"]},
+                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride},
         "items": {},
     }
     bodies = [c["name"] for c in manifest["characters"]]
@@ -224,6 +232,7 @@ def export_closet(manifest):
             "name": item["name"],
             "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
             **{key: stem(item[key]) for key in ("file", "hat_file") if key in item},
+            **{key: item[key] for key in ("lift", "pose", "slim", "smoke", "shadow") if key in item},
         } for item in manifest[name]]
     folder = CLIENT / "characters"
     shutil.rmtree(folder, ignore_errors=True)
@@ -234,19 +243,31 @@ def export_closet(manifest):
                     target = CLIENT / (item[key] + ".png")
                     target.parent.mkdir(parents=True, exist_ok=True)
                     shutil.copyfile(OUT / (item[key] + ".png"), target)
+    target = CLIENT / (ride["smoke"]["file"] + ".png")
+    target.parent.mkdir(parents=True, exist_ok=True)
+    shutil.copyfile(ROOT / smoke["file"], target)
     dump("closet", closet)
     check_shop(closet["items"])
+    check_paint(ride["paint"])
+    check_rides(closet["items"]["vehicle"])
 
     def cut(img, slot):
         x, y, size = CROP[slot]
         return img.crop((x, y, x + size, y + size))
 
-    def centered(img):
-        out = Image.new("RGBA", (THUMB, THUMB), (0, 0, 0, 0))
-        out.alpha_composite(img, ((THUMB - img.width) // 2, (THUMB - img.height) // 2))
+    def centered(img, side=THUMB):
+        out = Image.new("RGBA", (side, side), (0, 0, 0, 0))
+        out.alpha_composite(img, ((side - img.width) // 2, (side - img.height) // 2))
         return out
 
-    shelf, hairs = {}, {}
+    def parked(img):
+        w, h = manifest["ride"]["frame_width"], manifest["ride"]["frame_height"]
+        top = manifest["ride"]["directions"].index(PARKED_FACING) * h
+        car = img.crop((0, top, w, top + h))
+        car.alpha_composite(img.crop((w, top, w * 2, top + h)))
+        return centered(car.crop(car.getbbox()), PARKED)
+
+    shelf, hairs, cars = {}, {}, {}
     for item in closet["items"]["laptop"]:
         for view, (stage, away) in VIEWS.items():
             shelf["%s/%s" % (view, item["name"])] = centered(load(OUT / "props" / (modern_study.laptop_name(item["name"], stage, away, "c") + ".png")))
@@ -255,6 +276,9 @@ def export_closet(manifest):
             if "file" not in item:
                 continue
             img = load(OUT / (item["file"] + ".png"))
+            if slot == "vehicle":
+                cars["%s/%s" % (slot, item["name"])] = parked(img)
+                continue
             if slot == "body":
                 for part in STARTER:
                     first = next(i for i in closet["items"][part] if item["name"] in i["bodies"])
@@ -263,7 +287,7 @@ def export_closet(manifest):
     for slot, stuff in STANDS.items():
         for body in bodies:
             shelf["stand/%s/%s" % (slot, body)] = cut(load(OUT / "ui" / ("%s_%s.png" % (stuff, body))), slot)
-    return pack("shelf", shelf), pack("shelf_hair", hairs)
+    return pack("shelf", shelf), pack("shelf_hair", hairs), pack("shelf_vehicle", cars)
 
 
 def check_shop(closet):
@@ -272,6 +296,23 @@ def check_shop(closet):
     wrong = sorted(key for key in sold.keys() | drawn.keys() if sold.get(key) != drawn.get(key))
     if wrong:
         raise SystemExit("items.json does not match the clothes: " + ", ".join(wrong))
+
+
+def check_rides(vehicles):
+    rules = json.loads(REALTIME.read_text(encoding="utf-8"))
+    listed, paced = rules["ride_slim_vehicles"], sorted(rules["ride_speeds_px_per_s"])
+    drawn = [item["name"] for item in vehicles if item["slim"]]
+    if sorted(listed) != sorted(drawn):
+        raise SystemExit("realtime.json does not list the slim vehicles: %s is not %s" % (listed, drawn))
+    if paced != sorted(item["name"] for item in vehicles):
+        raise SystemExit("realtime.json does not give every vehicle a speed: %s" % paced)
+
+
+def check_paint(inks):
+    found = re.search(r'PAINT = stepped\(\[([^\]]*)\], "(#[0-9a-f]{6})"\)', DYE.read_text(encoding="utf-8"))
+    dyed = (re.findall(r"#[0-9a-f]{6}", found.group(1)), found.group(2)) if found else None
+    if dyed != (inks, inks[-1]):
+        raise SystemExit("dye.ts does not dye the vehicle paint: %s is not %s" % (dyed, (inks, inks[-1])))
 
 
 def export_ui():

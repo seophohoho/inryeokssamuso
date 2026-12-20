@@ -29,6 +29,7 @@ import shoes_female
 import shoes_male
 import top_female
 import top_male
+import vehicles
 import wallprops
 import walls
 import wear
@@ -104,6 +105,8 @@ def main():
         "hats": hat_meta,
         "glasses": glasses_meta,
         "laptops": [{"name": kind, "bodies": [meta["name"] for meta in body_metas]} for kind in modern_study.LAPTOPS],
+        "ride": vehicles.shape(),
+        "vehicles": vehicles.save(),
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

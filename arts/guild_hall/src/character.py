@@ -8,13 +8,16 @@ W, H = 48, 64
 FOOT = (24, 56)
 TILT = 0.38
 DIRECTIONS = ("S", "SW", "W", "NW", "N", "NE", "E", "SE")
-FRAMES = ("idle", "walk_1", "walk_2", "walk_3", "walk_4", "sit_1", "sit_2", "sit_3")
+FRAMES = ("idle", "walk_1", "walk_2", "walk_3", "walk_4", "sit_1", "sit_2", "sit_3", "grip_1")
 WALKS = FRAMES[1:5]
-SITS = FRAMES[5:]
+SITS = FRAMES[5:8]
+GRIPS = FRAMES[8:]
 SEATED = ("SW", "NW", "NE", "SE")
 SIT = 5.0
 TYPING = (0, 1, 0, 2)
 REACH = (36, 104, 126, 92)
+HOLD = (24, 72, -2.2)
+STANCE = 10
 LIGHT = (-0.52, 0.50, 0.69)
 SOFT = [(dx, dy, math.exp(-(dx * dx + dy * dy) / 5)) for dx in range(-3, 4) for dy in range(-3, 4)]
 VIEW = (0.0, 1 / math.hypot(1, TILT), TILT / math.hypot(1, TILT))
@@ -72,11 +75,16 @@ def bend(top, length, angle):
 
 
 def drawn(direction, frame):
-    return frame not in SITS or direction in SEATED
+    return frame not in SITS[1:] or direction in SEATED
 
 
 def cells():
     return [(i, j, d, f) for j, d in enumerate(DIRECTIONS) for i, f in enumerate(FRAMES) if drawn(d, f)]
+
+
+def shown(direction, spots):
+    kept = [i for i in spots if drawn(direction, FRAMES[i])]
+    return kept if len(kept) == len(spots) else list(dict.fromkeys(kept))
 
 
 def bounce(frame):
@@ -89,6 +97,7 @@ def lowered(frame):
 
 def pose(frame, figure=MALE):
     seated = frame in SITS
+    held = frame in GRIPS
     step = FRAMES.index(frame) - 1
     phase = step * math.pi / 2
     walking = frame in WALKS
@@ -115,7 +124,7 @@ def pose(frame, figure=MALE):
     for side in (-1, 1):
         swing = math.cos(phase) * side if walking else 0
         lifted = walking and math.sin(phase) * side < -0.5
-        thigh = math.radians(82 if seated else 16 if lifted else 27 * swing)
+        thigh = math.radians(82 if seated else 16 if lifted else -STANCE * side if held else 27 * swing)
         knee = math.radians(78 if seated else 72 if lifted else (6 if swing >= 0 else 20) if walking else 0)
         hip = (side * figure["hip"], 0, 14.4)
         joint = bend(hip, 6.2, thigh)
@@ -123,16 +132,16 @@ def pose(frame, figure=MALE):
         for c, r, part in list(chain(hip, joint, *figure["leg"][:2], "leg%d" % side)) + list(chain(joint, ankle, *figure["leg"][1:], "leg%d" % side)):
             add(c, r, part)
         add((ankle[0] + side * 0.2, ankle[1] + (0.4 if lifted else 1.2), max(1.5 + drop, ankle[2] - 0.4)), figure["foot"], "leg%d" % side)
-        arm = math.radians(REACH[0] if seated else -26 * swing)
+        arm = math.radians(REACH[0] if seated else HOLD[0] if held else -26 * swing)
         shoulder = (side * figure["shoulder"][0], 0, figure["shoulder"][1])
         elbow = bend(shoulder, 5.2, arm)
         elbow = (elbow[0] + side * figure["flare"], elbow[1], elbow[2])
         raised = tap and (tap == 1) == (side < 0)
-        wrist = bend(elbow, 4.8, math.radians(REACH[2 if raised else 3 if tap else 1]) if seated else arm + math.radians(22 if walking else 8))
-        wrist = (wrist[0] + side * (-2.4 if seated else figure["splay"]), wrist[1], wrist[2])
+        wrist = bend(elbow, 4.8, math.radians(REACH[2 if raised else 3 if tap else 1]) if seated else math.radians(HOLD[1]) if held else arm + math.radians(22 if walking else 8))
+        wrist = (wrist[0] + side * (-2.4 if seated else HOLD[2] if held else figure["splay"]), wrist[1], wrist[2])
         for c, r, part in list(chain(shoulder, elbow, *figure["arm"][:2], "arm%d" % side)) + list(chain(elbow, wrist, *figure["arm"][1:], "arm%d" % side)):
             add(c, r, part)
-        add((wrist[0], wrist[1] + 1.0, wrist[2] - 0.2) if seated else (wrist[0], wrist[1], wrist[2] - 1.0), figure["hand"], "arm%d" % side)
+        add((wrist[0], wrist[1] + 1.0, wrist[2] - 0.2) if seated or held else (wrist[0], wrist[1], wrist[2] - 1.0), figure["hand"], "arm%d" % side)
     return parts, drop
 
 
@@ -263,10 +272,9 @@ def build(figure=MALE):
         "directions": list(DIRECTIONS),
         "frames": list(FRAMES),
         "animations": {
-            kind + "_" + d: {"frames": [j * n + i for i in spots], "fps": fps}
-            for kind, spots, fps in (("idle", [0], 1), ("walk", [FRAMES.index(f) for f in WALKS], 8), ("sit", [first + k for k in TYPING], 10))
+            kind + "_" + d: {"frames": [j * n + i for i in shown(d, spots)], "fps": fps}
+            for kind, spots, fps in (("idle", [0], 1), ("walk", [FRAMES.index(f) for f in WALKS], 8), ("sit", [first + k for k in TYPING], 10), ("grip", [FRAMES.index(f) for f in GRIPS], 1))
             for j, d in enumerate(DIRECTIONS)
-            if drawn(d, FRAMES[spots[0]])
         },
     }
     return sheet, meta
