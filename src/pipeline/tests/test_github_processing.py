@@ -80,6 +80,22 @@ class TechnologyTest(unittest.TestCase):
         repository = {"primary_language": "python", "topics": ["spring-boot", "Spring-Boot", "unknown"]}
         self.assertEqual(github.match_technologies(repository, lookup), ["t1", "t2"])
 
+    def test_topics_that_differ_only_in_spelling_match_the_same_technology(self):
+        lookup = github.build_technology_lookup(
+            {"Next.js": "t1", "Spring Boot": "t2", "React Native": "t3", "ROS 2": "t4"}, {}
+        )
+        repository = {"primary_language": None, "topics": ["nextjs", "spring-boot", "SpringBoot", "react_native", "ros2"]}
+        self.assertEqual(github.match_technologies(repository, lookup), ["t1", "t2", "t3", "t4"])
+
+    def test_symbols_that_distinguish_technologies_are_kept(self):
+        lookup = github.build_technology_lookup({"C": "t1", "C#": "t2", "C++": "t3"}, {})
+        repository = {"primary_language": "C#", "topics": ["c++", "c"]}
+        self.assertEqual(github.match_technologies(repository, lookup), ["t1", "t2", "t3"])
+
+    def test_aliases_match_with_spelling_differences(self):
+        lookup = github.build_technology_lookup({"React": "t1"}, {"ReactJS": "React"})
+        self.assertEqual(github.match_technologies({"primary_language": None, "topics": ["react-js"]}, lookup), ["t1"])
+
     def test_no_language_and_no_topics(self):
         self.assertEqual(github.match_technologies({"primary_language": None, "topics": []}, {"python": "t1"}), [])
 

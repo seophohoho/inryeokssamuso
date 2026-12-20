@@ -80,16 +80,31 @@ def definitions():
     ]
 
 
+IGNORED_CHARACTERS = str.maketrans("", "", " \t.-_'")
+
+
+def normalize_technology_name(value):
+    return str(value).casefold().translate(IGNORED_CHARACTERS)
+
+
+def _technology_lookup():
+    lookup = {}
+    for technology in Technology.objects.order_by("name"):
+        lookup.setdefault(normalize_technology_name(technology.name), technology)
+    for alias in TechnologyAlias.objects.select_related("technology").order_by("alias"):
+        lookup.setdefault(normalize_technology_name(alias.alias), alias.technology)
+    return lookup
+
+
 def resolve_technologies(names):
+    lookup = _technology_lookup()
     found, unknown = [], []
     for name in names or []:
         cleaned = str(name).strip()
-        if not cleaned:
+        key = normalize_technology_name(cleaned)
+        if not key:
             continue
-        technology = Technology.objects.filter(name__iexact=cleaned).first()
-        if technology is None:
-            alias = TechnologyAlias.objects.filter(alias__iexact=cleaned).select_related("technology").first()
-            technology = alias.technology if alias else None
+        technology = lookup.get(key)
         if technology is None:
             unknown.append(cleaned)
         elif technology not in found:

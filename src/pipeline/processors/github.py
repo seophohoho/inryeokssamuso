@@ -26,16 +26,26 @@ def build_contributions(calendar):
     }
 
 
+IGNORED_CHARACTERS = str.maketrans("", "", " \t.-_'")
+
+
+def normalize_technology_name(value):
+    return str(value).casefold().translate(IGNORED_CHARACTERS)
+
+
 def build_technology_lookup(technologies, aliases):
-    lookup = {name.lower(): technology_id for name, technology_id in technologies.items()}
+    lookup = {}
+    for name, technology_id in technologies.items():
+        lookup.setdefault(normalize_technology_name(name), technology_id)
     for alias, name in aliases.items():
-        lookup[alias.lower()] = technologies[name]
+        lookup.setdefault(normalize_technology_name(alias), technologies[name])
     return lookup
 
 
 def match_technologies(repository, lookup):
     names = [repository["primary_language"], *repository["topics"]]
-    return sorted({lookup[name.lower()] for name in names if name and name.lower() in lookup}, key=str)
+    keys = (normalize_technology_name(name) for name in names if name)
+    return sorted({lookup[key] for key in keys if key in lookup}, key=str)
 
 
 def pick_profile_technologies(repositories):

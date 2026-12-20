@@ -8,7 +8,7 @@ from accounts.models import User
 from profiles import seed_data
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from recruitment.models import RecruitmentPost
-from technologies.models import Technology
+from technologies.models import Technology, TechnologyAlias
 
 
 def run(*args):
@@ -73,6 +73,7 @@ class SeedTestDataTest(TestCase):
         self.assertEqual(RecommendationRequest.objects.count(), 0)
 
     def test_requires_technologies_first(self):
+        TechnologyAlias.objects.all().delete()
         Technology.objects.all().delete()
         with self.assertRaises(CommandError):
             run("seed_test_data")
