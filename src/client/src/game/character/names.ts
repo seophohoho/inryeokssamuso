@@ -7,10 +7,12 @@ const NAMES: Record<Slot, Record<string, string>> = {
     male_slick: "올백", male_wolf: "울프 컷", male_tail: "꽁지머리", male_long: "긴 머리", male_mohawk: "모히칸",
     male_buzz: "반삭", male_bowl: "바가지 머리", male_afro: "아프로", male_pompadour: "퐁파두르", male_topknot: "상투 머리",
     male_dreads: "드레드", male_undercut: "투블럭", male_mane: "사자 머리", male_monk: "수도사 머리", male_braid: "땋은 머리",
+    male_guile: "가일 컷", male_leaf: "리프 컷", male_hightop: "하이톱 페이드", male_spiketail: "삐침 꽁지",
     female_pixie: "픽시 컷", female_bob: "단발", female_straight: "긴 생머리", female_wave: "긴 웨이브", female_ponytail: "포니테일",
     female_twintail: "양갈래", female_braids: "땋은 머리", female_bun: "올림머리", female_halfup: "반묶음", female_sidetail: "옆묶음",
     female_hime: "히메 컷", female_curls: "긴 곱슬머리", female_spacebuns: "만두 머리", female_braid: "한 줄 땋기", female_coils: "옆 만두 머리",
     female_drills: "롤 양갈래", female_flip: "바깥말이", female_lowbun: "낮은 묶음", female_puffs: "곱슬 양갈래", female_hush: "허쉬 컷",
+    female_tassel: "태슬 컷", female_bubbles: "버블 양갈래", female_halo: "왕관 땋기", female_bowbun: "리본 올림머리",
   },
   hat: {
     cap: "챙 모자", ballcap: "검정 볼캡", ballcap_navy: "남색 볼캡", ballcap_cream: "크림 볼캡", ballcap_pink: "분홍 볼캡", camp: "캠프캡",
