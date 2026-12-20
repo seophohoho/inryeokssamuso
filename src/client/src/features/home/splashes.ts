@@ -41,23 +41,8 @@ export const splashes: { text: string; author?: string; source?: string }[] = [
     source: "https://fr.wikisource.org/wiki/Discours_de_la_méthode_(éd._Cousin)/Quatrième_partie",
   },
   {
-    text: "간결함은 재치의 영혼이다.",
-    author: "윌리엄 셰익스피어",
-    source: "https://www.folger.edu/explore/shakespeares-works/hamlet/read/2/2/",
-  },
-  {
     text: "나는 가능성 속에 산다.",
     author: "에밀리 디킨슨",
     source: "https://www.poetryfoundation.org/poems/52197/i-dwell-in-possibility-466",
-  },
-  {
-    text: "천 리 길도 한 걸음부터.",
-    author: "노자",
-    source: "https://ctext.org/text.pl?if=en&node=11655&remap=gb&show=parallel",
-  },
-  {
-    text: "오늘 밤에도 별이 바람에 스치운다.",
-    author: "윤동주",
-    source: "https://ko.wikisource.org/wiki/하늘과_바람과_별과_시_(1948년)/서시",
   },
 ];
