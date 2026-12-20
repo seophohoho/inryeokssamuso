@@ -85,7 +85,7 @@ function logout() {
 
 .title {
   position: relative;
-  top: clamp(-70px, 160px - 28svh, -8px);
+  top: clamp(-90px, 160px - 28svh, -8px);
   container-type: inline-size;
   width: min(79vw, 80svh, 648px);
   flex: none;
@@ -214,7 +214,7 @@ button:active:enabled {
 
 @media (min-width: 721px) {
   .game-menu:not(.picking) .title {
-    top: clamp(-70px, 56px - 18svh, -8px);
+    top: clamp(-90px, 36px - 18svh, -8px);
   }
 }
 
