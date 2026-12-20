@@ -46,8 +46,8 @@ function logout() {
       <span class="version">v{{ version }}</span>
       <span class="splash">{{ splash }}</span>
     </div>
-    <ChannelPanel v-if="picking" :link="link" @back="back" />
-    <div v-else class="actions">
+    <ChannelPanel v-if="picking" class="channels" :link="link" @back="back" />
+    <div class="actions">
       <button ref="play" type="button" class="play" :disabled="leaving" @click="picking = true">
         <svg viewBox="0 0 8 9" aria-hidden="true">
           <path d="M0 0h2v1h2v1h1v1h2v1h1v1H7v1H5v1H4v1H2v1H0z" />
@@ -68,15 +68,15 @@ function logout() {
 .game-menu {
   --ink: #14192d;
   --title-offset: -130px;
+  --title-y: -8px;
+  --bottom: max(24px, 17svh);
   position: fixed;
   inset: 0;
-  display: flex;
-  flex-direction: column;
-  align-items: center;
-  justify-content: center;
-  justify-content: safe center;
-  gap: clamp(48px, 13svh, 110px);
-  padding: 24px 16px max(24px, 17svh);
+  display: grid;
+  grid-template-columns: minmax(0, 1fr);
+  grid-template-rows: 1fr auto auto 1fr var(--bottom);
+  justify-items: center;
+  padding: 24px 16px 0;
   overflow: auto;
   background: #19264b;
   color: var(--ink);
@@ -86,10 +86,11 @@ function logout() {
 
 .title {
   position: relative;
-  top: clamp(var(--title-offset), 160px - 28svh, -8px);
+  grid-row: 2;
+  top: var(--title-y);
   container-type: inline-size;
   width: min(79vw, 80svh, 648px);
-  flex: none;
+  margin-bottom: clamp(48px, 13svh, 110px);
 }
 
 h1 {
@@ -140,6 +141,7 @@ img {
 }
 
 .actions {
+  grid-row: 3;
   position: relative;
   display: grid;
   width: min(76vw, 280px);
@@ -204,44 +206,45 @@ button:active:enabled {
   transform: translateY(3px);
 }
 
-.picking {
-  gap: clamp(48px, 10svh, 78px);
-  padding-bottom: max(24px, 9svh);
+.picking .actions {
+  visibility: hidden;
 }
 
-.picking .title {
-  width: min(74vw, 62svh, 486px);
+.channels {
+  position: absolute;
+  grid-area: 3 / 1 / -1 / 2;
+  inset-inline: 0;
+  margin-inline: auto;
+  top: var(--title-y);
+  max-height: calc(100% - var(--title-y) - 16px);
 }
 
 @media (min-width: 721px) {
-  .game-menu:not(.picking) .title {
-    top: clamp(var(--title-offset), min(36px - 18svh, 80px - 26svh), -8px);
+  .game-menu {
+    --title-y: clamp(var(--title-offset), min(36px - 18svh, 80px - 26svh), -8px);
   }
 }
 
 @media (max-width: 720px) and (min-height: 561px) {
-  .game-menu:not(.picking) {
-    gap: max(50px, 13vmin, 6svh);
-    padding-bottom: min(36svh, 320px);
+  .game-menu {
+    --title-y: clamp(var(--title-offset), max(120px - 28svh, 80px + 15vmin - 32svh), -8px);
+    --bottom: min(36svh, 320px);
   }
 
-  .game-menu:not(.picking) .title {
-    top: clamp(var(--title-offset), max(120px - 28svh, 80px + 15vmin - 32svh), -8px);
+  .title {
+    margin-bottom: max(50px, 13vmin, 6svh);
   }
 }
 
 @media (max-height: 560px) {
   .game-menu {
-    padding-block: 16px;
+    --bottom: 16px;
+    padding-top: 16px;
   }
 
   button, .play {
     height: 48px;
     font-size: 20px;
-  }
-
-  .picking .title {
-    display: none;
   }
 }
 </style>
