@@ -85,7 +85,7 @@ export class AvatarForm implements App {
       if (this.isShut) return;
     }
     this.trying ??= { ...this.world.look };
-    dyeShelf(this.shell, this.trying.hair_color);
+    dyeShelf(this.shell, "hair", this.trying.hair_color);
     this.draw();
   }
 
@@ -180,7 +180,7 @@ export class AvatarForm implements App {
 
   private tint(color: string | null) {
     this.trying.hair_color = color;
-    dyeShelf(this.shell, color);
+    dyeShelf(this.shell, "hair", color);
     this.reflect();
   }
 

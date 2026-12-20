@@ -1,10 +1,27 @@
 import type * as Phaser from "phaser";
-import type { Spot } from "@shared/logic/room";
-import type { ClosetFile } from "./closet";
-import type { Look } from "./look";
-import { bringSheets, sheetKeys } from "./sheets";
+import { COMPASS, type Spot } from "@shared/logic/room";
+import type { ClosetFile, VehicleItem } from "./closet";
+import { rideOf, type Look } from "./look";
+import { bringSheets, rideKey, sheetKeys } from "./sheets";
 
 const SHADOW = { key: "figure_shadow", width: 22, height: 11, color: 0x21151a, alpha: 0.4 };
+const RIDE_SHADOW = "ride_shadow_";
+const FOOT = Math.floor(SHADOW.height / 2) / SHADOW.height;
+const UNDER = 0.1;
+const OVER = 0.5;
+const SMOKE = { gap: 6, up: 3, sway: 1, leap: 48, over: 0.1, step: 0.05 };
+
+interface Puff {
+  images: Phaser.GameObjects.Image[];
+  kind: number;
+  born: number;
+}
+
+interface Car {
+  item: VehicleItem;
+  back: Phaser.GameObjects.Image;
+  front: Phaser.GameObjects.Image;
+}
 
 function shadowTexture(scene: Phaser.Scene) {
   const { key, width, height, color } = SHADOW;
@@ -19,23 +36,59 @@ function shadowTexture(scene: Phaser.Scene) {
   return key;
 }
 
+const sway = () => (Math.random() * 2 - 1) * SMOKE.sway;
+
+function tailOf(facing: string, far: number): Spot {
+  const [right, down] = COMPASS[facing];
+  const size = Math.hypot(right + down, down - right);
+  return { x: (-2 * right * far) / size, y: (-down * far) / size };
+}
+
+function rideShadowTexture(scene: Phaser.Scene, { long, wide, ahead: lead }: VehicleItem["shadow"], facing: string) {
+  const key = `${RIDE_SHADOW}${long}_${wide}_${lead}_${facing}`;
+  if (scene.textures.exists(key)) return key;
+  const [right, down] = COMPASS[facing];
+  const size = Math.hypot(right + down, down - right);
+  const ahead = { x: (right + down) / size, y: (down - right) / size };
+  const reach = long + Math.abs(lead);
+  const width = Math.ceil(reach * Math.SQRT2) * 2;
+  const height = Math.ceil(reach * Math.SQRT1_2) * 2;
+  const pen = scene.make.graphics({}, false).fillStyle(SHADOW.color);
+  for (let y = 0; y < height; y++) {
+    for (let x = 0; x < width; x++) {
+      const across = (x + 0.5 - width / 2) / 2;
+      const under = y + 0.5 - height / 2;
+      const floor = { x: under + across, y: under - across };
+      const along = floor.x * ahead.x + floor.y * ahead.y - lead;
+      const beside = floor.y * ahead.x - floor.x * ahead.y;
+      if ((along / long) ** 2 + (beside / wide) ** 2 <= 1) pen.fillRect(x, y, 1, 1);
+    }
+  }
+  pen.generateTexture(key, width, height).destroy();
+  return key;
+}
+
 export class Figure {
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly images: Phaser.GameObjects.Image[] = [];
+  private car: Car | null = null;
+  private readonly puffs: Puff[] = [];
+  private trail = SMOKE.gap;
   private turn = 0;
   private action = "";
   private clock = 0;
   private frame = 0;
+  private riding = false;
+  private depth = 0;
   private worn: Look | null = null;
   private wanted: Look | null = null;
 
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly closet: ClosetFile,
-    floor: number,
+    private readonly floor: number,
   ) {
-    const middle = Math.floor(SHADOW.height / 2) / SHADOW.height;
-    this.shadow = scene.add.image(0, 0, shadowTexture(scene)).setOrigin(0.5, middle).setAlpha(SHADOW.alpha).setDepth(floor);
+    this.shadow = scene.add.image(0, 0, shadowTexture(scene)).setOrigin(0.5, FOOT).setAlpha(SHADOW.alpha).setDepth(floor);
   }
 
   get spot(): Spot {
@@ -63,26 +116,110 @@ export class Figure {
       if (this.images[i]) this.images[i].setTexture(key, this.frame);
       else this.images.push(this.scene.add.image(0, 0, key, this.frame).setOrigin(anchor.x / w, anchor.y / h));
     });
+    this.park(rideOf(this.closet, look), rideKey(this.scene, this.closet, look));
+    if (this.action) this.stand(this.spot, this.action, 0);
+    this.lift(this.depth);
   }
 
   destroy() {
     this.turn++;
     this.shadow.destroy();
+    for (const { images } of this.puffs.splice(0)) images.forEach((image) => image.destroy());
     for (const image of this.images.splice(0)) image.destroy();
+    this.park(null, null);
   }
 
   lift(depth: number) {
-    this.images.forEach((image, i) => image.setDepth(depth + i * 1e-2));
+    this.depth = depth;
+    const under = this.riding ? UNDER : 0;
+    this.images.forEach((image, i) => image.setDepth(depth + under + i * 1e-2));
+    this.car?.back.setDepth(depth);
+    this.car?.front.setDepth(depth + OVER);
   }
 
   stand(spot: Spot, action: string, ms: number) {
     const x = Math.round(spot.x);
     const y = Math.round(spot.y);
+    const from = this.spot;
+    this.fade();
     this.clock = action === this.action ? this.clock + ms : 0;
     this.action = action;
-    const { frames, fps } = this.closet.shape.animations[action];
-    this.frame = frames[Math.floor((this.clock * fps) / 1000) % frames.length];
-    this.shadow.setPosition(x, y).setVisible(!action.startsWith("sit_"));
-    for (const image of this.images) image.setPosition(x, y).setFrame(this.frame);
+    const [pose, facing] = action.split("_");
+    const { animations, ride } = this.closet.shape;
+    const riding = this.car !== null && pose !== "sit";
+    if (riding !== this.riding) this.mount(riding);
+    this.shadow.setPosition(x, y).setVisible(pose !== "sit");
+    if (!riding) {
+      this.trail = SMOKE.gap;
+      const { frames, fps } = animations[action];
+      this.frame = frames[Math.floor((this.clock * fps) / 1000) % frames.length];
+      for (const image of this.images) image.setPosition(x, y).setFrame(this.frame);
+      return;
+    }
+    const { item, back, front } = this.car!;
+    this.frame = animations[`${item.pose}_${facing}`].frames[0];
+    for (const image of this.images) image.setPosition(x, y - item.lift).setFrame(this.frame);
+    const phase = pose === "walk" ? Math.floor((this.clock * ride.fps) / 1000) % ride.phases : 0;
+    const first = (ride.directions.indexOf(facing) * ride.phases + phase) * 2;
+    back.setPosition(x, y).setFrame(first);
+    front.setPosition(x, y).setFrame(first + 1);
+    const under = rideShadowTexture(this.scene, item.shadow, facing);
+    if (this.shadow.texture.key !== under) this.shadow.setTexture(under);
+    if (pose === "walk" && item.smoke) this.puff(from, x, y, facing, item.shadow);
+    else this.trail = SMOKE.gap;
+  }
+
+  private fade() {
+    const { frames, layers, frame_ms: each } = this.closet.shape.ride.smoke;
+    for (const puff of [...this.puffs]) {
+      const frame = Math.floor((this.scene.time.now - puff.born) / each);
+      if (frame < frames) puff.images.forEach((image, layer) => image.setFrame((puff.kind * layers + layer) * frames + frame));
+      else this.puffs.splice(this.puffs.indexOf(puff), 1)[0].images.forEach((image) => image.destroy());
+    }
+  }
+
+  private puff(from: Spot, x: number, y: number, facing: string, shadow: VehicleItem["shadow"]) {
+    const { smoke } = this.closet.shape.ride;
+    const moved = Math.hypot(x - from.x, y - from.y);
+    if (moved > SMOKE.leap || !this.scene.textures.exists(smoke.file)) return;
+    const tail = tailOf(facing, shadow.long - shadow.ahead);
+    for (this.trail += moved; this.trail >= SMOKE.gap; this.trail -= SMOKE.gap) {
+      const back = moved ? (this.trail - SMOKE.gap) / moved : 0;
+      const at = { x: x + (from.x - x) * back + tail.x + sway(), y: y + (from.y - y) * back + tail.y - SMOKE.up + sway() };
+      const kind = Math.floor(Math.random() * smoke.kinds);
+      const images = Array.from({ length: smoke.layers }, (_, layer) =>
+        this.scene.add
+          .image(Math.round(at.x), Math.round(at.y), smoke.file, kind * smoke.layers * smoke.frames + layer * smoke.frames)
+          .setOrigin(smoke.anchor.x / smoke.frame_width, smoke.anchor.y / smoke.frame_height)
+          .setDepth(this.floor + SMOKE.over + layer * SMOKE.step),
+      );
+      this.puffs.push({ images, kind, born: this.scene.time.now });
+    }
+  }
+
+  private park(item: VehicleItem | null, key: string | null) {
+    const { ride } = this.closet.shape;
+    if (!item || !key) {
+      this.car?.back.destroy();
+      this.car?.front.destroy();
+      this.car = null;
+      return;
+    }
+    if (this.car) {
+      this.car.item = item;
+      this.car.back.setTexture(key, 0);
+      this.car.front.setTexture(key, 1);
+      return;
+    }
+    const layer = (frame: number) => this.scene.add.image(0, 0, key, frame).setOrigin(ride.anchor.x / ride.frame_width, ride.anchor.y / ride.frame_height).setVisible(false);
+    this.car = { item, back: layer(0), front: layer(1) };
+  }
+
+  private mount(riding: boolean) {
+    this.riding = riding;
+    this.car?.back.setVisible(riding);
+    this.car?.front.setVisible(riding);
+    if (riding) this.shadow.setOrigin(0.5);
+    else this.shadow.setTexture(SHADOW.key).setOrigin(0.5, FOOT);
   }
 }

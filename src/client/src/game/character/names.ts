@@ -106,6 +106,25 @@ const NAMES: Record<Slot, Record<string, string>> = {
     baekbook_starlight: "백북(스타라이트)",
     baekbook_red: "백북(레드)",
   },
+  vehicle: {
+    kickboard: "전동 킥보드",
+    scooter: "스쿠터",
+    motorcycle: "오토바이",
+    kart: "고카트",
+    mini: "미니 오픈카",
+    buggy: "버기카",
+    roadster: "로드스터",
+    jeep: "지프",
+    tailfin: "테일핀 오픈카",
+    muscle: "머슬카",
+    classic: "클래식카",
+    suv: "SUV 오픈카",
+    cabrio: "카브리올레",
+    formula: "포뮬러카",
+    supercar: "슈퍼카",
+    spider: "스파이더",
+    speedster: "스피드스터",
+  },
 };
 
 export const wearName = (slot: Slot, name: string) => NAMES[slot][name] ?? name;

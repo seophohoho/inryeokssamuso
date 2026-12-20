@@ -9,11 +9,13 @@ import { trouble, waiting, type Flow } from "../ui/flow";
 import { SIZE, SOFT } from "../ui/theme";
 import { MAIN, type App, type Page, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
-import { DyeRow, hairDye, skinDye } from "./dyes";
+import { carDye, DyeRow, hairDye, skinDye } from "./dyes";
 import { drawShelf, dyeShelf } from "./shelf";
-import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
+import { LEFT, RACK, Stage, STAGE, TOP, UNDER, type Showing } from "./stage";
 
 const TITLE = "옷장";
+const SHOWING: Partial<Record<Slot, Showing>> = { laptop: "gear", vehicle: "ride" };
+const IN_USE: Partial<Record<Slot, string>> = { laptop: "지금 쓰고 있습니다.", vehicle: "지금 타고 있습니다." };
 const CALM = "입기를 눌러야 갈아입습니다. 새 옷은 상점에서 살 수 있습니다.";
 const UNDO = 138;
 
@@ -31,6 +33,7 @@ export class Wardrobe implements App {
   private undoing!: Button;
   private dyes!: DyeRow;
   private skins!: DyeRow;
+  private coats!: DyeRow;
 
   constructor(private readonly world: World) {}
 
@@ -41,6 +44,7 @@ export class Wardrobe implements App {
     this.stage = new Stage(shell, this.closet, () => [before, this.world.look, ...this.world.inUse]);
     this.dyes = new DyeRow(shell, hairDye(() => this.trying, (color) => this.tint(color)));
     this.skins = new DyeRow(shell, skinDye(() => this.trying, (color) => this.paint(color)));
+    this.coats = new DyeRow(shell, carDye(() => this.trying, (color) => this.coat(color)));
     void this.load();
   }
 
@@ -61,8 +65,13 @@ export class Wardrobe implements App {
       if (this.isShut) return;
     }
     this.trying = { ...this.world.look };
-    dyeShelf(this.shell, this.trying.hair_color);
+    this.dye();
     this.draw();
+  }
+
+  private dye() {
+    dyeShelf(this.shell, "hair", this.trying.hair_color);
+    dyeShelf(this.shell, "vehicle", this.trying.vehicle_color);
   }
 
   private draw() {
@@ -96,6 +105,8 @@ export class Wardrobe implements App {
     else this.dyes.clear();
     if (this.slot === "body") y = this.skins.draw(box, RACK.x, y) + 15;
     else this.skins.clear();
+    if (this.slot === "vehicle") y = this.coats.draw(box, RACK.x, y) + 15;
+    else this.coats.clear();
     this.room = MAIN.y + MAIN.h - y;
     return { x: RACK.x, y, w: RACK.w, h: this.room };
   }
@@ -111,7 +122,7 @@ export class Wardrobe implements App {
       body: trying.body,
       names: [...(BARE[slot] ? [null] : []), ...owned.map(({ name }) => name)],
       tall: this.room,
-      large: slot === "laptop",
+      large: slot in SHOWING,
       chosen: () => this.trying[slot],
       pick: (name) => {
         this.trying[slot] = name;
@@ -119,14 +130,20 @@ export class Wardrobe implements App {
       },
       tip: (words, name) => {
         words.text(name ? wearName(slot, name) : BARE[slot]!, { bold: true });
-        words.text(name === world.look[slot] ? (slot === "laptop" ? "지금 쓰고 있습니다." : "지금 입고 있습니다.") : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
+        words.text(name === world.look[slot] ? (IN_USE[slot] ?? "지금 입고 있습니다.") : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
       },
     });
   }
 
   private tint(color: string | null) {
     this.trying.hair_color = color;
-    dyeShelf(this.shell, color);
+    this.dye();
+    this.reflect();
+  }
+
+  private coat(color: string | null) {
+    this.trying.vehicle_color = color;
+    this.dye();
     this.reflect();
   }
 
@@ -143,12 +160,13 @@ export class Wardrobe implements App {
     this.refresh();
     this.dyes.reflect();
     this.skins.reflect();
-    void this.stage.show(trying, this.slot === "laptop");
+    this.coats.reflect();
+    void this.stage.show(trying, SHOWING[this.slot]);
   }
 
   private undo() {
     this.trying = { ...this.world.look };
-    dyeShelf(this.shell, this.trying.hair_color);
+    this.dye();
     this.draw();
   }
 

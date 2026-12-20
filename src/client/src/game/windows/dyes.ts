@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import { HAIR, readHex, SKIN } from "../character/dye";
+import { HAIR, PAINT, readHex, SKIN } from "../character/dye";
 import { dyedSkin, type Look } from "../character/look";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -40,6 +40,14 @@ export const hairDye = (look: () => Look, tint: (color: string | null) => void):
   color: () => look().hair_color,
   tint,
   isOff: () => !look().hair,
+});
+
+export const carDye = (look: () => Look, tint: (color: string | null) => void): Dye => ({
+  title: "차 색",
+  natural: PAINT.natural,
+  color: () => look().vehicle_color,
+  tint,
+  isOff: () => !look().vehicle,
 });
 
 export const skinDye = (look: () => Look, tint: (color: string) => void): Dye => ({
