@@ -55,6 +55,11 @@ x-airflow: &airflow
     LLM_BASE_URL: ${LLM_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
     LLM_MODEL: ${LLM_MODEL:-gpt-5.4-nano}
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+    BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+    BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+    BACKUP_S3_ACCESS_KEY: ${BACKUP_S3_ACCESS_KEY:-}
+    BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY:-}
     PYTHONDONTWRITEBYTECODE: "1"
   volumes:
     - ./src/pipeline:/app/pipeline
