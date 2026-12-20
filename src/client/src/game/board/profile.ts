@@ -1,4 +1,3 @@
-import profileSchema from "@shared/schemas/profile.json";
 import type { CampusCode, ClassNo, Cohort, Me, Profile, ProfileInput, Project, ProjectInput } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { CONSENT, GITHUB_CODES } from "../onboarding/script";
@@ -17,7 +16,6 @@ const LABEL = 162;
 const MOST = 10;
 const POLL_EVERY = 3000;
 const POLL_LIMIT = 60000;
-const githubPattern = new RegExp(profileSchema.$defs.profile_input.properties.github_login.pattern);
 
 const listed = (names: string[]) => names.join(", ") || "-";
 
@@ -78,7 +76,7 @@ const profileForm =
   (profile: Profile | null): Draw =>
   async (board) => {
     const [{ roles, domains, technologies }, link] = await Promise.all([allChoices(board), board.guild.github()]);
-    const github = { login: link?.login ?? "", consent: Boolean(link) };
+    const github = { login: link?.login ?? "", consent: Boolean(link), fresh: false };
     const draft: ProfileInput = {
       introduction: profile?.introduction ?? null,
       participation_status: profile?.participation_status ?? "SEEKING",
@@ -104,13 +102,7 @@ const profileForm =
       new Picker({ title: "관심 분야", known: optionsOf(domains), picked: draft.interest_domains, change: (picked) => choose("interest_domains", picked), free: true, most: MOST }),
       new Picker({ title: "기술", known: technologies.map(({ id, name }): Option => [id, name]), picked: draft.technology_ids, change: (picked) => choose("technology_ids", picked) }),
     ];
-    const checkGithub = (): Wrong => {
-      const login = github.login.trim();
-      if (github.consent && !login) return { github_login: ["GitHub 아이디를 적어 주세요."] };
-      if (github.consent && !githubPattern.test(login)) return { github_login: ["GitHub 아이디 형식이 올바르지 않습니다."] };
-      if (!github.consent && login && !link) return { github_consent: ["GitHub 아이디를 저장하려면 수집에 동의해 주세요."] };
-      return {};
-    };
+    const checkGithub = (): Wrong => (github.consent && !github.login ? { github: ["GitHub 인증을 해 주세요."] } : {});
     const submit = () => {
       for (const picker of pickers) picker.settle();
       wrong = checkGithub();
@@ -120,30 +112,53 @@ const profileForm =
         board.shell.say(first[0]);
         return;
       }
-      const body: ProfileInput = { ...draft, github_login: github.consent ? github.login.trim() : null, github_consent: github.consent };
+      const action = github.consent ? (github.fresh ? "connect" : undefined) : link ? "disconnect" : undefined;
+      const body: ProfileInput = { ...draft, github: action, github_consent: github.consent };
       let refused: string[] | undefined;
       const save = () =>
         board.guild.saveProfile(body).catch((error: unknown) => {
-          if (error instanceof ApiRequestError && GITHUB_CODES.includes(error.body.code)) refused = [error.body.message];
+          if (error instanceof ApiRequestError && GITHUB_CODES.includes(error.body.code)) {
+            refused = [error.body.message];
+            github.login = link?.login ?? "";
+            github.fresh = false;
+          }
           throw error;
         });
-      void board.act(save, "프로필을 저장했습니다.", () => board.back(), (fields) => (wrong = refused ? { ...fields, github_login: refused } : fields));
+      void board.act(save, "프로필을 저장했습니다.", () => board.back(), (fields) => (wrong = refused ? { ...fields, github: refused } : fields));
+    };
+    const authorize = async () => {
+      const stayed = board.watch();
+      board.dirty = true;
+      const { login, failure } = await board.guild.authorizeGithub();
+      if (!github.consent) return;
+      if (login) {
+        github.login = login;
+        github.fresh = true;
+        delete wrong.github;
+      }
+      if (!stayed()) return;
+      board.redraw();
+      board.shell.say(failure ?? "GitHub 인증을 마쳤습니다. 저장하면 연결합니다.");
     };
     const account = (flow: Flow) => {
-      const typed = (words: string) => {
-        github.login = words;
-        board.dirty = true;
-      };
       const agree = (consent: boolean) => {
         github.consent = consent;
+        if (!consent) {
+          github.login = link?.login ?? "";
+          github.fresh = false;
+        }
+        delete wrong.github;
         delete wrong.github_consent;
         board.dirty = true;
         board.redraw();
       };
-      entry(flow, "GitHub 아이디", { hint: "예: octocat", max: 39, value: github.login, onChange: typed }, wrong.github_login);
-      flow.text("저장할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT }, 6);
+      flow.text("GitHub", { bold: true }, 24);
       flow.put(consentCard(flow.scene, flow.width), 12);
-      flow.put(new Toggle(flow.scene, CONSENT.label, github.consent, agree), 6);
+      const words = github.login ? "다른 계정으로 인증" : "GitHub로 인증";
+      const verify = new Button(flow.scene, words, () => void authorize(), { icon: "github", off: !github.consent });
+      flow.row([new Toggle(flow.scene, CONSENT.label, github.consent, agree), verify], { gap: 6, space: 24 });
+      if (github.login) flow.text(`${github.fresh ? "인증한" : "연결한"} 계정: ${github.login}`, {}, 6);
+      warn(flow, wrong.github);
       warn(flow, wrong.github_consent);
       if (link && !github.consent) flow.text("저장하면 GitHub 연동을 해제합니다. 수집한 저장소와 잔디가 프로필에서 빠집니다.", { size: SIZE.small, bold: true, color: WINE }, 3);
     };

@@ -3,10 +3,9 @@ from django.utils import timezone
 from rest_framework.exceptions import ValidationError
 
 from common.exceptions import ApiError
-from github_data import github
-from github_data import selectors as github_selectors
 from github_data import services as github_services
 from profiles import selectors
+from profiles.choices import GITHUB_CONNECT, GITHUB_DISCONNECT
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from technologies import selectors as technology_selectors
 
@@ -27,7 +26,6 @@ def create_for_signup(user, affiliation):
 
 def save_profile(user, data):
     _check_technologies(data["technology_ids"])
-    github_user = _lookup_changed_github(user, data)
     values = {field: data.get(field) for field in PROFILE_FIELDS}
     with transaction.atomic():
         profile, _ = Profile.objects.update_or_create(
@@ -36,7 +34,7 @@ def save_profile(user, data):
             create_defaults={**values, "onboarded_at": timezone.now()},
         )
         _replace_technologies(profile, data["technology_ids"])
-        _apply_github(user, data, github_user)
+        _apply_github(user, data)
     return selectors.get_profile_detail(user.pk)
 
 
@@ -88,21 +86,20 @@ def remove_project(user_id, project_id):
 
 
 def complete_onboarding(user, data):
-    github_user = prepare_onboarding(user, data)
+    check_onboarding(user, data)
     with transaction.atomic():
-        apply_onboarding(user, data, github_user)
+        apply_onboarding(user, data)
     return selectors.get_profile_detail(user.pk)
 
 
-def prepare_onboarding(user, data):
+def check_onboarding(user, data):
     _get_profile(user.pk)
     technology_ids = data.get("technology_ids")
     if technology_ids is not None and technology_selectors.count_existing(technology_ids) != len(technology_ids):
         raise ApiError("VALIDATION_ERROR", "존재하지 않는 기술이 있습니다.", 400)
-    return _lookup_github(data.get("github_login"))
 
 
-def apply_onboarding(user, data, github_user):
+def apply_onboarding(user, data):
     technology_ids = data.get("technology_ids")
     profile = _lock_profile(user.pk)
     fields = [field for field in ONBOARDING_FIELDS if field in data]
@@ -111,12 +108,13 @@ def apply_onboarding(user, data, github_user):
     if profile.onboarded_at is None:
         profile.onboarded_at = timezone.now()
         fields.append("onboarded_at")
-    if fields or technology_ids is not None or github_user is not None:
+    connects_github = data.get("github") == GITHUB_CONNECT
+    if fields or technology_ids is not None or connects_github:
         profile.save(update_fields=[*fields, "updated_at"])
     if technology_ids is not None:
         _replace_technologies(profile, technology_ids)
-    if github_user is not None:
-        github_services.link_account(user, github_user)
+    if connects_github:
+        github_services.confirm_authorization(user)
 
 
 def _get_profile(user_id):
@@ -145,32 +143,11 @@ def _check_technologies(technology_ids):
         raise ValidationError({"technology_ids": ["없는 기술입니다."]})
 
 
-def _lookup_github(login):
-    if not login:
-        return None
-    try:
-        return github.fetch_user(login)
-    except github.GithubUserNotFound as error:
-        raise ApiError("GITHUB_USER_NOT_FOUND", "GitHub에서 찾을 수 없는 아이디입니다.", 400) from error
-    except github.GithubUnavailable as error:
-        raise ApiError("GITHUB_UNAVAILABLE", "GitHub 확인에 실패했습니다. 잠시 뒤 다시 시도해 주세요.", 503) from error
-
-
-def _lookup_changed_github(user, data):
-    login = data.get("github_login")
-    linked = github_selectors.get_linked_login(user.pk)
-    if not login or (linked is not None and linked.lower() == login.lower()):
-        return None
-    return _lookup_github(login)
-
-
-def _apply_github(user, data, github_user):
-    if "github_login" not in data:
-        return
-    if data["github_login"] is None:
+def _apply_github(user, data):
+    if data.get("github") == GITHUB_CONNECT:
+        github_services.confirm_authorization(user)
+    elif data.get("github") == GITHUB_DISCONNECT:
         github_services.unlink(user)
-    elif github_user is not None:
-        github_services.link_account(user, github_user)
 
 
 def _replace_technologies(profile, technology_ids):

@@ -497,6 +497,7 @@ erDiagram
 ```mermaid
 erDiagram
     users ||--o| github_accounts : "연동"
+    users ||--o| github_authorizations : "대기 인증"
     github_accounts ||--o{ github_raw_items : "응답"
     collection_runs ||--o{ github_raw_items : ""
     collection_runs ||--o{ contest_raw_items : ""
@@ -505,6 +506,10 @@ erDiagram
         uuid id PK
         uuid user_id FK, UK
         bigint github_user_id UK
+    }
+    github_authorizations {
+        uuid id PK
+        uuid user_id FK, UK
     }
     collection_runs {
         uuid id PK
@@ -527,18 +532,32 @@ erDiagram
 
 #### github_accounts
 
-사용자가 직접 등록하는 값이라 원천은 아니지만, 수집의 기준이라 여기에 둔다.
+사용자가 직접 연동하는 값이라 원천은 아니지만, 수집의 기준이라 여기에 둔다.
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
-| login | varchar(39) | | | 등록한 GitHub 아이디 |
-| github_user_id | bigint | UK | O | 온보딩이나 첫 수집 때 채운다. 연동을 해제하거나 다른 아이디로 바꾸면 비운다 |
+| login | varchar(39) | | | 인증한 GitHub 아이디 |
+| github_user_id | bigint | UK | O | 연동을 확정할 때 채운다. 연동을 해제하면 비운다 |
+| access_token_encrypted | text | | O | 암호화한 접근 토큰. 연동을 해제하면 비운다 |
 | consented_at | timestamptz | | | 수집 동의 시각 |
 | last_synced_at | timestamptz | | O | 마지막 수집 성공 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | 연동 해제 |
+
+#### github_authorizations
+
+GitHub 인증을 마치고 저장을 기다리는 값이다(D453). 확정하거나 만료되면 행을 바로 지운다(soft delete 없음).
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK, UK | | users. 사용자당 하나 |
+| github_user_id | bigint | | | 인증한 계정 번호 |
+| login | varchar(39) | | | 인증한 GitHub 아이디 |
+| access_token_encrypted | text | | | 암호화한 접근 토큰 |
+| expires_at | timestamptz | | | 인증하고 30분 뒤 |
+| created_at | timestamptz | | | |
 
 #### collection_runs
 
@@ -736,7 +755,7 @@ erDiagram
 | M10 Mattermost 연동 | users, notification_logs |
 | M11 공모전 수집 | contest_raw_items, collection_runs |
 | M12 데이터 가공 | contests, contest_technologies |
-| M13 GitHub 연동 | github_accounts, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
+| M13 GitHub 연동 | github_accounts, github_authorizations, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
 | M14 공모전 탐색 | contests, contest_technologies, contest_view_events, search_events |
 | M15 공모전 기반 모집 | recruitment_posts(contest_id), contests |
 | M16 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
@@ -765,7 +784,7 @@ erDiagram
 
 1. 희망 직무, 관심 분야, 모집 직무는 자유 입력 문자열을 여러 개 담는 `text[]`다.
 2. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
-3. 사용자당 GitHub 계정은 1개다. 아이디를 등록받고 공개 정보만 수집한다. GitHub 토큰은 저장하지 않는다.
+3. 사용자당 GitHub 계정은 1개다. OAuth로 인증한 계정의 공개 정보만 수집한다. 접근 토큰은 암호화해 저장한다(D456).
 4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
 5. 채팅은 같은 채널에만 보인다. 맵은 가리지 않는다. 1:1 대화는 없다.
 6. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.

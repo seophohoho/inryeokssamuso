@@ -141,8 +141,10 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M14 | GET | `/api/v1/contests` | ES |
 | M14 | GET | `/api/v1/contests/{contest_id}` | PG |
 | M13 | GET | `/api/v1/me/github` | PG, 수집 |
-| M13 | PUT | `/api/v1/me/github` | PG |
-| M13 | DELETE | `/api/v1/me/github` | PG |
+| M13 | DELETE | `/api/v1/me/github` | PG, GitHub |
+| M13 | POST | `/api/v1/me/github/oauth/start` | PG |
+| M13 | POST | `/api/v1/me/github/oauth/callback` | PG, GitHub |
+| M13 | GET | `/api/v1/me/github/authorization` | PG |
 | M16, S09, S10 | POST | `/api/v1/recommendations` | PG, ES, AI |
 | M16 | GET | `/api/v1/recommendations/{recommendation_id}` | PG |
 | M17 | GET | `/api/v1/agent/conversations` | PG |
@@ -411,11 +413,10 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 - `desired_roles`, `interest_domains`는 각각 10개, 하나에 50자까지다.
 - `desired_roles`, `interest_domains`, `technology_ids`에서 겹치는 값은 하나만 남긴다.
 - 내용이 같아도 저장하면 `updated_at`이 바뀐다.
-- `github_login`, `github_consent`는 선택이다. 프로필 수정 화면이 GitHub 연동을 함께 저장할 때 보낸다(D409). 프로필과 한 트랜잭션이다.
-  - `github_login`을 보내지 않으면 연동을 건드리지 않는다(D412).
-  - `null`이면 연동을 해제한다(D411). 연동이 없으면 아무 일도 없다.
-  - 지금 연동한 아이디와 같으면(대소문자 무시) GitHub에 묻지 않고 수집도 다시 요청하지 않는다(D410).
-  - 다른 아이디면 `github_consent: true`가 있어야 한다. DB 저장 전에 GitHub에 실제로 있는지 확인하고, 못 하면 프로필까지 아무것도 저장하지 않는다(fail-closed). 저장한 뒤 수집 작업 실행을 요청한다.
+- `github`, `github_consent`는 선택이다. 프로필 수정 화면이 GitHub 연동을 함께 저장할 때 보낸다(D409). 프로필과 한 트랜잭션이다.
+  - `github`를 보내지 않으면 연동을 건드리지 않는다(D412).
+  - `"disconnect"`면 연동을 해제한다(D411). 연동이 없으면 아무 일도 없다. GitHub의 앱 승인도 취소한다.
+  - `"connect"`면 `github_consent: true`가 있어야 한다. 대기 중인 GitHub 인증(§7)을 연동으로 확정하고 수집 작업 실행을 요청한다. 인증이 없거나 만료됐으면 프로필까지 아무것도 저장하지 않는다(fail-closed).
 
 글자 수와 개수는 임시값이고 서버만 검사한다. `src/shared`의 스키마에는 없다.
 
@@ -426,7 +427,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 GitHub 연동을 함께 저장할 때
 
 ```json
-{"introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "github_login": "example-kim", "github_consent": true}
+{"introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "github": "connect", "github_consent": true}
 ```
 
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
@@ -439,10 +440,9 @@ GitHub 연동을 함께 저장할 때
 
 | code | 상태 | 뜻 |
 |---|---|---|
-| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 동의 없이 보낸 `github_login` |
-| GITHUB_USER_NOT_FOUND | 400 | GitHub에 없는 아이디 |
+| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 동의 없이 보낸 `github: "connect"` |
+| GITHUB_AUTHORIZATION_REQUIRED | 400 | 대기 중인 GitHub 인증이 없거나 만료됨 |
 | GITHUB_ALREADY_LINKED | 409 | 다른 사용자가 이미 연결한 GitHub 계정 |
-| GITHUB_UNAVAILABLE | 503 | GitHub 장애, 호출 횟수 초과, 시간 초과 |
 
 ```json
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"technology_ids": ["없는 기술입니다."]}}, "meta": {}}
@@ -450,7 +450,7 @@ GitHub 연동을 함께 저장할 때
 
 ### `PATCH /api/v1/me/profile`
 
-보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다. 필드와 제한은 `PUT`과 같다. `github_login`, `github_consent`는 받지 않고 보내도 무시한다. `technology_ids`를 보내면 목록을 통째로 바꾼다.
+보낸 필드만 바꾼다. 팀 참여 상태 변경에 쓴다. 필드와 제한은 `PUT`과 같다. `github`, `github_consent`는 받지 않고 보내도 무시한다. `technology_ids`를 보내면 목록을 통째로 바꾼다.
 
 ```json
 {"participation_status": "IN_TEAM"}
@@ -479,11 +479,10 @@ GitHub 연동을 함께 저장할 때
 NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1/me/onboarding/completion`을 부른다. 모든 필드가 선택이다. 보낸 필드만 반영하고, `{}`를 보내면 건너뛰기다. 성공하면 `onboarded_at`이 채워져 `needs_onboarding`이 `false`가 된다. 이미 채워져 있으면 그대로 둔다.
 
 ```json
-{"github_login": "example-kim", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["교육"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
+{"github": "connect", "github_consent": true, "campus": "DAEJEON", "cohort": 17, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["교육"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}
 ```
 
-- `github_login`은 GitHub에 실제로 있는지 서버가 확인한다. 확인은 DB 저장 전에 하며, 못 하면 아무것도 저장하지 않는다(fail-closed).
-- `github_login`을 보내면 `github_consent: true`가 있어야 한다. 저장하면 `github_accounts`에 동의 시각과 함께 기록한다.
+- `github`는 `"connect"`만 받고 `github_consent: true`가 있어야 한다. 대기 중인 GitHub 인증(§7)을 연동으로 확정하고 `github_accounts`에 동의 시각과 함께 기록한다. 인증이 없거나 만료됐으면 아무것도 저장하지 않는다(fail-closed).
 - `technology_ids`를 보내면 목록을 통째로 바꾼다. 빈 배열은 모두 비운다. 보내지 않으면 그대로 둔다.
 - GitHub을 연동하면 수집할 때마다 fork와 archived가 아닌 저장소의 기술이 프로필에 더해진다(D403·D404). 뺀 기술도 다음 수집 때 다시 더해진다.
 - `campus`, `cohort`, `class_no`는 `affiliations.json`으로 검사한다.
@@ -497,17 +496,14 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 
 | code | 상태 | 뜻 |
 |---|---|---|
-| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 목록에 없는 소속, 동의 없이 보낸 `github_login` |
-| GITHUB_USER_NOT_FOUND | 400 | GitHub에 없는 아이디 |
+| VALIDATION_ERROR | 400 | 형식 오류, 없는 기술, 목록에 없는 소속, 동의 없이 보낸 `github: "connect"` |
+| GITHUB_AUTHORIZATION_REQUIRED | 400 | 대기 중인 GitHub 인증이 없거나 만료됨 |
 | GITHUB_ALREADY_LINKED | 409 | 다른 사용자가 이미 연결한 GitHub 계정 |
-| GITHUB_UNAVAILABLE | 503 | GitHub 장애, 호출 횟수 초과, 시간 초과 |
 | NOT_FOUND | 404 | 프로필 없음 |
 
 ```json
-{"data": null, "error": {"code": "GITHUB_USER_NOT_FOUND", "message": "GitHub에서 찾을 수 없는 아이디입니다."}, "meta": {}}
+{"data": null, "error": {"code": "GITHUB_AUTHORIZATION_REQUIRED", "message": "GitHub 인증을 다시 해 주세요."}, "meta": {}}
 ```
-
-GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디를 적어도 막지 못한다.
 
 ### `POST /api/v1/me/onboarding/completion`
 
@@ -519,7 +515,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 
 - `answers`는 `PUT /api/v1/me/onboarding`, `character`는 `PUT /api/v1/me/character`의 요청과 같고 규칙도 같다. 둘 다 필수이며 답이 없으면 `answers`에 `{}`를 보낸다.
 - 한 트랜잭션으로 저장한다. 하나라도 실패하면 아무것도 저장하지 않는다.
-- GitHub 아이디는 트랜잭션을 열기 전에 확인한다. 외부 응답을 기다리는 동안 행을 잠그지 않는다.
+- GitHub 확인은 인증 단계(§7)에서 끝난다. 이 요청은 GitHub에 묻지 않고 대기 중인 인증을 같은 트랜잭션에서 확정한다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
@@ -889,6 +885,13 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ## 7. GitHub 연동
 
+GitHub OAuth로 본인이 인증한 계정만 연동한다. 아이디를 직접 적는 길은 없다.
+
+1. 화면이 팝업을 열고 `POST /me/github/oauth/start`가 준 주소로 보낸다.
+2. 사용자가 승인하면 GitHub가 화면의 `/github/connected`로 `code`, `state`를 붙여 돌려보낸다.
+3. 그 화면이 두 값을 `POST /me/github/oauth/callback`에 보낸다. 서버가 계정을 확인해 30분짜리 대기 인증으로 둔다.
+4. `PUT /me/profile`, `PUT /me/onboarding`, `POST /me/onboarding/completion`의 `github: "connect"`가 연동으로 확정한다.
+
 `sync_status`: `PENDING`(수집 전), `COLLECTING`(수집 중), `SUCCEEDED`, `FAILED`. 가장 최근 `collection_runs`에서 만든다.
 
 ### `GET /api/v1/me/github`
@@ -905,29 +908,42 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": null, "error": {"code": "NOT_FOUND", "message": "연동한 GitHub 계정이 없습니다."}, "meta": {}}
 ```
 
-### `PUT /api/v1/me/github`
+### `POST /api/v1/me/github/oauth/start`
 
-아이디를 저장하고 수집 작업 실행을 요청한다. 실행 요청이 실패해도 저장은 성공이고 `PENDING`으로 남아 다음 정기 수집이 가져간다. 없는 아이디는 수집 작업이 `FAILED`로 남긴다.
+보내는 값은 없다. 만료된 대기 인증을 지운다. 권한(scope)은 요청하지 않는다.
 
 ```json
-{"login": "example-kim", "consent": true}
+{"data": {"authorize_url": "https://github.com/login/oauth/authorize?client_id=Iv1.example&redirect_uri=http%3A%2F%2Flocalhost%3A8000%2Fgithub%2Fconnected&state=signed-value&prompt=select_account"}, "error": null, "meta": {}}
+```
+
+오류: `503 GITHUB_UNAVAILABLE`(OAuth 설정이 없음)
+
+### `POST /api/v1/me/github/oauth/callback`
+
+```json
+{"code": "9f8e7d6c5b4a", "state": "signed-value"}
 ```
 
 응답 `200`
 
 ```json
-{"data": {"login": "example-kim", "consented_at": "2026-12-15T14:00:00+09:00", "sync_status": "PENDING", "last_synced_at": null, "repository_count": 0, "total_contributions": 0, "error_message": null}, "error": null, "meta": {}}
+{"data": {"login": "example-kim", "expires_at": "2026-12-20T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 CONSENT_REQUIRED`, `400 VALIDATION_ERROR`
+| code | 상태 | 뜻 |
+|---|---|---|
+| VALIDATION_ERROR | 400 | 형식 오류 |
+| GITHUB_AUTHORIZATION_REQUIRED | 400 | `state`가 틀렸거나 다른 사용자의 것이거나 10분이 지남, GitHub가 `code`를 거절함 |
+| GITHUB_ALREADY_LINKED | 409 | 다른 사용자가 이미 연결한 GitHub 계정 |
+| GITHUB_UNAVAILABLE | 503 | GitHub 장애, 시간 초과, OAuth 설정이 없음 |
 
-```json
-{"data": null, "error": {"code": "CONSENT_REQUIRED", "message": "수집 동의가 필요합니다."}, "meta": {}}
-```
+### `GET /api/v1/me/github/authorization`
+
+대기 중인 인증을 준다. 응답은 위와 같다. 없거나 만료됐으면 `404 NOT_FOUND`다.
 
 ### `DELETE /api/v1/me/github`
 
-연동을 해제한다. 수집한 데이터는 화면과 추천에서 뺀다.
+연동을 해제한다. 수집한 데이터는 화면과 추천에서 뺀다. 저장한 토큰과 대기 인증을 지우고 GitHub의 앱 승인을 취소한다. 취소가 실패해도 해제는 성공이다.
 
 ```json
 {"data": null, "error": null, "meta": {}}

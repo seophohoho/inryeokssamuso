@@ -1,14 +1,13 @@
 import * as Phaser from "phaser";
 import choices from "@shared/config/choices.json";
-import profileSchema from "@shared/schemas/profile.json";
 import type { OnboardingInput, Technology } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
-import { CAMPUSES, CLASSES, COHORTS, consentCard, warn } from "../board/parts";
+import { CAMPUSES, CLASSES, COHORTS, consentCard } from "../board/parts";
 import type { Look } from "../character/look";
+import { authorizeGithub } from "../data/githubAuth";
 import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
-import { Field } from "../ui/field";
 import { text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
@@ -24,8 +23,6 @@ const LABEL = 162;
 const LINE = 57;
 const BETWEEN = 24;
 const CHOICE = 330;
-const LOGIN = 480;
-const LOGIN_LABEL = 195;
 const ROWS = 3;
 const MOST = 10;
 const QUESTIONS: Step[] = ["github", "affiliation", "interest", "tech"];
@@ -44,8 +41,6 @@ function questionBadge(scene: Phaser.Scene, current: number) {
   });
   return badge;
 }
-
-const githubPattern = new RegExp(profileSchema.$defs.onboarding_input.properties.github_login.pattern);
 
 export interface Stage {
   say: (words: string) => void;
@@ -68,7 +63,6 @@ export class Onboarding implements App {
   private cloudExpanded = false;
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
-  private wrong: { login?: string[]; consent?: string[] } = {};
 
   constructor(
     private readonly world: World,
@@ -108,7 +102,7 @@ export class Onboarding implements App {
   private page(): Page {
     const current = QUESTIONS.indexOf(this.step) + 1;
     const shared = { calm: "", centered: true, corner: (scene: Phaser.Scene) => questionBadge(scene, current) };
-    if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.leaveGithub()), body: (flow) => this.drawGithub(flow) };
+    if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.go("affiliation")), body: (flow) => this.drawGithub(flow) };
     if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
     if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
     return { ...shared, title: "기술", back: () => this.go("interest"), foot: (scene) => this.foot(scene, () => this.skipTech(), () => this.go("avatar")), body: (flow) => this.drawTech(flow) };
@@ -120,43 +114,30 @@ export class Onboarding implements App {
 
   private drawGithub(flow: Flow) {
     const { scene } = flow;
-    const field = new Field(scene, {
-      width: 480,
-      hint: "예: octocat",
-      max: 39,
-      value: this.login,
-      onChange: (words) => (this.login = words),
-      onEnter: () => this.leaveGithub(),
-    });
-    const row = flow.column((flow.width - LOGIN_LABEL - LOGIN) / 2, LOGIN_LABEL + LOGIN);
-    row.pair("GitHub 아이디", field, { label: LOGIN_LABEL, gap: 0, line: LINE });
-    warn(row, this.wrong.login);
-    flow.y = row.y;
-    flow.text("아바타를 생성할 때 GitHub에 실제로 있는 아이디인지 확인합니다.", { size: SIZE.small, color: SOFT, align: "center" }, 6);
     flow.put(consentCard(scene, WIDE), 12);
     const agree = (consent: boolean) => {
       this.consent = consent;
-      this.wrong.consent = undefined;
+      if (!consent) this.login = "";
       this.draw(this.shell.at);
     };
-    flow.middle(new Toggle(scene, CONSENT.label, this.consent, agree), 6);
-    warn(flow, this.wrong.consent);
+    const words = this.login ? "다른 계정으로 인증" : "GitHub로 인증";
+    const verify = new Button(scene, words, () => void this.authorize(), { icon: "github", look: "main", off: !this.consent });
+    flow.row([new Toggle(scene, CONSENT.label, this.consent, agree), verify], { gap: 6, space: 24, align: "center" });
+    if (this.login) flow.text(`인증한 계정: ${this.login}`, { bold: true, align: "center" }, 6);
   }
 
-  private leaveGithub() {
-    const login = this.login.trim();
-    this.wrong = {};
-    if (login && !githubPattern.test(login)) this.wrong.login = ["GitHub 아이디 형식이 올바르지 않습니다."];
-    else if (login && !this.consent) this.wrong.consent = ["GitHub 아이디를 저장하려면 수집에 동의해 주세요."];
-    else return this.go("affiliation");
-    this.shell.say((this.wrong.login ?? this.wrong.consent)![0]);
+  private async authorize() {
+    const { login, failure } = await authorizeGithub();
+    if (!this.consent) return;
+    if (login) this.login = login;
+    if (this.step !== "github") return;
     this.draw(this.shell.at);
+    this.shell.say(failure ?? "GitHub 인증을 마쳤어요.");
   }
 
   private skipGithub() {
     this.login = "";
     this.consent = false;
-    this.wrong = {};
     this.go("affiliation");
   }
 
@@ -269,9 +250,8 @@ export class Onboarding implements App {
 
   private body() {
     const body: OnboardingInput = {};
-    const login = this.login.trim();
-    if (login) {
-      body.github_login = login;
+    if (this.login) {
+      body.github = "connect";
       body.github_consent = true;
     }
     if (this.campus) body.campus = this.campus as OnboardingInput["campus"];
@@ -292,6 +272,7 @@ export class Onboarding implements App {
     const { message, fields } = describeError(error);
     const code = error instanceof ApiRequestError ? error.body.code : "";
     const field = Object.keys(fields).find((name) => name.replace("answers.", "") in FIELD_STEPS);
+    if (GITHUB_CODES.includes(code)) this.login = "";
     const step = GITHUB_CODES.includes(code) ? "github" : field ? FIELD_STEPS[field.replace("answers.", "")] : null;
     const words = field ? fields[field][0] : message;
     if (!step) return this.stage.say(words);

@@ -18,10 +18,10 @@ POSITION_FIELDS = ("map_key", "x", "y", "direction", "updated_at")
 
 
 def finish_onboarding(user, answers, character):
-    github_user = profile_services.prepare_onboarding(user, answers)
+    profile_services.check_onboarding(user, answers)
     with transaction.atomic():
         saved = save_character(user.pk, **character)
-        profile_services.apply_onboarding(user, answers, github_user)
+        profile_services.apply_onboarding(user, answers)
     return saved
 
 

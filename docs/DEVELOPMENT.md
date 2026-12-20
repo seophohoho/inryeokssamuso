@@ -21,6 +21,9 @@ cp .env.example .env
 | `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
 | `MATTERMOST_WEBHOOK_URL` | Mattermost에서 만든 수신 웹훅 주소. 없으면 코드 요청이 503이다 |
 | `GITHUB_TOKEN` | GitHub에서 만든 개인 토큰(PAT). 권한(scope)은 하나도 고르지 않는다. 없으면 GitHub 수집이 실패한다 |
+| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | GitHub의 Settings → Developer settings → OAuth Apps에서 만든 앱의 값. 없으면 GitHub 인증이 503이다 |
+| `GITHUB_OAUTH_REDIRECT_URI` | 그 앱의 Authorization callback URL과 같은 값. 화면을 여는 주소 뒤에 `/github/connected`를 붙인다(예: `http://localhost:8000/github/connected`). 포트가 다르면 인증이 끝나지 않는다 |
+| `GITHUB_TOKEN_ENCRYPTION_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
 
 `POSTGRES_PASSWORD`는 접속 주소에 들어가므로 `@`, `:`, `/` 같은 기호를 넣지 않는다.
 
@@ -63,6 +66,7 @@ docker compose exec api python manage.py createsuperuser
 | `AIRFLOW_API_URL` | O | | |
 | `MATTERMOST_WEBHOOK_URL` | O | | |
 | `GITHUB_TOKEN` | O | | O |
+| `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY` | O | | |
 | `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | | | O |
 | `DJANGO_INTERNAL_URL` | | O | |
 
