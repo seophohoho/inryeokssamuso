@@ -150,17 +150,28 @@
         { "name": "books", "description": "도서 추천", "primary_language": "Python", "topics": ["django"], "html_url": "https://github.com/example/books", "pushed_at": "2026-12-10T21:00:00+09:00" }
       ]
     },
+    "github_contribution_day": {
+      "type": "object",
+      "properties": {
+        "date": { "$ref": "common.json#/$defs/date" },
+        "count": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["date", "count"],
+      "additionalProperties": false,
+      "examples": [{ "date": "2026-12-10", "count": 3 }]
+    },
     "github_summary": {
       "type": "object",
       "properties": {
         "login": { "type": "string", "maxLength": 39 },
         "last_synced_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
         "total_contributions": { "type": "integer", "minimum": 0 },
+        "contributions": { "type": "array", "items": { "$ref": "#/$defs/github_contribution_day" } },
         "repositories": { "type": "array", "items": { "$ref": "#/$defs/github_repository" } }
       },
-      "required": ["login", "last_synced_at", "total_contributions", "repositories"],
+      "required": ["login", "last_synced_at", "total_contributions", "contributions", "repositories"],
       "examples": [
-        { "login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "repositories": [] }
+        { "login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "contributions": [{ "date": "2026-12-10", "count": 3 }], "repositories": [] }
       ]
     },
     "github_oauth_start": {

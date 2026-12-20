@@ -10,6 +10,7 @@ import { Tag, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
+import { grass } from "./grass";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
 
@@ -127,7 +128,7 @@ export type Shelf = { open: boolean };
 
 export function activity(flow: Flow, board: Board, github: GithubSummary, shelf: Shelf, link?: GithubLink | null) {
   const { scene } = flow;
-  const { login, last_synced_at: synced, total_contributions: total, repositories } = github;
+  const { login, last_synced_at: synced, total_contributions: total, contributions, repositories } = github;
   const small = { size: SIZE.small, color: SOFT };
   flow.text("GitHub", { size: SIZE.body, bold: true }, 42);
   flow.put(new Link(scene, login, () => openSite(`https://github.com/${login}`)), 15);
@@ -140,6 +141,8 @@ export function activity(flow: Flow, board: Board, github: GithubSummary, shelf:
     return;
   }
   flow.text(`최근 1년 기여 ${total}회 · 저장소 ${repositories.length}개`, small, 3);
+  flow.put(grass(scene, flow.width, contributions), 12);
+  flow.y += 9;
   for (const { name, description, primary_language: language, topics, html_url: url } of shelf.open ? repositories : repositories.slice(0, REPOSITORIES_SHOWN)) {
     flow.put(new Link(scene, name, () => openSite(url), { width: flow.width }), 15);
     const tags = [language, ...topics.slice(0, TOPICS_SHOWN)].filter(Boolean).join(" · ");

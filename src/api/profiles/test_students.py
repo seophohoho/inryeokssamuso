@@ -404,7 +404,13 @@ class StudentDetailApiTest(APITestCase):
         )
         self.assertEqual(
             self.get().data["data"]["github"],
-            {"login": "example-kim", "last_synced_at": None, "total_contributions": 0, "repositories": []},
+            {
+                "login": "example-kim",
+                "last_synced_at": None,
+                "total_contributions": 0,
+                "contributions": [],
+                "repositories": [],
+            },
         )
 
     def test_github_shows_own_active_repositories_by_recent_push(self):
@@ -434,14 +440,22 @@ class StudentDetailApiTest(APITestCase):
     def test_contributions_cover_the_last_365_days(self):
         account = self.link_github(last_synced_at=timezone.now())
         today = timezone.localdate()
-        for days_ago, count in [(0, 1), (364, 10), (365, 100)]:
+        for days_ago, count in [(0, 1), (3, 0), (364, 10), (365, 100)]:
             GithubDailyContribution.objects.create(
                 github_account=account,
                 contributed_on=today - timedelta(days=days_ago),
                 contribution_count=count,
                 collected_at=timezone.now(),
             )
-        self.assertEqual(self.get().data["data"]["github"]["total_contributions"], 11)
+        github = self.get().data["data"]["github"]
+        self.assertEqual(github["total_contributions"], 11)
+        self.assertEqual(
+            github["contributions"],
+            [
+                {"date": (today - timedelta(days=364)).isoformat(), "count": 10},
+                {"date": today.isoformat(), "count": 1},
+            ],
+        )
 
     def test_selector_returns_none_for_unknown_student(self):
         self.assertIsNone(student_selectors.get_student_detail(uuid.uuid4()))
