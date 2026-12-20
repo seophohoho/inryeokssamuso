@@ -13308,6 +13308,70 @@
         "base_female"
       ],
       "file": "out/characters/hat/santa.png"
+    },
+    {
+      "name": "headband_star",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_star.png"
+    },
+    {
+      "name": "headband_heart",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_heart.png"
+    },
+    {
+      "name": "headband_cat",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_cat.png"
+    },
+    {
+      "name": "headband_dog",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_dog.png"
+    },
+    {
+      "name": "headband_rabbit",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_rabbit.png"
+    },
+    {
+      "name": "headband_bear",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_bear.png"
+    },
+    {
+      "name": "headband_ribbon",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_ribbon.png"
+    },
+    {
+      "name": "headband_sprout",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headband_sprout.png"
     }
   ],
   "glasses": [

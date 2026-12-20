@@ -16,6 +16,8 @@ const NAMES = {
     beanie: '방울 비니', watch: '회색 비니', watch_black: '검정 비니', headphones: '헤드폰 비니', balaclava: '회색 바라클라바', balaclava_pink: '분홍 바라클라바',
     beret: '베레모', newsboy: '헌팅캡', trapper: '귀달이 모자', straw: '밀짚모자', fedora: '중절모',
     helmet: '헬멧', hardhat: '안전모', graduate: '학사모', chef: '요리사 모자', santa: '산타 모자',
+    headband_star: '별 머리띠', headband_heart: '하트 머리띠', headband_cat: '고양이 머리띠', headband_dog: '강아지 머리띠',
+    headband_rabbit: '토끼 머리띠', headband_bear: '곰 머리띠', headband_ribbon: '리본 머리띠', headband_sprout: '새싹 머리띠',
   },
   glasses: {
     wire: '금테 안경', square: '네모 안경', cat: '고양이 안경', sun: '선글라스', monocle: '외알 안경', goggles: '고글',
