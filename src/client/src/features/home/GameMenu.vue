@@ -67,6 +67,7 @@ function logout() {
 <style scoped>
 .game-menu {
   --ink: #14192d;
+  --title-offset: -130px;
   position: fixed;
   inset: 0;
   display: flex;
@@ -85,7 +86,7 @@ function logout() {
 
 .title {
   position: relative;
-  top: clamp(-90px, 160px - 28svh, -8px);
+  top: clamp(var(--title-offset), 160px - 28svh, -8px);
   container-type: inline-size;
   width: min(79vw, 80svh, 648px);
   flex: none;
@@ -214,7 +215,7 @@ button:active:enabled {
 
 @media (min-width: 721px) {
   .game-menu:not(.picking) .title {
-    top: clamp(-90px, 36px - 18svh, -8px);
+    top: clamp(var(--title-offset), min(36px - 18svh, 80px - 26svh), -8px);
   }
 }
 
@@ -222,6 +223,10 @@ button:active:enabled {
   .game-menu:not(.picking) {
     gap: max(50px, 13vmin, 6svh);
     padding-bottom: min(36svh, 320px);
+  }
+
+  .game-menu:not(.picking) .title {
+    top: clamp(var(--title-offset), max(120px - 28svh, 80px + 15vmin - 32svh), -8px);
   }
 }
 
