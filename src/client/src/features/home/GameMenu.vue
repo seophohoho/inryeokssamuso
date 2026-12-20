@@ -211,12 +211,13 @@ button:active:enabled {
 }
 
 .channels {
+  --panel-y: calc(var(--title-y) + 20px);
   position: absolute;
   grid-area: 3 / 1 / -1 / 2;
   inset-inline: 0;
   margin-inline: auto;
-  top: var(--title-y);
-  max-height: calc(100% - var(--title-y) - 16px);
+  top: var(--panel-y);
+  max-height: calc(100% - var(--panel-y) - 16px);
 }
 
 @media (min-width: 721px) {
