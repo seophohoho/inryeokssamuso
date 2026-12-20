@@ -39,6 +39,27 @@ class SeedTestDataTest(TestCase):
         self.assertEqual(RecruitmentPost.objects.count(), len(seed_data.POSTS))
         self.assertEqual(ProfileProject.objects.count(), len(seed_data.STUDENTS))
 
+    def test_bulk_replaces_previous_bulk_data_only(self):
+        run("seed_test_data")
+        run("seed_test_data", "--bulk", "30")
+        run("seed_test_data", "--bulk", "10")
+        self.assertEqual(User.objects.filter(nickname__startswith="seed_bulk_").count(), 10)
+        self.assertEqual(User.objects.count(), len(seed_data.STUDENTS) + 10)
+        self.assertEqual(RecruitmentPost.objects.count(), len(seed_data.POSTS) + 10)
+        user = User.objects.get(nickname="seed_bulk_0001")
+        self.assertFalse(user.has_usable_password())
+        self.assertGreater(ProfileTechnology.objects.filter(profile__user=user).count(), 0)
+
+    def test_clear_removes_bulk_data(self):
+        run("seed_test_data", "--bulk", "10")
+        run("seed_test_data", "--clear")
+        self.assertEqual(User.objects.count(), 0)
+        self.assertEqual(RecruitmentPost.objects.count(), 0)
+
+    def test_bulk_rejects_zero(self):
+        with self.assertRaises(CommandError):
+            run("seed_test_data", "--bulk", "0")
+
     def test_clear_removes_only_seed_data(self):
         real = User.objects.create(
             login_id="real_user",
