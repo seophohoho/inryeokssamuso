@@ -1,7 +1,7 @@
-export const SLOTS = ["body", "hair", "hat", "glasses", "top", "bottom", "shoes", "laptop"] as const;
+export const SLOTS = ["body", "hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle"] as const;
 
 export type Slot = (typeof SLOTS)[number];
-export type Worn = Exclude<Slot, "laptop">;
+export type Worn = Exclude<Slot, "laptop" | "vehicle">;
 
 export interface ClosetItem {
   name: string;
@@ -13,6 +13,26 @@ export interface SheetItem extends ClosetItem {
   hat_file?: string;
 }
 
+export interface VehicleItem extends ClosetItem {
+  file: string;
+  lift: number;
+  pose: string;
+  slim: boolean;
+  smoke: boolean;
+  shadow: { long: number; wide: number; ahead: number };
+}
+
+export interface RideShape {
+  frame_width: number;
+  frame_height: number;
+  anchor: { x: number; y: number };
+  directions: string[];
+  phases: number;
+  fps: number;
+  paint: string[];
+  smoke: { file: string; frame_width: number; frame_height: number; anchor: { x: number; y: number }; frames: number; kinds: number; layers: number; frame_ms: number };
+}
+
 export interface ClosetFile {
   shape: {
     frame_width: number;
@@ -21,8 +41,9 @@ export interface ClosetFile {
     directions: string[];
     animations: Record<string, { frames: number[]; fps: number }>;
     half: number;
+    ride: RideShape;
   };
-  items: Record<Worn, SheetItem[]> & Record<"laptop", ClosetItem[]>;
+  items: Record<Worn, SheetItem[]> & Record<"laptop", ClosetItem[]> & Record<"vehicle", VehicleItem[]>;
 }
 
 export const SLOT_TITLES: Record<Slot, string> = {
@@ -34,9 +55,10 @@ export const SLOT_TITLES: Record<Slot, string> = {
   bottom: "아래옷",
   shoes: "신발",
   laptop: "노트북",
+  vehicle: "탈것",
 };
 
-export const BARE: Partial<Record<Slot, string>> = { hair: "민머리", hat: "안 씀", glasses: "안 씀", shoes: "맨발" };
+export const BARE: Partial<Record<Slot, string>> = { hair: "민머리", hat: "안 씀", glasses: "안 씀", shoes: "맨발", vehicle: "안 탐" };
 export const BY_BODY = ["hair", "top", "bottom", "shoes"] as const;
 
 export function fitting(closet: ClosetFile, slot: Slot, body: string) {

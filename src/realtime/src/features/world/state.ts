@@ -12,6 +12,8 @@ export class Outfit extends Schema {
   @type("string") bottom!: string;
   @type("string") shoes?: string;
   @type("string") laptop?: string;
+  @type("string") vehicle?: string;
+  @type("string") vehicle_color?: string;
 }
 
 export class Player extends Schema {

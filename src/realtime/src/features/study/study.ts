@@ -1,8 +1,8 @@
 import { touches } from "../../../../shared/logic/room.js";
 import type { StudyEndResult, StudySession } from "../../../../shared/types/contracts.js";
-import { roomsFile, seatsConfig } from "../../config.js";
+import { seatsConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
-import { halt } from "../movement/movement.js";
+import { halfOf, halt } from "../movement/movement.js";
 import { maps } from "../world/maps.js";
 import { tell, type Member } from "../world/member.js";
 import { Seat, type MapState } from "../world/state.js";
@@ -14,7 +14,7 @@ const chairs = new Map(
 
 function reaches({ mapKey, player }: Member, seatId: string) {
   const chair = chairs.get(mapKey)?.get(seatId);
-  return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: roomsFile.half }, chair.boxes[0], chair.piece.near ?? 0);
+  return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: halfOf(player) }, chair.boxes[0], chair.piece.near ?? 0);
 }
 
 export interface Sitting {

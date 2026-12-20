@@ -26,6 +26,7 @@ OTHER_STARTER_TOP = "top/male_graphic"
 HAT = "hat/cap"
 STARTER_LAPTOP = "laptop/basic"
 PAID_LAPTOP = "laptop/baekbook"
+VEHICLE = "vehicle/kart"
 STARTER_KEYS = {"hair/male_crop", "top/male_tee", "bottom/male_jeans", "shoes/male_sneakers", STARTER_LAPTOP}
 DRINK = "americano"
 SKIN = "#dea57c"
@@ -39,7 +40,7 @@ OUTFIT = {
     "bottom": "male_jeans",
     "shoes": "male_sneakers",
 }
-SAVED_OUTFIT = {**OUTFIT, "laptop": "basic"}
+SAVED_OUTFIT = {**OUTFIT, "laptop": "basic", "vehicle": None, "vehicle_color": None}
 FEMALE_OUTFIT = {
     **OUTFIT,
     "hair": "female_pixie",
@@ -192,6 +193,7 @@ class CharacterTest(ApiCase):
             {"hair": "male_spiky"},
             {"shoes": "male_hightops"},
             {"laptop": "baekbook"},
+            {"vehicle": "kart"},
         ):
             self.assert_error(self.put(**changes), 409, "ITEM_NOT_OWNED")
         self.assertFalse(Character.objects.exists())
@@ -220,6 +222,34 @@ class CharacterTest(ApiCase):
         self.assertNotIn(STARTER_LAPTOP, selectors.get_my_items(self.user.pk)["item_keys"])
         self.assert_error(self.put(), 409, "ITEM_NOT_OWNED")
 
+    def test_bought_vehicle_is_saved_and_read_back(self):
+        self.put()
+        self.assert_error(self.put(vehicle="kart"), 409, "ITEM_NOT_OWNED")
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, VEHICLE)
+        self.assertEqual(self.put(vehicle="kart").status_code, 200)
+        self.assertEqual(self.client.get(self.path).data["data"]["outfit"]["vehicle"], "kart")
+        self.assertEqual(Character.objects.get().outfit["vehicle"], "kart")
+
+    def test_vehicle_color_is_saved_and_read_back(self):
+        self.put()
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, VEHICLE)
+        self.assertEqual(self.put(vehicle="kart", vehicle_color="#ffd67a").status_code, 200)
+        self.assertEqual(self.client.get(self.path).data["data"]["outfit"]["vehicle_color"], "#ffd67a")
+        self.assertEqual(Character.objects.get().outfit["vehicle_color"], "#ffd67a")
+        self.assertIsNone(self.put(vehicle="kart").data["data"]["outfit"]["vehicle_color"])
+        self.assertIsNone(self.put(vehicle="kart", vehicle_color=None).data["data"]["outfit"]["vehicle_color"])
+
+    def test_vehicle_left_out_or_empty_gets_off(self):
+        self.put()
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, VEHICLE)
+        for changes in ({}, {"vehicle": None}):
+            self.put(vehicle="kart")
+            self.assertIsNone(self.put(**changes).data["data"]["outfit"]["vehicle"])
+            self.assertIsNone(Character.objects.get().outfit["vehicle"])
+
     def test_character_saved_before_laptops_reads_the_starter_one(self):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
         self.assertEqual(self.client.get(self.path).data["data"]["outfit"], SAVED_OUTFIT)
@@ -232,9 +262,11 @@ class CharacterTest(ApiCase):
         self.assert_error(self.put(avatar_key="ghost"), 400, "UNKNOWN_AVATAR")
         self.assert_error(self.put(hat="crown"), 400, "UNKNOWN_ITEM")
         self.assert_error(self.put(laptop="abacus"), 400, "UNKNOWN_ITEM")
+        self.assert_error(self.put(vehicle="tank"), 400, "UNKNOWN_ITEM")
 
     def test_bad_shape_is_refused(self):
         self.assert_error(self.put(hair_color="red"), 400, "VALIDATION_ERROR")
+        self.assert_error(self.put(vehicle_color="red"), 400, "VALIDATION_ERROR")
         self.assert_error(self.put(top=None), 400, "VALIDATION_ERROR")
         self.assert_error(self.client.put(self.path, {"avatar_key": "base"}, format="json"), 400, "VALIDATION_ERROR")
 
@@ -405,6 +437,12 @@ class ShopTest(ApiCase):
         self.assertEqual(self.buy(PAID_LAPTOP).data["data"], {"item_key": PAID_LAPTOP, "points": 0})
         self.assertEqual(self.client.get(self.path).data["data"]["item_keys"], [PAID_LAPTOP])
 
+    def test_a_vehicle_is_bought_like_clothes(self):
+        price = catalog.items()[VEHICLE]["price"]
+        give_points(self.user, price)
+        self.assertEqual(self.buy(VEHICLE).data["data"], {"item_key": VEHICLE, "points": 0})
+        self.assertEqual(self.client.get(self.path).data["data"]["item_keys"], [VEHICLE])
+
     def test_the_starter_laptop_is_sold_to_an_account_without_it(self):
         give_points(self.user, catalog.items()[STARTER_LAPTOP]["price"])
         self.assertEqual(self.buy(STARTER_LAPTOP).status_code, 201)
@@ -564,6 +602,11 @@ class RealtimeTicketTest(ApiCase):
         self.assertEqual((claims["skin_color"], claims["outfit"]), (SKIN, SAVED_OUTFIT))
         self.assertIsNone(claims["position"])
         self.assertEqual(claims["exp"] - claims["iat"], 60)
+
+    def test_carries_the_vehicle_and_its_color(self):
+        outfit = {**OUTFIT, "vehicle": "kart", "vehicle_color": "#ffd67a"}
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=outfit)
+        self.assertEqual((self.claims()["outfit"]["vehicle"], self.claims()["outfit"]["vehicle_color"]), ("kart", "#ffd67a"))
 
     def test_carries_the_saved_position(self):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)

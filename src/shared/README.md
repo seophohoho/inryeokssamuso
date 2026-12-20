@@ -13,7 +13,7 @@
 | `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
-| `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북 | api, client |
+| `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북, 타는 탈것 | api, client |
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
@@ -31,10 +31,10 @@
 
 | 파일 | 내용 | 읽는 서비스 |
 |---|---|---|
-| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기와 뛰기 속도, 이동 보고·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
+| `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기·뛰기·탈것 속도, 탈것의 충돌 크기, 이동 보고·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
-| `config/items.json` | 상품 목록(옷, 노트북), 쓸 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
+| `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
 | `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
@@ -46,6 +46,13 @@
 - 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
 - 노트북의 부위는 `laptop`이다. `starter`가 `true`인 첫 노트북이 기본 노트북이다. `outfit.laptop`이 없으면 서버와 화면 모두 기본 노트북으로 본다.
+- 탈것의 부위는 `vehicle`이다. `outfit.vehicle`이 `null`이거나 없으면 타지 않은 것이다. 시작 아이템인 탈것은 없다.
+- 탈것은 종류마다 상품이 하나다. 색은 상품이 아니고 `outfit.vehicle_color`(`#rrggbb`, 소문자)에 둔다. `null`이거나 없으면 원래 색이다. 실시간 서버는 이 값을 검사하지 않고 룸 상태에 싣기만 한다.
+- 탄 동안의 속도는 `realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 하나씩 적는다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 모든 값은 뛰는 속도(`run_speed_px_per_s`)보다 커야 한다(실시간 테스트가 검사한다). 표에 없는 탈것은 걷는 속도로 본다. 그림을 내보낼 때 표가 탈것 그림 전부를 담는지 검사한다.
+- 탄 동안의 속도는 `logic/room.ts`의 `rideSpeed` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
+- 충돌 상자의 반 너비(`ride_half_px`)는 `realtime.json`에 하나 있다. 걷는 사람의 반 너비는 `rooms.json`의 `half`다.
+- `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
+- 탄 사람의 충돌 크기는 `logic/room.ts`의 `bodyHalf` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
 - `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
 - 이동 속도와 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
@@ -123,11 +130,16 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 
 - 좌표는 화면이 정한다. 실시간 서버는 계산하지 않고 검사만 하며, 통과한 위치만 룸 상태에 넣는다.
 - `move_report`는 위치(`x`, `y`), 바라보는 방향(`direction`), 걷는 방향(`heading`), 걷는 중인지(`moving`), 뛰는 중인지(`run`)를 담는다. 벽에 막혀 제자리면 `moving`은 false다.
+  - 탈것을 탄 동안 `direction`은 차 머리 방향이다. 후진하면 `heading`은 그 반대 방향이다. 후진 속도는 화면이 정하고, 실시간 서버는 따로 검사하지 않는다.
 - `sent_at`은 그 위치에 있던 시각이다. 화면 시계가 아니라 `time_sync_result`로 맞춘 서버 시각(ms)으로 적는다. 걷는 프레임의 보고에는 그 프레임에서 움직이기 전의 위치와 시각을 적는다.
 - 속도 검사: 지난 보고와의 `sent_at` 차이에 속도를 곱한 거리보다 멀면 거절한다. 속도는 지난 보고의 `run`에 따라 `config/realtime.json`에서 읽는다. 지난 보고가 멈춤이면 그 시간은 세지 않는다.
+  - 룸 상태의 옷차림에 탈것(`outfit.vehicle`)이 있으면 `run`을 보지 않고 `ride_speeds_px_per_s`의 그 탈것 속도로 검사한다. 화면은 탄 동안 `run`을 false로 보낸다.
   - `sent_at`은 서버 시계에서 `report_timeout_ms` 전부터 200ms 뒤까지만 인정하고, 뒤로 가지 못한다.
   - 오차 몫으로 32px까지 봐준다. 쓴 만큼은 1초에 16px씩 다시 찬다.
 - 벽 검사: 지난 위치에서 보고한 위치까지 곧게 이은 길이 충돌 영역이나 바닥 밖을 지나면 거절한다. 충돌 영역과 0.5px 겹치는 것과 바닥 가장자리 3px는 봐준다.
+  - 탈것을 탄 사람은 `ride_half_px` 크기의 상자로 검사한다. `ride_slim_vehicles`에 든 탈것을 탄 사람은 걷는 사람과 같은 크기로 검사한다. 지난 위치에서 이미 겹쳐 있던 충돌 영역은 걷는 사람과 같이 검사에서 뺀다. 그래서 타는 순간 겹친 가구는 지나갈 수 있다.
+  - 화면은 자기 속도와 크기를 룸 상태의 자기 옷차림으로 정한다. 저장한 옷차림이 아니라 실시간 서버가 검사에 쓰는 값과 맞추기 위해서다.
+  - 의자에 닿는지(`seat_take`의 `TOO_FAR`)도 같은 크기로 본다.
 - 거절하면 실시간 서버는 룸 상태의 `epoch`를 1 올리고 마지막으로 통과한 위치에 세운다. 화면은 자기 `epoch`가 바뀌면 룸 상태의 위치로 옮기고, 그 뒤 보고에 새 `epoch`를 적는다. 실시간 서버는 `epoch`가 다른 보고를 버린다.
 - 실시간 서버는 마지막 보고를 받고 `report_timeout_ms`가 지나면 멈춘 것으로 본다(`moving` false). 위치는 그대로 둔다. 그래서 화면은 걷는 동안 `report_repeat_ms`마다 다시 보낸다. 창을 숨기거나 포커스를 잃으면 바로 멈춤을 보낸다.
 - 룸 상태의 `moved_at`은 통과한 보고의 `sent_at`이다. 화면은 남의 캐릭터를 서버 시각보다 100ms 과거로 그린다. 보고와 보고 사이는 이어 그리고, 마지막 보고 뒤는 `heading`과 속도로 계산해 그린다(최대 `report_repeat_ms`의 2배).

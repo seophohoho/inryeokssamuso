@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import { after, afterEach, test } from "node:test";
 import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -11,11 +11,17 @@ after(shutdown);
 const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
 const LIBRARY = { map_key: "reading_room", x: 192, y: 728, direction: "NE" };
 
-function walked(x: number, y: number, ms: number): Walker {
+function walked(x: number, y: number, ms: number, speed = 96, half = rooms.half): Walker {
   const room = buildRoom(rooms, "guild_hall_example");
-  let at = { x: 288, y: 480, half: rooms.half };
-  for (let left = ms; left > 0; left -= 50) at = stride(room, at, x, y, 96, left);
+  let at = { x: 288, y: 480, half };
+  for (let left = ms; left > 0; left -= 50) at = stride(room, at, x, y, speed, left);
   return at;
+}
+
+async function ride(player: Player, vehicle: string | null) {
+  newOutfit.vehicle = vehicle;
+  player.room.send("character_changed", {});
+  await until(() => (onServer(player).outfit.vehicle ?? null) === vehicle && onServer(player).outfit.hat === "cap_01");
 }
 
 function report(player: Player, body: { x?: number; y?: number; direction?: string; heading?: string; moving?: boolean; run?: boolean; sent_at?: number; epoch?: number }) {
@@ -130,6 +136,93 @@ test("뛴다고 알린 만큼만 더 멀리 받는다", async () => {
   report(a, { x: 288, y: 480, sent_at: start + 500 });
   await until(() => a.me().epoch === 1);
   assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+test("탈것을 타면 탈것 속도까지 받고 뛴다고 알려도 더 받지 않는다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  const fast = realtimeConfig.ride_speeds_px_per_s.kart;
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 500, fast);
+  const far = walked(1, 0, 700, fast);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, moving: true, run: true, sent_at: start + 400 });
+  await until(() => a.me().x === x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: far.x, y: far.y, moving: true, run: true, sent_at: start + 450 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {
+  const a = await join();
+  newOutfit.vehicle_color = "#ffd67a";
+  await ride(a, "kart");
+  assert.equal(onServer(a).outfit.vehicle_color, "#ffd67a");
+  newOutfit.vehicle_color = null;
+  a.room.send("character_changed", {});
+  await until(() => onServer(a).outfit.vehicle_color === undefined);
+});
+
+test("탈것은 모두 뛰는 사람보다 빠르다", () => {
+  const slow = Object.entries(realtimeConfig.ride_speeds_px_per_s).filter(([, speed]) => speed <= realtimeConfig.run_speed_px_per_s);
+  assert.deepEqual(slow, []);
+});
+
+test("느린 탈것은 빠른 탈것의 속도로 가지 못한다", async () => {
+  const speeds = Object.entries(realtimeConfig.ride_speeds_px_per_s).sort((a, b) => a[1] - b[1]);
+  const [slow, pace] = speeds[0];
+  const far = walked(0, -1, 800, speeds[speeds.length - 1][1]);
+  assert.ok(Math.hypot(far.x - 288, far.y - 480) > pace * 0.8 + 32);
+  const a = await join();
+  await ride(a, slow);
+  const start = Date.now() - 1000;
+  report(a, { direction: "N", heading: "N", moving: true, sent_at: start });
+  report(a, { x: far.x, y: far.y, direction: "N", heading: "N", moving: true, sent_at: start + 800 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("탈것에서 내리면 걷는 속도로 돌아간다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  await ride(a, null);
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 500, realtimeConfig.ride_speeds_px_per_s.kart);
+  report(a, { moving: true, sent_at: start });
+  report(a, { x, y, moving: true, sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("탈것을 타면 탈것 크기로 벽에 닿는 데까지만 받는다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  const wall = walked(-1, 0, 5000, 96, realtimeConfig.ride_half_px);
+  const thin = walked(-1, 0, 5000);
+  assert.ok(wall.x > thin.x);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: wall.x, y: wall.y, direction: "W", heading: "W", sent_at: start + 300 });
+  await until(() => a.me().x === wall.x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [wall.x, wall.y]);
+});
+
+test("좁은 탈것을 타면 걷는 사람 크기로 벽에 닿는 데까지 받는다", async () => {
+  const a = await join();
+  await ride(a, realtimeConfig.ride_slim_vehicles[0]);
+  const thin = walked(-1, 0, 5000);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 300 });
+  await until(() => a.me().x === thin.x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: thin.x - 6, y: thin.y + 6, direction: "W", heading: "W", sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [thin.x, thin.y]);
 });
 
 test("벽에 닿는 데까지는 받고 벽 너머는 되돌린다", async () => {

@@ -11,14 +11,16 @@ import { SIZE, SOFT } from "../ui/theme";
 import { LINE, MAIN, SHUT, type App, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { drawShelf, dyeShelf } from "./shelf";
-import { LEFT, RACK, Stage, STAGE, TOP, UNDER } from "./stage";
+import { LEFT, RACK, Stage, STAGE, TOP, UNDER, type Showing } from "./stage";
 
 const TITLE = "상점";
 const CALM = "공부 모드를 1분 하면 1포인트를 얻습니다.";
 const WORDS = {
   wear: { ask: "옷을 골라 보세요", use: "입기", used: "갈아입었습니다.", bought: "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다." },
   gear: { ask: "노트북을 골라 보세요", use: "쓰기", used: "노트북을 바꿨습니다.", bought: "샀습니다. 바로 쓰거나 옷장에서 바꿀 수 있습니다." },
+  ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 좌우 키로 돌리고 위아래 키로 갑니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
 };
+const SHOWING: Partial<Record<Slot, Showing>> = { laptop: "gear", vehicle: "ride" };
 
 export class Shop implements App {
   private shell!: WindowScene;
@@ -48,7 +50,7 @@ export class Shop implements App {
   }
 
   private get words() {
-    return this.slot === "laptop" ? WORDS.gear : WORDS.wear;
+    return WORDS[SHOWING[this.slot] ?? "wear"];
   }
 
   private get trying(): Look {
@@ -65,7 +67,8 @@ export class Shop implements App {
       return;
     }
     if (this.isShut) return;
-    dyeShelf(this.shell, this.world.look.hair_color);
+    dyeShelf(this.shell, "hair", this.world.look.hair_color);
+    dyeShelf(this.shell, "vehicle", this.world.look.vehicle_color);
     this.draw();
   }
 
@@ -101,7 +104,7 @@ export class Shop implements App {
             body: world.look.body,
             names: goods.map(({ name }) => name),
             tall: MAIN.y + MAIN.h - TOP,
-            large: slot === "laptop",
+            large: slot in SHOWING,
             chosen: () => this.picked,
             pick: (name) => {
               this.picked = name;
@@ -145,7 +148,7 @@ export class Shop implements App {
     } else {
       this.deal.setWords("사기").setOff(true);
     }
-    void this.stage.show(this.trying, slot === "laptop");
+    void this.stage.show(this.trying, SHOWING[slot]);
   }
 
   private async trade() {

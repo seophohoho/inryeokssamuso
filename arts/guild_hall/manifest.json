@@ -11012,7 +11012,7 @@
       "file": "out/characters/base.png",
       "frame_width": 48,
       "frame_height": 64,
-      "columns": 8,
+      "columns": 9,
       "anchor": {
         "x": 24,
         "y": 56
@@ -11035,7 +11035,8 @@
         "walk_4",
         "sit_1",
         "sit_2",
-        "sit_3"
+        "sit_3",
+        "grip_1"
       ],
       "animations": {
         "idle_S": {
@@ -11046,43 +11047,43 @@
         },
         "idle_SW": {
           "frames": [
-            8
+            9
           ],
           "fps": 1
         },
         "idle_W": {
           "frames": [
-            16
+            18
           ],
           "fps": 1
         },
         "idle_NW": {
           "frames": [
-            24
+            27
           ],
           "fps": 1
         },
         "idle_N": {
           "frames": [
-            32
+            36
           ],
           "fps": 1
         },
         "idle_NE": {
           "frames": [
-            40
+            45
           ],
           "fps": 1
         },
         "idle_E": {
           "frames": [
-            48
+            54
           ],
           "fps": 1
         },
         "idle_SE": {
           "frames": [
-            56
+            63
           ],
           "fps": 1
         },
@@ -11097,102 +11098,174 @@
         },
         "walk_SW": {
           "frames": [
-            9,
             10,
             11,
-            12
+            12,
+            13
           ],
           "fps": 8
         },
         "walk_W": {
           "frames": [
-            17,
-            18,
             19,
-            20
+            20,
+            21,
+            22
           ],
           "fps": 8
         },
         "walk_NW": {
           "frames": [
-            25,
-            26,
-            27,
-            28
+            28,
+            29,
+            30,
+            31
           ],
           "fps": 8
         },
         "walk_N": {
           "frames": [
-            33,
-            34,
-            35,
-            36
+            37,
+            38,
+            39,
+            40
           ],
           "fps": 8
         },
         "walk_NE": {
           "frames": [
-            41,
-            42,
-            43,
-            44
+            46,
+            47,
+            48,
+            49
           ],
           "fps": 8
         },
         "walk_E": {
           "frames": [
-            49,
-            50,
-            51,
-            52
+            55,
+            56,
+            57,
+            58
           ],
           "fps": 8
         },
         "walk_SE": {
           "frames": [
-            57,
-            58,
-            59,
-            60
+            64,
+            65,
+            66,
+            67
           ],
           "fps": 8
         },
+        "sit_S": {
+          "frames": [
+            5
+          ],
+          "fps": 10
+        },
         "sit_SW": {
           "frames": [
-            13,
             14,
-            13,
-            15
+            15,
+            14,
+            16
+          ],
+          "fps": 10
+        },
+        "sit_W": {
+          "frames": [
+            23
           ],
           "fps": 10
         },
         "sit_NW": {
           "frames": [
-            29,
-            30,
-            29,
-            31
+            32,
+            33,
+            32,
+            34
+          ],
+          "fps": 10
+        },
+        "sit_N": {
+          "frames": [
+            41
           ],
           "fps": 10
         },
         "sit_NE": {
           "frames": [
-            45,
-            46,
-            45,
-            47
+            50,
+            51,
+            50,
+            52
+          ],
+          "fps": 10
+        },
+        "sit_E": {
+          "frames": [
+            59
           ],
           "fps": 10
         },
         "sit_SE": {
           "frames": [
-            61,
-            62,
-            61,
-            63
+            68,
+            69,
+            68,
+            70
           ],
           "fps": 10
+        },
+        "grip_S": {
+          "frames": [
+            8
+          ],
+          "fps": 1
+        },
+        "grip_SW": {
+          "frames": [
+            17
+          ],
+          "fps": 1
+        },
+        "grip_W": {
+          "frames": [
+            26
+          ],
+          "fps": 1
+        },
+        "grip_NW": {
+          "frames": [
+            35
+          ],
+          "fps": 1
+        },
+        "grip_N": {
+          "frames": [
+            44
+          ],
+          "fps": 1
+        },
+        "grip_NE": {
+          "frames": [
+            53
+          ],
+          "fps": 1
+        },
+        "grip_E": {
+          "frames": [
+            62
+          ],
+          "fps": 1
+        },
+        "grip_SE": {
+          "frames": [
+            71
+          ],
+          "fps": 1
         }
       },
       "body_half": 6
@@ -11202,7 +11275,7 @@
       "file": "out/characters/base_female.png",
       "frame_width": 48,
       "frame_height": 64,
-      "columns": 8,
+      "columns": 9,
       "anchor": {
         "x": 24,
         "y": 56
@@ -11225,7 +11298,8 @@
         "walk_4",
         "sit_1",
         "sit_2",
-        "sit_3"
+        "sit_3",
+        "grip_1"
       ],
       "animations": {
         "idle_S": {
@@ -11236,43 +11310,43 @@
         },
         "idle_SW": {
           "frames": [
-            8
+            9
           ],
           "fps": 1
         },
         "idle_W": {
           "frames": [
-            16
+            18
           ],
           "fps": 1
         },
         "idle_NW": {
           "frames": [
-            24
+            27
           ],
           "fps": 1
         },
         "idle_N": {
           "frames": [
-            32
+            36
           ],
           "fps": 1
         },
         "idle_NE": {
           "frames": [
-            40
+            45
           ],
           "fps": 1
         },
         "idle_E": {
           "frames": [
-            48
+            54
           ],
           "fps": 1
         },
         "idle_SE": {
           "frames": [
-            56
+            63
           ],
           "fps": 1
         },
@@ -11287,102 +11361,174 @@
         },
         "walk_SW": {
           "frames": [
-            9,
             10,
             11,
-            12
+            12,
+            13
           ],
           "fps": 8
         },
         "walk_W": {
           "frames": [
-            17,
-            18,
             19,
-            20
+            20,
+            21,
+            22
           ],
           "fps": 8
         },
         "walk_NW": {
           "frames": [
-            25,
-            26,
-            27,
-            28
+            28,
+            29,
+            30,
+            31
           ],
           "fps": 8
         },
         "walk_N": {
           "frames": [
-            33,
-            34,
-            35,
-            36
+            37,
+            38,
+            39,
+            40
           ],
           "fps": 8
         },
         "walk_NE": {
           "frames": [
-            41,
-            42,
-            43,
-            44
+            46,
+            47,
+            48,
+            49
           ],
           "fps": 8
         },
         "walk_E": {
           "frames": [
-            49,
-            50,
-            51,
-            52
+            55,
+            56,
+            57,
+            58
           ],
           "fps": 8
         },
         "walk_SE": {
           "frames": [
-            57,
-            58,
-            59,
-            60
+            64,
+            65,
+            66,
+            67
           ],
           "fps": 8
         },
+        "sit_S": {
+          "frames": [
+            5
+          ],
+          "fps": 10
+        },
         "sit_SW": {
           "frames": [
-            13,
             14,
-            13,
-            15
+            15,
+            14,
+            16
+          ],
+          "fps": 10
+        },
+        "sit_W": {
+          "frames": [
+            23
           ],
           "fps": 10
         },
         "sit_NW": {
           "frames": [
-            29,
-            30,
-            29,
-            31
+            32,
+            33,
+            32,
+            34
+          ],
+          "fps": 10
+        },
+        "sit_N": {
+          "frames": [
+            41
           ],
           "fps": 10
         },
         "sit_NE": {
           "frames": [
-            45,
-            46,
-            45,
-            47
+            50,
+            51,
+            50,
+            52
+          ],
+          "fps": 10
+        },
+        "sit_E": {
+          "frames": [
+            59
           ],
           "fps": 10
         },
         "sit_SE": {
           "frames": [
-            61,
-            62,
-            61,
-            63
+            68,
+            69,
+            68,
+            70
           ],
           "fps": 10
+        },
+        "grip_S": {
+          "frames": [
+            8
+          ],
+          "fps": 1
+        },
+        "grip_SW": {
+          "frames": [
+            17
+          ],
+          "fps": 1
+        },
+        "grip_W": {
+          "frames": [
+            26
+          ],
+          "fps": 1
+        },
+        "grip_NW": {
+          "frames": [
+            35
+          ],
+          "fps": 1
+        },
+        "grip_N": {
+          "frames": [
+            44
+          ],
+          "fps": 1
+        },
+        "grip_NE": {
+          "frames": [
+            53
+          ],
+          "fps": 1
+        },
+        "grip_E": {
+          "frames": [
+            62
+          ],
+          "fps": 1
+        },
+        "grip_SE": {
+          "frames": [
+            71
+          ],
+          "fps": 1
         }
       },
       "body_half": 6
@@ -13286,6 +13432,335 @@
         "base",
         "base_female"
       ]
+    }
+  ],
+  "ride": {
+    "frame_width": 64,
+    "frame_height": 56,
+    "anchor": {
+      "x": 32,
+      "y": 40
+    },
+    "directions": [
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E",
+      "SE"
+    ],
+    "phases": 2,
+    "fps": 8,
+    "paint": [
+      "#1c3296",
+      "#2f5bea",
+      "#4882ff"
+    ],
+    "smoke": {
+      "file": "out/effects/ride_smoke.png",
+      "frame_width": 32,
+      "frame_height": 32,
+      "anchor": {
+        "x": 16,
+        "y": 25
+      },
+      "frames": 7,
+      "kinds": 3,
+      "layers": 3,
+      "frame_ms": 70
+    }
+  },
+  "vehicles": [
+    {
+      "name": "kickboard",
+      "file": "out/characters/vehicle/kickboard.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 4,
+      "pose": "grip",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 11,
+        "wide": 4,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "kart",
+      "file": "out/characters/vehicle/kart.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -2,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "scooter",
+      "file": "out/characters/vehicle/scooter.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 4,
+      "pose": "sit",
+      "slim": true,
+      "smoke": true,
+      "shadow": {
+        "long": 14,
+        "wide": 4.5,
+        "ahead": 4
+      }
+    },
+    {
+      "name": "mini",
+      "file": "out/characters/vehicle/mini.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "buggy",
+      "file": "out/characters/vehicle/buggy.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 1,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "roadster",
+      "file": "out/characters/vehicle/roadster.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "jeep",
+      "file": "out/characters/vehicle/jeep.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 2,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "tailfin",
+      "file": "out/characters/vehicle/tailfin.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "motorcycle",
+      "file": "out/characters/vehicle/motorcycle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 4,
+      "pose": "sit",
+      "slim": true,
+      "smoke": true,
+      "shadow": {
+        "long": 15.5,
+        "wide": 4.5,
+        "ahead": 4
+      }
+    },
+    {
+      "name": "muscle",
+      "file": "out/characters/vehicle/muscle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "classic",
+      "file": "out/characters/vehicle/classic.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -1,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "suv",
+      "file": "out/characters/vehicle/suv.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 1,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "cabrio",
+      "file": "out/characters/vehicle/cabrio.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "formula",
+      "file": "out/characters/vehicle/formula.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "supercar",
+      "file": "out/characters/vehicle/supercar.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "spider",
+      "file": "out/characters/vehicle/spider.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "speedster",
+      "file": "out/characters/vehicle/speedster.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "slim": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
     }
   ]
 }

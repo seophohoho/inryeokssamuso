@@ -344,6 +344,23 @@
     { "item_key": "laptop/baekbook_midnight", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
     { "item_key": "laptop/baekbook_sky", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
     { "item_key": "laptop/baekbook_starlight", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
-    { "item_key": "laptop/baekbook_red", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 }
+    { "item_key": "laptop/baekbook_red", "slot": "laptop", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "vehicle/kickboard", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 100 },
+    { "item_key": "vehicle/kart", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 120 },
+    { "item_key": "vehicle/scooter", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 150 },
+    { "item_key": "vehicle/mini", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 180 },
+    { "item_key": "vehicle/buggy", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 200 },
+    { "item_key": "vehicle/roadster", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 240 },
+    { "item_key": "vehicle/jeep", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 240 },
+    { "item_key": "vehicle/tailfin", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 260 },
+    { "item_key": "vehicle/motorcycle", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 270 },
+    { "item_key": "vehicle/muscle", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 280 },
+    { "item_key": "vehicle/classic", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 300 },
+    { "item_key": "vehicle/suv", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 310 },
+    { "item_key": "vehicle/cabrio", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 320 },
+    { "item_key": "vehicle/formula", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 340 },
+    { "item_key": "vehicle/supercar", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 360 },
+    { "item_key": "vehicle/spider", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 380 },
+    { "item_key": "vehicle/speedster", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 400 }
   ]
 }

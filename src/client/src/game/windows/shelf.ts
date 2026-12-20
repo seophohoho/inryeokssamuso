@@ -1,13 +1,15 @@
 import * as Phaser from "phaser";
 import type { Slot } from "../character/closet";
-import { dyeOnto, HAIR } from "../character/dye";
+import { dyeOnto, HAIR, PAINT, type Shades } from "../character/dye";
 import { icon, text, type Flow, type Node } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { onTap } from "../ui/tap";
 import { INK, SIZE, SOFT } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
 
-const DYED = "shelf_hair_dyed";
+const DYED = { hair: { from: "shelf_hair", onto: "shelf_hair_dyed", shades: HAIR }, vehicle: { from: "shelf_vehicle", onto: "shelf_vehicle_dyed", shades: PAINT } } satisfies Partial<
+  Record<Slot, { from: string; onto: string; shades: Shades }>
+>;
 const SMALL = { box: 108, picture: 96, columns: 6 };
 const LARGE = { box: 222, picture: 192, columns: 3 };
 const PRICE = 30;
@@ -26,18 +28,19 @@ interface Goods {
   large?: boolean;
 }
 
-export function dyeShelf({ textures }: Phaser.Scene, color: string | null) {
-  const source = textures.get("shelf_hair");
+export function dyeShelf({ textures }: Phaser.Scene, slot: keyof typeof DYED, color: string | null) {
+  const { from, onto, shades } = DYED[slot];
+  const source = textures.get(from);
   const image = source.getSourceImage() as HTMLImageElement;
-  if (!textures.exists(DYED)) {
-    const made = textures.createCanvas(DYED, image.width, image.height)!;
+  if (!textures.exists(onto)) {
+    const made = textures.createCanvas(onto, image.width, image.height)!;
     for (const name of source.getFrameNames()) {
       const { cutX, cutY, cutWidth, cutHeight } = source.get(name);
       made.add(name, 0, cutX, cutY, cutWidth, cutHeight);
     }
   }
-  const canvas = textures.get(DYED) as Phaser.Textures.CanvasTexture;
-  dyeOnto(canvas.context, image, color ? { shades: HAIR, color } : null);
+  const canvas = textures.get(onto) as Phaser.Textures.CanvasTexture;
+  dyeOnto(canvas.context, image, color ? { shades, color } : null);
   canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
@@ -50,7 +53,7 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     const { x, y } = spot(i);
     const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
-    const pictures = [...(slot === "body" || slot === "laptop" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" ? DYED : "shelf", `${slot}/${name}`]] : [])];
+    const pictures = [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
     for (const [atlas, frame] of pictures) {
       const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
       box.add(picture.setScale(side / picture.width));

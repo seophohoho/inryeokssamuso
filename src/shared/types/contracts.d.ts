@@ -149,6 +149,8 @@ export interface Outfit {
   bottom: string;
   shoes: string | null;
   laptop?: string;
+  vehicle?: string | null;
+  vehicle_color?: string | null;
 }
 export interface CharacterSave {
   avatar_key: string;
@@ -655,7 +657,7 @@ export interface AvatarsConfig {
 export interface ItemsConfig {
   items: {
     item_key: string;
-    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop";
+    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop" | "vehicle";
     avatar_keys: string[];
     price: number;
     starter?: boolean;
@@ -688,6 +690,11 @@ export interface RealtimeConfig {
   report_repeat_ms: number;
   move_speed_px_per_s: number;
   run_speed_px_per_s: number;
+  ride_speeds_px_per_s: {
+    [k: string]: number;
+  };
+  ride_half_px: number;
+  ride_slim_vehicles: string[];
   player_size_px: number;
   position_save_interval_ms: number;
   chat_max_length: number;

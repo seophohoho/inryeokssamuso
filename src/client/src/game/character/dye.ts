@@ -66,6 +66,7 @@ function scaled(drawn: string[], natural: string, darkest: number): Shades {
 
 export const HAIR = stepped(["#2e1d1f", "#563829", "#6e4a30", "#89603a", "#a67a49"], "#6e4a30");
 export const SKIN = scaled(["#925a44", "#bd7f5d", "#dea57c", "#f1c69d"], "#dea57c", 0.18);
+export const PAINT = stepped(["#1c3296", "#2f5bea", "#4882ff"], "#4882ff");
 
 export function toHsv(color: string) {
   const rgb = split(color);

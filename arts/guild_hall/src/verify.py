@@ -12,6 +12,7 @@ from hair import TONES, specks
 from iso import in_diamond, texel
 from palette import PALETTE, hexes
 from wear import CLOTH
+import vehicles
 
 ROOT = Path(__file__).resolve().parent.parent
 SIDES = ("UL", "UR", "DR", "DL")
@@ -51,8 +52,8 @@ REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger"
 LAPTOPS = ("basic", "baekbook", "baekbook_gray", "baekbook_black", "baekbook_midnight", "baekbook_sky", "baekbook_starlight", "baekbook_red")
 REQUIRED_PROPS.update({"laptop_%s_%s%s_%s" % (kind, turn, stage, f): (0, 0) for kind in LAPTOPS for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
 REQUIRED_PROPS.update({"laptop_%s_back_open_%d_%s" % (kind, k, f): (0, 0) for kind in LAPTOPS for k in (2, 3) for f in "cr"})
-KEEPERS = ("innkeeper", "receptionist", "cafe_cashier", "cafe_barista", "cafe_barista_2", "cafe_barista_3", "cafe_barista_4")
 SEATED = ("SW", "NW", "NE", "SE")
+KEEPERS = ("innkeeper", "receptionist", "cafe_cashier", "cafe_barista", "cafe_barista_2", "cafe_barista_3", "cafe_barista_4")
 FIRES = {n: [n] + ["%s_%d" % (n, k) for k in range(2, 7)] for n in ("item_fire", "hearth_fire_c", "hearth_fire_r")}
 REQUIRED_PROPS.update({n: (0, 0) for names in FIRES.values() for n in names})
 NAMES = {v: k for k, v in PALETTE.items()}
@@ -60,7 +61,7 @@ results = []
 
 
 def drawn(direction, frame):
-    return not frame.startswith("sit") or direction in SEATED
+    return frame not in ("sit_2", "sit_3") or direction in SEATED
 
 
 EMPTY, LOBBY, STUDY, CAFE = "guild_hall_empty", "guild_hall_example", "reading_room", "cafe"
@@ -208,7 +209,7 @@ def check_characters(m):
                     wrong.append("%s does not fit the player size: %s" % (name, box))
                 if max(c["anchor"]["x"] - box[0], box[2] - c["anchor"]["x"]) > 2 * c["body_half"]:
                     wrong.append("%s is wider than its body: %s" % (name, box))
-                if not -1 <= box[3] - c["anchor"]["y"] <= 5:
+                if not (-2 if f.startswith("sit") else -1) <= box[3] - c["anchor"]["y"] <= 5:
                     wrong.append("%s feet are off the anchor: %d" % (name, box[3]))
                 if any(q[3] and q[:3] not in skin for _, q in img.getcolors(1 << 16)):
                     wrong.append(name + " has a color that is not skin or outline")
@@ -225,9 +226,10 @@ def check_characters(m):
                 if key in seen and not (f.startswith("sit") and seen[key].startswith("%s %s sit" % (c["name"], d))):
                     wrong.append("%s equals %s" % (name, seen[key]))
                 seen[key] = name
-        planned = {"%s_%s" % (k, d) for k in ("idle", "walk", "sit") for d in c["directions"] if drawn(d, k)}
+        planned = {"%s_%s" % (k, d) for k in ("idle", "walk", "sit", "grip") for d in c["directions"]}
         if set(c["animations"]) != planned:
             wrong.append("%s animations differ" % c["name"])
+        wrong += ["%s points at an empty frame" % key for key, anim in c["animations"].items() if not all(drawn(key.split("_")[1], c["frames"][q % n]) for q in anim["frames"])]
         for key, anim in c["animations"].items():
             row = c["directions"].index(key.split("_")[1])
             if any(q // n != row or not c["frames"][q % n].startswith(key.split("_")[0]) for q in anim["frames"]):
@@ -262,7 +264,7 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
                 if not drawn(d, f):
                     wrong += [name + " should be empty"] if box else []
                     continue
-                if not box and d in blank:
+                if not box and (d in blank or (d, f.split("_")[0]) in blank):
                     continue
                 if not box or min(box[0], box[1], w - box[2], hh - box[3]) < 1:
                     wrong.append("%s does not fit its frame: %s" % (name, box))
@@ -280,6 +282,72 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
                     if hidden != (h["name"] in patches):
                         wrong.append("%s hides %d eyes" % (name, hidden))
     check("%s sheets line up with the body and keep the eyes visible" % kind, wrong)
+
+
+def check_vehicles(m):
+    ride, inks, paint = m["ride"], set(PALETTE.values()), {PALETTE[t] for t in vehicles.PAINT}
+    w, h, turns, phases = ride["frame_width"], ride["frame_height"], ride["directions"], ride["phases"]
+    wrong = sorted({f.name for f in (ROOT / "out/characters/vehicle").glob("*.png")} ^ {Path(v["file"]).name for v in m["vehicles"]})
+    seen = {}
+    for v in m["vehicles"]:
+        sheet = load(v["file"])
+        if sheet.size != (w * phases * 2, h * len(turns)):
+            wrong.append("%s sheet is %s" % (v["name"], sheet.size))
+            continue
+        if set(v["bodies"]) != {c["name"] for c in m["characters"]}:
+            wrong.append(v["name"] + " does not fit every body")
+        if any("%s_%s" % (v["pose"], d) not in c["animations"] for c in m["characters"] for d in turns):
+            wrong.append("%s seats its rider in an unknown pose: %s" % (v["name"], v["pose"]))
+        if v["shadow"]["ahead"] and not v["slim"]:
+            wrong.append(v["name"] + " shifts its shadow without being slim")
+        if any(q[3] not in (0, 255) or (q[3] and q[:3] not in inks) for _, q in sheet.getcolors(1 << 16)):
+            wrong.append(v["name"] + " has a color outside the palette")
+        if sheet.tobytes() in seen:
+            wrong.append("%s equals %s" % (v["name"], seen[sheet.tobytes()]))
+        seen[sheet.tobytes()] = v["name"]
+        for j, d in enumerate(turns):
+            cells = [sheet.crop((i * w, j * h, i * w + w, j * h + h)) for i in range(phases * 2)]
+            cut = [opaque(cell) for cell in cells]
+            name = "%s %s" % (v["name"], d)
+            if not all(cut):
+                wrong.append(name + " has an empty layer")
+            if any(cut[k * 2] & cut[k * 2 + 1] for k in range(phases)):
+                wrong.append(name + " layers overlap")
+            if any(cut[k * 2] | cut[k * 2 + 1] != cut[0] | cut[1] for k in range(phases)):
+                wrong.append(name + " changes its outline as the wheels turn")
+            if any(x in (0, w - 1) or y in (0, h - 1) for x, y in cut[0] | cut[1]):
+                wrong.append(name + " touches the frame edge")
+            if len({cells[k * 2].tobytes() + cells[k * 2 + 1].tobytes() for k in range(phases)}) != phases:
+                wrong.append(name + " wheels do not turn")
+            if any(opaque(cell) != opaque(other) or any((cell.getpixel(q)[:3] in paint) != (cell.getpixel(q) != other.getpixel(q)) for q in opaque(cell))
+                   for cell, other in zip(cells, vehicles.frames(v["name"], d, vehicles.PROBE))):
+                wrong.append(name + " has a paint tone off the paint, or paint in another tone")
+        if not paint <= {q[:3] for _, q in sheet.getcolors(1 << 16)}:
+            wrong.append(v["name"] + " does not use every paint tone")
+    if ride["paint"] != ["#%02x%02x%02x" % PALETTE[t] for t in reversed(vehicles.PAINT)]:
+        wrong.append("manifest paint is %s" % ride["paint"])
+    check("vehicles are whole, in palette, split in two layers, turn their wheels and keep the paint tones to the paint", wrong)
+
+
+def check_smoke(m):
+    smoke, inks, wrong = m["ride"]["smoke"], set(PALETTE.values()), []
+    w, h, frames, kinds, layers = smoke["frame_width"], smoke["frame_height"], smoke["frames"], smoke["kinds"], smoke["layers"]
+    sheet = load(smoke["file"])
+    if sheet.size != (w * frames, h * kinds * layers):
+        wrong.append("sheet is %s" % (sheet.size,))
+    elif any(q[3] not in (0, 255) or (q[3] and q[:3] not in inks) for _, q in sheet.getcolors(1 << 16)):
+        wrong.append("has a color outside the palette")
+    else:
+        cells = {(k, l, i): sheet.crop((i * w, (k * layers + l) * h, i * w + w, (k * layers + l) * h + h)) for k in range(kinds) for l in range(layers) for i in range(frames)}
+        spots = {key: set(opaque(cell)) for key, cell in cells.items()}
+        wrong += ["kind %d layer %d frame %d touches the frame edge" % key for key, here in spots.items() if any(x in (0, w - 1) or y in (0, h - 1) for x, y in here)]
+        wrong += ["kind %d layer %d frame %d has more than one color" % key for key, cell in cells.items() if len(cell.getcolors()) > 2]
+        wrong += ["kind %d frame %d has no body" % (k, i) for (k, l, i), here in spots.items() if l == 1 and not here]
+        wrong += ["kind %d layer %d frame %d sticks out of the layer under it" % (k, l, i) for (k, l, i), here in spots.items() if l > 1 and here - spots[k, l - 1, i]]
+        wrong += ["kind %d frame %d has an outline away from its body" % (k, i) for (k, l, i), here in spots.items()
+                  if l == 0 and any(not {(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)} & spots[k, 1, i] for x, y in here)]
+        wrong += ["kind %d has two equal body frames" % k for k in range(kinds) if len({cells[k, 1, i].tobytes() for i in range(frames)}) != frames]
+    check("ride smoke layers are in palette, stacked and inside their cells", wrong)
 
 
 def check_tucked(m):
@@ -687,9 +755,11 @@ def main():
     check_worn(m, "hair_hat", [{**h, "file": h["hat_file"]} for h in m["hairs"]], TONES)
     check_worn(m, "top", m["tops"], dyes)
     check_worn(m, "bottom", m["bottoms"], dyes)
-    check_worn(m, "shoe", m["shoes"], dyes)
+    check_worn(m, "shoe", m["shoes"], dyes, blank=(("N", "sit"),))
     check_worn(m, "hat", shared(m["hats"]), dyes)
     check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles"), blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
+    check_vehicles(m)
+    check_smoke(m)
     check_tucked(m)
     check_dye()
     check_tiled(m)

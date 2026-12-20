@@ -9,6 +9,12 @@ export interface Walker extends Spot {
   half: number;
 }
 
+export interface Sizes {
+  foot: number;
+  ride: number;
+  slim: readonly string[];
+}
+
 export interface LaptopFrames {
   opening: string[];
   typing: string[];
@@ -100,6 +106,10 @@ function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: nu
   const move = (p: Spot): Spot => (flip ? { x: x + p.y, y: y + p.x } : { x: x + p.x, y: y + p.y });
   return { id, ...move(spot), facing: flip ? MIRROR[facing] : facing, laptop: { ...laptop, ...move(laptop) } };
 }
+
+export const rideSpeed = (vehicle: string | null | undefined, speeds: Readonly<Record<string, number>>, onFoot: number) => (vehicle && speeds[vehicle]) || onFoot;
+
+export const bodyHalf = (vehicle: string | null | undefined, { foot, ride, slim }: Sizes) => (!vehicle || slim.includes(vehicle) ? foot : ride);
 
 export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) / 2 });
 export const unproject = (x: number, y: number): Spot => ({ x: y + x / 2, y: y - x / 2 });
