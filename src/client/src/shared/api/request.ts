@@ -89,8 +89,13 @@ function connect(path: string, init: RequestInit) {
   });
 }
 
+function rotateTokens() {
+  const rotate = () => send(`${apiPrefix}/auth/tokens`, { method: "POST" });
+  return navigator.locks ? navigator.locks.request("auth-refresh", rotate) : rotate();
+}
+
 function refreshSession() {
-  refreshing ??= send(`${apiPrefix}/auth/tokens`, { method: "POST" })
+  refreshing ??= rotateTokens()
     .then(
       () => true,
       (error: unknown) => {
