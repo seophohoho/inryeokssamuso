@@ -19,6 +19,8 @@ class OutfitSerializer(serializers.Serializer):
     bottom = serializers.CharField(max_length=50)
     shoes = serializers.CharField(max_length=50, allow_null=True)
     laptop = serializers.CharField(max_length=50, required=False)
+    vehicle = serializers.CharField(max_length=50, allow_null=True, required=False)
+    vehicle_color = serializers.RegexField(HEX_COLOR, allow_null=True, required=False)
 
 
 class CharacterSerializer(serializers.Serializer):

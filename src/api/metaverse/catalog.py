@@ -3,7 +3,7 @@ from functools import cache
 
 from django.conf import settings
 
-SLOTS = ("hair", "hat", "glasses", "top", "bottom", "shoes", "laptop")
+SLOTS = ("hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle")
 
 
 def _read(name):
@@ -46,6 +46,6 @@ def item_key_of(slot, name):
 
 
 def full_outfit(outfit):
-    filled = {name: outfit.get(name) for name in (*SLOTS, "hair_color")}
+    filled = {name: outfit.get(name) for name in (*SLOTS, "hair_color", "vehicle_color")}
     filled["laptop"] = filled["laptop"] or default_laptop()
     return filled
