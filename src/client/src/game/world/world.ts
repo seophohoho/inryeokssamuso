@@ -111,6 +111,11 @@ export class World {
     await this.link.enter(channel);
   }
 
+  async leaveChannel() {
+    await endStudy(this.link);
+    this.link.leave();
+  }
+
   async logout() {
     await endStudy(this.link);
     this.leave();

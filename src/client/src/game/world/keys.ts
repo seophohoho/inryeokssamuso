@@ -12,6 +12,7 @@ export const ACTIONS = {
   shop: { title: "상점", code: "KeyB" },
   wardrobe: { title: "옷장", code: "KeyC" },
   channel: { title: "채널 변경", code: "KeyH" },
+  home: { title: "메인 화면", code: "Escape" },
   close: { title: "창 닫기", code: "Escape" },
   send: { title: "채팅 보내기", code: "Enter" },
 } as const;
@@ -21,7 +22,7 @@ type Binds = Record<Action, string>;
 
 export const ACTION_KEYS = Object.keys(ACTIONS) as Action[];
 export const BODY_KEYS = ["up", "down", "left", "right", "use"] as const satisfies Action[];
-export const MENU_KEYS = ["channel", "chat", "run", "settings", "shop", "wardrobe"] as const satisfies Action[];
+export const MENU_KEYS = ["channel", "chat", "run", "settings", "shop", "wardrobe", "home"] as const satisfies Action[];
 export const PANEL_KEYS = ["close", "send"] as const satisfies Action[];
 export type MenuKey = (typeof MENU_KEYS)[number];
 export type PanelKey = (typeof PANEL_KEYS)[number];

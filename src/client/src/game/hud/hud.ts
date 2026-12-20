@@ -1,15 +1,15 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, SeatFailed } from "@shared/types/contracts";
-import type { LinkState } from "../net/link";
+import type { Link, LinkState } from "../net/link";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { closeField, openedField } from "../ui/field";
 import { paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
-import type { PopupScene } from "../ui/popup";
+import { openPopup, type PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ceil3, SIZE, SOFT } from "../ui/theme";
+import { ceil3, SHADE, SIZE, SOFT } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
@@ -63,13 +63,17 @@ export class HudScene extends Phaser.Scene {
   private curtain!: CurtainScene;
   private hall!: HallScene;
   private sent = 0;
+  private inMenu = true;
 
-  constructor(private readonly world: World) {
+  constructor(
+    private readonly world: World,
+    private readonly setMenu: (link?: Link) => void,
+  ) {
     super("hud");
   }
 
   get isBusy() {
-    return this.world.link.state !== "joined" || this.window.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
+    return this.inMenu || this.world.link.state !== "joined" || this.window.isOpen || this.popup.isOpen || this.talking !== null || this.chat.isOpen || openedField() !== null;
   }
 
   create() {
@@ -77,7 +81,7 @@ export class HudScene extends Phaser.Scene {
     this.popup = this.scene.get("popup") as PopupScene;
     this.hall = this.scene.get("hall") as HallScene;
     this.curtain = this.scene.get("curtain") as CurtainScene;
-    this.frame = this.add.container();
+    this.frame = this.add.container().setVisible(false);
     const { me, link, events } = this.world;
     this.signs = new Signs(this, this.frame);
     this.others = new Phaser.GameObjects.Container(this);
@@ -117,10 +121,7 @@ export class HudScene extends Phaser.Scene {
       events.off("say", say).off("keys", mark);
       for (const [name, handler] of Object.entries(heard)) link.events.off(name, handler);
     });
-    if (link.state === "idle") {
-      this.curtain.show(this, {});
-      this.pick();
-    }
+    this.setMenu(link);
     this.input.keyboard!.on("keydown", (event: KeyboardEvent) => this.press(event));
     this.input.keyboard!.on("keyup", (event: KeyboardEvent) => this.hall.lift(event.code));
   }
@@ -193,6 +194,41 @@ export class HudScene extends Phaser.Scene {
     this.tweens.add({ targets: toast, alpha: 0, delay: TOAST, duration: 250, onComplete: gone });
   }
 
+  private confirmReturn() {
+    if (this.isBusy) return;
+    this.hall.rest();
+    openPopup(this, (popup) => {
+      const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
+      const { box, skin } = paper(popup, "panel", 540, 42, (flow) => {
+        flow.text("메인 화면으로 이동하시겠습니까?", { align: "center", bold: true });
+        if (this.world.link.seated) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
+        const no = new Button(popup, "아니요", () => popup.close(), { width: 192, height: BUTTON });
+        const yes = new Button(popup, "예", () => {
+          popup.close();
+          void this.returnToMenu();
+        }, { look: "main", width: 192, height: BUTTON });
+        flow.row([yes, no], { align: "center", gap: 30, space: 24 });
+      });
+      skin.setInteractive({ cursor: "default" });
+      popup.frame.add([shade, box.setPosition((WIDTH - box.width) / 2, Math.round((HEIGHT - box.height) / 2))]);
+    });
+  }
+
+  private async returnToMenu() {
+    if (this.inMenu || this.world.link.state !== "joined") return;
+    this.inMenu = true;
+    this.hall.rest();
+    this.chat.close();
+    this.frame.setVisible(false);
+    this.scene.stop("hall");
+    const studying = this.world.link.seated;
+    if (studying) this.curtain.show(this, { words: "공부 기록을 저장하는 중..." });
+    await this.world.leaveChannel();
+    if (!this.sys.isActive()) return;
+    if (studying) this.curtain.hide();
+    this.setMenu(this.world.link);
+  }
+
   private async change(channel: number) {
     const { link } = this.world;
     const studying = link.seated;
@@ -206,7 +242,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private block(state: LinkState) {
-    if (state === "joined" || state === "idle") return;
+    if (this.inMenu || state === "joined" || state === "idle") return;
     const { link } = this.world;
     this.hush();
     this.window.close();
@@ -227,10 +263,17 @@ export class HudScene extends Phaser.Scene {
   private arrive() {
     const { place, channel } = this.world.link;
     if (!place) return;
+    const firstEntry = this.inMenu;
+    this.inMenu = false;
     const { mapKey, player } = place;
     this.chat.enter(channel);
     this.hall.events.once(Phaser.Scenes.Events.CREATE, () => {
-      if (this.world.link.state === "joined") this.curtain.hide();
+      if (firstEntry) {
+        this.frame.setVisible(true);
+        this.setMenu();
+      } else if (this.world.link.state === "joined") {
+        this.curtain.hide();
+      }
     });
     this.scene.launch("hall", { trip: { room: mapKey, x: player.x, y: player.y, facing: player.direction }, zoom: this.hall.magnification });
   }
@@ -252,7 +295,7 @@ export class HudScene extends Phaser.Scene {
       if (action === "chat") button.skin.on("pointerdown", () => (chatting = this.chat.isOpen));
       this.buttons.set(action, button);
       this.frame.add(button.setPosition(left + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
-      hintOver(button.skin, this.frame, ACTIONS[action].title, CAP + SPACE);
+      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, CAP + SPACE);
     });
     this.caps = new Phaser.GameObjects.Container(this);
     this.frame.add(this.caps);
@@ -272,6 +315,7 @@ export class HudScene extends Phaser.Scene {
     else if (action === "run") world.running = !world.running;
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
+    else if (action === "home") this.confirmReturn();
     else if (action === "wardrobe") this.show(new Wardrobe(world));
     else {
       this.hall.rest();
@@ -288,7 +332,7 @@ export class HudScene extends Phaser.Scene {
     if (this.heard.has(event)) return;
     this.heard.add(event);
     if (event.isComposing || event.keyCode === 229) return;
-    if (this.world.link.state !== "joined" || !this.hall.scene.isActive()) return;
+    if (this.inMenu || this.world.link.state !== "joined" || !this.hall.scene.isActive()) return;
     const { keys } = this.world;
     if (keys.listening) {
       event.preventDefault();
@@ -311,6 +355,7 @@ export class HudScene extends Phaser.Scene {
     if (this.popup.isOpen || this.window.isOpen) {
       if (!closing) return;
       event.preventDefault();
+      if (event.repeat) return;
       if (this.popup.isOpen) this.popup.close();
       else this.window.close();
       return;

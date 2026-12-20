@@ -3,7 +3,8 @@ import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from
 import { useRoute } from "vue-router";
 import LoginForm from "./LoginForm.vue";
 import PasswordResetForm from "./PasswordResetForm.vue";
-import PixelCityCanvas, { type TimeOfDay } from "./PixelCityCanvas.vue";
+import PixelCityCanvas from "./PixelCityCanvas.vue";
+import { useCityTime } from "./cityTime";
 import SignupForm from "./SignupForm.vue";
 import "./landing.css";
 
@@ -20,8 +21,6 @@ interface StoryChapter {
   caption: string;
   reverse?: boolean;
 }
-
-const VALID_TIMES: readonly TimeOfDay[] = ["sunrise", "day", "sunset", "night"];
 
 const STORIES: readonly StoryChapter[] = [
   {
@@ -110,24 +109,7 @@ const props = withDefaults(
 
 const route = useRoute();
 
-function isTimeOfDay(value: unknown): value is TimeOfDay {
-  return VALID_TIMES.includes(value as TimeOfDay);
-}
-
-function detectTimeOfDay(date = new Date()): TimeOfDay {
-  const hour = date.getHours();
-  if (hour >= 5 && hour < 8) return "sunrise";
-  if (hour >= 8 && hour < 17) return "day";
-  if (hour >= 17 && hour < 20) return "sunset";
-  return "night";
-}
-
-function readInitialTime(): TimeOfDay {
-  if (isTimeOfDay(route.query.time)) return route.query.time;
-  return detectTimeOfDay();
-}
-
-const timeOfDay = ref<TimeOfDay>(readInitialTime());
+const timeOfDay = useCityTime();
 const mode = ref<AuthMode>(props.initialMode);
 const resetNotice = ref(route.query.reset === "1");
 const revealReady = ref(false);
