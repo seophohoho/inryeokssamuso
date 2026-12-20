@@ -203,7 +203,7 @@ class AgentToolTest(TestCase):
     def test_technology_names_resolve_by_name_and_alias_case_insensitively(self):
         vue = Technology.objects.get_or_create(name="Vue")[0]
         spring = Technology.objects.get_or_create(name="Spring Boot")[0]
-        TechnologyAlias.objects.create(technology=spring, alias="스프링")
+        TechnologyAlias.objects.get_or_create(technology=spring, alias="스프링")
         found, unknown = tools.resolve_technologies(["VUE", "스프링", "vue", "Nope", " "])
         self.assertEqual(found, [vue, spring])
         self.assertEqual(unknown, ["Nope"])
@@ -226,9 +226,9 @@ class AgentToolTest(TestCase):
     def test_normalized_aliases_and_unknown_names(self):
         spring = Technology.objects.get_or_create(name="Spring Boot")[0]
         TechnologyAlias.objects.create(technology=spring, alias="Spring-Boot 3")
-        found, unknown = tools.resolve_technologies(["spring boot", "springboot3", "스프링부트"])
+        found, unknown = tools.resolve_technologies(["spring boot", "springboot3", "스프링 아무개"])
         self.assertEqual(found, [spring])
-        self.assertEqual(unknown, ["스프링부트"])
+        self.assertEqual(unknown, ["스프링 아무개"])
 
     def test_teammate_tool_needs_a_role_or_technology(self):
         result, shown = tools.run(make_user("t1"), "recommend_teammates", json.dumps({"roles": ["없는역할"]}))

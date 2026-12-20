@@ -3,11 +3,12 @@ from importlib import import_module
 from django.apps import apps
 from django.test import TestCase
 
-from technologies.models import Technology
+from technologies.models import Technology, TechnologyAlias
 
 migration = import_module("technologies.migrations.0002_fill_technologies")
 expansion = import_module("technologies.migrations.0003_expand_technologies")
 aws = import_module("technologies.migrations.0004_aws_technologies")
+aliases = import_module("technologies.migrations.0005_seed_aliases")
 
 
 class FillTest(TestCase):
@@ -18,6 +19,7 @@ class FillTest(TestCase):
         )
 
     def test_names_already_saved_are_left_alone(self):
+        TechnologyAlias.objects.all().delete()
         Technology.objects.all().delete()
         saved = Technology.objects.create(name="python")
         migration.fill(apps, None)
@@ -36,3 +38,36 @@ class FillTest(TestCase):
         aws.fill(apps, None)
         self.assertEqual(Technology.objects.get(name="Amazon EC2"), saved)
         self.assertEqual(Technology.objects.filter(name__iexact="Amazon EKS").count(), 1)
+
+
+class SeedAliasTest(TestCase):
+    def test_every_seeded_alias_points_to_a_listed_technology(self):
+        names = set(Technology.objects.values_list("name", flat=True))
+        self.assertEqual([target for _, target in aliases.ALIASES if target not in names], [])
+        self.assertEqual(TechnologyAlias.objects.count(), len(aliases.ALIASES))
+
+    def test_aliases_are_unique_ignoring_case(self):
+        lowered = [name.lower() for name, _ in aliases.ALIASES]
+        self.assertEqual(len(lowered), len(set(lowered)))
+
+    def test_spelling_variants_never_point_to_two_technologies(self):
+        def key(value):
+            return value.casefold().translate(str.maketrans("", "", " \t.-_'"))
+
+        owners = {}
+        rows = [(name, name) for name in Technology.objects.values_list("name", flat=True)]
+        rows += [(alias.alias, alias.technology.name) for alias in TechnologyAlias.objects.select_related("technology")]
+        for text, target in rows:
+            self.assertEqual(owners.setdefault(key(text), target), target, text)
+
+    def test_seeding_again_changes_nothing(self):
+        before = TechnologyAlias.objects.count()
+        aliases.seed(apps, None)
+        self.assertEqual(TechnologyAlias.objects.count(), before)
+
+    def test_existing_alias_is_not_overwritten(self):
+        TechnologyAlias.objects.all().delete()
+        other = Technology.objects.get(name="Java")
+        TechnologyAlias.objects.create(technology=other, alias="스프링")
+        aliases.seed(apps, None)
+        self.assertEqual(TechnologyAlias.objects.get(alias="스프링").technology, other)
