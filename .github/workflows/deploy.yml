@@ -1,0 +1,70 @@
+name: deploy
+
+on:
+  push:
+    branches:
+      - main
+
+permissions:
+  contents: read
+
+jobs:
+  checks:
+    uses: ./.github/workflows/ci.yml
+
+  build:
+    needs: checks
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: read
+      packages: write
+    outputs:
+      tag: ${{ steps.image.outputs.tag }}
+      latest: ${{ steps.head.outputs.latest }}
+    steps:
+      - uses: actions/checkout@v7
+      - id: image
+        run: |
+          echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
+          echo "tag=${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - run: sh scripts/deploy/build-images.sh push
+        env:
+          IMAGE_REPO: ${{ steps.image.outputs.repo }}
+          IMAGE_TAG: ${{ steps.image.outputs.tag }}
+      - id: head
+        run: |
+          head="$(git ls-remote origin refs/heads/main | cut -f1)"
+          if [ "$head" = "$GITHUB_SHA" ]; then latest=true; else latest=false; fi
+          echo "latest=$latest" >> "$GITHUB_OUTPUT"
+
+  deploy:
+    needs: build
+    if: github.event_name == 'push' && github.ref == 'refs/heads/main' && needs.build.outputs.latest == 'true'
+    runs-on: [self-hosted, linux, X64]
+    permissions:
+      contents: read
+      packages: read
+    concurrency:
+      group: deploy-production
+      cancel-in-progress: true
+    env:
+      DEPLOY_PATH: ${{ vars.DEPLOY_PATH }}
+    steps:
+      - uses: actions/checkout@v7
+      - run: |
+          : "${DEPLOY_PATH:?저장소 변수 DEPLOY_PATH가 필요합니다}"
+          mkdir -p "$DEPLOY_PATH/scripts/deploy" "$DEPLOY_PATH/infra/postgres"
+          cp docker-compose.prod.yml "$DEPLOY_PATH/"
+          cp scripts/deploy/*.sh "$DEPLOY_PATH/scripts/deploy/"
+          cp -r infra/postgres/init "$DEPLOY_PATH/infra/postgres/"
+      - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+        env:
+          TOKEN: ${{ github.token }}
+      - run: sh "$DEPLOY_PATH/scripts/deploy/deploy.sh" "$TAG"
+        env:
+          TAG: ${{ needs.build.outputs.tag }}
+      - if: always()
+        run: docker logout ghcr.io
