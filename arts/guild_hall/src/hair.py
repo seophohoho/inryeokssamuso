@@ -463,6 +463,57 @@ def braid():
     return s
 
 
+def guile():
+    s = Style("male_guile", grain="comb", depth=0.16, turns=4, sharp=True)
+    s.shell((0.3, 0.3, 0.4), HIGH, part="side", bias=-0.5)
+    for x, start in ((-5, 40), (-3, 54), (-1, 60), (1, 60), (3, 50), (5, 38)):
+        s.comb([(x, start, -0.6, 1.7), (x - 0.8, 78, 0.7, 2.4), (x, 126, 0.6, 2.5), (x * 0.8, 184, 0.0, 1.6)], n=18)
+    for k in range(3):
+        s.lock([(-26, 62 + k * 6, 0.4, 1.6), (6, 56 + k * 6, 2.1, 2.6), (36 + k * 17, 38, 2.1, 2.5),
+                (38 + k * 19, 27, 1.6, 1.7), (12 + k * 25, 20 - k * 8, 1.2, 0.6)], n=18, root=0.1)
+    return s
+
+
+def leaf():
+    s = Style("male_leaf", depth=0.22, sharp=True)
+    s.shell((0.9, 0.9, 1.0), HIGH)
+    for az in (180, 146, -146, 114, -114):
+        s.lock([(az, 64, 0.3, 2.8), (az, 20, 1.0, 2.9), (az, -16, 0.6, 2.4), (az, -50, 1.5, 0.9)])
+    for side in (-1, 1):
+        for k in range(3):
+            s.lock([(side * 8, 72 + k * 5, 0.4, 2.1), (side * (22 + k * 17), 48, 1.8, 2.7),
+                    (side * (42 + k * 20), 24 - k * 5, 1.4, 2.4), (side * (66 + k * 18), -8 - k * 9, 2.2, 1.8),
+                    (side * (100 + k * 18), 4 - k * 14, 5.6, 0.5)], n=20, root=0.15)
+    return s
+
+
+def hightop():
+    s = Style("male_hightop", depth=0.0, crease=0.12, cut=2)
+    s.shell((0.25, 0.25, 0.3), NATURAL, bias=-0.55)
+    for k, (z, radius) in enumerate(((41, 5.7), (43.6, 6.2), (46.2, 5.8), (47.0, 3.0))):
+        count = 12 if k < 3 else 6
+        for i in range(count):
+            a = math.tau * (i + 0.5 * (k % 2)) / count
+            s.knot((radius * math.sin(a), radius * math.cos(a), z + i % 2 * 0.5), 2.1 + i % 3 * 0.12)
+    s.knot((0, 0, 47), 2.4)
+    return s
+
+
+def spiketail():
+    s = Style("male_spiketail", sharp=True, depth=0.15)
+    s.shell((0.6, 0.6, 0.6), HIGH)
+    for side in (-1, 1):
+        for k in range(3):
+            s.lock([(side * (24 + 24 * k), 60 - k * 20, 0.2, 1.9), (side * (72 + k * 26), 55 - k * 24, 0.7, 2.3),
+                    (side * 156, 54 - k * 8, 0.6, 2.2)], n=16, root=0.15)
+        s.lock([(side * 6, 74, 0.6, 2.2), (side * 26, 48, 1.4, 2.4), (side * 46, 18, 1.4, 1.9),
+                (side * 54, -20, 2.0, 0.5)], n=16, root=0.15)
+    s.knot((0, -6.4, 43.6), 2.2, bias=-1.1)
+    for x, y, z in ((-1, -9, 50), (5, -10, 49), (-6, -11, 48), (9, -10, 43), (-9, -10, 42), (0, -15, 42)):
+        s.strand([(0, -7.2, 44.0, 1.6), (x * 0.45, -9.0, 44.0 + (z - 44.0) * 0.55, 1.9), (x, y, z, 0.6)], sway=0.6)
+    return s
+
+
 def tuck(style):
     solids = []
     for (x, y, z), radii, part, line, bias, sway in style.solids:
@@ -479,7 +530,8 @@ def tuck(style):
 
 
 STYLES = (crop, dandy, parted, spiky, curly, slick, wolf, tail, long, mohawk,
-          buzz, bowl, afro, pompadour, topknot, dreads, undercut, mane, monk, braid)
+          buzz, bowl, afro, pompadour, topknot, dreads, undercut, mane, monk, braid,
+          guile, leaf, hightop, spiketail)
 
 
 def build(styles=STYLES, figure=MALE):

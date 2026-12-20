@@ -11656,6 +11656,30 @@
       "hat_file": "out/characters/hair_hat/male_braid.png"
     },
     {
+      "name": "male_guile",
+      "body": "base",
+      "file": "out/characters/hair/male_guile.png",
+      "hat_file": "out/characters/hair_hat/male_guile.png"
+    },
+    {
+      "name": "male_leaf",
+      "body": "base",
+      "file": "out/characters/hair/male_leaf.png",
+      "hat_file": "out/characters/hair_hat/male_leaf.png"
+    },
+    {
+      "name": "male_hightop",
+      "body": "base",
+      "file": "out/characters/hair/male_hightop.png",
+      "hat_file": "out/characters/hair_hat/male_hightop.png"
+    },
+    {
+      "name": "male_spiketail",
+      "body": "base",
+      "file": "out/characters/hair/male_spiketail.png",
+      "hat_file": "out/characters/hair_hat/male_spiketail.png"
+    },
+    {
       "name": "female_pixie",
       "body": "base_female",
       "file": "out/characters/hair/female_pixie.png",
@@ -11774,6 +11798,30 @@
       "body": "base_female",
       "file": "out/characters/hair/female_hush.png",
       "hat_file": "out/characters/hair_hat/female_hush.png"
+    },
+    {
+      "name": "female_tassel",
+      "body": "base_female",
+      "file": "out/characters/hair/female_tassel.png",
+      "hat_file": "out/characters/hair_hat/female_tassel.png"
+    },
+    {
+      "name": "female_bubbles",
+      "body": "base_female",
+      "file": "out/characters/hair/female_bubbles.png",
+      "hat_file": "out/characters/hair_hat/female_bubbles.png"
+    },
+    {
+      "name": "female_halo",
+      "body": "base_female",
+      "file": "out/characters/hair/female_halo.png",
+      "hat_file": "out/characters/hair_hat/female_halo.png"
+    },
+    {
+      "name": "female_bowbun",
+      "body": "base_female",
+      "file": "out/characters/hair/female_bowbun.png",
+      "hat_file": "out/characters/hair_hat/female_bowbun.png"
     }
   ],
   "tops": [

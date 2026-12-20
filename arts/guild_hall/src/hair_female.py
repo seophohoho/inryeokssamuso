@@ -315,5 +315,61 @@ def hush():
     return s
 
 
+def tassel():
+    s = Style("female_tassel", depth=0.24, turns=15)
+    s.shell((0.8, 0.9, 1.0), HIGH)
+    crown(s, 0.3)
+    for az in range(65, 296, 23):
+        fall(s, az, [(39, 5.8, 2.5), (34, 6.8, 2.1), (30, 6.7, 1.9), (27.4, 7.0, 1.7)], n=16, sway=0.4, root=0.3)
+    for side in (-1, 1):
+        for k in range(2):
+            s.lock([(side * 8, 78, 0.3, 2.2), (side * (30 + k * 22), 60, 0.8, 2.4),
+                    (side * (53 + k * 22), 22, 0.9, 2.2), (side * (58 + k * 22), -12, 0.8, 1.8)], n=16, root=0.2)
+    return s
+
+
+def bubbles():
+    s = Style("female_bubbles", depth=0.15, crease=0.15, cut=2)
+    s.shell((0.8, 0.8, 0.9), NATURAL)
+    crown(s, 0.2)
+    fringe(s, ((42, 46, 12), (16, 18, 15), (-12, -12, 16), (-40, -44, 12)))
+    for side in (-1, 1):
+        s.strand([(side * 6.2, -3.2, 36, 1.8), (side * 9.6, -2.8, 34.8, 1.5)], n=4, bias=-1.1)
+        for k, (x, y, z, r) in enumerate(((10.6, -2, 32, 3.5), (11.2, -1, 25.4, 3.1), (10.6, 0, 19.6, 2.6))):
+            s.knot((side * x, y, z), r, bias=0.12, sway=0.25 * k)
+            s.knot((side * x, y + 0.4, z - r), 1.5, bias=-1.1, sway=0.25 * k)
+        s.strand([(side * 10.6, 0.4, 16, 1.6), (side * 9.4, 0.8, 13, 0.6)], n=5, sway=0.7)
+    return s
+
+
+def halo():
+    s = Style("female_halo", depth=0.12, crease=0.15, cut=2)
+    s.shell((0.7, 0.7, 0.8), HIGH, bias=-0.15)
+    drawn(s, 168)
+    for k in range(20):
+        az = k * 18
+        el = 24 + 34 * math.cos(math.radians(az))
+        s.ball(az, el + (-4 if k % 2 else 4), 2.2, 2.3, bias=0.32 if k % 2 else 0.0)
+    for side in (-1, 1):
+        s.lock([(side * 48, 32, 0.4, 1.3), (side * 58, 8, 1.1, 1.4), (side * 62, -18, 1.3, 1.2),
+                (side * 52, -38, 1.6, 0.7)], root=0)
+    return s
+
+
+def bowbun():
+    s = Style("female_bowbun", depth=0.16, sharp=True, crease=0.2)
+    s.shell((0.6, 0.7, 0.8), NATURAL)
+    drawn(s, 116)
+    fringe(s, ((52, 58, 6), (26, 34, 13), (0, 8, 15), (-26, -20, 14), (-52, -50, 9)))
+    for side in (-1, 1):
+        s.strand([(side * 0.8, -2.0, 46.2, 1.3), (side * 5.8, -2.6, 48.8, 2.1),
+                  (side * 5.8, -2.6, 45.2, 2.1), (side * 1.2, -2.0, 46, 1.4)], n=16)
+        s.lock([(side * 58, 44, 0.4, 1.6), (side * 64, 10, 1.0, 1.5), (side * 70, -36, 1.0, 0.7)], root=0.1)
+        s.strand([(0, -3.6, 46, 1.2), (side * 4.6, -6.6, 42.4, 1.6), (side * 4.2, -8.6, 36, 0.7)])
+    s.strand([(0, -1.6, 43.2, 1.6), (0, -1.6, 47.2, 1.8)], n=6, bias=-0.65)
+    return s
+
+
 STYLES = (pixie, bob, straight, wave, ponytail, twintail, braids, bun, halfup, sidetail,
-          hime, curls, spacebuns, braid, coils, drills, flip, lowbun, puffs, hush)
+          hime, curls, spacebuns, braid, coils, drills, flip, lowbun, puffs, hush,
+          tassel, bubbles, halo, bowbun)
