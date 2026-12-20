@@ -45,7 +45,18 @@ def get_link_detail(user_id):
 def sum_contributions(account):
     if account.last_synced_at is None:
         return 0
-    total = GithubDailyContribution.objects.filter(
-        github_account=account, contributed_on__gt=timezone.localdate() - CONTRIBUTION_WINDOW
-    ).aggregate(total=Sum("contribution_count"))["total"]
+    total = _recent_contributions(account).aggregate(total=Sum("contribution_count"))["total"]
     return total or 0
+
+
+def list_contributions(account):
+    if account.last_synced_at is None:
+        return []
+    days = _recent_contributions(account).filter(contribution_count__gt=0).order_by("contributed_on")
+    return [{"date": day.contributed_on.isoformat(), "count": day.contribution_count} for day in days]
+
+
+def _recent_contributions(account):
+    return GithubDailyContribution.objects.filter(
+        github_account=account, contributed_on__gt=timezone.localdate() - CONTRIBUTION_WINDOW
+    )

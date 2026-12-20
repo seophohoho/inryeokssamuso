@@ -323,10 +323,15 @@ export interface GithubRepository {
   html_url: string;
   pushed_at: Timestamp | null;
 }
+export interface GithubContributionDay {
+  date: DateString;
+  count: number;
+}
 export interface GithubSummary {
   login: string;
   last_synced_at: Timestamp | null;
   total_contributions: number;
+  contributions: GithubContributionDay[];
   repositories: GithubRepository[];
 }
 export interface GithubOauthStart {

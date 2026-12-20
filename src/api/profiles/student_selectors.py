@@ -120,6 +120,7 @@ def _github_summary(user_id):
         "login": account.login,
         "last_synced_at": _to_iso(account.last_synced_at),
         "total_contributions": github_selectors.sum_contributions(account),
+        "contributions": github_selectors.list_contributions(account),
         "repositories": [
             {
                 "name": repository.name,

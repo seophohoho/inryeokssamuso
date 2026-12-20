@@ -673,7 +673,7 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 
 ### `GET /api/v1/students/{user_id}`
 
-GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributions`는 최근 1년 합계다. `repositories`에서 fork와 archived는 뺀다.
+GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributions`는 최근 1년 합계다. `contributions`는 최근 1년 중 기여가 있는 날만 날짜 오름차순으로 담는다. 수집 전이면 빈 배열이다. `repositories`에서 fork와 archived는 뺀다.
 
 ```json
 {"data": {
@@ -689,7 +689,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
   "interest_domains": ["교육", "데이터"],
   "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}],
   "projects": [],
-  "github": {"login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "repositories": [{"name": "books", "description": "도서 추천", "primary_language": "Python", "topics": ["django"], "html_url": "https://github.com/example/books", "pushed_at": "2026-12-10T21:00:00+09:00"}]}
+  "github": {"login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "contributions": [{"date": "2026-12-10", "count": 3}], "repositories": [{"name": "books", "description": "도서 추천", "primary_language": "Python", "topics": ["django"], "html_url": "https://github.com/example/books", "pushed_at": "2026-12-10T21:00:00+09:00"}]}
 }, "error": null, "meta": {}}
 ```
 
