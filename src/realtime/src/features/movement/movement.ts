@@ -1,4 +1,4 @@
-import { COMPASS, touches, type Room, type Spot } from "../../../../shared/logic/room.js";
+import { COMPASS, bodyHalf, rideSpeed, touches, type Room, type Spot } from "../../../../shared/logic/room.js";
 import type { Direction, MoveReport } from "../../../../shared/types/contracts.js";
 import { realtimeConfig, roomsFile } from "../../config.js";
 import { maps } from "../world/maps.js";
@@ -12,6 +12,7 @@ const SPARE_PX_PER_S = 16;
 const INSIDE = 0.5;
 const EDGE = 3;
 const AROUND = [[0, 0], [EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]];
+const SIZES = { foot: roomsFile.half, ride: realtimeConfig.ride_half_px, slim: realtimeConfig.ride_slim_vehicles };
 
 export interface Pace {
   at: number;
@@ -21,6 +22,8 @@ export interface Pace {
 }
 
 export const rested = (): Pace => ({ at: 0, moving: false, run: false, spare: SPARE_PX });
+
+export const halfOf = (player: Player) => bodyHalf(player.outfit.vehicle, SIZES);
 
 const isDirection = (value: unknown): value is Direction => typeof value === "string" && Object.hasOwn(COMPASS, value);
 
@@ -32,8 +35,7 @@ export function readReport(message: unknown): MoveReport | null {
   return typeof report.moving === "boolean" && typeof report.run === "boolean" ? report : null;
 }
 
-function clear(room: Room, from: Spot, to: Spot) {
-  const { half } = roomsFile;
+function clear(room: Room, from: Spot, to: Spot, half: number) {
   const walls = room.solids.filter((box) => !touches({ x: from.x, y: from.y, half }, box, -INSIDE));
   const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / half));
   for (let i = 1; i <= steps; i++) {
@@ -44,14 +46,15 @@ function clear(room: Room, from: Spot, to: Spot) {
   return true;
 }
 
-export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, now: number): Pace | null {
+export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, now: number, vehicle: string | null = null, half = roomsFile.half): Pace | null {
   const at = Math.min(Math.max(report.sent_at, pace.at, now - realtimeConfig.report_timeout_ms), now + AHEAD_MS);
   const elapsed = Math.min(at - pace.at, realtimeConfig.report_timeout_ms) / 1000;
-  const speed = pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s;
+  const onFoot = pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s;
+  const speed = rideSpeed(vehicle, realtimeConfig.ride_speeds_px_per_s, onFoot);
   const reach = pace.moving ? speed * elapsed : 0;
   const spare = Math.min(SPARE_PX, pace.spare + SPARE_PX_PER_S * elapsed);
   const far = Math.hypot(report.x - from.x, report.y - from.y);
-  if (far > reach + spare || !clear(room, from, report)) return null;
+  if (far > reach + spare || !clear(room, from, report, half)) return null;
   return { at, moving: report.moving, run: report.run, spare: Math.min(SPARE_PX, reach + spare - far) };
 }
 
@@ -78,7 +81,7 @@ export function move(member: Member, message: unknown, now: number) {
   const report = readReport(message);
   const { player } = member;
   if (!report || report.epoch !== player.epoch || member.sitting) return;
-  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now);
+  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now, player.outfit.vehicle ?? null, halfOf(player));
   if (!pace) {
     halt(member, now);
     player.epoch += 1;

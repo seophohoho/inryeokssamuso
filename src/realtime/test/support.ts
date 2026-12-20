@@ -19,7 +19,7 @@ export const calls: Call[] = [];
 export const failing = new Set<string>();
 export const slow = new Map<string, number>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
-export let newOutfit = { ...outfit, hat: "cap_01", laptop: "baekbook" };
+export const newOutfit: Record<string, string | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
   let raw = "";
@@ -179,6 +179,8 @@ export async function leaveAll() {
   for (const { roomId } of await matchMaker.query({})) (matchMaker.getLocalRoomById(roomId) as any)._rejectPendingReconnections("test");
   failing.clear();
   slow.clear();
+  delete newOutfit.vehicle;
+  delete newOutfit.vehicle_color;
   await until(async () => true);
   for (let i = 0; i < 100 && (await channelList()).some((item) => item.user_count); i++) await sleep(20);
   calls.length = 0;
