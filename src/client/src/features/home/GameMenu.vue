@@ -5,11 +5,11 @@ import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
 import { useCityTime } from "@/features/accounts/cityTime";
 import { version } from "../../../package.json";
 import ChannelPanel from "./ChannelPanel.vue";
+import { splashes } from "./splashes";
 
 defineProps<{ link: Link }>();
 const emit = defineEmits<{ logout: [] }>();
-const splashes: string[] = [];
-const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.length)] : "";
+const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.length)] : null;
 const time = useCityTime();
 const picking = ref(false);
 const leaving = ref(false);
@@ -35,7 +35,13 @@ function logout() {
         <img src="/landing/title_logo_4x.png" width="648" height="140" alt="인력싸무소" />
       </h1>
       <span class="version">v{{ version }}</span>
-      <span v-if="splash" class="splash">{{ splash }}</span>
+      <span v-if="splash" class="splash" :class="{ quote: splash.author }">
+        <template v-if="splash.author">
+          <q :cite="splash.source">{{ splash.text }}</q>
+          <small>— {{ splash.author }}</small>
+        </template>
+        <template v-else>{{ splash.text }}</template>
+      </span>
     </div>
     <ChannelPanel v-if="picking" class="channels" :link="link" @back="back" />
     <div class="actions">
@@ -118,6 +124,32 @@ img {
   font-size: max(14px, 5cqw);
   color: #ffe34d;
   rotate: -25deg;
+}
+
+.splash.quote {
+  font-size: max(13px, 3.9cqw);
+  text-align: right;
+}
+
+.splash q {
+  quotes: none;
+}
+
+.splash small {
+  display: block;
+  width: fit-content;
+  margin: 0.2em 0 0 auto;
+  font-size: max(11px, 0.7em);
+  color: #f4f7ff;
+  -webkit-text-stroke-width: 0.18em;
+  text-shadow: 0 0.13em var(--ink);
+}
+
+@media (max-height: 430px) {
+  .splash.quote {
+    top: 84%;
+    font-size: 12px;
+  }
 }
 
 @media (prefers-reduced-motion: no-preference) {
