@@ -514,7 +514,7 @@ GitHub 계정의 주인이 맞는지는 확인하지 않는다. 남의 아이디
 온보딩의 마지막 [아바타 생성]에서 질문의 답과 아바타를 함께 저장한다.
 
 ```json
-{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "nickname": "api_kim"}}
+{"answers": {"campus": "DAEJEON", "cohort": 16, "class_no": 2}, "character": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "nickname": "api_kim"}}
 ```
 
 - `answers`는 `PUT /api/v1/me/onboarding`, `character`는 `PUT /api/v1/me/character`의 요청과 같고 규칙도 같다. 둘 다 필수이며 답이 없으면 `answers`에 `{}`를 보낸다.
@@ -1115,12 +1115,14 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 - `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
 - `null`은 안 입은 것이다. `top`과 `bottom`은 비울 수 없다. `hair_color`의 `null`은 원래 머리색이다.
 - `laptop`은 앉았을 때 책상에 놓이는 노트북이다. 응답에는 항상 들어 있다. 저장한 적이 없으면 기본 노트북(`basic`)이다.
+- `vehicle`은 타고 있는 탈것이다. 응답에는 항상 들어 있다. `null`은 타지 않은 것이다.
+- `vehicle_color`는 탈것에 칠한 색이다(`#rrggbb`, 소문자). 응답에는 항상 들어 있다. `null`은 원래 색이다. 탈것을 바꾸거나 내려도 그대로 남는다.
 - `skin_color`는 피부색이다. `#`과 소문자 16진수 여섯 자리(`#rrggbb`)다. 비울 수 없다. 몸 그림에 그려진 색은 `#dea57c`다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
@@ -1132,11 +1134,13 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `PUT /api/v1/me/character`
 
 ```json
-{"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "nickname": "api_kim"}
+{"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "nickname": "api_kim"}
 ```
 
 - `skin_color`는 필수다. 없거나 `null`이거나 형식이 다르면 `400 VALIDATION_ERROR`다. 서버는 형식만 보고 어떤 색인지는 가리지 않는다.
 - `outfit.laptop`은 빼도 된다. 빼면 기본 노트북(`basic`)으로 저장한다. `null`은 보낼 수 없다. 노트북도 옷과 같이 가진 것만 쓸 수 있다. 기본 노트북은 시작 아이템이라 캐릭터를 처음 만들 때 받는다.
+- `outfit.vehicle`은 빼도 된다. 빼거나 `null`을 보내면 탈것에서 내린다. 탈것도 가진 것만 탈 수 있다. 시작 아이템인 탈것은 없다. 저장하면 탄 상태가 되고, 타고 내리는 API는 따로 없다. 탄 동안의 속도는 `config/realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 있고, 충돌 크기는 `ride_half_px`다. `ride_slim_vehicles`에 든 좁은 탈것(전동 킥보드, 스쿠터, 오토바이)은 충돌 크기만 걷는 사람과 같다.
+- `outfit.vehicle_color`는 빼도 된다. 빼거나 `null`을 보내면 원래 색이 된다. 형식이 틀리면 `400 VALIDATION_ERROR`다. 색은 상품이 아니어서 가진 것인지 검사하지 않는다.
 - `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
 - 캐릭터가 있으면 `nickname`을 보낼 수 없다.
@@ -1145,7 +1149,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
 
-오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷·노트북이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(가지고 있지 않은 옷·노트북. 처음 만들 때는 시작 아이템이 아닌 것), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
+오류: `400 UNKNOWN_AVATAR`, `400 UNKNOWN_ITEM`(없는 옷·노트북·탈것이거나 그 캐릭터가 못 입는 옷), `409 ITEM_NOT_OWNED`(가지고 있지 않은 옷·노트북·탈것. 처음 만들 때는 시작 아이템이 아닌 것), `400 NICKNAME_REQUIRED`(처음 만드는데 닉네임이 없음), `409 NICKNAME_TAKEN`(다른 사용자가 씀), `409 NICKNAME_LOCKED`(이미 캐릭터가 있는데 닉네임을 보냄), `409 AVATAR_LOCKED`(이미 캐릭터가 있는데 다른 `avatar_key`를 보냄)
 
 ```json
 {"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "가지고 있지 않은 옷이 있습니다."}, "meta": {}}
@@ -1210,7 +1214,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
 
 ```json
-{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic"}, "position": {"map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N"}, "iat": 1797312600, "exp": 1797312660}
+{"sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "position": {"map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N"}, "iat": 1797312600, "exp": 1797312660}
 ```
 
 오류: `409 CHARACTER_REQUIRED`
