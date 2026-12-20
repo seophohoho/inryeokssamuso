@@ -56,7 +56,7 @@
             "type": "object",
             "properties": {
               "item_key": { "type": "string", "pattern": "^[a-z]+/[a-z0-9_]+$", "maxLength": 80 },
-              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes", "laptop"] },
+              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle"] },
               "avatar_keys": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 50 } },
               "price": { "type": "integer", "minimum": 1 },
               "starter": { "type": "boolean" }
@@ -123,6 +123,9 @@
         "report_repeat_ms": { "type": "integer", "minimum": 1 },
         "move_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
         "run_speed_px_per_s": { "type": "number", "exclusiveMinimum": 0 },
+        "ride_speeds_px_per_s": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "minProperties": 1 },
+        "ride_half_px": { "type": "number", "exclusiveMinimum": 0 },
+        "ride_slim_vehicles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "player_size_px": { "type": "number", "exclusiveMinimum": 0 },
         "position_save_interval_ms": { "type": "integer", "minimum": 1 },
         "chat_max_length": { "type": "integer", "minimum": 1, "maximum": 500 },
@@ -144,7 +147,7 @@
           "required": ["invalid_ticket"]
         }
       },
-      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
+      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "ride_speeds_px_per_s", "ride_half_px", "ride_slim_vehicles", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
     }
   }
 }
