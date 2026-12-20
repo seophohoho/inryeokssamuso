@@ -69,10 +69,12 @@ class MattermostVerification(UUIDModel, CreatedModel):
         PASSWORD_RESET = "PASSWORD_RESET"
 
     mattermost_user_id = models.CharField(max_length=26, null=True, blank=True)
-    mattermost_username = models.CharField(max_length=64)
-    code_hash = models.CharField(max_length=128)
+    mattermost_username = models.CharField(max_length=64, null=True, blank=True)
+    code_hash = models.CharField(max_length=128, db_index=True)
+    session_token_hash = models.CharField(max_length=128, unique=True, null=True, blank=True)
     purpose = models.CharField(max_length=20, choices=Purpose.choices)
     expires_at = models.DateTimeField()
+    verified_at = models.DateTimeField(null=True, blank=True)
     consumed_at = models.DateTimeField(null=True, blank=True)
     attempt_count = models.SmallIntegerField(db_default=0)
 

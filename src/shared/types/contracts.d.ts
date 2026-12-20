@@ -2,6 +2,8 @@ export type Uuid = string;
 export type Timestamp = string;
 export type MattermostUsername = string;
 export type VerificationCode = string;
+export type VerificationToken = string;
+export type VerificationStatusValue = "PENDING" | "VERIFIED" | "EXPIRED" | "CONSUMED";
 export type LoginId = string;
 export type Password = string;
 export type CampusCode = "DAEJEON";
@@ -84,16 +86,23 @@ export interface AgentStreamError {
 export interface CsrfToken {
   csrf_token: string;
 }
-export interface CodeRequest {
-  mattermost_username: MattermostUsername;
-}
 export interface CodeIssued {
+  verification_token: VerificationToken;
+  code: VerificationCode;
+  command: string;
   expires_in: number;
   resend_after: number;
 }
+export interface VerificationStatusRequest {
+  verification_token: VerificationToken;
+}
+export interface VerificationStatus {
+  status: VerificationStatusValue;
+  mattermost_username: MattermostUsername | null;
+  expires_in: number;
+}
 export interface AccountCreate {
-  mattermost_username: MattermostUsername;
-  code: VerificationCode;
+  verification_token: VerificationToken;
   login_id: LoginId;
   password: Password;
   campus?: CampusCode | null;
@@ -124,8 +133,7 @@ export interface NicknameAvailability {
   available: boolean;
 }
 export interface PasswordReset {
-  mattermost_username: MattermostUsername;
-  code: VerificationCode;
+  verification_token: VerificationToken;
   new_password: Password;
 }
 export interface Withdrawal {

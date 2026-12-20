@@ -15,7 +15,23 @@ def get_active_user_by_username(username):
     return User.objects.filter(mattermost_username=username).first()
 
 
+def get_active_user_by_mattermost(mattermost_user_id, username):
+    if mattermost_user_id:
+        user = User.objects.filter(mattermost_user_id=mattermost_user_id).first()
+        if user is not None:
+            return user
+    return User.objects.filter(mattermost_username=username).first()
+
+
 def get_user_by_username_including_deleted(username):
+    return User.all_objects.filter(mattermost_username=username).first()
+
+
+def get_user_by_mattermost_including_deleted(mattermost_user_id, username):
+    if mattermost_user_id:
+        user = User.all_objects.filter(mattermost_user_id=mattermost_user_id).first()
+        if user is not None:
+            return user
     return User.all_objects.filter(mattermost_username=username).first()
 
 
@@ -33,20 +49,31 @@ def exists_other_user_with_nickname(nickname, except_user_id=None):
     return queryset.exists()
 
 
-def has_code_requested_since(username, purpose, since):
+def exists_other_user_with_mattermost_username(username, except_user_id=None):
+    queryset = User.all_objects.filter(mattermost_username=username)
+    if except_user_id is not None:
+        queryset = queryset.exclude(pk=except_user_id)
+    return queryset.exists()
+
+
+def exists_active_verification_code(code_hash, now):
     return MattermostVerification.objects.filter(
-        mattermost_username=username, purpose=purpose, created_at__gt=since
+        code_hash=code_hash, verified_at__isnull=True, consumed_at__isnull=True, expires_at__gt=now
     ).exists()
 
 
-def get_latest_unconsumed_verification(username, purpose):
+def get_pending_verification_by_code_hash(code_hash):
     return (
         MattermostVerification.objects.filter(
-            mattermost_username=username, purpose=purpose, consumed_at__isnull=True
+            code_hash=code_hash, verified_at__isnull=True, consumed_at__isnull=True
         )
         .order_by("-created_at")
         .first()
     )
+
+
+def get_verification_by_session_token_hash(token_hash):
+    return MattermostVerification.objects.filter(session_token_hash=token_hash).first()
 
 
 def get_refresh_token_owner_if_revoked(token_hash):

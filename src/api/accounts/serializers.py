@@ -23,13 +23,23 @@ class UsernameField(serializers.CharField):
         return value
 
 
-class CodeRequestSerializer(serializers.Serializer):
-    mattermost_username = UsernameField()
+class VerificationTokenField(serializers.CharField):
+    def __init__(self, **kwargs):
+        super().__init__(min_length=16, max_length=128, **kwargs)
+
+
+class VerificationStatusRequestSerializer(serializers.Serializer):
+    verification_token = VerificationTokenField()
+
+
+class MattermostSlashCommandSerializer(serializers.Serializer):
+    user_id = serializers.CharField(max_length=26, required=False, allow_blank=True, default="")
+    user_name = UsernameField()
+    text = serializers.CharField(required=False, allow_blank=True, default="")
 
 
 class AccountCreateSerializer(AffiliationSerializer):
-    mattermost_username = UsernameField()
-    code = serializers.RegexField(r"^\d{6}$")
+    verification_token = VerificationTokenField()
     login_id = serializers.RegexField(r"^[A-Za-z0-9_]{4,50}$")
     password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
     privacy_consent = serializers.BooleanField()
@@ -46,8 +56,7 @@ class SessionCreateSerializer(serializers.Serializer):
 
 
 class PasswordResetSerializer(serializers.Serializer):
-    mattermost_username = UsernameField()
-    code = serializers.RegexField(r"^\d{6}$")
+    verification_token = VerificationTokenField()
     new_password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
 
 

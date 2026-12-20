@@ -50,9 +50,17 @@ def new_verification_code():
     return f"{secrets.randbelow(10**6):06d}"
 
 
-def hash_verification_code(purpose, username, code):
-    message = f"{purpose}:{username}:{code}".encode()
+def hash_verification_code(code):
+    message = f"mm_verify:{code}".encode()
     return hmac.new(settings.SECRET_KEY.encode(), message, hashlib.sha256).hexdigest()
+
+
+def new_verification_token():
+    return secrets.token_urlsafe(32)
+
+
+def hash_verification_token(raw):
+    return hashlib.sha256(raw.encode()).hexdigest()
 
 
 def same_hash(left, right):

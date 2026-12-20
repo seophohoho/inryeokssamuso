@@ -13,11 +13,10 @@ const emit = defineEmits<{
 
 const router = useRouter();
 const auth = useAuthStore();
-const usernameInput = useTemplateRef<HTMLInputElement>("usernameInput");
-const step = useCodeStep((username) => requestSignupCode({ mattermost_username: username }));
+const issueButton = useTemplateRef<HTMLButtonElement>("issueButton");
+const step = useCodeStep(() => requestSignupCode());
 
 const form = reactive({
-  code: "",
   loginId: "",
   password: "",
   passwordConfirm: "",
@@ -27,29 +26,27 @@ const error = ref(emptyError());
 const submitting = ref(false);
 
 function focusPrimary() {
-  usernameInput.value?.focus({ preventScroll: true });
+  issueButton.value?.focus({ preventScroll: true });
 }
 
 defineExpose({ focusPrimary });
 
-function sendCode() {
+function issueCode() {
   error.value = emptyError();
   return step.send();
 }
 
-function sendFromUsername() {
-  if (step.sending.value || !step.normalized.value) return;
-  return sendCode();
-}
-
-function editUsername() {
+function resetVerification() {
   step.reset();
-  form.code = "";
   error.value = emptyError();
 }
 
 async function submit() {
   error.value = emptyError();
+  if (!step.issued.value || !step.verified.value) {
+    error.value = { message: "먼저 Mattermost 인증을 완료해 주세요.", fields: {} };
+    return;
+  }
   if (form.password !== form.passwordConfirm) {
     error.value = { message: "", fields: { password_confirm: ["비밀번호가 서로 다릅니다."] } };
     return;
@@ -57,8 +54,7 @@ async function submit() {
   submitting.value = true;
   try {
     await createAccount({
-      mattermost_username: step.normalized.value,
-      code: form.code.trim(),
+      verification_token: step.issued.value.verification_token,
       login_id: form.loginId.trim(),
       password: form.password,
       privacy_consent: true,
@@ -83,7 +79,7 @@ async function submit() {
     </div>
 
     <p class="landing-mode-note">
-      SSAFY Mattermost 사용자 이름을 입력하면 인증 코드를 DM으로 보냅니다.
+      코드를 발급한 뒤 SSAFY Mattermost에서 인증 명령을 입력해 본인 계정을 확인합니다.
     </p>
 
     <p v-if="error.message" class="lp-notice lp-notice-error" role="alert">
@@ -95,70 +91,62 @@ async function submit() {
 
     <form class="lp-form lp-form-compact" @submit.prevent="submit">
       <div class="lp-field">
-        <label for="landing-signup-username" class="lp-label">Mattermost 사용자 이름</label>
-        <div class="lp-row">
-          <input
-            id="landing-signup-username"
-            ref="usernameInput"
-            v-model="step.username.value"
-            type="text"
-            autocomplete="off"
-            placeholder="예: kim_backend"
-            class="lp-input"
-            required
-            :disabled="!!step.issued.value"
-            @keydown.enter.prevent="sendFromUsername"
-          />
+        <span class="lp-label">Mattermost 본인 인증</span>
+
+        <button
+          v-if="!step.issued.value"
+          ref="issueButton"
+          type="button"
+          class="lp-btn-secondary lp-btn-full"
+          :disabled="step.sending.value"
+          @click="issueCode"
+        >
+          {{ step.sending.value ? "발급하는 중..." : "인증 코드 발급" }}
+        </button>
+
+        <div v-else-if="step.verified.value" class="lp-slash-box lp-slash-box-ok" role="status">
+          <div class="lp-slash-head">
+            <span class="lp-slash-account">@{{ step.verifiedUsername.value }} 인증 완료</span>
+            <button type="button" class="lp-btn-secondary" @click="resetVerification">
+              다른 계정
+            </button>
+          </div>
+          <span class="lp-hint">남은 시간 {{ step.expiresLabel.value }} 안에 가입을 마무리해 주세요.</span>
+        </div>
+
+        <div v-else-if="step.expired.value" class="lp-slash-box lp-slash-box-error" role="alert">
+          <span class="lp-hint">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
           <button
-            v-if="!step.issued.value"
             type="button"
-            class="lp-btn-secondary"
-            :disabled="step.sending.value || !step.normalized.value"
-            @click="sendCode"
+            class="lp-btn-secondary lp-btn-full"
+            :disabled="step.sending.value"
+            @click="issueCode"
           >
-            {{ step.sending.value ? "보내는 중" : "인증 코드 받기" }}
-          </button>
-          <button v-else type="button" class="lp-btn-secondary" @click="editUsername">
-            이름 수정
+            {{ step.sending.value ? "발급하는 중..." : "새 코드 발급" }}
           </button>
         </div>
-        <p v-for="message in step.error.value.fields.mattermost_username" :key="message" class="lp-field-error">
-          {{ message }}
-        </p>
-      </div>
 
-      <p v-if="step.issued.value" class="lp-notice lp-notice-ok" role="status">
-        @{{ step.normalized.value }} 님에게 인증 코드를 보냈습니다. {{ Math.round(step.issued.value.expires_in / 60) }}분 안에 입력해 주세요.
-      </p>
-
-      <div class="lp-field">
-        <label for="landing-signup-code" class="lp-label">인증 코드</label>
-        <div class="lp-row">
-          <input
-            id="landing-signup-code"
-            v-model="form.code"
-            type="text"
-            inputmode="numeric"
-            maxlength="6"
-            autocomplete="one-time-code"
-            placeholder="6자리 코드"
-            class="lp-input"
-            required
-          />
-          <button
-            v-if="step.issued.value"
-            type="button"
-            class="lp-btn-secondary"
-            :disabled="step.remaining.value > 0 || step.sending.value"
-            @click="sendCode"
-          >
-            {{ step.remaining.value > 0 ? `다시 받기 (${step.remaining.value}초)` : "다시 받기" }}
-          </button>
+        <div v-else class="lp-slash-box" role="status">
+          <div class="lp-row">
+            <code class="lp-slash-command">{{ step.slashText.value }}</code>
+            <button type="button" class="lp-btn-secondary" @click="step.copyCommand()">
+              {{ step.copied.value ? "복사됨" : "복사" }}
+            </button>
+          </div>
+          <div class="lp-slash-meta">
+            <span class="lp-hint">
+              SSAFY Mattermost 아무 채팅창에 입력해 주세요 · 남은 시간 {{ step.expiresLabel.value }}
+            </span>
+            <button
+              type="button"
+              class="lp-link-btn lp-link-btn-sm"
+              :disabled="step.resendRemaining.value > 0 || step.sending.value"
+              @click="issueCode"
+            >
+              {{ step.resendRemaining.value > 0 ? `새 코드 (${step.resendRemaining.value}초)` : "새 코드 발급" }}
+            </button>
+          </div>
         </div>
-        <span v-if="!step.issued.value" class="lp-hint">먼저 '인증 코드 받기'를 눌러 주세요.</span>
-        <p v-for="message in error.fields.code" :key="message" class="lp-field-error">
-          {{ message }}
-        </p>
       </div>
 
       <div class="lp-field">
@@ -235,7 +223,7 @@ async function submit() {
       <button
         type="submit"
         class="lp-btn lp-btn-full"
-        :disabled="submitting || !form.consent || !step.issued.value"
+        :disabled="submitting || !form.consent || !step.verified.value"
       >
         {{ submitting ? "가입하는 중..." : "가입하기" }}
       </button>

@@ -80,7 +80,7 @@ erDiagram
 | login_id | varchar(50) | UK | | 로그인 아이디 |
 | password | varchar(128) | | | Django 비밀번호 해시 |
 | nickname | varchar(30) | UK | | 화면 표시 이름 |
-| mattermost_user_id | varchar(26) | UK | O | 웹훅만 쓰는 동안은 비운다 |
+| mattermost_user_id | varchar(26) | UK | O | 슬래시 커맨드 인증 시 Mattermost가 넘겨준 고유 ID. 이전 가입 계정은 비어 있다가 재설정 시 채운다 |
 | mattermost_username | varchar(64) | UK | | DM 대상이자 교육생 식별 |
 | mattermost_verified_at | timestamptz | | | 인증 시각 |
 | privacy_consented_at | timestamptz | | | 개인정보 수집에 동의한 시각 |
@@ -106,11 +106,13 @@ erDiagram
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
-| mattermost_user_id | varchar(26) | | O | 가입 전이라 FK가 없다. 웹훅만 쓰는 동안은 비운다 |
-| mattermost_username | varchar(64) | | | |
-| code_hash | varchar(128) | | | DM으로 보낸 코드의 해시 |
+| mattermost_user_id | varchar(26) | | O | 슬래시 커맨드로 인증된 Mattermost 사용자 ID |
+| mattermost_username | varchar(64) | | O | 슬래시 커맨드로 인증된 Mattermost 아이디. 인증 전에는 비운다 |
+| code_hash | varchar(128) | IDX | | 화면에 띄운 6자리 코드의 해시 |
+| session_token_hash | varchar(128) | UK | O | 인증을 요청한 브라우저 세션 토큰의 해시 |
 | purpose | varchar(20) | | | `SIGNUP`, `PASSWORD_RESET` |
 | expires_at | timestamptz | | | |
+| verified_at | timestamptz | | O | Mattermost 슬래시 커맨드로 인증된 시각 |
 | consumed_at | timestamptz | | O | 사용한 시각 |
 | attempt_count | smallint | | | 틀린 횟수. 기본값 0 |
 | created_at | timestamptz | | | |
