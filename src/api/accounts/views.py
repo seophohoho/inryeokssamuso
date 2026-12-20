@@ -1,5 +1,7 @@
 from django.middleware.csrf import get_token
+from rest_framework.parsers import FormParser, JSONParser, MultiPartParser
 from rest_framework.permissions import AllowAny, IsAuthenticated
+from rest_framework.response import Response
 from rest_framework.views import APIView
 
 from accounts import selectors, services
@@ -7,10 +9,11 @@ from accounts.cookies import REFRESH_COOKIE, clear_auth_cookies, set_auth_cookie
 from accounts.csrf import CsrfProtected
 from accounts.serializers import (
     AccountCreateSerializer,
-    CodeRequestSerializer,
+    MattermostSlashCommandSerializer,
     NicknameSerializer,
     PasswordResetSerializer,
     SessionCreateSerializer,
+    VerificationStatusRequestSerializer,
     WithdrawalSerializer,
 )
 from common.exceptions import ApiError
@@ -36,10 +39,34 @@ class CsrfTokenView(APIView):
 
 class SignupCodeView(PublicView):
     def post(self, request):
-        serializer = CodeRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        issued = services.request_signup_code(serializer.validated_data["mattermost_username"])
+        issued = services.request_signup_code()
         return success(issued, status=201)
+
+
+class VerificationStatusView(PublicView):
+    def post(self, request):
+        serializer = VerificationStatusRequestSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        status = services.get_verification_status(serializer.validated_data["verification_token"])
+        return success(status)
+
+
+class MattermostSlashCommandView(APIView):
+    authentication_classes: list = []
+    permission_classes = [AllowAny]
+    parser_classes = [FormParser, MultiPartParser, JSONParser]
+
+    def post(self, request):
+        services.verify_slash_token(request.data.get("token"))
+        serializer = MattermostSlashCommandSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        message = services.verify_slash_command(
+            mattermost_user_id=data["user_id"],
+            mattermost_username=data["user_name"],
+            text=data["text"],
+        )
+        return Response({"response_type": "ephemeral", "text": message})
 
 
 class AccountView(PublicView):
@@ -48,8 +75,7 @@ class AccountView(PublicView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         user, session = services.sign_up(
-            username=data["mattermost_username"],
-            code=data["code"],
+            verification_token=data["verification_token"],
             login_id=data["login_id"],
             password=data["password"],
             affiliation={field: data[field] for field in ("campus", "cohort", "class_no") if field in data},
@@ -82,9 +108,7 @@ class TokenView(PublicView):
 
 class PasswordResetCodeView(PublicView):
     def post(self, request):
-        serializer = CodeRequestSerializer(data=request.data)
-        serializer.is_valid(raise_exception=True)
-        issued = services.request_password_reset_code(serializer.validated_data["mattermost_username"])
+        issued = services.request_password_reset_code()
         return success(issued, status=201)
 
 
@@ -94,7 +118,8 @@ class PasswordResetView(PublicView):
         serializer.is_valid(raise_exception=True)
         data = serializer.validated_data
         services.reset_password(
-            username=data["mattermost_username"], code=data["code"], new_password=data["new_password"]
+            verification_token=data["verification_token"],
+            new_password=data["new_password"],
         )
         return success(None)
 

@@ -107,12 +107,14 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | 기능 | 메서드 | 경로 | 읽는 곳 |
 |---|---|---|---|
 | M01 | GET | `/api/v1/auth/csrf-token` | 없음 |
-| M01 | POST | `/api/v1/auth/signup-codes` | PG, Mattermost |
+| M01 | POST | `/api/v1/auth/signup-codes` | PG |
+| M01 | POST | `/api/v1/auth/verification-status` | PG |
+| M01 | POST | `/api/v1/auth/mattermost/slash` | PG |
 | M01 | POST | `/api/v1/auth/accounts` | PG |
 | M01 | POST | `/api/v1/auth/sessions` | PG |
 | M01 | POST | `/api/v1/auth/tokens` | PG |
 | M01 | DELETE | `/api/v1/auth/sessions/current` | PG |
-| M01 | POST | `/api/v1/auth/password-reset-codes` | PG, Mattermost |
+| M01 | POST | `/api/v1/auth/password-reset-codes` | PG |
 | M01 | POST | `/api/v1/auth/password-resets` | PG |
 | M01 | GET | `/api/v1/me` | PG |
 | M01 | DELETE | `/api/v1/me` | PG |
@@ -186,37 +188,65 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 
 ### `POST /api/v1/auth/signup-codes`
 
-Mattermost DM으로 가입 코드를 보낸다. 코드는 5분 동안 유효하고 60초 뒤에 다시 요청할 수 있다. DM 발송이 실패하면 요청도 실패한다.
-
-DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_NOT_FOUND`, 그 밖의 오류와 5초 시간 초과와 웹훅 주소 없음은 `MATTERMOST_UNAVAILABLE`이다. username은 앞뒤 공백과 앞의 `@`를 떼고 소문자로 바꿔 쓴다.
+가입 인증용 일회용 코드와 세션 토큰을 발급한다. 서버가 먼저 DM을 보내지 않고, 사용자가 SSAFY Mattermost에서 슬래시 커맨드로 코드를 입력해 본인 계정을 확인한다. 코드는 5분 동안 유효하며, 10초 뒤에 새 코드를 발급할 수 있다. `MATTERMOST_SLASH_TOKEN`이 비어 있으면 `503 MATTERMOST_UNAVAILABLE`이다.
 
 ```json
-{"mattermost_username": "kim_backend"}
+{}
 ```
 
 응답 `201`
 
 ```json
-{"data": {"expires_in": 300, "resend_after": 60}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
-오류: `400 MATTERMOST_USER_NOT_FOUND`, `409 ALREADY_REGISTERED`, `429 TOO_MANY_REQUESTS`, `503 MATTERMOST_UNAVAILABLE`
+오류: `503 MATTERMOST_UNAVAILABLE`
 
 ```json
-{"data": null, "error": {"code": "MATTERMOST_UNAVAILABLE", "message": "Mattermost에 연결할 수 없습니다."}, "meta": {}}
+{"data": null, "error": {"code": "MATTERMOST_UNAVAILABLE", "message": "Mattermost 인증 설정이 준비되지 않았습니다."}, "meta": {}}
+```
+
+### `POST /api/v1/auth/verification-status`
+
+발급받은 `verification_token`의 Mattermost 인증 진행 상태를 조회한다. 화면은 인증이 완료될 때까지 주기적으로 호출한다.
+
+```json
+{"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU"}
+```
+
+응답 `200`
+
+```json
+{"data": {"status": "VERIFIED", "mattermost_username": "kim_backend", "expires_in": 580}, "error": null, "meta": {}}
+```
+
+`status`는 `PENDING`, `VERIFIED`, `EXPIRED`, `CONSUMED` 중 하나다.
+
+오류: `400 INVALID_VERIFICATION`
+
+### `POST /api/v1/auth/mattermost/slash`
+
+Mattermost 슬래시 커맨드 콜백이다. `application/x-www-form-urlencoded` 본문으로 `token`, `user_id`, `user_name`, `text`를 받는다. `token`이 `MATTERMOST_SLASH_TOKEN`과 일치하지 않으면 `403`, 설정이 비어 있으면 `503`이다.
+
+인증이 통과하면 해당 코드의 `mattermost_user_id`, `mattermost_username`, `verified_at`을 채우고 유효 시간을 인증 시점부터 최소 10분으로 늘린다. 응답은 Mattermost 형식의 JSON(`ephemeral`)으로 내려 본인에게만 보인다.
+
+응답 `200`
+
+```json
+{"response_type": "ephemeral", "text": "`@kim_backend` 계정의 회원가입 인증이 완료되었습니다.\n인력싸무소 화면으로 돌아가 가입을 마무리해 주세요."}
 ```
 
 ### `POST /api/v1/auth/accounts`
 
-코드를 확인하고 계정을 만든 뒤 바로 로그인한다. 탈퇴한 교육생이 다시 가입하면 옛 계정을 되살린다.
+Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만든 뒤 바로 로그인한다. 탈퇴한 교육생이 다시 가입하면 옛 계정을 되살린다.
 
 ```json
-{"mattermost_username": "kim_backend", "code": "482913", "login_id": "apikim", "password": "correct-horse-battery", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "privacy_consent": true}
+{"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "login_id": "apikim", "password": "correct-horse-battery", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "privacy_consent": true}
 ```
 
 `privacy_consent`가 `true`가 아니면 `400 VALIDATION_ERROR`다. 동의한 시각을 사용자에 남긴다.
 
-닉네임은 받지 않는다. 처음 닉네임은 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
+닉네임은 받지 않는다. 처음 닉네임은 인증된 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
 
@@ -228,10 +258,10 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "login_id": "apikim", "nickname": "api_kim"}, "error": null, "meta": {}}
 ```
 
-오류: `400 INVALID_CODE`, `400 CODE_EXPIRED`, `409 LOGIN_ID_TAKEN`, `409 NICKNAME_TAKEN`(같은 이름을 이미 다른 사용자가 닉네임으로 씀), `409 ALREADY_REGISTERED`, `429 TOO_MANY_ATTEMPTS`(5회 틀림)
+오류: `400 INVALID_VERIFICATION`, `400 VERIFICATION_PENDING`, `400 CODE_EXPIRED`, `409 LOGIN_ID_TAKEN`, `409 NICKNAME_TAKEN`(같은 이름을 이미 다른 사용자가 닉네임으로 씀), `409 ALREADY_REGISTERED`
 
 ```json
-{"data": null, "error": {"code": "INVALID_CODE", "message": "인증 코드가 맞지 않습니다."}, "meta": {}}
+{"data": null, "error": {"code": "VERIFICATION_PENDING", "message": "Mattermost에서 인증 명령을 먼저 입력해 주세요."}, "meta": {}}
 ```
 
 ### `POST /api/v1/auth/sessions`
@@ -288,28 +318,26 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 
 ### `POST /api/v1/auth/password-reset-codes`
 
+비밀번호 재설정용 일회용 코드와 세션 토큰을 발급한다. 가입 코드와 같이 Mattermost 슬래시 커맨드로 인증한다.
+
 ```json
-{"mattermost_username": "kim_backend"}
+{}
 ```
 
 응답 `201`
 
 ```json
-{"data": {"expires_in": 300, "resend_after": 60}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
-오류: `400 ACCOUNT_NOT_FOUND`, `429 TOO_MANY_REQUESTS`, `503 MATTERMOST_UNAVAILABLE`
-
-```json
-{"data": null, "error": {"code": "ACCOUNT_NOT_FOUND", "message": "가입한 계정이 없습니다."}, "meta": {}}
-```
+오류: `503 MATTERMOST_UNAVAILABLE`
 
 ### `POST /api/v1/auth/password-resets`
 
-비밀번호를 바꾸고 그 계정의 재발급 토큰을 모두 폐기한다.
+Mattermost 인증이 끝난 `verification_token`을 확인해 비밀번호를 바꾸고 그 계정의 재발급 토큰을 모두 폐기한다.
 
 ```json
-{"mattermost_username": "kim_backend", "code": "105772", "new_password": "staple-battery-horse"}
+{"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "new_password": "staple-battery-horse"}
 ```
 
 응답 `200`
@@ -318,10 +346,10 @@ DM은 웹훅으로 보낸다. 웹훅이 400·404로 답하면 `MATTERMOST_USER_N
 {"data": null, "error": null, "meta": {}}
 ```
 
-오류: `400 INVALID_CODE`, `400 CODE_EXPIRED`, `429 TOO_MANY_ATTEMPTS`
+오류: `400 INVALID_VERIFICATION`, `400 VERIFICATION_PENDING`, `400 CODE_EXPIRED`, `400 ACCOUNT_NOT_FOUND`
 
 ```json
-{"data": null, "error": {"code": "CODE_EXPIRED", "message": "인증 코드가 만료되었습니다."}, "meta": {}}
+{"data": null, "error": {"code": "CODE_EXPIRED", "message": "인증이 만료되었습니다. 새 코드를 발급받아 주세요."}, "meta": {}}
 ```
 
 ### `GET /api/v1/me`
