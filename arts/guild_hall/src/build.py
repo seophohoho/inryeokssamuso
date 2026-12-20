@@ -14,6 +14,7 @@ import glasses
 import hair
 import hair_female
 import hats
+import headbands
 import items
 import modern_fire
 import modern_floor
@@ -85,7 +86,7 @@ def main():
         img.save(ROOT / meta["file"])
         shoe_meta.append(meta)
     hat_meta, glasses_meta = [], []
-    for made, metas in ((hats.build(), hat_meta), (glasses.build(), glasses_meta)):
+    for made, metas in ((hats.build() + headbands.build(), hat_meta), (glasses.build(), glasses_meta)):
         for img, meta in made:
             img.save(ROOT / meta["file"])
             metas.append(meta)
