@@ -1,0 +1,238 @@
+<script setup lang="ts">
+import { reactive, ref, useTemplateRef } from "vue";
+import { useRouter } from "vue-router";
+import { describeError, emptyError } from "@/shared/api/errors";
+import { useAuthStore } from "@/shared/auth/store";
+import { createAccount, requestSignupCode } from "./api";
+import { privacyConsent } from "./privacyConsent";
+import { useCodeStep } from "./useCodeStep";
+
+const emit = defineEmits<{
+  switchMode: [mode: "login"];
+}>();
+
+const router = useRouter();
+const auth = useAuthStore();
+const issueButton = useTemplateRef<HTMLButtonElement>("issueButton");
+const step = useCodeStep(() => requestSignupCode());
+
+const form = reactive({
+  loginId: "",
+  password: "",
+  passwordConfirm: "",
+  consent: false,
+});
+const error = ref(emptyError());
+const submitting = ref(false);
+
+function focusPrimary() {
+  issueButton.value?.focus({ preventScroll: true });
+}
+
+defineExpose({ focusPrimary });
+
+function issueCode() {
+  error.value = emptyError();
+  return step.send();
+}
+
+function resetVerification() {
+  step.reset();
+  error.value = emptyError();
+}
+
+async function submit() {
+  error.value = emptyError();
+  if (!step.issued.value || !step.verified.value) {
+    error.value = { message: "먼저 Mattermost 인증을 완료해 주세요.", fields: {} };
+    return;
+  }
+  if (form.password !== form.passwordConfirm) {
+    error.value = { message: "", fields: { password_confirm: ["비밀번호가 서로 다릅니다."] } };
+    return;
+  }
+  submitting.value = true;
+  try {
+    await createAccount({
+      verification_token: step.issued.value.verification_token,
+      login_id: form.loginId.trim(),
+      password: form.password,
+      privacy_consent: true,
+    });
+    await auth.reload();
+    await router.replace("/");
+  } catch (caught) {
+    error.value = describeError(caught);
+  } finally {
+    submitting.value = false;
+  }
+}
+</script>
+
+<template>
+  <div>
+    <div class="landing-mode-bar">
+      <h2 class="landing-mode-title">회원가입</h2>
+      <button type="button" class="lp-link-btn" @click="emit('switchMode', 'login')">
+        로그인으로 돌아가기
+      </button>
+    </div>
+
+    <p class="landing-mode-note">
+      코드를 발급한 뒤 SSAFY Mattermost에서 인증 명령을 입력해 본인 계정을 확인합니다.
+    </p>
+
+    <p v-if="error.message" class="lp-notice lp-notice-error" role="alert">
+      {{ error.message }}
+    </p>
+    <p v-if="step.error.value.message" class="lp-notice lp-notice-error" role="alert">
+      {{ step.error.value.message }}
+    </p>
+
+    <form class="lp-form lp-form-compact" @submit.prevent="submit">
+      <div class="lp-field">
+        <span class="lp-label">Mattermost 본인 인증</span>
+
+        <button
+          v-if="!step.issued.value"
+          ref="issueButton"
+          type="button"
+          class="lp-btn-secondary lp-btn-full"
+          :disabled="step.sending.value"
+          @click="issueCode"
+        >
+          {{ step.sending.value ? "발급하는 중..." : "인증 코드 발급" }}
+        </button>
+
+        <div v-else-if="step.verified.value" class="lp-slash-box lp-slash-box-ok" role="status">
+          <div class="lp-slash-head">
+            <span class="lp-slash-account">@{{ step.verifiedUsername.value }} 인증 완료</span>
+            <button type="button" class="lp-btn-secondary" @click="resetVerification">
+              다른 계정
+            </button>
+          </div>
+          <span class="lp-hint">남은 시간 {{ step.expiresLabel.value }} 안에 가입을 마무리해 주세요.</span>
+        </div>
+
+        <div v-else-if="step.expired.value" class="lp-slash-box lp-slash-box-error" role="alert">
+          <span class="lp-hint">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
+          <button
+            type="button"
+            class="lp-btn-secondary lp-btn-full"
+            :disabled="step.sending.value"
+            @click="issueCode"
+          >
+            {{ step.sending.value ? "발급하는 중..." : "새 코드 발급" }}
+          </button>
+        </div>
+
+        <div v-else class="lp-slash-box" role="status">
+          <div class="lp-row">
+            <code class="lp-slash-command">{{ step.slashText.value }}</code>
+            <button type="button" class="lp-btn-secondary" @click="step.copyCommand()">
+              {{ step.copied.value ? "복사됨" : "복사" }}
+            </button>
+          </div>
+          <div class="lp-slash-meta">
+            <span class="lp-hint">
+              SSAFY Mattermost 아무 채팅창에 입력해 주세요 · 남은 시간 {{ step.expiresLabel.value }}
+            </span>
+            <button
+              type="button"
+              class="lp-link-btn lp-link-btn-sm"
+              :disabled="step.resendRemaining.value > 0 || step.sending.value"
+              @click="issueCode"
+            >
+              {{ step.resendRemaining.value > 0 ? `새 코드 (${step.resendRemaining.value}초)` : "새 코드 발급" }}
+            </button>
+          </div>
+        </div>
+      </div>
+
+      <div class="lp-field">
+        <label for="landing-signup-login-id" class="lp-label">아이디</label>
+        <input
+          id="landing-signup-login-id"
+          v-model="form.loginId"
+          type="text"
+          autocomplete="username"
+          placeholder="영문, 숫자, _ 로 4~50자"
+          class="lp-input"
+          required
+        />
+        <p v-for="message in error.fields.login_id" :key="message" class="lp-field-error">
+          {{ message }}
+        </p>
+      </div>
+
+      <div class="lp-grid-2">
+        <div class="lp-field">
+          <label for="landing-signup-pw" class="lp-label">비밀번호</label>
+          <input
+            id="landing-signup-pw"
+            v-model="form.password"
+            type="password"
+            autocomplete="new-password"
+            placeholder="8~128자"
+            class="lp-input"
+            required
+          />
+          <p v-for="message in error.fields.password" :key="message" class="lp-field-error">
+            {{ message }}
+          </p>
+        </div>
+
+        <div class="lp-field">
+          <label for="landing-signup-pw-confirm" class="lp-label">비밀번호 확인</label>
+          <input
+            id="landing-signup-pw-confirm"
+            v-model="form.passwordConfirm"
+            type="password"
+            autocomplete="new-password"
+            placeholder="다시 입력"
+            class="lp-input"
+            required
+          />
+          <p v-for="message in error.fields.password_confirm" :key="message" class="lp-field-error">
+            {{ message }}
+          </p>
+        </div>
+      </div>
+
+      <details class="lp-consent-details">
+        <summary class="lp-consent-summary">개인정보 수집·이용 안내 보기</summary>
+        <div class="lp-consent" tabindex="0" aria-label="개인정보 수집·이용 안내">
+          <section v-for="section in privacyConsent.sections" :key="section.heading">
+            <h3>{{ section.heading }}</h3>
+            <ul>
+              <li v-for="item in section.items" :key="item">{{ item }}</li>
+            </ul>
+          </section>
+          <p>{{ privacyConsent.refusal }}</p>
+        </div>
+      </details>
+
+      <label class="lp-check">
+        <input v-model="form.consent" type="checkbox" />
+        <span>{{ privacyConsent.label }}</span>
+      </label>
+      <p v-for="message in error.fields.privacy_consent" :key="message" class="lp-field-error">
+        {{ message }}
+      </p>
+
+      <button
+        type="submit"
+        class="lp-btn lp-btn-full"
+        :disabled="submitting || !form.consent || !step.verified.value"
+      >
+        {{ submitting ? "가입하는 중..." : "가입하기" }}
+      </button>
+    </form>
+
+    <div class="lp-frame-links">
+      <button type="button" class="lp-link-btn" @click="emit('switchMode', 'login')">
+        이미 계정이 있나요? 로그인
+      </button>
+    </div>
+  </div>
+</template>

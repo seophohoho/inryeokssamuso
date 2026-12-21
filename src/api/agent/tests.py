@@ -1,0 +1,247 @@
+import json
+import uuid
+from unittest import mock
+
+from django.test import TestCase, override_settings
+from rest_framework.test import APIClient
+
+from accounts.models import User
+from agent import llm, tools
+from agent.models import AgentConversation, AgentMessage
+from common.exceptions import ApiError
+from technologies.models import Technology, TechnologyAlias
+
+
+def make_user(login_id):
+    return User.objects.create(
+        login_id=login_id,
+        nickname=login_id,
+        mattermost_username=login_id,
+        mattermost_verified_at="2026-12-01T00:00:00Z",
+        privacy_consented_at="2026-12-01T00:00:00Z",
+    )
+
+
+def tool_reply(name, arguments, call_id="call_1"):
+    call = {"id": call_id, "type": "function", "function": {"name": name, "arguments": json.dumps(arguments)}}
+    return {"role": "assistant", "content": None, "tool_calls": [call]}
+
+
+def text_reply(text):
+    return {"role": "assistant", "content": text}
+
+
+def parse_stream(response):
+    events = []
+    for block in b"".join(response.streaming_content).decode().strip().split("\n\n"):
+        name, data = block.split("\n")
+        events.append((name[len("event: ") :], json.loads(data[len("data: ") :])))
+    return events
+
+
+@override_settings(ALLOWED_HOSTS=["testserver", "localhost"])
+class AgentApiTest(TestCase):
+    def setUp(self):
+        self.user = make_user("agent_user")
+        self.other = make_user("agent_other")
+        self.client = APIClient()
+        self.client.force_authenticate(self.user)
+        self.key = mock.patch.dict("os.environ", {"LLM_API_KEY": "test"})
+        self.key.start()
+        self.addCleanup(self.key.stop)
+
+    def conversation(self, user=None, title="대화"):
+        return AgentConversation.objects.create(user=user or self.user, title=title)
+
+    def url(self, conversation):
+        return f"/api/v1/agent/conversations/{conversation.id}/messages"
+
+    def test_create_and_list_conversations_for_owner_only(self):
+        created = self.client.post("/api/v1/agent/conversations", {"title": "백엔드 팀원 찾기"}, format="json")
+        self.assertEqual(created.status_code, 201)
+        self.conversation(self.other, "남의 대화")
+        listed = self.client.get("/api/v1/agent/conversations")
+        self.assertEqual([item["title"] for item in listed.data["data"]["items"]], ["백엔드 팀원 찾기"])
+        self.assertEqual(listed.data["meta"], {"page": 1, "size": 20, "total": 1})
+
+    def test_create_validates_title(self):
+        for body in ({}, {"title": ""}, {"title": "가" * 101}):
+            self.assertEqual(self.client.post("/api/v1/agent/conversations", body, format="json").status_code, 400)
+        self.assertEqual(self.client.get("/api/v1/agent/conversations?size=101").status_code, 400)
+
+    def test_delete_is_soft_and_owner_only(self):
+        mine, theirs = self.conversation(), self.conversation(self.other)
+        self.assertEqual(self.client.delete(f"/api/v1/agent/conversations/{theirs.id}").status_code, 404)
+        self.assertEqual(self.client.delete(f"/api/v1/agent/conversations/{mine.id}").status_code, 200)
+        self.assertTrue(AgentConversation.all_objects.filter(pk=mine.pk, deleted_at__isnull=False).exists())
+        self.assertEqual(self.client.get(self.url(mine)).status_code, 404)
+
+    def test_messages_page_with_cursor_newest_first(self):
+        conversation = self.conversation()
+        for index in range(5):
+            AgentMessage.objects.create(conversation=conversation, role="USER", content=f"m{index}")
+        first = self.client.get(self.url(conversation) + "?size=2")
+        self.assertEqual([item["content"] for item in first.data["data"]["items"]], ["m4", "m3"])
+        cursor = first.data["meta"]["next_cursor"]
+        second = self.client.get(self.url(conversation) + f"?size=2&before={cursor}")
+        self.assertEqual([item["content"] for item in second.data["data"]["items"]], ["m2", "m1"])
+        last = self.client.get(self.url(conversation) + f"?size=2&before={second.data['meta']['next_cursor']}")
+        self.assertEqual([item["content"] for item in last.data["data"]["items"]], ["m0"])
+        self.assertIsNone(last.data["meta"]["next_cursor"])
+        self.assertEqual(self.client.get(self.url(conversation) + f"?before={uuid.uuid4()}").status_code, 400)
+
+    def test_message_streams_plain_answer_and_saves_both_sides(self):
+        conversation = self.conversation()
+        with mock.patch.object(llm, "complete", return_value=text_reply("안녕하세요. 무엇을 찾아 드릴까요?")):
+            response = self.client.post(self.url(conversation), {"content": "안녕"}, format="json")
+            events = parse_stream(response)
+        self.assertEqual(response["Content-Type"], "text/event-stream")
+        self.assertEqual([name for name, _ in events][0], "message_start")
+        self.assertEqual(events[-1][0], "done")
+        text = "".join(data["text"] for name, data in events if name == "delta")
+        self.assertEqual(text, "안녕하세요. 무엇을 찾아 드릴까요?")
+        roles = list(AgentMessage.objects.filter(conversation=conversation).order_by("created_at").values_list("role", flat=True))
+        self.assertEqual(roles, ["USER", "ASSISTANT"])
+        self.assertEqual(str(AgentMessage.objects.get(role="ASSISTANT").id), events[0][1]["message_id"])
+
+    def test_tool_call_runs_tool_and_feeds_result_back(self):
+        conversation = self.conversation()
+        seen = []
+
+        def fake_complete(messages, definitions):
+            seen.append(messages)
+            if len(seen) == 1:
+                return tool_reply("search_contests", {"keyword": "AI"})
+            return text_reply("AI 공모전을 찾았습니다.")
+
+        item = {"id": uuid.uuid4(), "source_title": "AI 대회", "kind": "CONTEST", "organizer": "주최", "apply_ends_on": "2027-01-07", "summary": "요약"}
+        with mock.patch.object(llm, "complete", side_effect=fake_complete):
+            with mock.patch("contests.search.search_contests", return_value=([item], 1)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "AI 공모전"}, format="json"))
+        names = [name for name, _ in events]
+        self.assertEqual(names[:3], ["message_start", "tool_call", "tool_result"])
+        self.assertEqual(events[1][1], {"tool_name": "search_contests", "arguments": {"keyword": "AI"}})
+        self.assertEqual(events[2][1], {"tool_name": "search_contests"})
+        self.assertEqual(seen[1][-1]["role"], "tool")
+        self.assertIn("AI 대회", seen[1][-1]["content"])
+        saved = AgentMessage.objects.get(role="TOOL")
+        self.assertEqual(saved.tool_name, "search_contests")
+        self.assertEqual(saved.tool_payload["arguments"], {"keyword": "AI"})
+        self.assertEqual(saved.tool_payload["contests"][0]["source_title"], "AI 대회")
+
+    def test_teammate_tool_reports_recommendation_id(self):
+        conversation = self.conversation()
+        Technology.objects.get_or_create(name="Vue")[0]
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": []}
+        replies = iter([tool_reply("recommend_teammates", {"roles": ["프론트엔드"], "technology_names": ["vue", "없는기술"]}), text_reply("없습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "Vue 팀원"}, format="json"))
+        self.assertEqual(events[2][1]["recommendation_id"], recommended["id"])
+        conditions = create.call_args.args[1]
+        self.assertEqual(conditions["conditions"]["roles"], ["프론트엔드"])
+        self.assertEqual(len(conditions["conditions"]["technology_ids"]), 1)
+        self.assertFalse(conditions["include_similar"])
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["recommendation_id"], recommended["id"])
+
+    def test_tool_error_is_given_to_the_model_instead_of_breaking_the_stream(self):
+        conversation = self.conversation()
+        replies = iter([tool_reply("search_contests", {}), text_reply("검색이 잠시 안 됩니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("contests.search.search_contests", side_effect=ApiError("SEARCH_UNAVAILABLE", "검색을 잠시 사용할 수 없습니다.", 503)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "공모전"}, format="json"))
+        self.assertEqual(events[-1][0], "done")
+
+    def test_llm_failure_sends_error_event_and_keeps_history_consistent(self):
+        conversation = self.conversation()
+        with mock.patch.object(llm, "complete", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)):
+            events = parse_stream(self.client.post(self.url(conversation), {"content": "안녕"}, format="json"))
+        self.assertEqual(events[-1][0], "error")
+        self.assertEqual(events[-1][1]["code"], "AI_UNAVAILABLE")
+        roles = list(AgentMessage.objects.filter(conversation=conversation).order_by("created_at").values_list("role", flat=True))
+        self.assertEqual(roles, ["USER", "ASSISTANT"])
+
+    def test_tool_loop_stops_after_the_round_limit(self):
+        conversation = self.conversation()
+        calls = []
+
+        def fake_complete(messages, definitions):
+            calls.append(definitions)
+            return text_reply("정리했습니다.") if definitions is None else tool_reply("search_contests", {})
+
+        with mock.patch.object(llm, "complete", side_effect=fake_complete):
+            with mock.patch("contests.search.search_contests", return_value=([], 0)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "계속"}, format="json"))
+        self.assertEqual(events[-1][0], "done")
+        self.assertEqual(len(calls), 4)
+
+    def test_history_sent_to_the_model_skips_tool_rows(self):
+        conversation = self.conversation()
+        AgentMessage.objects.create(conversation=conversation, role="USER", content="앞 질문")
+        AgentMessage.objects.create(conversation=conversation, role="TOOL", content="{}", tool_name="search_contests")
+        AgentMessage.objects.create(conversation=conversation, role="ASSISTANT", content="앞 답")
+        with mock.patch.object(llm, "complete", return_value=text_reply("답")) as complete:
+            parse_stream(self.client.post(self.url(conversation), {"content": "새 질문"}, format="json"))
+        sent = complete.call_args.args[0]
+        self.assertEqual([item["role"] for item in sent], ["system", "user", "assistant", "user"])
+
+    def test_message_errors_before_streaming(self):
+        conversation = self.conversation()
+        self.assertEqual(self.client.post(self.url(conversation), {"content": ""}, format="json").status_code, 400)
+        self.assertEqual(self.client.post(self.url(self.conversation(self.other)), {"content": "a"}, format="json").status_code, 404)
+        with mock.patch.dict("os.environ", {"LLM_API_KEY": ""}):
+            response = self.client.post(self.url(conversation), {"content": "안녕"}, format="json")
+        self.assertEqual((response.status_code, response.data["error"]["code"]), (503, "AI_UNAVAILABLE"))
+        self.assertEqual(AgentMessage.objects.count(), 0)
+
+    def test_requires_login(self):
+        self.client.force_authenticate(None)
+        self.assertIn(self.client.get("/api/v1/agent/conversations").status_code, (401, 403))
+
+
+class AgentToolTest(TestCase):
+    def test_technology_names_resolve_by_name_and_alias_case_insensitively(self):
+        vue = Technology.objects.get_or_create(name="Vue")[0]
+        spring = Technology.objects.get_or_create(name="Spring Boot")[0]
+        TechnologyAlias.objects.get_or_create(technology=spring, alias="스프링")
+        found, unknown = tools.resolve_technologies(["VUE", "스프링", "vue", "Nope", " "])
+        self.assertEqual(found, [vue, spring])
+        self.assertEqual(unknown, ["Nope"])
+
+    def test_technology_names_ignore_spaces_dots_and_hyphens(self):
+        next_js = Technology.objects.get(name="Next.js")
+        node = Technology.objects.get(name="Node.js")
+        ros2 = Technology.objects.get(name="ROS 2")
+        found, unknown = tools.resolve_technologies(["nextjs", "next js", "NEXT.JS", "node-js", "ros2", "ROS-2"])
+        self.assertEqual(found, [next_js, node, ros2])
+        self.assertEqual(unknown, [])
+
+    def test_symbols_that_distinguish_technologies_are_kept(self):
+        c = Technology.objects.get(name="C")
+        c_sharp = Technology.objects.get(name="C#")
+        c_plus = Technology.objects.get(name="C++")
+        found, _ = tools.resolve_technologies(["c", "C #", "c++"])
+        self.assertEqual(found, [c, c_sharp, c_plus])
+
+    def test_normalized_aliases_and_unknown_names(self):
+        spring = Technology.objects.get_or_create(name="Spring Boot")[0]
+        TechnologyAlias.objects.create(technology=spring, alias="Spring-Boot 3")
+        found, unknown = tools.resolve_technologies(["spring boot", "springboot3", "스프링 아무개"])
+        self.assertEqual(found, [spring])
+        self.assertEqual(unknown, ["스프링 아무개"])
+
+    def test_teammate_tool_needs_a_role_or_technology(self):
+        result, shown = tools.run(make_user("t1"), "recommend_teammates", json.dumps({"roles": ["없는역할"]}))
+        self.assertIn("error", result)
+        self.assertIsNone(shown)
+
+    def test_unknown_tool_and_bad_arguments(self):
+        user = make_user("t2")
+        self.assertIn("error", tools.run(user, "drop_tables", "{}")[0])
+        self.assertIn("error", tools.run(user, "search_contests", "not json")[0])
+        self.assertIn("error", tools.run(user, "search_contests", "[1]")[0])
+
+    def test_definitions_limit_roles_to_the_choice_list(self):
+        definition = next(item for item in tools.definitions() if item["function"]["name"] == "recommend_teammates")
+        enum = definition["function"]["parameters"]["properties"]["roles"]["items"]["enum"]
+        self.assertIn("프론트엔드", enum)

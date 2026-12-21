@@ -1,0 +1,7227 @@
+{
+ "tiledversion": "1.12.2",
+ "version": "1.10",
+ "type": "tileset",
+ "name": "tabletop",
+ "columns": 0,
+ "tilecount": 201,
+ "margin": 0,
+ "spacing": 0,
+ "tilewidth": 172,
+ "tileheight": 66,
+ "objectalignment": "bottom",
+ "tiles": [
+  {
+   "id": 0,
+   "type": "item_mug",
+   "image": "../out/props/item_mug.png",
+   "imagewidth": 10,
+   "imageheight": 12,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_mug_outline"
+    }
+   ]
+  },
+  {
+   "id": 1,
+   "type": "item_beer",
+   "image": "../out/props/item_beer.png",
+   "imagewidth": 10,
+   "imageheight": 12,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_beer_outline"
+    }
+   ]
+  },
+  {
+   "id": 2,
+   "type": "item_fruit",
+   "image": "../out/props/item_fruit.png",
+   "imagewidth": 16,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_fruit_outline"
+    }
+   ]
+  },
+  {
+   "id": 3,
+   "type": "item_candle",
+   "image": "../out/props/item_candle.png",
+   "imagewidth": 12,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_candle_outline"
+    }
+   ]
+  },
+  {
+   "id": 4,
+   "type": "item_bottle_green",
+   "image": "../out/props/item_bottle_green.png",
+   "imagewidth": 10,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_bottle_green_outline"
+    }
+   ]
+  },
+  {
+   "id": 5,
+   "type": "item_bottle_red",
+   "image": "../out/props/item_bottle_red.png",
+   "imagewidth": 10,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_bottle_red_outline"
+    }
+   ]
+  },
+  {
+   "id": 6,
+   "type": "item_pen_cup",
+   "image": "../out/props/item_pen_cup.png",
+   "imagewidth": 10,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_pen_cup_outline"
+    }
+   ]
+  },
+  {
+   "id": 7,
+   "type": "item_bell",
+   "image": "../out/props/item_bell.png",
+   "imagewidth": 12,
+   "imageheight": 12,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_bell_outline"
+    }
+   ]
+  },
+  {
+   "id": 8,
+   "type": "item_fire",
+   "image": "../out/props/item_fire.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    }
+   ]
+  },
+  {
+   "id": 9,
+   "type": "item_paper",
+   "image": "../out/props/item_paper_c.png",
+   "imagewidth": 30,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_paper_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 10,
+   "type": "item_paper",
+   "image": "../out/props/item_paper_r.png",
+   "imagewidth": 30,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_paper_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 11,
+   "type": "item_laptop",
+   "image": "../out/props/item_laptop_c.png",
+   "imagewidth": 40,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_laptop_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 12,
+   "type": "item_laptop",
+   "image": "../out/props/item_laptop_r.png",
+   "imagewidth": 40,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_laptop_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 13,
+   "type": "item_book",
+   "image": "../out/props/item_book_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_book_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 14,
+   "type": "item_book",
+   "image": "../out/props/item_book_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_book_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 15,
+   "type": "item_books_red",
+   "image": "../out/props/item_books_red_c.png",
+   "imagewidth": 28,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_books_red_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 16,
+   "type": "item_books_red",
+   "image": "../out/props/item_books_red_r.png",
+   "imagewidth": 28,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_books_red_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 17,
+   "type": "item_books_blue",
+   "image": "../out/props/item_books_blue_c.png",
+   "imagewidth": 30,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_books_blue_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 18,
+   "type": "item_books_blue",
+   "image": "../out/props/item_books_blue_r.png",
+   "imagewidth": 30,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_books_blue_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 19,
+   "type": "item_box",
+   "image": "../out/props/item_box_c.png",
+   "imagewidth": 30,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_box_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 20,
+   "type": "item_box",
+   "image": "../out/props/item_box_r.png",
+   "imagewidth": 30,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_box_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 21,
+   "type": "item_keg",
+   "image": "../out/props/item_keg_c.png",
+   "imagewidth": 32,
+   "imageheight": 29,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_keg_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 22,
+   "type": "item_keg",
+   "image": "../out/props/item_keg_r.png",
+   "imagewidth": 32,
+   "imageheight": 29,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_keg_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 23,
+   "type": "item_lamp",
+   "image": "../out/props/item_lamp.png",
+   "imagewidth": 16,
+   "imageheight": 26,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_lamp_outline"
+    }
+   ]
+  },
+  {
+   "id": 24,
+   "type": "item_cup",
+   "image": "../out/props/item_cup.png",
+   "imagewidth": 14,
+   "imageheight": 11,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cup_outline"
+    }
+   ]
+  },
+  {
+   "id": 25,
+   "type": "item_vase",
+   "image": "../out/props/item_vase.png",
+   "imagewidth": 16,
+   "imageheight": 27,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_vase_outline"
+    }
+   ]
+  },
+  {
+   "id": 26,
+   "type": "item_bread",
+   "image": "../out/props/item_bread.png",
+   "imagewidth": 16,
+   "imageheight": 12,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_bread_outline"
+    }
+   ]
+  },
+  {
+   "id": 27,
+   "type": "item_inkwell",
+   "image": "../out/props/item_inkwell.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_inkwell_outline"
+    }
+   ]
+  },
+  {
+   "id": 28,
+   "type": "item_ledger",
+   "image": "../out/props/item_ledger_c.png",
+   "imagewidth": 40,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_ledger_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 29,
+   "type": "item_ledger",
+   "image": "../out/props/item_ledger_r.png",
+   "imagewidth": 40,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_ledger_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 30,
+   "type": "item_logo",
+   "image": "../out/props/item_logo_c.png",
+   "imagewidth": 172,
+   "imageheight": 64,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_logo_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 31,
+   "type": "item_logo",
+   "image": "../out/props/item_logo_r.png",
+   "imagewidth": 172,
+   "imageheight": 66,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_logo_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 32,
+   "type": "item_fire_2",
+   "image": "../out/props/item_fire_2.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    }
+   ]
+  },
+  {
+   "id": 33,
+   "type": "item_fire_3",
+   "image": "../out/props/item_fire_3.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    }
+   ]
+  },
+  {
+   "id": 34,
+   "type": "item_fire_4",
+   "image": "../out/props/item_fire_4.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    }
+   ]
+  },
+  {
+   "id": 35,
+   "type": "item_fire_5",
+   "image": "../out/props/item_fire_5.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 35
+    },
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    }
+   ]
+  },
+  {
+   "id": 36,
+   "type": "item_fire_6",
+   "image": "../out/props/item_fire_6.png",
+   "imagewidth": 20,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 36
+    },
+    {
+     "duration": 110,
+     "tileid": 8
+    },
+    {
+     "duration": 110,
+     "tileid": 32
+    },
+    {
+     "duration": 110,
+     "tileid": 33
+    },
+    {
+     "duration": 110,
+     "tileid": 34
+    },
+    {
+     "duration": 110,
+     "tileid": 35
+    }
+   ]
+  },
+  {
+   "id": 37,
+   "type": "hearth_fire",
+   "image": "../out/props/hearth_fire_c.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    }
+   ]
+  },
+  {
+   "id": 38,
+   "type": "hearth_fire_c_2",
+   "image": "../out/props/hearth_fire_c_2.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    }
+   ]
+  },
+  {
+   "id": 39,
+   "type": "hearth_fire_c_3",
+   "image": "../out/props/hearth_fire_c_3.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    }
+   ]
+  },
+  {
+   "id": 40,
+   "type": "hearth_fire_c_4",
+   "image": "../out/props/hearth_fire_c_4.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    }
+   ]
+  },
+  {
+   "id": 41,
+   "type": "hearth_fire_c_5",
+   "image": "../out/props/hearth_fire_c_5.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 41
+    },
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    }
+   ]
+  },
+  {
+   "id": 42,
+   "type": "hearth_fire_c_6",
+   "image": "../out/props/hearth_fire_c_6.png",
+   "imagewidth": 80,
+   "imageheight": 51,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 42
+    },
+    {
+     "duration": 110,
+     "tileid": 37
+    },
+    {
+     "duration": 110,
+     "tileid": 38
+    },
+    {
+     "duration": 110,
+     "tileid": 39
+    },
+    {
+     "duration": 110,
+     "tileid": 40
+    },
+    {
+     "duration": 110,
+     "tileid": 41
+    }
+   ]
+  },
+  {
+   "id": 43,
+   "type": "hearth_fire",
+   "image": "../out/props/hearth_fire_r.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    }
+   ]
+  },
+  {
+   "id": 44,
+   "type": "hearth_fire_r_2",
+   "image": "../out/props/hearth_fire_r_2.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    }
+   ]
+  },
+  {
+   "id": 45,
+   "type": "hearth_fire_r_3",
+   "image": "../out/props/hearth_fire_r_3.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    }
+   ]
+  },
+  {
+   "id": 46,
+   "type": "hearth_fire_r_4",
+   "image": "../out/props/hearth_fire_r_4.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    }
+   ]
+  },
+  {
+   "id": 47,
+   "type": "hearth_fire_r_5",
+   "image": "../out/props/hearth_fire_r_5.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 47
+    },
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    }
+   ]
+  },
+  {
+   "id": 48,
+   "type": "hearth_fire_r_6",
+   "image": "../out/props/hearth_fire_r_6.png",
+   "imagewidth": 80,
+   "imageheight": 49,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    }
+   ],
+   "animation": [
+    {
+     "duration": 110,
+     "tileid": 48
+    },
+    {
+     "duration": 110,
+     "tileid": 43
+    },
+    {
+     "duration": 110,
+     "tileid": 44
+    },
+    {
+     "duration": 110,
+     "tileid": 45
+    },
+    {
+     "duration": 110,
+     "tileid": 46
+    },
+    {
+     "duration": 110,
+     "tileid": 47
+    }
+   ]
+  },
+  {
+   "id": 65,
+   "type": "item_cake",
+   "image": "../out/props/item_cake.png",
+   "imagewidth": 16,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cake_outline"
+    }
+   ]
+  },
+  {
+   "id": 66,
+   "type": "item_espresso",
+   "image": "../out/props/item_espresso_c.png",
+   "imagewidth": 48,
+   "imageheight": 34,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 67,
+   "type": "item_espresso",
+   "image": "../out/props/item_espresso_r.png",
+   "imagewidth": 48,
+   "imageheight": 34,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 68,
+   "type": "item_cafe_cup",
+   "image": "../out/props/item_cafe_cup.png",
+   "imagewidth": 12,
+   "imageheight": 10,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_cup_outline"
+    }
+   ]
+  },
+  {
+   "id": 69,
+   "type": "item_cafe_grinder",
+   "image": "../out/props/item_cafe_grinder.png",
+   "imagewidth": 14,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_grinder_outline"
+    }
+   ]
+  },
+  {
+   "id": 70,
+   "type": "item_cafe_sprig",
+   "image": "../out/props/item_cafe_sprig.png",
+   "imagewidth": 14,
+   "imageheight": 21,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_sprig_outline"
+    }
+   ]
+  },
+  {
+   "id": 71,
+   "type": "item_cafe_register",
+   "image": "../out/props/item_cafe_register_c.png",
+   "imagewidth": 20,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_register_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 72,
+   "type": "item_cafe_register",
+   "image": "../out/props/item_cafe_register_r.png",
+   "imagewidth": 20,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_register_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 73,
+   "type": "item_cafe_blender",
+   "image": "../out/props/item_cafe_blender.png",
+   "imagewidth": 12,
+   "imageheight": 23,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_blender_outline"
+    }
+   ]
+  },
+  {
+   "id": 74,
+   "type": "item_cafe_dispenser",
+   "image": "../out/props/item_cafe_dispenser.png",
+   "imagewidth": 14,
+   "imageheight": 25,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_dispenser_outline"
+    }
+   ]
+  },
+  {
+   "id": 75,
+   "type": "item_cafe_tower",
+   "image": "../out/props/item_cafe_tower.png",
+   "imagewidth": 14,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_tower_outline"
+    }
+   ]
+  },
+  {
+   "id": 76,
+   "type": "item_cafe_cups",
+   "image": "../out/props/item_cafe_cups.png",
+   "imagewidth": 24,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_cups_outline"
+    }
+   ]
+  },
+  {
+   "id": 77,
+   "type": "item_cafe_dripper",
+   "image": "../out/props/item_cafe_dripper.png",
+   "imagewidth": 10,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_dripper_outline"
+    }
+   ]
+  },
+  {
+   "id": 78,
+   "type": "item_cafe_kettle",
+   "image": "../out/props/item_cafe_kettle.png",
+   "imagewidth": 20,
+   "imageheight": 13,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_kettle_outline"
+    }
+   ]
+  },
+  {
+   "id": 79,
+   "type": "item_cafe_jar",
+   "image": "../out/props/item_cafe_jar.png",
+   "imagewidth": 10,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_jar_outline"
+    }
+   ]
+  },
+  {
+   "id": 80,
+   "type": "item_cafe_tumbler",
+   "image": "../out/props/item_cafe_tumbler.png",
+   "imagewidth": 10,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_tumbler_outline"
+    }
+   ]
+  },
+  {
+   "id": 81,
+   "type": "item_espresso_back",
+   "image": "../out/props/item_espresso_back_c.png",
+   "imagewidth": 48,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_back_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 82,
+   "type": "item_espresso_back",
+   "image": "../out/props/item_espresso_back_r.png",
+   "imagewidth": 48,
+   "imageheight": 33,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_espresso_back_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 83,
+   "type": "item_cafe_brewer",
+   "image": "../out/props/item_cafe_brewer_c.png",
+   "imagewidth": 28,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_brewer_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 84,
+   "type": "item_cafe_brewer",
+   "image": "../out/props/item_cafe_brewer_r.png",
+   "imagewidth": 28,
+   "imageheight": 31,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_brewer_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 85,
+   "type": "item_cafe_syrups",
+   "image": "../out/props/item_cafe_syrups_c.png",
+   "imagewidth": 32,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_syrups_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 86,
+   "type": "item_cafe_syrups",
+   "image": "../out/props/item_cafe_syrups_r.png",
+   "imagewidth": 32,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_syrups_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 87,
+   "type": "item_cafe_stand",
+   "image": "../out/props/item_cafe_stand_c.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_stand_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 88,
+   "type": "item_cafe_stand",
+   "image": "../out/props/item_cafe_stand_r.png",
+   "imagewidth": 18,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_cafe_stand_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 89,
+   "type": "laptop_basic_closed",
+   "image": "../out/props/laptop_basic_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 90,
+   "type": "laptop_basic_closed",
+   "image": "../out/props/laptop_basic_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 91,
+   "type": "laptop_basic_half",
+   "image": "../out/props/laptop_basic_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 92,
+   "type": "laptop_basic_half",
+   "image": "../out/props/laptop_basic_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 93,
+   "type": "laptop_basic_open",
+   "image": "../out/props/laptop_basic_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 94,
+   "type": "laptop_basic_open",
+   "image": "../out/props/laptop_basic_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 95,
+   "type": "laptop_basic_back_closed",
+   "image": "../out/props/laptop_basic_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 96,
+   "type": "laptop_basic_back_closed",
+   "image": "../out/props/laptop_basic_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 97,
+   "type": "laptop_basic_back_half",
+   "image": "../out/props/laptop_basic_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 98,
+   "type": "laptop_basic_back_half",
+   "image": "../out/props/laptop_basic_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 99,
+   "type": "laptop_basic_back_open",
+   "image": "../out/props/laptop_basic_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 100,
+   "type": "laptop_basic_back_open",
+   "image": "../out/props/laptop_basic_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 101,
+   "type": "laptop_basic_back_open_2",
+   "image": "../out/props/laptop_basic_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 102,
+   "type": "laptop_basic_back_open_2",
+   "image": "../out/props/laptop_basic_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 103,
+   "type": "laptop_basic_back_open_3",
+   "image": "../out/props/laptop_basic_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 104,
+   "type": "laptop_basic_back_open_3",
+   "image": "../out/props/laptop_basic_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_basic_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 105,
+   "type": "laptop_baekbook_closed",
+   "image": "../out/props/laptop_baekbook_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 106,
+   "type": "laptop_baekbook_closed",
+   "image": "../out/props/laptop_baekbook_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 107,
+   "type": "laptop_baekbook_half",
+   "image": "../out/props/laptop_baekbook_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 108,
+   "type": "laptop_baekbook_half",
+   "image": "../out/props/laptop_baekbook_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 109,
+   "type": "laptop_baekbook_open",
+   "image": "../out/props/laptop_baekbook_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 110,
+   "type": "laptop_baekbook_open",
+   "image": "../out/props/laptop_baekbook_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 111,
+   "type": "laptop_baekbook_back_closed",
+   "image": "../out/props/laptop_baekbook_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 112,
+   "type": "laptop_baekbook_back_closed",
+   "image": "../out/props/laptop_baekbook_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 113,
+   "type": "laptop_baekbook_back_half",
+   "image": "../out/props/laptop_baekbook_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 114,
+   "type": "laptop_baekbook_back_half",
+   "image": "../out/props/laptop_baekbook_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 115,
+   "type": "laptop_baekbook_back_open",
+   "image": "../out/props/laptop_baekbook_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 116,
+   "type": "laptop_baekbook_back_open",
+   "image": "../out/props/laptop_baekbook_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 117,
+   "type": "laptop_baekbook_back_open_2",
+   "image": "../out/props/laptop_baekbook_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 118,
+   "type": "laptop_baekbook_back_open_2",
+   "image": "../out/props/laptop_baekbook_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 119,
+   "type": "laptop_baekbook_back_open_3",
+   "image": "../out/props/laptop_baekbook_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 120,
+   "type": "laptop_baekbook_back_open_3",
+   "image": "../out/props/laptop_baekbook_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 121,
+   "type": "laptop_baekbook_gray_closed",
+   "image": "../out/props/laptop_baekbook_gray_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 122,
+   "type": "laptop_baekbook_gray_closed",
+   "image": "../out/props/laptop_baekbook_gray_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 123,
+   "type": "laptop_baekbook_gray_half",
+   "image": "../out/props/laptop_baekbook_gray_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 124,
+   "type": "laptop_baekbook_gray_half",
+   "image": "../out/props/laptop_baekbook_gray_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 125,
+   "type": "laptop_baekbook_gray_open",
+   "image": "../out/props/laptop_baekbook_gray_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 126,
+   "type": "laptop_baekbook_gray_open",
+   "image": "../out/props/laptop_baekbook_gray_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 127,
+   "type": "laptop_baekbook_gray_back_closed",
+   "image": "../out/props/laptop_baekbook_gray_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 128,
+   "type": "laptop_baekbook_gray_back_closed",
+   "image": "../out/props/laptop_baekbook_gray_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 129,
+   "type": "laptop_baekbook_gray_back_half",
+   "image": "../out/props/laptop_baekbook_gray_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 130,
+   "type": "laptop_baekbook_gray_back_half",
+   "image": "../out/props/laptop_baekbook_gray_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 131,
+   "type": "laptop_baekbook_gray_back_open",
+   "image": "../out/props/laptop_baekbook_gray_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 132,
+   "type": "laptop_baekbook_gray_back_open",
+   "image": "../out/props/laptop_baekbook_gray_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 133,
+   "type": "laptop_baekbook_gray_back_open_2",
+   "image": "../out/props/laptop_baekbook_gray_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 134,
+   "type": "laptop_baekbook_gray_back_open_2",
+   "image": "../out/props/laptop_baekbook_gray_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 135,
+   "type": "laptop_baekbook_gray_back_open_3",
+   "image": "../out/props/laptop_baekbook_gray_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 136,
+   "type": "laptop_baekbook_gray_back_open_3",
+   "image": "../out/props/laptop_baekbook_gray_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_gray_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 137,
+   "type": "laptop_baekbook_black_closed",
+   "image": "../out/props/laptop_baekbook_black_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 138,
+   "type": "laptop_baekbook_black_closed",
+   "image": "../out/props/laptop_baekbook_black_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 139,
+   "type": "laptop_baekbook_black_half",
+   "image": "../out/props/laptop_baekbook_black_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 140,
+   "type": "laptop_baekbook_black_half",
+   "image": "../out/props/laptop_baekbook_black_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 141,
+   "type": "laptop_baekbook_black_open",
+   "image": "../out/props/laptop_baekbook_black_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 142,
+   "type": "laptop_baekbook_black_open",
+   "image": "../out/props/laptop_baekbook_black_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 143,
+   "type": "laptop_baekbook_black_back_closed",
+   "image": "../out/props/laptop_baekbook_black_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 144,
+   "type": "laptop_baekbook_black_back_closed",
+   "image": "../out/props/laptop_baekbook_black_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 145,
+   "type": "laptop_baekbook_black_back_half",
+   "image": "../out/props/laptop_baekbook_black_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 146,
+   "type": "laptop_baekbook_black_back_half",
+   "image": "../out/props/laptop_baekbook_black_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 147,
+   "type": "laptop_baekbook_black_back_open",
+   "image": "../out/props/laptop_baekbook_black_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 148,
+   "type": "laptop_baekbook_black_back_open",
+   "image": "../out/props/laptop_baekbook_black_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 149,
+   "type": "laptop_baekbook_black_back_open_2",
+   "image": "../out/props/laptop_baekbook_black_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 150,
+   "type": "laptop_baekbook_black_back_open_2",
+   "image": "../out/props/laptop_baekbook_black_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 151,
+   "type": "laptop_baekbook_black_back_open_3",
+   "image": "../out/props/laptop_baekbook_black_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 152,
+   "type": "laptop_baekbook_black_back_open_3",
+   "image": "../out/props/laptop_baekbook_black_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_black_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 153,
+   "type": "laptop_baekbook_midnight_closed",
+   "image": "../out/props/laptop_baekbook_midnight_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 154,
+   "type": "laptop_baekbook_midnight_closed",
+   "image": "../out/props/laptop_baekbook_midnight_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 155,
+   "type": "laptop_baekbook_midnight_half",
+   "image": "../out/props/laptop_baekbook_midnight_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 156,
+   "type": "laptop_baekbook_midnight_half",
+   "image": "../out/props/laptop_baekbook_midnight_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 157,
+   "type": "laptop_baekbook_midnight_open",
+   "image": "../out/props/laptop_baekbook_midnight_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 158,
+   "type": "laptop_baekbook_midnight_open",
+   "image": "../out/props/laptop_baekbook_midnight_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 159,
+   "type": "laptop_baekbook_midnight_back_closed",
+   "image": "../out/props/laptop_baekbook_midnight_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 160,
+   "type": "laptop_baekbook_midnight_back_closed",
+   "image": "../out/props/laptop_baekbook_midnight_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 161,
+   "type": "laptop_baekbook_midnight_back_half",
+   "image": "../out/props/laptop_baekbook_midnight_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 162,
+   "type": "laptop_baekbook_midnight_back_half",
+   "image": "../out/props/laptop_baekbook_midnight_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 163,
+   "type": "laptop_baekbook_midnight_back_open",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 164,
+   "type": "laptop_baekbook_midnight_back_open",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 165,
+   "type": "laptop_baekbook_midnight_back_open_2",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 166,
+   "type": "laptop_baekbook_midnight_back_open_2",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 167,
+   "type": "laptop_baekbook_midnight_back_open_3",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 168,
+   "type": "laptop_baekbook_midnight_back_open_3",
+   "image": "../out/props/laptop_baekbook_midnight_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_midnight_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 169,
+   "type": "laptop_baekbook_sky_closed",
+   "image": "../out/props/laptop_baekbook_sky_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 170,
+   "type": "laptop_baekbook_sky_closed",
+   "image": "../out/props/laptop_baekbook_sky_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 171,
+   "type": "laptop_baekbook_sky_half",
+   "image": "../out/props/laptop_baekbook_sky_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 172,
+   "type": "laptop_baekbook_sky_half",
+   "image": "../out/props/laptop_baekbook_sky_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 173,
+   "type": "laptop_baekbook_sky_open",
+   "image": "../out/props/laptop_baekbook_sky_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 174,
+   "type": "laptop_baekbook_sky_open",
+   "image": "../out/props/laptop_baekbook_sky_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 175,
+   "type": "laptop_baekbook_sky_back_closed",
+   "image": "../out/props/laptop_baekbook_sky_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 176,
+   "type": "laptop_baekbook_sky_back_closed",
+   "image": "../out/props/laptop_baekbook_sky_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 177,
+   "type": "laptop_baekbook_sky_back_half",
+   "image": "../out/props/laptop_baekbook_sky_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 178,
+   "type": "laptop_baekbook_sky_back_half",
+   "image": "../out/props/laptop_baekbook_sky_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 179,
+   "type": "laptop_baekbook_sky_back_open",
+   "image": "../out/props/laptop_baekbook_sky_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 180,
+   "type": "laptop_baekbook_sky_back_open",
+   "image": "../out/props/laptop_baekbook_sky_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 181,
+   "type": "laptop_baekbook_sky_back_open_2",
+   "image": "../out/props/laptop_baekbook_sky_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 182,
+   "type": "laptop_baekbook_sky_back_open_2",
+   "image": "../out/props/laptop_baekbook_sky_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 183,
+   "type": "laptop_baekbook_sky_back_open_3",
+   "image": "../out/props/laptop_baekbook_sky_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 184,
+   "type": "laptop_baekbook_sky_back_open_3",
+   "image": "../out/props/laptop_baekbook_sky_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_sky_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 185,
+   "type": "laptop_baekbook_starlight_closed",
+   "image": "../out/props/laptop_baekbook_starlight_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 186,
+   "type": "laptop_baekbook_starlight_closed",
+   "image": "../out/props/laptop_baekbook_starlight_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 187,
+   "type": "laptop_baekbook_starlight_half",
+   "image": "../out/props/laptop_baekbook_starlight_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 188,
+   "type": "laptop_baekbook_starlight_half",
+   "image": "../out/props/laptop_baekbook_starlight_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 189,
+   "type": "laptop_baekbook_starlight_open",
+   "image": "../out/props/laptop_baekbook_starlight_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 190,
+   "type": "laptop_baekbook_starlight_open",
+   "image": "../out/props/laptop_baekbook_starlight_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 191,
+   "type": "laptop_baekbook_starlight_back_closed",
+   "image": "../out/props/laptop_baekbook_starlight_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 192,
+   "type": "laptop_baekbook_starlight_back_closed",
+   "image": "../out/props/laptop_baekbook_starlight_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 193,
+   "type": "laptop_baekbook_starlight_back_half",
+   "image": "../out/props/laptop_baekbook_starlight_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 194,
+   "type": "laptop_baekbook_starlight_back_half",
+   "image": "../out/props/laptop_baekbook_starlight_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 195,
+   "type": "laptop_baekbook_starlight_back_open",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 196,
+   "type": "laptop_baekbook_starlight_back_open",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 197,
+   "type": "laptop_baekbook_starlight_back_open_2",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 198,
+   "type": "laptop_baekbook_starlight_back_open_2",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 199,
+   "type": "laptop_baekbook_starlight_back_open_3",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 200,
+   "type": "laptop_baekbook_starlight_back_open_3",
+   "image": "../out/props/laptop_baekbook_starlight_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_starlight_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 201,
+   "type": "laptop_baekbook_red_closed",
+   "image": "../out/props/laptop_baekbook_red_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 202,
+   "type": "laptop_baekbook_red_closed",
+   "image": "../out/props/laptop_baekbook_red_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 203,
+   "type": "laptop_baekbook_red_half",
+   "image": "../out/props/laptop_baekbook_red_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 204,
+   "type": "laptop_baekbook_red_half",
+   "image": "../out/props/laptop_baekbook_red_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 205,
+   "type": "laptop_baekbook_red_open",
+   "image": "../out/props/laptop_baekbook_red_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 206,
+   "type": "laptop_baekbook_red_open",
+   "image": "../out/props/laptop_baekbook_red_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 207,
+   "type": "laptop_baekbook_red_back_closed",
+   "image": "../out/props/laptop_baekbook_red_back_closed_c.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 208,
+   "type": "laptop_baekbook_red_back_closed",
+   "image": "../out/props/laptop_baekbook_red_back_closed_r.png",
+   "imagewidth": 24,
+   "imageheight": 14,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 209,
+   "type": "laptop_baekbook_red_back_half",
+   "image": "../out/props/laptop_baekbook_red_back_half_c.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 210,
+   "type": "laptop_baekbook_red_back_half",
+   "image": "../out/props/laptop_baekbook_red_back_half_r.png",
+   "imagewidth": 24,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 211,
+   "type": "laptop_baekbook_red_back_open",
+   "image": "../out/props/laptop_baekbook_red_back_open_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 212,
+   "type": "laptop_baekbook_red_back_open",
+   "image": "../out/props/laptop_baekbook_red_back_open_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 213,
+   "type": "laptop_baekbook_red_back_open_2",
+   "image": "../out/props/laptop_baekbook_red_back_open_2_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 214,
+   "type": "laptop_baekbook_red_back_open_2",
+   "image": "../out/props/laptop_baekbook_red_back_open_2_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 215,
+   "type": "laptop_baekbook_red_back_open_3",
+   "image": "../out/props/laptop_baekbook_red_back_open_3_c.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 216,
+   "type": "laptop_baekbook_red_back_open_3",
+   "image": "../out/props/laptop_baekbook_red_back_open_3_r.png",
+   "imagewidth": 24,
+   "imageheight": 20,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_baekbook_red_back_open_3_r_outline"
+    }
+   ]
+  }
+ ]
+}

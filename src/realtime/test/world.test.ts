@@ -1,0 +1,552 @@
+import assert from "node:assert/strict";
+import { randomUUID } from "node:crypto";
+import { readFileSync } from "node:fs";
+import { after, afterEach, test } from "node:test";
+import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
+
+afterEach(leaveAll);
+after(shutdown);
+
+const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
+const LIBRARY = { map_key: "reading_room", x: 192, y: 728, direction: "NE" };
+
+function walked(x: number, y: number, ms: number, speed = 96, half = rooms.half): Walker {
+  const room = buildRoom(rooms, "guild_hall_example");
+  let at = { x: 288, y: 480, half };
+  for (let left = ms; left > 0; left -= 50) at = stride(room, at, x, y, speed, left);
+  return at;
+}
+
+async function ride(player: Player, vehicle: string | null) {
+  newOutfit.vehicle = vehicle;
+  player.room.send("character_changed", {});
+  await until(() => (onServer(player).outfit.vehicle ?? null) === vehicle && onServer(player).outfit.hat === "cap_01");
+}
+
+function report(player: Player, body: { x?: number; y?: number; direction?: string; heading?: string; moving?: boolean; run?: boolean; sent_at?: number; epoch?: number }) {
+  const { x, y, epoch } = onServer(player);
+  player.room.send("move_report", { epoch, x, y, direction: "E", heading: "E", moving: false, run: false, sent_at: Date.now(), ...body });
+}
+
+const studyCalls = (method: string) => calls.filter((call) => call.method === method && call.path.startsWith("/study-sessions"));
+
+test("채널 5개가 정원 50으로 열려 있다", async () => {
+  const channels = await channelList();
+  assert.deepEqual(channels.map((item) => [item.channel_no, item.user_count, item.capacity]), [1, 2, 3, 4, 5].map((no) => [no, 0, 50]));
+});
+
+test("화면은 룸을 새로 만들 수 없다", async () => {
+  await assert.rejects(sdk().create("world", { ticket: await ticket(randomUUID()) }));
+  await assert.rejects(sdk().joinOrCreate("world", { ticket: await ticket(randomUUID()) }));
+});
+
+test("틀리거나 만료된 입장권은 4102로 거절한다", async () => {
+  const { room_id } = (await channelList())[0]!;
+  for (const bad of ["x", await ticket(randomUUID(), null, { secret: "wrong-secret-wrong-secret-wrong-secret" }), await ticket(randomUUID(), null, { expires: "-1s" })]) {
+    await assert.rejects(sdk().joinById(room_id, { ticket: bad }), (error: any) => error.code === 4102);
+  }
+  assert.equal((await channelList())[0]!.user_count, 0);
+});
+
+test("로비 입구에 서고 같은 맵 사람만 보인다", async () => {
+  const a = await join();
+  const b = await join();
+  await until(() => a.map().players.size === 2);
+  assert.equal(a.room.state.maps.size, 1);
+  assert.deepEqual([a.me().x, a.me().y, a.me().direction, a.me().outfit.top, a.me().skin_color], [288, 480, "N", "hoodie_01", "#dea57c"]);
+  assert.equal(a.me().outfit.laptop, "basic");
+  const c = await join({ position: LIBRARY });
+  assert.deepEqual([...c.room.state.maps.keys()], ["reading_room"]);
+  await sleep(150);
+  assert.equal(a.map().players.size, 2);
+  assert.equal(b.map().players.size, 2);
+});
+
+test("멀리 있어도 문이 있는 맵으로 옮긴다", async () => {
+  const watcher = await join();
+  const a = await join();
+  a.room.send("map_travel", { map_key: "nowhere" });
+  assert.equal((await a.got("travel_failed")).code, "INVALID_MAP");
+  a.room.send("map_travel", { map_key: "cafe" });
+  await until(() => a.map("cafe")?.players.get(a.userId) && !a.map());
+  assert.deepEqual([a.me().x, a.me().y, a.me().direction], [440, 224, "NW"]);
+  await until(() => watcher.map().players.size === 1);
+  a.room.send("map_travel", { map_key: "guild_hall_example" });
+  await until(() => a.map()?.players.get(a.userId) && !a.map("cafe"));
+  assert.deepEqual([a.me().x, a.me().y, a.me().direction], [16, 448, "SE"]);
+});
+
+test("보고한 자리로 옮기고 남에게는 걷는 방향과 시각이 함께 보인다", async () => {
+  const watcher = await join();
+  const a = await join();
+  const seen = () => watcher.map().players.get(a.userId);
+  await until(seen);
+  const start = Date.now();
+  const { x, y } = walked(1, 0, 200);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, direction: "NE", moving: true, sent_at: start + 200 });
+  await until(() => seen().x === x);
+  assert.deepEqual([seen().y, seen().direction, seen().heading, seen().moving, seen().run, seen().moved_at, seen().epoch], [y, "NE", "E", true, false, start + 200, 0]);
+});
+
+test("보고가 1.5초 끊기면 멈춘 것으로 본다", async () => {
+  const a = await join();
+  report(a, { moving: true });
+  await until(() => a.me().moving);
+  const since = Date.now();
+  await until(() => !a.me().moving, 4000);
+  assert.ok(Date.now() - since > realtimeConfig.report_timeout_ms - 300, String(Date.now() - since));
+  assert.deepEqual([a.me().x, a.me().y, a.me().epoch], [288, 480, 0]);
+});
+
+test("너무 빨리 왔다는 보고는 버리고 되돌리며 옛 번호의 보고는 받지 않는다", async () => {
+  const a = await join();
+  const start = Date.now();
+  const far = walked(1, 0, 1000);
+  const near = walked(1, 0, 100);
+  report(a, { moving: true, sent_at: start });
+  report(a, { x: far.x, y: far.y, moving: true, sent_at: start + 200 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving], [288, 480, false]);
+  report(a, { x: near.x, y: near.y, epoch: 0 });
+  await sleep(150);
+  assert.deepEqual([a.me().x, a.me().epoch], [288, 1]);
+  report(a, { x: near.x, y: near.y });
+  await until(() => a.me().x === near.x);
+  assert.equal(a.me().epoch, 1);
+});
+
+test("멈춰 있던 시간은 걸은 거리로 쳐주지 않는다", async () => {
+  const a = await join();
+  await sleep(600);
+  const { x, y } = walked(1, 0, 500);
+  report(a, { x, y });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("뛴다고 알린 만큼만 더 멀리 받는다", async () => {
+  const a = await join();
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 1000);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, moving: true, run: true, sent_at: start + 400 });
+  await until(() => a.me().x === x);
+  report(a, { x: 288, y: 480, sent_at: start + 500 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+test("탈것을 타면 탈것 속도까지 받고 뛴다고 알려도 더 받지 않는다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  const fast = realtimeConfig.ride_speeds_px_per_s.kart;
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 500, fast);
+  const far = walked(1, 0, 700, fast);
+  report(a, { moving: true, run: true, sent_at: start });
+  report(a, { x, y, moving: true, run: true, sent_at: start + 400 });
+  await until(() => a.me().x === x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: far.x, y: far.y, moving: true, run: true, sent_at: start + 450 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {
+  const a = await join();
+  newOutfit.vehicle_color = "#ffd67a";
+  await ride(a, "kart");
+  assert.equal(onServer(a).outfit.vehicle_color, "#ffd67a");
+  newOutfit.vehicle_color = null;
+  a.room.send("character_changed", {});
+  await until(() => onServer(a).outfit.vehicle_color === undefined);
+});
+
+test("탈것은 모두 뛰는 사람보다 빠르다", () => {
+  const slow = Object.entries(realtimeConfig.ride_speeds_px_per_s).filter(([, speed]) => speed <= realtimeConfig.run_speed_px_per_s);
+  assert.deepEqual(slow, []);
+});
+
+test("느린 탈것은 빠른 탈것의 속도로 가지 못한다", async () => {
+  const speeds = Object.entries(realtimeConfig.ride_speeds_px_per_s).sort((a, b) => a[1] - b[1]);
+  const [slow, pace] = speeds[0];
+  const far = walked(0, -1, 800, speeds[speeds.length - 1][1]);
+  assert.ok(Math.hypot(far.x - 288, far.y - 480) > pace * 0.8 + 32);
+  const a = await join();
+  await ride(a, slow);
+  const start = Date.now() - 1000;
+  report(a, { direction: "N", heading: "N", moving: true, sent_at: start });
+  report(a, { x: far.x, y: far.y, direction: "N", heading: "N", moving: true, sent_at: start + 800 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("탈것에서 내리면 걷는 속도로 돌아간다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  await ride(a, null);
+  const start = Date.now() - 1000;
+  const { x, y } = walked(1, 0, 500, realtimeConfig.ride_speeds_px_per_s.kart);
+  report(a, { moving: true, sent_at: start });
+  report(a, { x, y, moving: true, sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [288, 480]);
+});
+
+test("탈것을 타면 탈것 크기로 벽에 닿는 데까지만 받는다", async () => {
+  const a = await join();
+  await ride(a, "kart");
+  const wall = walked(-1, 0, 5000, 96, realtimeConfig.ride_half_px);
+  const thin = walked(-1, 0, 5000);
+  assert.ok(wall.x > thin.x);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: wall.x, y: wall.y, direction: "W", heading: "W", sent_at: start + 300 });
+  await until(() => a.me().x === wall.x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [wall.x, wall.y]);
+});
+
+test("좁은 탈것을 타면 걷는 사람 크기로 벽에 닿는 데까지 받는다", async () => {
+  const a = await join();
+  await ride(a, realtimeConfig.ride_slim_vehicles[0]);
+  const thin = walked(-1, 0, 5000);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 300 });
+  await until(() => a.me().x === thin.x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: thin.x - 6, y: thin.y + 6, direction: "W", heading: "W", sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [thin.x, thin.y]);
+});
+
+test("벽에 닿는 데까지는 받고 벽 너머는 되돌린다", async () => {
+  const a = await join();
+  const wall = walked(-1, 0, 5000);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: wall.x, y: wall.y, direction: "W", heading: "W", sent_at: start + 500 });
+  await until(() => a.me().x === wall.x);
+  assert.deepEqual([a.me().y, a.me().direction, a.me().epoch], [wall.y, "W", 0]);
+  report(a, { x: wall.x - 6, y: wall.y + 6, direction: "W", heading: "W", sent_at: start + 600 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving], [wall.x, wall.y, false]);
+});
+
+test("형식이 틀린 보고는 버리고 되돌리지도 않는다", async () => {
+  const a = await join();
+  a.room.send("move_report", { epoch: 0, x: "yes" });
+  a.room.send("move_report", { epoch: 0, x: 290, y: 478, direction: "E", heading: "UP", moving: true, run: false, sent_at: Date.now() });
+  a.room.send("move_report", { epoch: 0, x: 290, y: 478, direction: "E", heading: "E", moving: true, run: false, sent_at: "now" });
+  await sleep(150);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving, a.me().epoch], [288, 480, false, 0]);
+});
+
+test("앉으면 시작 시각이 남에게 보이고 일어나면 결과를 받는다", async () => {
+  const watcher = await join({ position: LIBRARY });
+  const a = await join({ position: beside("13") });
+  const b = await join({ position: beside("13") });
+  const at = beside("13");
+  watcher.room.send("seat_take", { seat_id: "13" });
+  assert.deepEqual(await watcher.got("seat_failed"), { seat_id: "13", code: "TOO_FAR" });
+  a.room.send("seat_take", { seat_id: "13" });
+  await until(() => watcher.map("reading_room").seats.get("13"));
+  const seat = watcher.map("reading_room").seats.get("13");
+  assert.equal(seat.user_id, a.userId);
+  assert.ok(!Number.isNaN(Date.parse(seat.started_at)));
+  assert.equal(studyCalls("POST")[0]!.body.user_id, a.userId);
+  assert.equal(studyCalls("POST")[0]!.key, "test-internal-key");
+  b.room.send("seat_take", { seat_id: "13" });
+  assert.deepEqual(await b.got("seat_failed"), { seat_id: "13", code: "SEAT_TAKEN" });
+  b.room.send("seat_take", { seat_id: "999" });
+  assert.equal((await b.got("seat_failed")).code, "INVALID_SEAT");
+  report(a, { x: at.x + 1, moving: true });
+  await sleep(200);
+  assert.deepEqual([a.me().x, a.me().y, a.me().moving, a.me().epoch], [at.x, at.y, false, 0]);
+  a.room.send("seat_leave", {});
+  assert.equal((await a.got("study_ended")).points, 11);
+  await until(() => !watcher.map("reading_room").seats.get("13"));
+  assert.deepEqual(studyCalls("PATCH")[0]!.body, { status: "ENDED" });
+});
+
+test("같은 좌석에 동시에 앉으면 한 명만 앉는다", async () => {
+  slow.set("POST /study-sessions", 200);
+  const a = await join({ position: beside("14") });
+  const b = await join({ position: beside("14") });
+  a.room.send("seat_take", { seat_id: "14" });
+  b.room.send("seat_take", { seat_id: "14" });
+  await until(() => a.map("reading_room").seats.get("14"));
+  await sleep(300);
+  assert.equal(studyCalls("POST").length, 1);
+  assert.equal(a.inbox.concat(b.inbox).filter((entry) => entry.type === "seat_failed").length, 1);
+});
+
+test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () => {
+  slow.set("POST /study-sessions", 300);
+  const a = await join({ position: beside("15") });
+  a.room.send("seat_take", { seat_id: "15" });
+  await sleep(50);
+  a.room.send("seat_leave", {});
+  await a.got("study_ended");
+  assert.equal(studyCalls("PATCH").length, 1);
+  assert.equal(a.map("reading_room").seats.get("15"), undefined);
+});
+
+test("일어나자마자 앉으면 끝과 시작을 바로 보낸다", async () => {
+  const a = await join({ position: beside("16") });
+  a.room.send("seat_take", { seat_id: "16" });
+  await until(() => a.map("reading_room").seats.get("16"));
+  slow.set("PATCH /study-sessions", 300);
+  a.room.send("seat_leave", {});
+  a.room.send("seat_take", { seat_id: "16" });
+  await until(() => studyCalls("POST").length === 2, 250);
+  await a.got("study_ended");
+  assert.equal(a.map("reading_room").seats.get("16").user_id, a.userId);
+});
+
+test("시작 저장에 실패하면 좌석을 풀고 알린다", async () => {
+  failing.add("POST /study-sessions");
+  const a = await join({ position: beside("21") });
+  a.room.send("seat_take", { seat_id: "21" });
+  assert.deepEqual(await a.got("seat_failed"), { seat_id: "21", code: "STUDY_FAILED" });
+  assert.equal(a.map("reading_room").seats.get("21"), undefined);
+  failing.clear();
+  a.room.send("seat_take", { seat_id: "21" });
+  await until(() => a.map("reading_room").seats.get("21"));
+});
+
+test("끝 저장에 실패하면 다시 보내지 않고 알린다", async () => {
+  const a = await join({ position: beside("22") });
+  a.room.send("seat_take", { seat_id: "22" });
+  await until(() => a.map("reading_room").seats.get("22"));
+  failing.add("PATCH /study-sessions");
+  a.room.send("seat_leave", {});
+  const { id } = await a.got("study_end_failed");
+  assert.ok(id);
+  await sleep(200);
+  assert.equal(studyCalls("PATCH").length, 1);
+});
+
+test("앉은 채 맵을 옮기거나 나가면 공부가 끝난다", async () => {
+  const watcher = await join({ position: LIBRARY });
+  const a = await join({ position: beside("23") });
+  a.room.send("seat_take", { seat_id: "23" });
+  await until(() => watcher.map("reading_room").seats.get("23"));
+  await a.room.leave();
+  await until(() => studyCalls("PATCH").length === 1 && !watcher.map("reading_room").seats.get("23"));
+  const b = await join({ position: beside("25") });
+  b.room.send("seat_take", { seat_id: "25" });
+  await until(() => watcher.map("reading_room").seats.get("25"));
+  b.room.send("map_travel", { map_key: "guild_hall_example" });
+  await b.got("study_ended");
+  await until(() => b.map() && !watcher.map("reading_room").seats.get("25"));
+});
+
+async function seated(seat: string) {
+  const watcher = await join({ position: LIBRARY });
+  const a = await join({ position: beside(seat) });
+  a.room.send("seat_take", { seat_id: seat });
+  await until(() => watcher.map("reading_room").seats.get(seat));
+  const library = () => watcher.map("reading_room");
+  return { watcher, a, library, token: a.room.reconnectionToken };
+}
+
+test("네트워크가 끊기면 자리를 잡아 두고 돌아오면 그대로 이어진다", async () => {
+  const { a, library, token } = await seated("28");
+  cutNetwork(a);
+  await sleep(300);
+  assert.ok(library().seats.get("28"));
+  assert.equal(library().players.size, 2);
+  assert.equal((await channelList())[0]!.user_count, 2);
+  assert.equal(studyCalls("PATCH").length, 0);
+  const back = await comeBack(token, a.userId);
+  await until(() => back.me());
+  assert.equal((await channelList())[0]!.user_count, 2);
+  back.room.send("seat_leave");
+  await until(() => !library().seats.get("28") && back.inbox.some((entry) => entry.type === "study_ended"));
+  assert.equal(studyCalls("PATCH").length, 1);
+});
+
+test("브라우저가 오프라인을 알려도 자리를 잡아 둔다", async () => {
+  const { a, library } = await seated("28");
+  a.room.connection.close(4010);
+  await sleep(300);
+  assert.ok(library().seats.get("28"));
+  assert.equal(studyCalls("PATCH").length, 0);
+});
+
+test("기다려도 안 돌아오면 내보내고 공부를 끝낸다", async () => {
+  const window = realtimeConfig.reconnect_window_ms;
+  realtimeConfig.reconnect_window_ms = 500;
+  try {
+    const { a, library, token } = await seated("28");
+    cutNetwork(a);
+    await sleep(200);
+    assert.ok(library().seats.get("28"));
+    await until(() => !library().seats.get("28") && library().players.size === 1 && studyCalls("PATCH").length === 1);
+    await assert.rejects(comeBack(token, a.userId));
+    for (let i = 0; i < 100 && (await channelList())[0]!.user_count !== 1; i++) await sleep(20);
+    assert.equal((await channelList())[0]!.user_count, 1);
+  } finally {
+    realtimeConfig.reconnect_window_ms = window;
+  }
+});
+
+test("탭을 닫으면 기다리지 않고 내보낸다", async () => {
+  const { a, library } = await seated("28");
+  closeTab(a);
+  await until(() => !library().seats.get("28") && library().players.size === 1 && studyCalls("PATCH").length === 1, 1000);
+});
+
+test("자리를 잡아 둔 사람이 새로 들어오면 잡아 둔 자리를 버린다", async () => {
+  const { a, library, token } = await seated("28");
+  cutNetwork(a);
+  await sleep(200);
+  const again = await join({ userId: a.userId, position: LIBRARY });
+  await until(() => !library().seats.get("28") && studyCalls("PATCH").length === 1);
+  assert.equal(library().players.size, 2);
+  assert.ok(again.me());
+  for (let i = 0; i < 100 && (await channelList())[0]!.user_count !== 2; i++) await sleep(20);
+  assert.equal((await channelList())[0]!.user_count, 2);
+  await assert.rejects(comeBack(token, a.userId));
+});
+
+test("채팅은 맵이 달라도 같은 채널에만 보인다", async () => {
+  const a = await join();
+  const b = await join({ position: LIBRARY });
+  const c = await join({ channel: 2 });
+  a.room.send("chat_send", { client_message_id: "m1", content: "  안녕  " });
+  const received = await b.got("chat_message");
+  assert.deepEqual([received.content, received.channel_no, received.sender.user_id], ["안녕", 1, a.userId]);
+  await a.got("chat_message");
+  await sleep(100);
+  assert.equal(c.inbox.length, 0);
+  const saved = calls.find((call) => call.path === "/chat-messages")!.body;
+  assert.deepEqual(Object.keys(saved).sort(), ["channel_no", "content", "sender_id", "sent_at"]);
+});
+
+test("빠른 채팅·빈 채팅·저장 실패는 보낸 사람에게 알린다", async () => {
+  const a = await join();
+  const b = await join();
+  a.room.send("chat_send", { client_message_id: "m1", content: "하나" });
+  a.room.send("chat_send", { client_message_id: "m2", content: "둘" });
+  assert.deepEqual(await a.got("chat_failed"), { client_message_id: "m2", code: "TOO_FAST" });
+  a.room.send("chat_send", { client_message_id: "m3", content: "   " });
+  assert.equal((await a.got("chat_failed")).code, "INVALID_CONTENT");
+  a.room.send("chat_send", { client_message_id: "m4", content: "가".repeat(501) });
+  assert.equal((await a.got("chat_failed")).code, "INVALID_CONTENT");
+  await b.got("chat_message");
+  await sleep(1000);
+  failing.add("POST /chat-messages");
+  a.room.send("chat_send", { client_message_id: "m5", content: "셋" });
+  assert.deepEqual(await a.got("chat_failed"), { client_message_id: "m5", code: "SAVE_FAILED" });
+  await sleep(100);
+  assert.equal(b.inbox.length, 0);
+});
+
+test("채팅은 보낸 순서대로 한 줄로 저장한다", async () => {
+  slow.set("POST /chat-messages", 200);
+  const a = await join();
+  const b = await join();
+  a.room.send("chat_send", { client_message_id: "m1", content: "먼저" });
+  await sleep(20);
+  b.room.send("chat_send", { client_message_id: "m2", content: "나중" });
+  await sleep(100);
+  assert.equal(calls.filter((call) => call.path === "/chat-messages").length, 1);
+  assert.equal((await a.got("chat_message")).content, "먼저");
+  assert.equal((await a.got("chat_message")).content, "나중");
+});
+
+test("같은 사람이 또 들어오면 먼저 연결을 4101로 끊는다", async () => {
+  const watcher = await join({ position: LIBRARY });
+  const userId = randomUUID();
+  const first = await join({ userId, position: beside("27") });
+  first.room.send("seat_take", { seat_id: "27" });
+  await until(() => watcher.map("reading_room").seats.get("27"));
+  const second = await join({ userId, position: LIBRARY });
+  await until(() => first.left.length);
+  assert.deepEqual(first.left, [4101]);
+  await until(() => !watcher.map("reading_room").seats.get("27"));
+  await sleep(150);
+  assert.ok(watcher.map("reading_room").players.get(userId));
+  assert.ok(second.me());
+  assert.equal(watcher.map("reading_room").players.size, 2);
+  const third = await join({ userId, channel: 3 });
+  await until(() => second.left.length && watcher.map("reading_room").players.size === 1);
+  assert.ok(third.me());
+});
+
+test("10초가 안 돼도 나갈 때 위치를 저장하고 다시 들어오면 그 자리다", async () => {
+  const userId = randomUUID();
+  const a = await join({ userId });
+  const to = walked(1, 0, 200);
+  report(a, { x: to.x, y: to.y });
+  await until(() => a.me().x === to.x);
+  const at = [a.me().x, a.me().y];
+  const same = (x: number, y: number) => assert.ok(Math.abs(x - at[0]) < 0.001 && Math.abs(y - at[1]) < 0.001, `${x},${y} != ${at}`);
+  await a.room.leave();
+  const saved = () => calls.filter((call) => call.path === "/positions").flatMap((call) => call.body.positions).filter((position) => position.user_id === userId).at(-1);
+  await until(() => saved() && Math.abs(saved().x - at[0]!) < 0.001);
+  const record = saved();
+  assert.deepEqual([record.user_id, record.map_key, record.direction], [userId, "guild_hall_example", "E"]);
+  same(record.x, record.y);
+  const again = await join({ userId, channel: 4, position: LIBRARY });
+  same(again.me().x, again.me().y);
+});
+
+test("저장을 마친 옛 위치 기록은 지우고 저장하지 못한 기록은 남긴다", async () => {
+  const later = Date.now() + 10 * 60 * 1000;
+  const saved = await join();
+  report(saved, { x: 289, y: 479 });
+  await until(() => saved.me().x === 289);
+  await saved.room.leave();
+  await until(() => calls.some((call) => call.path === "/positions" && call.answered));
+  await sleep(50);
+  forgetPositions(Date.now());
+  assert.ok(recallPosition(saved.userId));
+  failing.add("PUT /positions");
+  const unsaved = await join();
+  report(unsaved, { x: 289, y: 479 });
+  await until(() => unsaved.me().x === 289);
+  await unsaved.room.leave();
+  await until(() => calls.filter((call) => call.path === "/positions" && call.answered).length === 2);
+  await sleep(50);
+  forgetPositions(later);
+  assert.equal(recallPosition(saved.userId), undefined);
+  assert.ok(recallPosition(unsaved.userId));
+});
+
+test("옷을 갈아입으면 Django에 물어 바꾸고 몰린 알림은 합친다", async () => {
+  slow.set("GET /characters", 200);
+  const watcher = await join();
+  const a = await join();
+  await until(() => watcher.map().players.get(a.userId));
+  for (let i = 0; i < 5; i++) a.room.send("character_changed", {});
+  await until(() => watcher.map().players.get(a.userId).outfit.hat === "cap_01");
+  assert.equal(watcher.map().players.get(a.userId).skin_color, "#3a2b1c");
+  assert.equal(watcher.map().players.get(a.userId).avatar_key, "cat_02");
+  assert.equal(watcher.map().players.get(a.userId).outfit.laptop, "baekbook");
+  await sleep(500);
+  assert.equal(calls.filter((call) => call.path === `/characters/${a.userId}`).length, 2);
+});
+
+test("서버 시각을 돌려준다", async () => {
+  const a = await join();
+  a.room.send("time_sync_request", { client_sent: 123 });
+  const reply = await a.got("time_sync_result");
+  assert.equal(reply.client_sent, 123);
+  assert.ok(Math.abs(reply.server_now - Date.now()) < 1000);
+});
+
+test("51번째 사람은 그 채널에 들어갈 수 없다", async () => {
+  const crowd = await Promise.all(Array.from({ length: 50 }, () => join({ channel: 5 })));
+  assert.equal((await channelList())[4]!.user_count, 50);
+  await assert.rejects(join({ channel: 5 }));
+  assert.ok(await join({ channel: 1 }));
+  assert.equal(crowd.length, 50);
+});

@@ -1,0 +1,97 @@
+import * as Phaser from "phaser";
+import type { ClosetFile, VehicleItem } from "../character/closet";
+import { rideOf, type Look } from "../character/look";
+import { bringSheets, dropSheets, rideKey, sheetKeys } from "../character/sheets";
+import { Button } from "../ui/button";
+import { text } from "../ui/flow";
+import { Skin } from "../ui/skin";
+import { MAIN, PAD, type WindowScene } from "../ui/window";
+
+const SCALE = 5;
+const FLOOR = 18;
+const GEAR = { scale: 8, views: ["laptop", "laptop_screen"] };
+const RIDE = { scale: 4, up: 24 };
+
+export type Showing = "wear" | "gear" | "ride";
+
+export const LEFT = MAIN.x + PAD;
+export const TOP = MAIN.y + 6;
+export const STAGE = { w: 276, h: 339 };
+export const UNDER = TOP + STAGE.h + 84;
+const SPACE = 30;
+export const RACK = { x: LEFT + STAGE.w + SPACE, w: MAIN.w - STAGE.w - PAD * 2 - SPACE + 18 };
+
+export class Stage {
+  private glass!: Phaser.GameObjects.Container;
+  private side = 0;
+  private turn = 0;
+  private look!: Look;
+  private showing: Showing = "wear";
+
+  constructor(
+    private readonly shell: WindowScene,
+    private readonly closet: ClosetFile,
+    private readonly worn: () => Look[],
+  ) {}
+
+  draw(box: Phaser.GameObjects.Container) {
+    const { shell } = this;
+    const { frame_width: w, frame_height: h } = this.closet.shape;
+    const back = new Skin(shell, "stage", STAGE.w, STAGE.h).setPosition(LEFT, TOP);
+    this.glass = new Phaser.GameObjects.Container(shell, LEFT + (STAGE.w - w * SCALE) / 2, TOP + STAGE.h - FLOOR - h * SCALE);
+    const y = TOP + STAGE.h + 12;
+    const left = new Button(shell, "", () => this.rotate(1), { icon: "back", width: 60 }).setPosition(LEFT, y);
+    const right = new Button(shell, "", () => this.rotate(-1), { icon: "next", width: 60 }).setPosition(LEFT + STAGE.w - 60, y);
+    const label = text(shell, "돌려 보기");
+    label.setPosition(LEFT + Math.round((STAGE.w - label.width) / 2), y + 12);
+    box.add([back, this.glass, left, right, label]);
+  }
+
+  async show(look: Look, showing: Showing = "wear") {
+    const turn = ++this.turn;
+    const { shell, closet } = this;
+    this.look = { ...look };
+    this.showing = showing;
+    await bringSheets(shell, closet, look);
+    if (turn !== this.turn) return;
+    const { directions, animations, frame_width: w, frame_height: h } = closet.shape;
+    const frame = animations[`idle_${directions[this.side]}`].frames[0];
+    const car = showing === "ride" ? rideOf(closet, look) : null;
+    const paint = car && rideKey(shell, closet, look);
+    this.glass.removeAll(true);
+    if (showing === "gear") {
+      const picture = new Phaser.GameObjects.Image(shell, (w * SCALE) / 2, (h * SCALE) / 2, "shelf", `${GEAR.views[this.side % GEAR.views.length]}/${look.laptop}`);
+      this.glass.add(picture.setScale(GEAR.scale));
+    } else if (car && paint) {
+      this.ride(paint, car);
+    } else {
+      for (const key of sheetKeys(shell, closet, this.look)) this.glass.add(new Phaser.GameObjects.Image(shell, 0, 0, key, frame).setOrigin(0).setScale(SCALE));
+    }
+    dropSheets(shell, closet, [...this.worn(), this.look], true);
+  }
+
+  private ride(file: string, { lift, pose }: VehicleItem) {
+    const { shell, closet } = this;
+    const { anchor, animations, directions, ride, frame_width: w, frame_height: h } = closet.shape;
+    const facing = directions[this.side];
+    const at = ride.directions.indexOf(facing);
+    const x = anchor.x * SCALE;
+    const y = anchor.y * SCALE - RIDE.up;
+    const car = (frame: number) => new Phaser.GameObjects.Image(shell, x, y, file, frame).setOrigin(ride.anchor.x / ride.frame_width, ride.anchor.y / ride.frame_height).setScale(RIDE.scale);
+    const seated = animations[`${pose}_${facing}`].frames[0];
+    const rider = sheetKeys(shell, closet, this.look).map((key) => new Phaser.GameObjects.Image(shell, x, y - lift * RIDE.scale, key, seated).setOrigin(anchor.x / w, anchor.y / h).setScale(RIDE.scale));
+    this.glass.add([car(at * ride.phases * 2), ...rider, car(at * ride.phases * 2 + 1)]);
+  }
+
+  shut() {
+    this.turn++;
+    this.glass?.removeAll(true);
+    dropSheets(this.shell, this.closet, this.worn());
+  }
+
+  private rotate(step: number) {
+    const { length } = this.closet.shape.directions;
+    this.side = (this.side + step + length) % length;
+    void this.show(this.look, this.showing);
+  }
+}

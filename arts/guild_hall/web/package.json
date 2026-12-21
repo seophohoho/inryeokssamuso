@@ -1,0 +1,11 @@
+{
+  "name": "guild-hall-test",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "start": "python3 serve.py"
+  },
+  "dependencies": {
+    "phaser": "3.90.0"
+  }
+}

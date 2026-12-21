@@ -1,0 +1,50 @@
+{
+  "settings": {
+    "number_of_shards": 1,
+    "number_of_replicas": 0,
+    "analysis": {
+      "tokenizer": {
+        "nori_none": {"type": "nori_tokenizer", "decompound_mode": "none"}
+      },
+      "filter": {
+        "nori_pos": {"type": "nori_part_of_speech"}
+      },
+      "analyzer": {
+        "korean": {"type": "custom", "tokenizer": "nori_none", "filter": ["lowercase", "nori_pos"]}
+      }
+    }
+  },
+  "mappings": {
+    "dynamic": "strict",
+    "properties": {
+      "id": {"type": "keyword"},
+      "source_title": {"type": "text", "analyzer": "korean"},
+      "summary": {"type": "text", "analyzer": "korean"},
+      "source_description": {"type": "text", "analyzer": "korean"},
+      "source_url": {"type": "keyword", "index": false},
+      "kind": {"type": "keyword"},
+      "eligibility": {"type": "keyword"},
+      "field_raw": {"type": "text", "analyzer": "korean"},
+      "field": {"type": "keyword"},
+      "region_raw": {"type": "text", "analyzer": "korean"},
+      "region": {"type": "keyword"},
+      "activity_period": {"type": "text", "analyzer": "korean"},
+      "prize": {"type": "text", "analyzer": "korean"},
+      "is_dev_related": {"type": "boolean"},
+      "organizer": {"type": "keyword"},
+      "apply_starts_on": {"type": "date"},
+      "apply_ends_on": {"type": "date"},
+      "technology_ids": {"type": "keyword"},
+      "technologies": {
+        "properties": {
+          "id": {"type": "keyword"},
+          "name": {"type": "keyword"}
+        }
+      },
+      "source_published_at": {"type": "date"},
+      "created_at": {"type": "date"},
+      "updated_at": {"type": "date"},
+      "embedding": {"type": "dense_vector", "dims": 1536, "similarity": "cosine"}
+    }
+  }
+}

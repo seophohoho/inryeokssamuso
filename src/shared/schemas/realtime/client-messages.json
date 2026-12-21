@@ -1,0 +1,63 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "move_report": {
+      "type": "object",
+      "properties": {
+        "epoch": { "type": "integer", "minimum": 0 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "direction": { "$ref": "../common.json#/$defs/direction" },
+        "heading": { "$ref": "../common.json#/$defs/direction" },
+        "moving": { "type": "boolean" },
+        "run": { "type": "boolean" },
+        "sent_at": { "type": "number" }
+      },
+      "required": ["epoch", "x", "y", "direction", "heading", "moving", "run", "sent_at"],
+      "examples": [{ "epoch": 0, "x": 320.5, "y": 240.0, "direction": "E", "heading": "E", "moving": true, "run": false, "sent_at": 1797312600000 }]
+    },
+    "chat_send": {
+      "type": "object",
+      "properties": {
+        "client_message_id": { "type": "string", "maxLength": 50 },
+        "content": { "type": "string", "minLength": 1, "maxLength": 500 }
+      },
+      "required": ["client_message_id", "content"],
+      "examples": [{ "client_message_id": "local-1", "content": "안녕하세요" }]
+    },
+    "seat_take": {
+      "type": "object",
+      "properties": {
+        "seat_id": { "type": "string", "maxLength": 20 }
+      },
+      "required": ["seat_id"],
+      "examples": [{ "seat_id": "50" }]
+    },
+    "seat_leave": {
+      "type": "object",
+      "properties": {},
+      "examples": [{}]
+    },
+    "map_travel": {
+      "type": "object",
+      "properties": {
+        "map_key": { "type": "string", "maxLength": 50 }
+      },
+      "required": ["map_key"],
+      "examples": [{ "map_key": "cafe" }]
+    },
+    "character_changed": {
+      "type": "object",
+      "properties": {},
+      "examples": [{}]
+    },
+    "time_sync_request": {
+      "type": "object",
+      "properties": {
+        "client_sent": { "type": "number" }
+      },
+      "required": ["client_sent"],
+      "examples": [{ "client_sent": 1797312600000 }]
+    }
+  }
+}

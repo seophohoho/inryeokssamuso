@@ -1,0 +1,59 @@
+import * as Phaser from "phaser";
+import type { Me } from "@shared/types/contracts";
+import { BootScene } from "./boot";
+import { CurtainScene } from "./hud/curtain";
+import { HudScene } from "./hud/hud";
+import type { Link } from "./net/link";
+import { OnboardingScene } from "./onboarding/scene";
+import { HEIGHT, WIDTH } from "./size";
+import { PopupScene } from "./ui/popup";
+import { WindowScene } from "./ui/window";
+import { HallScene } from "./world/hall";
+import { World } from "./world/world";
+
+interface GameHooks {
+  logout: () => void;
+  onboarded: () => void;
+  setMenu: (link?: Link) => void;
+}
+
+export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, setMenu }: GameHooks) {
+  const world = new World(me, logout);
+  const game = new Phaser.Game({
+    type: Phaser.AUTO,
+    parent,
+    width: WIDTH,
+    height: HEIGHT,
+    backgroundColor: "#2e2e30",
+    banner: false,
+    audio: { noAudio: true },
+    input: { activePointers: 2 },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scene: [
+      new BootScene(world),
+      new OnboardingScene(world, onboarded),
+      new HallScene(world),
+      new HudScene(world, setMenu),
+      new WindowScene(),
+      new CurtainScene(),
+      new PopupScene(),
+    ],
+  });
+  let resumeChannel = 0;
+  const hide = () => {
+    resumeChannel = ["joined", "joining", "reconnecting"].includes(world.link.state) ? world.link.channel : 0;
+    world.link.leave();
+  };
+  const show = ({ persisted }: PageTransitionEvent) => {
+    if (persisted && resumeChannel) void world.link.enter(resumeChannel);
+  };
+  window.addEventListener("pagehide", hide);
+  window.addEventListener("pageshow", show);
+  return () => {
+    window.removeEventListener("pagehide", hide);
+    window.removeEventListener("pageshow", show);
+    world.link.events.removeAllListeners();
+    world.link.leave();
+    game.destroy(true);
+  };
+}

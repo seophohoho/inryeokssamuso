@@ -1,0 +1,26 @@
+import { realtime } from "../realtime";
+import type { StudyEndResult } from "@shared/types/contracts";
+import type { Link } from "../net/link";
+
+export function watchStudy(link: Link, say: (words: string) => void, paid: (points: number) => void) {
+  link.events
+    .on("study_ended", ({ minutes, earned_points, points }: StudyEndResult) => {
+      paid(points);
+      say(earned_points ? `${minutes}분 공부해서 ${earned_points}포인트를 얻었습니다.` : "공부 모드를 끝냈습니다. 1분부터 포인트를 얻습니다.");
+    })
+    .on("study_end_failed", () => say("공부 기록을 저장하지 못했습니다."));
+}
+
+export function endStudy(link: Link) {
+  if (!link.seated) return Promise.resolve();
+  return new Promise<void>((resolve) => {
+    const done = () => {
+      window.clearTimeout(timer);
+      link.events.off("study_ended", done).off("study_end_failed", done);
+      resolve();
+    };
+    const timer = window.setTimeout(done, realtime.django_timeout_ms);
+    link.events.on("study_ended", done).on("study_end_failed", done);
+    link.send("seat_leave");
+  });
+}

@@ -1,0 +1,101 @@
+from django.conf import settings
+from django.db import models
+from django.db.models import Q
+from django.db.models.functions import Now
+
+from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
+
+
+class Direction(models.TextChoices):
+    N = "N"
+    NE = "NE"
+    E = "E"
+    SE = "SE"
+    S = "S"
+    SW = "SW"
+    W = "W"
+    NW = "NW"
+
+
+class Character(UUIDModel, CreatedModel, UpdatedModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
+    avatar_key = models.CharField(max_length=50)
+    skin_color = models.CharField(max_length=7)
+    outfit = models.JSONField(db_default={})
+
+    class Meta:
+        db_table = "characters"
+
+
+class CharacterPosition(UUIDModel, UpdatedModel):
+    user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character_position")
+    map_key = models.CharField(max_length=50)
+    x = models.FloatField()
+    y = models.FloatField()
+    direction = models.CharField(max_length=10, choices=Direction.choices)
+
+    class Meta:
+        db_table = "character_positions"
+
+
+class ChatMessage(UUIDModel, CreatedModel, SoftDeleteModel):
+    sender = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="chat_messages")
+    channel_no = models.SmallIntegerField()
+    content = models.CharField(max_length=500)
+    sent_at = models.DateTimeField()
+
+    class Meta:
+        db_table = "chat_messages"
+        indexes = [models.Index(fields=["channel_no", "sent_at"], name="chat_messages_channel_sent_idx")]
+
+
+class StudySession(UUIDModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="study_sessions")
+    started_at = models.DateTimeField(db_default=Now())
+    ended_at = models.DateTimeField(null=True, blank=True)
+    discarded_at = models.DateTimeField(null=True, blank=True)
+
+    class Meta:
+        db_table = "study_sessions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user"],
+                condition=Q(ended_at__isnull=True, discarded_at__isnull=True),
+                name="study_sessions_open_uniq",
+            ),
+        ]
+
+
+class DrinkOrder(UUIDModel, CreatedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="drink_orders")
+    drink_key = models.CharField(max_length=50)
+
+    class Meta:
+        db_table = "drink_orders"
+
+
+class PointTransaction(UUIDModel, CreatedModel):
+    class Kind(models.TextChoices):
+        STUDY = "STUDY"
+        PURCHASE = "PURCHASE"
+        ORDER = "ORDER"
+        GRANT = "GRANT"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    amount = models.IntegerField()
+    study_session = models.OneToOneField(
+        StudySession, models.PROTECT, null=True, blank=True, related_name="point_transaction"
+    )
+    item_key = models.CharField(max_length=80, null=True, blank=True)
+    drink_order = models.OneToOneField(DrinkOrder, models.PROTECT, null=True, blank=True, related_name="point_transaction")
+
+    class Meta:
+        db_table = "point_transactions"
+        constraints = [
+            models.UniqueConstraint(
+                fields=["user", "item_key"],
+                condition=Q(item_key__isnull=False),
+                name="point_transactions_item_uniq",
+            ),
+        ]

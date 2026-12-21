@@ -1,0 +1,264 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "participation_status": {
+      "type": "string",
+      "enum": ["SEEKING", "IN_TEAM", "NOT_SEEKING"],
+      "examples": ["SEEKING"]
+    },
+    "campus_code": {
+      "type": "string",
+      "enum": ["DAEJEON"],
+      "examples": ["DAEJEON"]
+    },
+    "cohort": {
+      "type": "integer",
+      "enum": [16, 17],
+      "examples": [16]
+    },
+    "class_no": {
+      "type": "integer",
+      "enum": [1, 2, 3, 4, 5, 6],
+      "examples": [2]
+    },
+    "project": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "title": { "type": "string", "maxLength": 100 },
+        "description": { "type": "string" },
+        "role": { "type": ["string", "null"], "maxLength": 50 },
+        "url": { "type": ["string", "null"] },
+        "started_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
+        "ended_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] }
+      },
+      "required": ["id", "title", "description", "role", "url", "started_on", "ended_on"],
+      "examples": [
+        { "id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "title": "도서 추천 서비스", "description": "추천 API를 만들었습니다.", "role": "백엔드", "url": "https://github.com/example/books", "started_on": "2026-09-01", "ended_on": "2026-10-20" }
+      ]
+    },
+    "project_input": {
+      "type": "object",
+      "properties": {
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string" },
+        "role": { "type": ["string", "null"], "maxLength": 50 },
+        "url": { "type": ["string", "null"] },
+        "started_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] },
+        "ended_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] }
+      },
+      "required": ["title", "description"],
+      "examples": [
+        { "title": "도서 추천 서비스", "description": "추천 API를 만들었습니다.", "role": "백엔드", "url": "https://github.com/example/books", "started_on": "2026-09-01", "ended_on": "2026-10-20" }
+      ]
+    },
+    "profile": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "common.json#/$defs/uuid" },
+        "introduction": { "type": ["string", "null"] },
+        "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "desired_roles": { "type": "array", "items": { "type": "string" } },
+        "interest_domains": { "type": "array", "items": { "type": "string" } },
+        "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
+        "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
+        "updated_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["user_id", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "updated_at"],
+      "examples": [
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00" }
+      ]
+    },
+    "profile_input": {
+      "type": "object",
+      "properties": {
+        "introduction": { "type": ["string", "null"] },
+        "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "desired_roles": { "type": "array", "items": { "type": "string" } },
+        "interest_domains": { "type": "array", "items": { "type": "string" } },
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
+        "github": { "type": "string", "enum": ["connect", "disconnect"] },
+        "github_consent": { "type": "boolean" }
+      },
+      "required": ["introduction", "participation_status", "desired_roles", "interest_domains", "technology_ids"],
+      "examples": [
+        { "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"] }
+      ]
+    },
+    "profile_patch": {
+      "type": "object",
+      "properties": {
+        "introduction": { "type": ["string", "null"] },
+        "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "desired_roles": { "type": "array", "items": { "type": "string" } },
+        "interest_domains": { "type": "array", "items": { "type": "string" } },
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
+      },
+      "examples": [{ "participation_status": "IN_TEAM" }, { "campus": "DAEJEON", "cohort": 16, "class_no": 2 }]
+    },
+    "onboarding_input": {
+      "type": "object",
+      "properties": {
+        "github": { "type": "string", "enum": ["connect"] },
+        "github_consent": { "type": "boolean" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
+        "desired_roles": { "type": "array", "items": { "type": "string" }, "maxItems": 10 },
+        "interest_domains": { "type": "array", "items": { "type": "string" }, "maxItems": 10 }
+      },
+      "additionalProperties": false,
+      "examples": [
+        {},
+        { "github": "connect", "github_consent": true, "campus": "DAEJEON", "cohort": 16, "class_no": 2, "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"], "desired_roles": ["백엔드"], "interest_domains": ["교육"] }
+      ]
+    },
+    "onboarding_completion": {
+      "type": "object",
+      "properties": {
+        "answers": { "$ref": "#/$defs/onboarding_input" },
+        "character": { "$ref": "character.json#/$defs/character_save" }
+      },
+      "required": ["answers", "character"],
+      "additionalProperties": false,
+      "examples": [
+        { "answers": { "campus": "DAEJEON", "cohort": 16, "class_no": 2 }, "character": { "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers" }, "nickname": "api_kim" } }
+      ]
+    },
+    "github_repository": {
+      "type": "object",
+      "properties": {
+        "name": { "type": "string" },
+        "description": { "type": ["string", "null"] },
+        "primary_language": { "type": ["string", "null"] },
+        "topics": { "type": "array", "items": { "type": "string" } },
+        "html_url": { "type": "string" },
+        "pushed_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] }
+      },
+      "required": ["name", "description", "primary_language", "topics", "html_url", "pushed_at"],
+      "examples": [
+        { "name": "books", "description": "도서 추천", "primary_language": "Python", "topics": ["django"], "html_url": "https://github.com/example/books", "pushed_at": "2026-12-10T21:00:00+09:00" }
+      ]
+    },
+    "github_contribution_day": {
+      "type": "object",
+      "properties": {
+        "date": { "$ref": "common.json#/$defs/date" },
+        "count": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["date", "count"],
+      "additionalProperties": false,
+      "examples": [{ "date": "2026-12-10", "count": 3 }]
+    },
+    "github_summary": {
+      "type": "object",
+      "properties": {
+        "login": { "type": "string", "maxLength": 39 },
+        "last_synced_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
+        "total_contributions": { "type": "integer", "minimum": 0 },
+        "contributions": { "type": "array", "items": { "$ref": "#/$defs/github_contribution_day" } },
+        "repositories": { "type": "array", "items": { "$ref": "#/$defs/github_repository" } }
+      },
+      "required": ["login", "last_synced_at", "total_contributions", "contributions", "repositories"],
+      "examples": [
+        { "login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "contributions": [{ "date": "2026-12-10", "count": 3 }], "repositories": [] }
+      ]
+    },
+    "github_oauth_start": {
+      "type": "object",
+      "properties": { "authorize_url": { "type": "string" } },
+      "required": ["authorize_url"],
+      "examples": [{ "authorize_url": "https://github.com/login/oauth/authorize?client_id=example&state=signed" }]
+    },
+    "github_oauth_callback": {
+      "type": "object",
+      "properties": {
+        "code": { "type": "string", "maxLength": 200 },
+        "state": { "type": "string", "maxLength": 500 }
+      },
+      "required": ["code", "state"],
+      "additionalProperties": false,
+      "examples": [{ "code": "1a2b3c", "state": "signed" }]
+    },
+    "github_authorization": {
+      "type": "object",
+      "properties": {
+        "login": { "type": "string", "maxLength": 39 },
+        "expires_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["login", "expires_at"],
+      "examples": [{ "login": "example-kim", "expires_at": "2026-12-15T14:30:00+09:00" }]
+    },
+    "github_sync_status": {
+      "type": "string",
+      "enum": ["PENDING", "COLLECTING", "SUCCEEDED", "FAILED"],
+      "examples": ["SUCCEEDED"]
+    },
+    "github_link": {
+      "type": "object",
+      "properties": {
+        "login": { "type": "string", "maxLength": 39 },
+        "consented_at": { "$ref": "common.json#/$defs/timestamp" },
+        "sync_status": { "$ref": "#/$defs/github_sync_status" },
+        "last_synced_at": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
+        "repository_count": { "type": "integer", "minimum": 0 },
+        "total_contributions": { "type": "integer", "minimum": 0 },
+        "error_message": { "type": ["string", "null"] }
+      },
+      "required": ["login", "consented_at", "sync_status", "last_synced_at", "repository_count", "total_contributions", "error_message"],
+      "examples": [
+        { "login": "example-kim", "consented_at": "2026-12-15T14:00:00+09:00", "sync_status": "SUCCEEDED", "last_synced_at": "2026-12-15T14:01:00+09:00", "repository_count": 12, "total_contributions": 412, "error_message": null }
+      ]
+    },
+    "student_summary": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "common.json#/$defs/uuid" },
+        "nickname": { "type": "string" },
+        "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "desired_roles": { "type": "array", "items": { "type": "string" } },
+        "interest_domains": { "type": "array", "items": { "type": "string" } },
+        "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } }
+      },
+      "required": ["user_id", "nickname", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies"],
+      "examples": [
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }] }
+      ]
+    },
+    "student_detail": {
+      "type": "object",
+      "properties": {
+        "user_id": { "$ref": "common.json#/$defs/uuid" },
+        "nickname": { "type": "string" },
+        "mattermost_username": { "type": ["string", "null"] },
+        "introduction": { "type": ["string", "null"] },
+        "participation_status": { "$ref": "#/$defs/participation_status" },
+        "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
+        "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
+        "class_no": { "anyOf": [{ "$ref": "#/$defs/class_no" }, { "type": "null" }] },
+        "desired_roles": { "type": "array", "items": { "type": "string" } },
+        "interest_domains": { "type": "array", "items": { "type": "string" } },
+        "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
+        "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
+        "github": { "anyOf": [{ "$ref": "#/$defs/github_summary" }, { "type": "null" }] }
+      },
+      "required": ["user_id", "nickname", "mattermost_username", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "github"],
+      "examples": [
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [], "projects": [], "github": null }
+      ]
+    }
+  }
+}

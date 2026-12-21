@@ -1,0 +1,124 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "recommendation_kind": {
+      "type": "string",
+      "enum": ["TEAMMATE", "TEAM", "CONTEST"],
+      "examples": ["TEAMMATE"]
+    },
+    "conditions": {
+      "type": "object",
+      "properties": {
+        "roles": { "type": "array", "items": { "type": "string" } },
+        "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } }
+      },
+      "required": ["roles", "technology_ids"],
+      "examples": [{ "roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"] }]
+    },
+    "recommendation_request": {
+      "type": "object",
+      "properties": {
+        "kind": { "$ref": "#/$defs/recommendation_kind" },
+        "post_id": { "anyOf": [{ "$ref": "common.json#/$defs/uuid" }, { "type": "null" }] },
+        "conditions": { "$ref": "#/$defs/conditions" },
+        "include_similar": { "type": "boolean" },
+        "size": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["kind"],
+      "if": { "properties": { "kind": { "const": "TEAMMATE" } }, "required": ["kind"] },
+      "then": { "required": ["conditions"] },
+      "examples": [
+        { "kind": "TEAMMATE", "post_id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "conditions": { "roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"] }, "include_similar": false, "size": 5 }
+      ]
+    },
+    "evidence": {
+      "type": "object",
+      "properties": {
+        "source_type": { "type": "string", "enum": ["PROFILE", "PROFILE_PROJECT", "GITHUB_REPOSITORY", "GITHUB_CONTRIBUTION", "RECRUITMENT_POST", "CONTEST"] },
+        "source_id": { "$ref": "common.json#/$defs/uuid" },
+        "excerpt": { "type": "string" }
+      },
+      "required": ["source_type", "source_id", "excerpt"],
+      "examples": [{ "source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천" }]
+    },
+    "match_type": {
+      "type": "string",
+      "enum": ["EXACT", "SIMILAR"],
+      "examples": ["EXACT"]
+    },
+    "teammate_item": {
+      "type": "object",
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "match_type": { "$ref": "#/$defs/match_type" },
+        "score": { "type": "number" },
+        "reason": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "student": { "$ref": "profile.json#/$defs/student_summary" }
+      },
+      "required": ["rank", "match_type", "score", "reason", "evidence", "student"]
+    },
+    "team_item": {
+      "type": "object",
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "score": { "type": "number" },
+        "reason": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "post": { "$ref": "recruitment-post.json#/$defs/post_summary" }
+      },
+      "required": ["rank", "score", "reason", "evidence", "post"]
+    },
+    "contest_item": {
+      "type": "object",
+      "properties": {
+        "rank": { "type": "integer", "minimum": 1 },
+        "score": { "type": "number" },
+        "reason": { "type": "string" },
+        "evidence": { "type": "array", "items": { "$ref": "#/$defs/evidence" } },
+        "contest": { "$ref": "contest.json#/$defs/contest_summary" }
+      },
+      "required": ["rank", "score", "reason", "evidence", "contest"]
+    },
+    "teammate_recommendation": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "kind": { "const": "TEAMMATE" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/teammate_item" } },
+        "created_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["id", "kind", "items", "created_at"]
+    },
+    "team_recommendation": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "kind": { "const": "TEAM" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/team_item" } },
+        "created_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["id", "kind", "items", "created_at"]
+    },
+    "contest_recommendation": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "kind": { "const": "CONTEST" },
+        "items": { "type": "array", "items": { "$ref": "#/$defs/contest_item" } },
+        "created_at": { "$ref": "common.json#/$defs/timestamp" }
+      },
+      "required": ["id", "kind", "items", "created_at"]
+    },
+    "recommendation": {
+      "oneOf": [
+        { "$ref": "#/$defs/teammate_recommendation" },
+        { "$ref": "#/$defs/team_recommendation" },
+        { "$ref": "#/$defs/contest_recommendation" }
+      ],
+      "examples": [
+        { "id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{ "rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{ "source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천" }], "student": { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }] } }], "created_at": "2026-12-15T16:30:00+09:00" }
+      ]
+    }
+  }
+}

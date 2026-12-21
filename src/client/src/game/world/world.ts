@@ -1,0 +1,123 @@
+import * as Phaser from "phaser";
+import type { Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import { Board } from "../board/board";
+import { contestList } from "../board/contests";
+import { postList } from "../board/posts";
+import { profilePage } from "../board/profile";
+import { studentList } from "../board/students";
+import { itemKey } from "../character/catalog";
+import type { ClosetFile, Slot } from "../character/closet";
+import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
+import { createGuild } from "../data/guild";
+import { buyItem, completeOnboarding, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
+import type { Figure } from "../character/figure";
+import { Link } from "../net/link";
+import { Keys } from "./keys";
+import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
+import { endStudy, watchStudy } from "./study";
+
+export class World {
+  readonly options = recallOptions();
+  readonly keys = new Keys();
+  readonly events = new Phaser.Events.EventEmitter();
+  readonly boards: Record<string, Board>;
+  readonly profile: Board;
+  readonly link: Link;
+  readonly crowd = new Set<Figure>();
+  look!: Look;
+  points = 0;
+  running = false;
+  isLoaded = false;
+  private readonly owned = new Set<string>();
+
+  constructor(
+    readonly me: Me,
+    private readonly leave: () => void,
+  ) {
+    this.link = new Link(me.user_id);
+    watchStudy(
+      this.link,
+      (words) => this.events.emit("say", words),
+      (points) => (this.points = points),
+    );
+    const guild = createGuild(me.user_id);
+    this.boards = {
+      recruitment_board: new Board("팀원 모집", postList, guild),
+      contest_board: new Board("공모전 게시판", contestList, guild),
+      student_board: new Board("팀원 찾기", studentList, guild),
+    };
+    this.profile = new Board("설정", profilePage(me), guild);
+  }
+
+  async load(closet: ClosetFile) {
+    this.look ??= lookOf(closet, null);
+    const [character, items] = await Promise.all([fetchCharacter(), fetchItems()]);
+    this.keep(items);
+    const look = lookOf(closet, character);
+    if (sameLook(look, this.look)) return;
+    this.look = look;
+    this.events.emit("wear");
+  }
+
+  owns(slot: Slot, name: string) {
+    return slot === "body" || this.owned.has(itemKey(slot, name));
+  }
+
+  async buy(slot: Slot, name: string) {
+    const { item_key, points } = await buyItem(itemKey(slot, name));
+    this.owned.add(item_key);
+    this.points = points;
+  }
+
+  async wear(look: Look) {
+    await saveCharacter(outfitOf(look));
+    this.dress(look);
+    this.link.send("character_changed");
+  }
+
+  async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
+    await completeOnboarding({ answers, character: { ...outfitOf(look), nickname } });
+    if (nickname) this.me.nickname = nickname;
+    this.isLoaded = false;
+    this.dress(look);
+    await fetchItems().then((items) => this.keep(items), () => {});
+  }
+
+  private keep({ points, item_keys }: MyItems) {
+    this.points = points;
+    for (const key of item_keys) this.owned.add(key);
+    this.isLoaded = true;
+  }
+
+  private dress(look: Look) {
+    this.me.has_character = true;
+    this.look = look;
+    this.events.emit("wear");
+  }
+
+  choose<K extends OptionKey>(key: K, value: Options[K]) {
+    if (this.options[key] === value) return true;
+    this.options[key] = value;
+    this.events.emit("option", key);
+    return keepOptions(this.options);
+  }
+
+  get inUse() {
+    return [...this.crowd].flatMap((figure) => figure.looks);
+  }
+
+  async moveTo(channel: number) {
+    await endStudy(this.link);
+    await this.link.enter(channel);
+  }
+
+  async leaveChannel() {
+    await endStudy(this.link);
+    this.link.leave();
+  }
+
+  async logout() {
+    await endStudy(this.link);
+    this.leave();
+  }
+}
