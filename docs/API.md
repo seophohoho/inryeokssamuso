@@ -123,7 +123,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | PUT | `/api/v1/me/profile` | PG, GitHub |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
-| M02, S03 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
+| M02, S02 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
 | M02 | PUT | `/api/v1/me/profile/projects/{project_id}` | PG |
 | M02 | DELETE | `/api/v1/me/profile/projects/{project_id}` | PG |
@@ -132,43 +132,43 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M06 | GET | `/api/v1/students` | PG |
 | M06 | GET | `/api/v1/students/{user_id}` | PG, 수집 |
 | M05 | GET | `/api/v1/recruitment-posts` | PG |
-| M04, M15 | POST | `/api/v1/recruitment-posts` | PG |
+| M04, M12 | POST | `/api/v1/recruitment-posts` | PG |
 | M04 | GET | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | PUT | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | PATCH | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | DELETE | `/api/v1/recruitment-posts/{post_id}` | PG |
 | M04 | GET | `/api/v1/me/recruitment-posts` | PG |
-| M10 | POST | `/api/v1/recruitment-posts/{post_id}/contacts` | PG, Mattermost |
-| M10 | POST | `/api/v1/students/{user_id}/contacts` | PG, Mattermost |
-| M14 | GET | `/api/v1/contests` | PG |
-| M14 | GET | `/api/v1/contests/{contest_id}` | PG |
-| M13 | GET | `/api/v1/me/github` | PG, 수집 |
-| M13 | DELETE | `/api/v1/me/github` | PG, GitHub |
-| M13 | POST | `/api/v1/me/github/oauth/start` | PG |
-| M13 | POST | `/api/v1/me/github/oauth/callback` | PG, GitHub |
-| M13 | GET | `/api/v1/me/github/authorization` | PG |
-| M16, S09, S10 | POST | `/api/v1/recommendations` | PG, ES, AI |
-| M16 | GET | `/api/v1/recommendations/{recommendation_id}` | PG |
-| M17 | GET | `/api/v1/agent/conversations` | PG |
-| M17 | POST | `/api/v1/agent/conversations` | PG |
-| M17 | DELETE | `/api/v1/agent/conversations/{conversation_id}` | PG |
-| M17 | GET | `/api/v1/agent/conversations/{conversation_id}/messages` | PG |
-| M17 | POST | `/api/v1/agent/conversations/{conversation_id}/messages` | PG, ES, AI |
-| S03 | GET | `/api/v1/me/character` | PG |
-| S03 | PUT | `/api/v1/me/character` | PG |
+| M07 | POST | `/api/v1/recruitment-posts/{post_id}/contacts` | PG, Mattermost |
+| M07 | POST | `/api/v1/students/{user_id}/contacts` | PG, Mattermost |
+| M11 | GET | `/api/v1/contests` | PG |
+| M11 | GET | `/api/v1/contests/{contest_id}` | PG |
+| M10 | GET | `/api/v1/me/github` | PG, 수집 |
+| M10 | DELETE | `/api/v1/me/github` | PG, GitHub |
+| M10 | POST | `/api/v1/me/github/oauth/start` | PG |
+| M10 | POST | `/api/v1/me/github/oauth/callback` | PG, GitHub |
+| M10 | GET | `/api/v1/me/github/authorization` | PG |
+| M13, S07, S08 | POST | `/api/v1/recommendations` | PG, ES, AI |
+| M13 | GET | `/api/v1/recommendations/{recommendation_id}` | PG |
+| M14 | GET | `/api/v1/agent/conversations` | PG |
+| M14 | POST | `/api/v1/agent/conversations` | PG |
+| M14 | DELETE | `/api/v1/agent/conversations/{conversation_id}` | PG |
+| M14 | GET | `/api/v1/agent/conversations/{conversation_id}/messages` | PG |
+| M14 | POST | `/api/v1/agent/conversations/{conversation_id}/messages` | PG, ES, AI |
+| S02 | GET | `/api/v1/me/character` | PG |
+| S02 | PUT | `/api/v1/me/character` | PG |
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
-| S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
-| S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
-| S07 | GET | `/api/v1/chat-messages` | PG |
-| S02 | POST | `/api/v1/events/mode-switches` | 미구현 |
-| S05 | POST | `/api/v1/events/facility-interactions` | 미구현 |
-| S12 | GET | `/api/v1/stats/technologies` | 미구현 |
-| S12 | GET | `/api/v1/stats/recruitment` | 미구현 |
+| S01, S03 | POST | `/api/v1/realtime/tickets` | PG |
+| S03 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
+| S06 | GET | `/api/v1/chat-messages` | PG |
+| - | POST | `/api/v1/events/mode-switches` | 미구현 |
+| S04 | POST | `/api/v1/events/facility-interactions` | 미구현 |
+| - | GET | `/api/v1/stats/technologies` | 미구현 |
+| - | GET | `/api/v1/stats/recruitment` | 미구현 |
 | 운영 | GET | `/api/v1/health` | PG |
 
-M07~M09(참여 요청, 합류 제안, 응답 관리)는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다(일별 집계와 활동 로그 기록은 미구현). 대부분의 API는 게임 화면이 부른다. 웹 화면은 인증, 공모전, GitHub 연동 확인만 부른다. `GET /api/v1/me/recruitment-posts`, `DELETE /api/v1/me`, `/api/v1/recommendations`, `/api/v1/me/drink-orders`는 API는 있지만 화면에서 부르지 않는다.
+참여 요청, 합류 제안, 응답 관리는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M08, M09, M15, M20은 수집·가공 작업이라 화면 API가 없다. 대부분의 API는 게임 화면이 부른다. 웹 화면은 인증, 공모전, GitHub 연동 확인만 부른다. `GET /api/v1/me/recruitment-posts`, `DELETE /api/v1/me`, `/api/v1/recommendations`, `/api/v1/me/drink-orders`는 API는 있지만 화면에서 부르지 않는다.
 
 ## 1. 인증·계정
 
@@ -1376,9 +1376,9 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 
 | 기능 | 메서드 | 경로 | 부르는 때 |
 |---|---|---|---|
-| S04 | PUT | `/internal/v1/positions` | 움직인 사람이 있으면 10초마다, 퇴장할 때 |
-| S03 | GET | `/internal/v1/characters/{user_id}` | 룸에 있는 사람이 옷을 갈아입었다고 알릴 때 |
-| S07 | POST | `/internal/v1/chat-messages` | 채팅 메시지마다 |
+| S03 | PUT | `/internal/v1/positions` | 움직인 사람이 있으면 10초마다, 퇴장할 때 |
+| S02 | GET | `/internal/v1/characters/{user_id}` | 룸에 있는 사람이 옷을 갈아입었다고 알릴 때 |
+| S06 | POST | `/internal/v1/chat-messages` | 채팅 메시지마다 |
 | 공부 모드 | POST | `/internal/v1/study-sessions` | 의자에 앉을 때 |
 | 공부 모드 | PATCH | `/internal/v1/study-sessions/{session_id}` | 일어날 때, 앉은 채 맵을 옮기거나 나갈 때 |
 

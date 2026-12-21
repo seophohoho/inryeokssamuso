@@ -398,7 +398,7 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | requester_id | uuid | FK | | users |
-| kind | varchar(20) | | | `TEAMMATE`(M16), `TEAM`(S09), `CONTEST`(S10) |
+| kind | varchar(20) | | | `TEAMMATE`(M13), `TEAM`(S07), `CONTEST`(S08) |
 | post_id | uuid | FK | O | 팀원 추천의 기준 모집글 |
 | agent_message_id | uuid | FK | O | Agent가 호출한 경우 |
 | conditions | jsonb | | | 입력 조건(직무, 기술 등) |
@@ -773,33 +773,29 @@ erDiagram
 | M04 모집글 | recruitment_posts, recruitment_post_technologies |
 | M05 팀 탐색 | recruitment_posts, recruitment_post_technologies |
 | M06 교육생 탐색 | users, profiles, profile_technologies |
-| M07 참여 요청, M08 합류 제안, M09 요청·응답 관리 | 없앴다. 연락은 notification_logs에 남는다(D196) |
-| M10 Mattermost 연동 | users, notification_logs |
-| M11 공모전 수집 | contest_raw_items, collection_runs |
-| M12 데이터 가공 | contests, contest_technologies |
-| M13 GitHub 연동 | github_accounts, github_authorizations, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
-| M14 공모전 탐색 | contests, contest_technologies |
-| M15 공모전 기반 모집 | recruitment_posts(contest_id), contests |
-| M16 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
-| M17 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
-| M18 실시간 처리 | chat_messages, character_positions. 활동 로그는 미구현 |
-| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats (미구현) |
-| M20 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
-| M21 일반 웹 | 전용 테이블 없음. 웹 화면은 인증과 공모전만 |
+| M07 Mattermost 연동 | users, notification_logs |
+| M08 공모전 수집 | contest_raw_items, collection_runs |
+| M09 데이터 가공 | contests, contest_technologies |
+| M10 GitHub 연동 | github_accounts, github_authorizations, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
+| M11 공모전 탐색 | contests, contest_technologies |
+| M12 공모전 기반 모집 | recruitment_posts(contest_id), contests |
+| M13 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
+| M14 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
+| M15 실시간 처리 | chat_messages, character_positions |
+| M16 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
+| M17 일반 웹 | 전용 테이블 없음. 웹 화면은 인증과 공모전만 |
 | S01 메타버스 | characters, character_positions |
-| S02 모드 전환 | mode_switch_events (미구현) |
-| S03 캐릭터 | characters, character_positions |
+| S02 캐릭터 | characters, character_positions |
 | 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
 | 공부 모드 | study_sessions, point_transactions |
 | 카페 음료 주문 | drink_orders, point_transactions |
-| S04 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
-| S05 시설 상호작용 | 시설 목록은 정적 설정. facility_interaction_events 기록은 미구현 |
-| S06 사용자 상호작용 | profiles, notification_logs. profile_view_events 기록은 미구현 |
-| S07 실시간 채팅 | chat_messages |
-| S09 팀 추천 | recommendation_requests, recommendation_items |
-| S10 공모전 추천 | recommendation_requests, recommendation_items |
-| S11 Mattermost 알림 | notification_logs |
-| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats (미구현) |
+| S03 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
+| S04 시설 상호작용 | 시설 목록은 정적 설정. facility_interaction_events 기록은 미구현 |
+| S05 사용자 상호작용 | profiles, notification_logs. profile_view_events 기록은 미구현 |
+| S06 실시간 채팅 | chat_messages |
+| S07 팀 추천 | recommendation_requests, recommendation_items |
+| S08 공모전 추천 | recommendation_requests, recommendation_items |
+| S09 Mattermost 알림 | notification_logs |
 
 ## 가정
 
