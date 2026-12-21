@@ -375,6 +375,7 @@ PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복�
 | 팀원·팀·공모전 추천 | `POST /recommendations` | ES `students`, `recruitment_posts`, `contests`, PG `recommendation_requests`, `recommendation_items`, AI API | 색인 동기화 DAG 3개 (1분마다) | 빈 목록, 404, 503 |
 | Agent 대화 | `/agent/conversations` | PG `agent_conversations`, `agent_messages`, ES, AI API | 위와 같음 | 404, 503 |
 | 캐릭터·채팅 | `/me/character`, `/chat-messages` | PG `characters`, `character_positions`, `chat_messages` | 실시간 서버가 내부 API로 저장 | 404 |
+
 화면의 게시판 목록은 모두 PostgreSQL에서 읽고, Elasticsearch는 추천과 Agent만 읽는다.
 
 # 구현 계획과 결정 기록
