@@ -12131,6 +12131,56 @@
       "file": "out/characters/top/male_santa.png"
     },
     {
+      "name": "male_racing",
+      "body": "base",
+      "file": "out/characters/top/male_racing.png"
+    },
+    {
+      "name": "male_rugby",
+      "body": "base",
+      "file": "out/characters/top/male_rugby.png"
+    },
+    {
+      "name": "male_chore",
+      "body": "base",
+      "file": "out/characters/top/male_chore.png"
+    },
+    {
+      "name": "male_jersey",
+      "body": "base",
+      "file": "out/characters/top/male_jersey.png"
+    },
+    {
+      "name": "male_nordic",
+      "body": "base",
+      "file": "out/characters/top/male_nordic.png"
+    },
+    {
+      "name": "male_sling",
+      "body": "base",
+      "file": "out/characters/top/male_sling.png"
+    },
+    {
+      "name": "male_camp",
+      "body": "base",
+      "file": "out/characters/top/male_camp.png"
+    },
+    {
+      "name": "male_gilet",
+      "body": "base",
+      "file": "out/characters/top/male_gilet.png"
+    },
+    {
+      "name": "male_baseball",
+      "body": "base",
+      "file": "out/characters/top/male_baseball.png"
+    },
+    {
+      "name": "male_duffle",
+      "body": "base",
+      "file": "out/characters/top/male_duffle.png"
+    },
+    {
       "name": "female_tee",
       "body": "base_female",
       "file": "out/characters/top/female_tee.png"
@@ -12449,6 +12499,56 @@
       "name": "female_santa",
       "body": "base_female",
       "file": "out/characters/top/female_santa.png"
+    },
+    {
+      "name": "female_wrap",
+      "body": "base_female",
+      "file": "out/characters/top/female_wrap.png"
+    },
+    {
+      "name": "female_sprint",
+      "body": "base_female",
+      "file": "out/characters/top/female_sprint.png"
+    },
+    {
+      "name": "female_cherry",
+      "body": "base_female",
+      "file": "out/characters/top/female_cherry.png"
+    },
+    {
+      "name": "female_cat",
+      "body": "base_female",
+      "file": "out/characters/top/female_cat.png"
+    },
+    {
+      "name": "female_shearling",
+      "body": "base_female",
+      "file": "out/characters/top/female_shearling.png"
+    },
+    {
+      "name": "female_argyle",
+      "body": "base_female",
+      "file": "out/characters/top/female_argyle.png"
+    },
+    {
+      "name": "female_bolero",
+      "body": "base_female",
+      "file": "out/characters/top/female_bolero.png"
+    },
+    {
+      "name": "female_anorak",
+      "body": "base_female",
+      "file": "out/characters/top/female_anorak.png"
+    },
+    {
+      "name": "female_bib",
+      "body": "base_female",
+      "file": "out/characters/top/female_bib.png"
+    },
+    {
+      "name": "female_bowtie",
+      "body": "base_female",
+      "file": "out/characters/top/female_bowtie.png"
     }
   ],
   "bottoms": [
@@ -12646,6 +12746,56 @@
       "name": "male_santa",
       "body": "base",
       "file": "out/characters/bottom/male_santa.png"
+    },
+    {
+      "name": "male_moto",
+      "body": "base",
+      "file": "out/characters/bottom/male_moto.png"
+    },
+    {
+      "name": "male_cuffdenim",
+      "body": "base",
+      "file": "out/characters/bottom/male_cuffdenim.png"
+    },
+    {
+      "name": "male_carpenter",
+      "body": "base",
+      "file": "out/characters/bottom/male_carpenter.png"
+    },
+    {
+      "name": "male_courtside",
+      "body": "base",
+      "file": "out/characters/bottom/male_courtside.png"
+    },
+    {
+      "name": "male_barrel",
+      "body": "base",
+      "file": "out/characters/bottom/male_barrel.png"
+    },
+    {
+      "name": "male_buckle",
+      "body": "base",
+      "file": "out/characters/bottom/male_buckle.png"
+    },
+    {
+      "name": "male_linen",
+      "body": "base",
+      "file": "out/characters/bottom/male_linen.png"
+    },
+    {
+      "name": "male_summit",
+      "body": "base",
+      "file": "out/characters/bottom/male_summit.png"
+    },
+    {
+      "name": "male_skater",
+      "body": "base",
+      "file": "out/characters/bottom/male_skater.png"
+    },
+    {
+      "name": "male_windowpane",
+      "body": "base",
+      "file": "out/characters/bottom/male_windowpane.png"
     },
     {
       "name": "female_jeans",
@@ -12901,6 +13051,56 @@
       "name": "female_santa",
       "body": "base_female",
       "file": "out/characters/bottom/female_santa.png"
+    },
+    {
+      "name": "female_tiers",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tiers.png"
+    },
+    {
+      "name": "female_split",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_split.png"
+    },
+    {
+      "name": "female_buttons",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_buttons.png"
+    },
+    {
+      "name": "female_patch",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_patch.png"
+    },
+    {
+      "name": "female_tartan",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tartan.png"
+    },
+    {
+      "name": "female_tailored",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tailored.png"
+    },
+    {
+      "name": "female_twinkle",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_twinkle.png"
+    },
+    {
+      "name": "female_trail",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_trail.png"
+    },
+    {
+      "name": "female_dungarees",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_dungarees.png"
+    },
+    {
+      "name": "female_wildflower",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wildflower.png"
     }
   ],
   "shoes": [
