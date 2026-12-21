@@ -35,6 +35,7 @@ x-api: &api
   volumes:
     - ./src/api:/app/api
     - ./src/shared:/app/shared:ro
+    - ./tests:/app/tests:ro
 
 x-airflow: &airflow
   build:

@@ -115,6 +115,7 @@ docker compose logs migrate
 
 ```sh
 docker compose exec api python manage.py seed_test_data
+docker compose exec api python manage.py seed_test_data --bulk 1000
 docker compose exec api python manage.py seed_test_data --clear
 ```
 
@@ -125,6 +126,39 @@ docker compose exec api python manage.py seed_test_data --clear
 - `DJANGO_DEBUG=true`가 아니면 실행을 거부한다. 운영 환경에서는 쓰지 않는다.
 - 시험 데이터는 각자 로컬 DB에만 둔다. 내용은 `src/api/profiles/seed_data.py`에서 고친다.
 - 검색에 반영하려면 `student_index_sync`, `recruitment_post_index_sync`가 돈 뒤여야 한다.
+- `--bulk N`은 닉네임이 `seed_bulk_`로 시작하는 교육생 N명과 모집글 N건을 넣는다. 다시 실행하면 이전 대량 데이터를 지우고 새로 넣는다.
+- 대량 데이터는 색인할 때 모두 새로 임베딩하므로 `LLM_API_KEY`가 있으면 그만큼 API 비용이 든다.
+
+## 통합 테스트
+
+`tests/`는 떠 있는 서버를 호출해 게시판 3개의 조회와, DB와 검색 색인의 문서 수가 같은지를 확인한다.
+
+준비:
+
+```sh
+ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh
+docker compose exec api python manage.py seed_test_data --bulk 1000
+```
+
+- `.env`에서 `ES_PUBLISH_PORT`를 바꿨으면 위 주소의 포트도 바꾼다.
+- 공모전 데이터가 있어야 한다.
+- `contest_index_sync`, `student_index_sync`, `recruitment_post_index_sync`를 켜 두고 색인이 끝난 뒤 실행한다. 끝나기 전에는 문서 수 확인이 실패한다.
+
+실행:
+
+```sh
+docker compose exec api python -m unittest discover -s /app/tests -v
+```
+
+API를 직접 호출할 때는 접속 토큰을 발급해 쿠키로 보낸다.
+
+```sh
+TOKEN=$(docker compose exec -T api python manage.py issue_dev_token seed_bulk_0001)
+curl -b "access_token=$TOKEN" http://localhost:8000/api/v1/students
+```
+
+- 토큰은 5분 뒤 만료된다.
+- `issue_dev_token`은 어떤 계정의 토큰이든 만든다. `DJANGO_DEBUG=true`가 아니면 실행을 거부한다.
 
 ## 새 worktree에서 시작하기
 
