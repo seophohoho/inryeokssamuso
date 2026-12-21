@@ -29,6 +29,7 @@ const FRONT = 5000;
 const RELEASE = 90;
 const HEAD = 54;
 const OPENING = 220;
+const ROW = 0.2;
 const TYPED = 450;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
@@ -56,11 +57,15 @@ export interface Thing extends Usable, Member {
   host: Thing | null;
   riders: Thing[];
   depth: number;
-  seat: Seat | null;
+  seats: Seat[];
 }
 
-interface Seated {
+interface Perch {
   chair: Thing;
+  seat: Seat;
+}
+
+interface Seated extends Perch {
   desk: Thing;
   laptop: Phaser.GameObjects.Image;
   clock: number;
@@ -88,10 +93,10 @@ export class HallScene extends Phaser.Scene {
   private walking = false;
   private target: Thing | null = null;
   private seated: Seated | null = null;
-  private asked: Thing | null = null;
+  private asked: Perch | null = null;
   private readonly remotes = new Map<string, Remote>();
   private readonly sitters = new Map<string, Seated>();
-  private chairs = new Map<string, Thing>();
+  private chairs = new Map<string, Perch>();
   private bound: LiveMap | null = null;
   private unbind = () => {};
   private sent = "";
@@ -192,7 +197,7 @@ export class HallScene extends Phaser.Scene {
     };
     const sync = () => this.sync();
     const refused = ({ seat_id }: SeatFailed) => {
-      if (this.asked?.seat!.id === seat_id) this.asked = null;
+      if (this.asked?.seat.id === seat_id) this.asked = null;
     };
     const settled = () => (this.traveling = false);
     const resumed = () => {
@@ -244,7 +249,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   get since() {
-    return this.seated ? this.startedAt(this.seated.chair.seat!.id) : null;
+    return this.seated ? this.startedAt(this.seated.seat.id) : null;
   }
 
   say(userId: string, words: string) {
@@ -350,7 +355,7 @@ export class HallScene extends Phaser.Scene {
       take: (userId, seatId) => this.take(userId, seatId),
       free: (userId, seatId) => this.free(userId, seatId),
     });
-    if (this.seated && map.seats.get(this.seated.chair.seat!.id)?.user_id !== this.world.me.user_id) this.getUp();
+    if (this.seated && map.seats.get(this.seated.seat.id)?.user_id !== this.world.me.user_id) this.getUp();
     this.sweep();
   }
 
@@ -360,7 +365,7 @@ export class HallScene extends Phaser.Scene {
       this.newFigure(),
       this.hud.stranger(player.nickname, () => {
         const taken = this.sitters.get(userId);
-        return taken ? this.startedAt(taken.chair.seat!.id) : null;
+        return taken ? this.startedAt(taken.seat.id) : null;
       }),
       this.room,
       closetFile(this).shape.half,
@@ -386,23 +391,23 @@ export class HallScene extends Phaser.Scene {
 
   private take(userId: string, seatId: string) {
     if (userId === this.world.me.user_id) {
-      if (this.asked?.seat!.id !== seatId) return;
+      if (this.asked?.seat.id !== seatId) return;
       this.seated = this.sitDown(this.asked, this.world.look.laptop);
       this.asked = null;
       return;
     }
-    const chair = this.chairs.get(seatId);
-    if (!chair) return;
+    const perch = this.chairs.get(seatId);
+    if (!perch) return;
     this.stopSitting(userId);
-    const made = this.sitDown(chair, this.remotes.get(userId)?.look?.laptop);
-    if (!this.remotes.has(userId)) made.clock = framesOf(chair.seat!).opening.length * OPENING;
+    const made = this.sitDown(perch, this.remotes.get(userId)?.look?.laptop);
+    if (!this.remotes.has(userId)) made.clock = framesOf(perch.seat).opening.length * OPENING;
     this.sitters.set(userId, made);
   }
 
   private free(userId: string, seatId: string) {
     if (userId === this.world.me.user_id) {
-      if (this.seated?.chair.seat!.id === seatId) this.getUp();
-    } else if (this.sitters.get(userId)?.chair.seat!.id === seatId) {
+      if (this.seated?.seat.id === seatId) this.getUp();
+    } else if (this.sitters.get(userId)?.seat.id === seatId) {
       this.stopSitting(userId);
     }
   }
@@ -460,7 +465,7 @@ export class HallScene extends Phaser.Scene {
     camera.fadeOut(FADE, ...DARK);
   }
 
-  private place({ key, piece, flip, x, y, boxes, facility, to, trip, seat }: Placed): Thing {
+  private place({ key, piece, flip, x, y, boxes, facility, to, trip, seats }: Placed): Thing {
     const spot = project(x, y);
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
@@ -468,7 +473,7 @@ export class HallScene extends Phaser.Scene {
     const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
     const entry = piece.outline ? entryOf(piece.name) : null;
     const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE) : null;
-    const thing: Thing = { name: piece.name, facility, to, trip, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seat };
+    const thing: Thing = { name: piece.name, facility, to, trip, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
     if (piece.outline) this.things.push(thing);
     return thing;
   }
@@ -507,7 +512,7 @@ export class HallScene extends Phaser.Scene {
     }
     this.units = gather(this.things).map((things) => this.unite(things));
     this.usables = this.units.flatMap(({ things }) => things);
-    this.chairs = new Map(this.things.flatMap((thing) => (thing.seat ? [[thing.seat.id, thing] as const] : [])));
+    this.chairs = new Map(this.things.flatMap((chair) => chair.seats.map((seat) => [seat.id, { chair, seat }] as const)));
   }
 
   private unite(things: Thing[]) {
@@ -525,7 +530,7 @@ export class HallScene extends Phaser.Scene {
       things,
       top: { x: centre, y: Math.min(...tops) },
       foot: under ? { x: centre, y: Math.max(...things.map(({ image }) => image.y + image.height)) } : null,
-      seat: things.some(({ seat }) => seat),
+      seat: things.some(({ seats }) => seats.length > 0),
     };
     for (const thing of things) thing.unit = unit;
     return unit;
@@ -561,27 +566,28 @@ export class HallScene extends Phaser.Scene {
     }
   }
 
-  private lean({ chair, desk, laptop }: Seated, figure: Figure) {
-    figure.lift(chair.depth + (chair.seat!.facing.startsWith("S") ? 0.5 : -0.5));
+  private lean({ chair, seat, desk, laptop }: Seated, figure: Figure) {
+    const ahead = chair.seats.filter((other) => other.x + other.y < seat.x + seat.y).length;
+    figure.lift(chair.depth + (seat.facing.startsWith("S") ? 0.5 : -0.5) + ahead * ROW);
     laptop.setDepth(desk.depth + 0.25);
   }
 
   private settle(seated: Seated, figure: Figure, ms: number, kind?: string | null) {
-    const { facing, x, y } = seated.chair.seat!;
-    const { opening, typing } = framesOf(seated.chair.seat!, kind);
+    const { facing, x, y } = seated.seat;
+    const { opening, typing } = framesOf(seated.seat, kind);
     const typed = seated.clock - opening.length * OPENING;
     seated.laptop.setFrame(typed < 0 ? opening[Math.floor(seated.clock / OPENING)] : typing[Math.floor(typed / TYPED) % typing.length]);
     seated.clock += ms;
     figure.stand(project(x, y), "sit_" + facing, typed < 0 ? 0 : ms);
   }
 
-  private sitDown(chair: Thing, kind?: string | null): Seated {
-    const { x, y } = chair.seat!.laptop;
-    const { opening } = framesOf(chair.seat!, kind);
+  private sitDown({ chair, seat }: Perch, kind?: string | null): Seated {
+    const { x, y } = seat.laptop;
+    const { opening } = framesOf(seat, kind);
     const top = project(x, y);
-    const desk = this.sorted(this.furniture).filter((thing) => !thing.seat && this.isSolid(thing.image, top.x, top.y - 2)).pop() ?? chair;
+    const desk = this.sorted(this.furniture).filter((thing) => !thing.seats.length && this.isSolid(thing.image, top.x, top.y - 2)).pop() ?? chair;
     const laptop = this.add.image(Math.round(top.x), Math.floor(top.y), "hall", opening[0]).setOrigin(0.5, 1).setFlipX(chair.image.flipX);
-    return { chair, desk, laptop, clock: 0 };
+    return { chair, seat, desk, laptop, clock: 0 };
   }
 
   private stopSitting(userId: string) {
@@ -603,9 +609,13 @@ export class HallScene extends Phaser.Scene {
 
   private ask(chair: Thing) {
     if (this.asked || this.mySeat()) return;
-    this.asked = chair;
+    const taken = this.mapState()?.seats;
+    const far = ({ x, y }: Seat) => Math.hypot(x - this.at.x, y - this.at.y);
+    const open = chair.seats.filter(({ id }) => !taken?.get(id));
+    const seat = (open.length ? open : chair.seats).reduce((a, b) => (far(b) < far(a) ? b : a));
+    this.asked = { chair, seat };
     this.stop();
-    this.world.link.send("seat_take", { seat_id: chair.seat!.id });
+    this.world.link.send("seat_take", { seat_id: seat.id });
   }
 
   private isSolid(image: Picture, x: number, y: number) {
@@ -629,12 +639,12 @@ export class HallScene extends Phaser.Scene {
   }
 
   private click(thing: Thing | null) {
-    if (thing && !thing.seat && !this.leaving && !this.traveling) this.use(thing);
+    if (thing && !thing.seats.length && !this.leaving && !this.traveling) this.use(thing);
   }
 
   private use(thing: Thing) {
     this.held.clear();
-    if (thing.seat) {
+    if (thing.seats.length) {
       if (isNear(this.at, thing)) this.ask(thing);
     } else if (thing.trip) {
       this.travel(thing.trip);
@@ -712,7 +722,7 @@ export class HallScene extends Phaser.Scene {
     }
     const ahead = { x: (x + y) / size, y: (y - x) / size };
     this.target = this.seated ? null : pickTarget(lit, this.at, ahead, hovered);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seat ? "pointer" : "grab");
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seats.length ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
     this.hud.label(shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), under: unit.foot && this.view.toScreen(unit.foot), keyed: unit === keyed, click: !unit.seat })));
