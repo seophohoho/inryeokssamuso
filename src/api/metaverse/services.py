@@ -66,7 +66,7 @@ def _worn_items(avatar_key, outfit):
 def _missing_items(user_id, worn, is_first):
     owned = set(selectors.get_owned_item_keys(user_id))
     missing = [item_key for item_key in worn if item_key not in owned]
-    if any(not is_first or not catalog.is_starter(item_key) for item_key in missing):
+    if any(not is_first or not catalog.is_given_at_start(item_key) for item_key in missing):
         raise ApiError("ITEM_NOT_OWNED", "가지고 있지 않은 옷이 있습니다.", 409)
     return missing
 
