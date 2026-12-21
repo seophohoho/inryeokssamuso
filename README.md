@@ -109,156 +109,344 @@ flowchart LR
 
 ## <b>MoSCoW</b>
 
-인력싸무소의 핵심 목적인 SSAFY 교육생 간 팀 구성을 중심으로 우선순위를 설정한다. 일반 웹과 메타버스, 외부 데이터 수집 및 AI 추천 기능을 함께 고려한다. 구현한 기능만 적었고 상세 설명은 현재 코드 기준이다. 일부만 구현한 항목에는 **일부**를 표시했다. [docs/DECISIONS.md](docs/DECISIONS.md)의 기능 번호는 번호를 다시 매기기 전의 것이다.
-
 ### Must Have — 필수 기능
 
-| ID  | 분류       | 기능                   | 상세 설명                                                                                                                                   |
-| --- | ---------- | ---------------------- | ------------------------------------------------------------------------------------------------------------------------------------------- |
-| M01 | 회원       | 회원가입 및 로그인     | SSAFY 교육생 인증 및 서비스 이용                                                                                                            |
-| M02 | 프로필     | 프로필 등록 및 수정    | 기술 스택, 프로젝트 경험, 관심 분야 등 관리                                                                                                 |
-| M03 | 프로필     | 팀 참여 상태 관리      | 팀 참여 의사 등록 및 변경                                                                                                                   |
-| M04 | 모집       | 팀원 모집글 관리       | 모집글 등록, 조회, 수정, 삭제 및 마감                                                                                                       |
-| M05 | 탐색       | 팀 탐색                | 조건에 맞는 팀 모집글 검색 및 필터링                                                                                                        |
-| M06 | 탐색       | 교육생 탐색            | 조건에 맞는 교육생 검색 및 필터링                                                                                                           |
-| M07 | 연락       | MatterMost 연동        | 모집글 작성자·교육생에게 연락 DM 전달                                                                                                            |
-| M08 | 데이터     | 외부 공모전·행사 수집  | 외부 개발 관련 공모전 및 행사 정보 주기적 수집                                                                                              |
-| M09 | 데이터     | 데이터 가공            | 개발 관련 활동 분류, 정보 추출 및 요약                                                                                                      |
-| M10 | 데이터     | GitHub API 연동        | 교육생의 공개 개발 활동 데이터 주기적 수집 및 갱신                                                                                          |
-| M11 | 탐색       | 외부 공모전·행사 탐색  | 수집된 개발 활동 정보 조회 및 검색                                                                                                          |
-| M12 | 모집       | 외부 활동 기반 팀 모집 | 공모전 및 행사 정보를 활용한 모집글 등록                                                                                                    |
-| M13 | AI | RAG 기반 팀원 추천 | 모집 조건(직무, 기술)으로 교육생을 추천하고 근거를 함께 제공. 검색 벡터는 소개와 프로젝트로 만들고, GitHub는 보유 기술 보강과 추천 근거에 사용. 화면에서는 안내원 Agent를 통해 이용 |
-| M14 | AI | 자연어 기반 탐색 Agent | 자연어 요청을 해석해 교육생 검색, 팀원 추천, 공모전 검색 도구를 호출 |
-| M15 | 데이터 | 실시간 데이터 처리 | 위치와 채팅을 실시간으로 저장 |
-| M16 | 데이터 | 데이터 저장 및 검색 | PostgreSQL에 원본·가공 데이터를 저장하고 Elasticsearch에 색인. 별도 장기 보관은 없음 |
-| M17 | 인터페이스 | 일반 웹 모드 | 로그인, 가입, 비밀번호 재설정, 공모전 목록·상세를 웹 화면으로 제공 |
+| ID | 분류 | 기능 | 핵심 내용 |
+| --- | --- | --- | --- |
+| M01 | 회원 | 회원가입·로그인 | SSAFY 교육생 인증 |
+| M02 | 프로필 | 프로필 등록·수정 | 기술, 프로젝트, 관심 분야 |
+| M03 | 프로필 | 팀 참여 상태 | 등록·변경 |
+| M04 | 모집 | 모집글 관리 | 등록·조회·수정·삭제·마감 |
+| M05 | 탐색 | 팀 탐색 | 모집글 검색·필터 |
+| M06 | 탐색 | 교육생 탐색 | 교육생 검색·필터 |
+| M07 | 연락 | Mattermost 연동 | 연락 DM 전달 |
+| M08 | 데이터 | 공모전·행사 수집 | 주기 수집 |
+| M09 | 데이터 | 데이터 가공 | 분류, 추출, 요약 |
+| M10 | 데이터 | GitHub API 연동 | 공개 활동 수집·갱신 |
+| M11 | 탐색 | 공모전·행사 탐색 | 조회·검색 |
+| M12 | 모집 | 외부 활동 기반 모집 | 공모전으로 모집글 등록 |
+| M13 | AI | RAG 팀원 추천 | 직무·기술 조건 + 근거. 벡터는 소개·프로젝트, GitHub는 기술 보강·근거. 안내원 Agent로 이용 |
+| M14 | AI | 자연어 탐색 Agent | 교육생 검색, 팀원 추천, 공모전 검색 |
+| M15 | 데이터 | 실시간 처리 | 위치·채팅 저장 |
+| M16 | 데이터 | 저장·검색 | PostgreSQL + Elasticsearch. 별도 장기 보관 없음 |
+| M17 | 인터페이스 | 일반 웹 | 로그인, 가입, 비밀번호 재설정, 공모전 |
 
 ### Should Have — 중요 기능
 
-서비스의 완성도와 사용자 경험을 높이기 위해 우선적으로 구현할 기능.
-
-| ID  | 분류       | 기능                 | 상세 설명                                       |
-| --- | ---------- | -------------------- | ----------------------------------------------- |
-| S01 | 인터페이스 | 메타버스 모드        | Phaser 기반 2D 가상 공간 제공                   |
-| S02 | 메타버스   | 캐릭터 생성 및 이동  | 캐릭터를 통한 가상 공간 탐색                    |
-| S03 | 메타버스   | 실시간 사용자 동기화 | 다른 교육생의 접속 상태 및 캐릭터 위치 확인     |
-| S04 | 메타버스 | 시설 상호작용 | 가상 공간 내 시설을 통한 서비스 기능 이용 |
-| S05 | 메타버스   | 사용자 상호작용      | 다른 교육생의 프로필 조회 및 연락          |
-| S06 | 메타버스   | 실시간 채팅          | 접속 중인 교육생 간 대화 및 교류                |
-| S07 | AI | 개인화된 팀 추천 | **일부:** API만 있고 화면에서 부르지 않음 |
-| S08 | AI | 외부 개발 활동 추천 | **일부:** API만 있고 화면에서 부르지 않음. Agent는 공모전 검색만 제공 |
-| S09 | 알림 | MatterMost 알림 | 연락을 보내면 DM 전달 |
+| ID | 분류 | 기능 | 핵심 내용 |
+| --- | --- | --- | --- |
+| S01 | 인터페이스 | 메타버스 모드 | Phaser 2D 공간 |
+| S02 | 메타버스 | 캐릭터 생성·이동 | 공간 탐색 |
+| S03 | 메타버스 | 실시간 동기화 | 접속 상태·위치 |
+| S04 | 메타버스 | 시설 상호작용 | 시설로 서비스 기능 이용 |
+| S05 | 메타버스 | 사용자 상호작용 | 프로필 조회·연락 |
+| S06 | 메타버스 | 실시간 채팅 | 접속자 간 대화 |
+| S07 | AI | 개인화 팀 추천 | **일부:** API만 있음, 화면 미연결 |
+| S08 | AI | 외부 활동 추천 | **일부:** API만 있음, 화면 미연결 |
+| S09 | 알림 | Mattermost 알림 | 연락 시 DM |
 
 ### Could Have — 선택 기능
 
-개발 일정과 여유에 따라 추가적으로 구현할 수 있는 기능.
-
-| ID  | 분류     | 기능                | 상세 설명                                     |
-| --- | -------- | ------------------- | --------------------------------------------- |
-| C01 | 메타버스 | 캐릭터 커스터마이징 | 캐릭터 외형 및 코스튬 변경                    |
-| C02 | 메타버스 | 추가 공간 제공      | 소통 및 팀별 활동 공간 추가                   |
-| C03 | 프로필   | 개발 활동 시각화    | GitHub 활동 추이 및 기술 사용 현황 제공       |
+| ID | 분류 | 기능 | 핵심 내용 |
+| --- | --- | --- | --- |
+| C01 | 메타버스 | 캐릭터 커스터마이징 | 외형·코스튬 |
+| C02 | 메타버스 | 추가 공간 | 소통·팀 활동 공간 |
+| C03 | 프로필 | 개발 활동 시각화 | GitHub 추이, 기술 사용 |
 
 ### Won't Have — 제외 기능
 
-이번 프로젝트의 개발 범위에 포함하지 않는 기능.
-
-| ID  | 분류     | 기능              | 상세 설명                                   |
-| --- | -------- | ----------------- | ------------------------------------------- |
-| W01 | 메타버스 | 전투 시스템       | 캐릭터 간 전투 및 몬스터 사냥               |
-| W02 | 메타버스 | 성장 시스템       | 레벨 및 경험치 시스템                       |
-| W03 | 메타버스 | 사용자 간 거래 | 교육생끼리의 재화·아이템 거래 (공부로 얻는 포인트와 상점은 제공) |
-| W04 | 소통     | 음성 및 화상 채팅 | 실시간 음성·영상 통신                       |
-| W05 | 프로젝트 | 프로젝트 관리     | 일정, 업무 분배, 칸반보드 등의 협업 도구    |
-| W06 | 프로젝트 | 소스 코드 관리    | Git 저장소 생성 및 코드 협업 기능           |
-| W07 | 플랫폼   | 외부 사용자 가입  | SSAFY 교육생이 아닌 일반 사용자 대상 서비스 |
-| W08 | 플랫폼   | 네이티브 앱       | iOS 및 Android 전용 애플리케이션            |
+| ID | 분류 | 기능 |
+| --- | --- | --- |
+| W01 | 메타버스 | 전투 시스템 |
+| W02 | 메타버스 | 레벨·경험치 |
+| W03 | 메타버스 | 사용자 간 거래 (공부 포인트·상점은 제공) |
+| W04 | 소통 | 음성·화상 채팅 |
+| W05 | 프로젝트 | 일정·업무 관리 도구 |
+| W06 | 프로젝트 | 소스 코드 관리 |
+| W07 | 플랫폼 | 외부 사용자 가입 |
+| W08 | 플랫폼 | 네이티브 앱 |
 
 # 데이터 설계
 
 ## 데이터 소스 확인
 
-인력싸무소의 데이터는 교육생 간 팀 구성을 지원하기 위해 수집한다. 사용자가 직접 등록하는 프로필,모집글,연락 기록을 서비스의 기준 데이터로 삼고, GitHub 개발 활동과 외부 공모전/행사 정보를 주기적으로 갱신하여 탐색 및 AI 추천에 활용한다. <br />일반 웹 화면과 메타버스는 동일한 서비스 데이터를 공유한다.
+```mermaid
+flowchart LR
+  input["교육생 입력"] --> api["Django API"]
+  mm["Mattermost"] <--> api
+  meta["메타버스"] --> rt["Colyseus"] --> api
+  gh["GitHub API"] --> air["Airflow 주기 배치"]
+  rss["공모아뷰 RSS·상세"] --> air
+  api --> pg[("PostgreSQL<br/>기준 데이터")]
+  air --> pg
+  air -->|"임베딩·색인"| es[("Elasticsearch")]
+  pg --> air
+  pg --> use["화면 조회"]
+  es --> ai["AI 추천·Agent"]
+```
 
 ### 데이터 소스 목록
 
-| 데이터 소스      | 수집 방식               | 주요 수집 항목                                                                                    | 활용 기능                               | 관련 ID            |
-| ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ |
-| 교육생 입력      | 서비스 내부 입력        | 기술 스택, 희망 직무, 프로젝트 경험, 관심 분야, 팀 참여 의사                                      | 프로필, 검색, 추천                      | M02\~M06           |
-| GitHub           | REST API, GraphQL API   | 사용자 ID, 공개 저장소 메타데이터, 최근 1년간 일별 기여 횟수(잔디)                                | 프로필 갱신, 개발 활동 시각화, RAG 추천 | M10, M13, C03      |
-| 외부 공모전·행사 | 공모아뷰 RSS와 상세 페이지 | 제목, 링크, GUID, 분류, 설명, 게시 시각, 주최, 접수 기간, 참가 대상, 분야, 지역, 활동 기간, 혜택·상금 | 개발 활동 탐색, 모집글 작성 | M08, M09, M11, M12 |
-| 팀 모집 및 연락  | 서비스 내부 입력·이벤트 | 모집 조건, 연락 기록(보낸 사람, 받는 사람, 발송 결과)                                             | 팀 구성                                 | M04, M07           |
-| MatterMost | Incoming webhook, 슬래시 커맨드 | Mattermost 사용자 ID와 아이디(슬래시 커맨드), DM 발송 결과(웹훅) | 교육생 인증, 연락 전달 | M01, M07 |
-| 메타버스         | 실시간 접속 상태        | 사용자 ID, 좌표, 방향, 접속 방 ID                                                                 | 캐릭터 동기화                           | S02, S03           |
+| 데이터 소스 | 수집 방식 | 주요 수집 항목 | 활용 | 관련 ID |
+| --- | --- | --- | --- | --- |
+| 교육생 입력 | 서비스 입력 | 기술, 희망 직무, 프로젝트, 관심 분야, 참여 의사 | 프로필, 검색, 추천 | M02\~M06 |
+| GitHub | REST, GraphQL | 사용자 ID, 공개 저장소, 1년 잔디 | 프로필, 시각화, 추천 | M10, M13, C03 |
+| 외부 공모전·행사 | RSS, 상세 페이지 | 제목, 링크, 분류, 설명, 주최, 기간, 대상, 지역, 혜택 | 탐색, 모집글 | M08, M09, M11, M12 |
+| 팀 모집·연락 | 서비스 입력·이벤트 | 모집 조건, 연락 기록 | 팀 구성 | M04, M07 |
+| Mattermost | 웹훅, 슬래시 커맨드 | 사용자 ID·아이디, 발송 결과 | 인증, 연락 | M01, M07 |
+| 메타버스 | 실시간 접속 | ID, 좌표, 방향, 방 | 동기화 | S02, S03 |
 
 ### GitHub 데이터 소스 확인
 
-교육생이 등록하고 수집에 동의한 GitHub 공개 계정의 정보를 팀원 탐색 및 AI 추천에 활용한다.
+| API | 수집 필드 | 목적 |
+| --- | --- | --- |
+| <code>GET /users/{username}</code> | <code>id</code>, <code>login</code> | 계정 식별 |
+| <code>GET /users/{username}/repos</code> | <code>id</code>, <code>name</code>, <code>description</code>, <code>language</code>, <code>topics</code>, <code>html_url</code>, <code>pushed_at</code>, <code>fork</code>, <code>archived</code> | 프로젝트·기술·최근 활동 |
+| <code>POST /graphql</code> | <code>contributionDays.date</code>, <code>contributionCount</code> | 1년 잔디 |
 
-| API                                                                      | 수집 필드                                                                                                                                                                                         | 활용 목적                                              |
-| ------------------------------------------------------------------------ | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | ------------------------------------------------------ |
-| <code>GET /users/{username}</code>                                       | <code>id</code>, <code>login</code>                                                                                                                                                               | GitHub 계정 식별                                       |
-| <code>GET /users/{username}/repos</code>                                 | <code>id</code>, <code>name</code>, <code>description</code>, <code>language</code>, <code>topics</code>, <code>html_url</code>, <code>pushed_at</code>, <code>fork</code>, <code>archived</code> | 프로젝트 경험 및 기술 스택 파악, 최근 저장소 활동 확인 |
-| <code>POST https://api.github.com/graphql</code> (Contribution Calendar) | <code>totalContributions</code>, <code>weeks.contributionDays.date</code>, <code>weeks.contributionDays.contributionCount</code>                                                                  | 최근 1년간 일별 기여 횟수(잔디) 및 활동 추이 확인      |
+#### GitHub 저장소 목록 조회
 
-[GitHub REST API 공식 문서](https://docs.github.com/en/rest/repos/repos)<br />[GitHub GraphQL API 공식 문서](https://docs.github.com/en/graphql/reference/users)
+연동한 계정의 공개 저장소를 받아 프로필의 기술 스택과 프로젝트 정보를 갱신한다.
+
+##### 기본 정보
+
+| 메서드 | URL | 인증 방식 |
+| --- | --- | --- |
+| `GET` | `https://api.github.com/users/{username}/repos` | Bearer 토큰 |
+
+##### 요청
+
+| 헤더 | 값 |
+| --- | --- |
+| `Authorization` | `Bearer ${GITHUB_TOKEN}` |
+| `Accept` | `application/vnd.github+json` |
+| `X-GitHub-Api-Version` | `2022-11-28` |
+
+| 파라미터 | 위치 | 타입 | 설명 |
+| --- | --- | --- | --- |
+| `username` | 경로 | String | 연동한 GitHub 아이디 |
+| `per_page` | 쿼리 | Integer | 페이지당 개수. 100으로 요청 |
+| `page` | 쿼리 | Integer | 페이지 번호. 받은 개수가 100 미만이면 종료 |
+
+##### 응답
+
+저장소 객체 배열에서 수집하는 필드.
+
+| 이름 | 타입 | 설명 | 저장 컬럼 (`github_repositories`) |
+| --- | --- | --- | --- |
+| `id` | Integer | 저장소 ID | `github_repo_id` |
+| `name` | String | 저장소 이름 | `name` |
+| `description` | String, null | 설명 | `description` |
+| `language` | String, null | 주 사용 언어 | `primary_language` |
+| `topics` | String[] | 주제 태그 | `topics` |
+| `html_url` | String | 저장소 주소 | `html_url` |
+| `pushed_at` | Datetime, null | 마지막 push 시각 (ISO 8601) | `pushed_at` |
+| `fork` | Boolean | 포크 여부 | `is_fork` |
+| `archived` | Boolean | 보관 여부 | `is_archived` |
+
+`private`가 `true`인 저장소는 저장하지 않는다. 포크·보관 저장소의 기술은 프로필에 반영하지 않는다.
+
+##### 예제
+
+요청
+
+```bash
+curl -G "https://api.github.com/users/octocat/repos" \
+  -d "per_page=100" -d "page=1" \
+  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+  -H "Accept: application/vnd.github+json" \
+  -H "X-GitHub-Api-Version: 2022-11-28"
+```
+
+응답 (저장소 1건, 수집 필드만. 2026-12-21 실제 값)
+
+```json
+[
+  {
+    "id": 18221276,
+    "name": "git-consortium",
+    "description": "This repo is for demonstration purposes only.",
+    "language": null,
+    "topics": [],
+    "html_url": "https://github.com/octocat/git-consortium",
+    "pushed_at": "2024-07-12T15:04:33Z",
+    "fork": false,
+    "archived": false
+  }
+]
+```
+
+##### 에러
+
+| 상태 코드 | 원인 | 처리 |
+| --- | --- | --- |
+| 401 | 토큰 거부 | 전체 수집 중단 |
+| 429, 403(남은 한도 0 또는 `Retry-After`) | 호출 한도 초과 | 전체 수집 중단, 다음 주기로 넘김 |
+| 404 | 계정 없음 | 해당 계정만 실패 기록 |
+| 403(그 외) | 권한 없음 | 해당 계정만 실패 기록 |
+| 5xx, 시간 초과(10초) | GitHub 장애 | 실패 기록, 5개 계정 연속이면 중단 |
+
+#### GitHub 잔디 조회
+
+연동한 계정의 최근 1년 일별 기여 횟수를 받는다.
+
+##### 기본 정보
+
+| 메서드 | URL | 인증 방식 |
+| --- | --- | --- |
+| `POST` | `https://api.github.com/graphql` | Bearer 토큰 (필수) |
+
+##### 요청
+
+헤더는 저장소 목록 조회와 같고 `Content-Type: application/json`을 더한다.
+
+| 본문 필드 | 타입 | 설명 |
+| --- | --- | --- |
+| `query` | String | 잔디를 조회하는 GraphQL 쿼리 |
+| `variables.login` | String | 연동한 GitHub 아이디 |
+
+##### 응답
+
+| 이름 (`data.user.contributionsCollection.contributionCalendar` 아래) | 타입 | 설명 | 저장 컬럼 (`github_daily_contributions`) |
+| --- | --- | --- | --- |
+| `weeks[]` | Week[] | 주 단위 묶음 | |
+| `weeks[].contributionDays[].date` | Date | 날짜 | `contributed_on` |
+| `weeks[].contributionDays[].contributionCount` | Int | 그날의 기여 횟수 | `contribution_count` |
+
+##### 예제
+
+요청
+
+```bash
+curl "https://api.github.com/graphql" \
+  -H "Authorization: Bearer ${GITHUB_TOKEN}" \
+  -H "Content-Type: application/json" \
+  -d '{"query": "query($login: String!) { user(login: $login) { contributionsCollection { contributionCalendar { weeks { contributionDays { date contributionCount } } } } } }", "variables": {"login": "octocat"}}'
+```
+
+응답 (형식 예시. 실제 호출 값이 아니다)
+
+```json
+{"data": {"user": {"contributionsCollection": {"contributionCalendar": {"weeks": [
+  {"contributionDays": [
+    {"date": "2026-12-20", "contributionCount": 0},
+    {"date": "2026-12-21", "contributionCount": 3}
+  ]}
+]}}}}}}
+```
+
+##### 에러
+
+GraphQL은 `200` 응답의 `errors[].type`으로도 오류를 알린다. HTTP 상태 코드 처리는 저장소 목록 조회와 같다.
+
+| `errors[].type` | 처리 |
+| --- | --- |
+| `RATE_LIMITED`, `RATE_LIMIT` | 전체 수집 중단, 다음 주기로 넘김 |
+| `NOT_FOUND` | 해당 계정만 실패 기록 |
+| `FORBIDDEN`, `INSUFFICIENT_SCOPES` | 해당 계정만 실패 기록 |
+| 그 외 | 실패 기록, 5개 계정 연속이면 중단 |
 
 ### GitHub 요청 한도 확인 결과
 
-2026-12-15에 공개 계정(octocat)으로 토큰 없이 직접 호출했다.
+2026-12-15, 토큰 없이 공개 계정(octocat)으로 호출.
 
-| 확인 항목                                | 결과                                                      |
-| ---------------------------------------- | --------------------------------------------------------- |
-| 비인증 REST(core) 한도                   | 시간당 60회. 호출 2번에 2회 줄어듦                        |
-| `GET /users/{username}`                  | 200. 1회 소모                                             |
-| `GET /users/{username}/repos`            | 200. 페이지 1번에 1회 소모. 100개 단위라 저장소가 많으면 페이지만큼 소모 |
-| 비인증 GraphQL(잔디)                     | 한도 0. 호출하면 403. 토큰이 필요하다                     |
-| 검색 API 한도(비인증)                    | 시간당 10회. 쓰지 않는다                                  |
-
-- 계정 1개당 REST 최소 2회와 GraphQL 1회가 든다. 비인증은 한 시간에 계정 30개가 한계이고 잔디는 아예 못 받는다. 개인 PAT가 필수다(D93).
-- 아직 확인하지 못한 것: PAT로 인증했을 때의 한도, GraphQL 호출 한 번의 점수 소모, 필요한 토큰 권한. 공식 문서는 REST 시간당 5000회, GraphQL 시간당 5000점이라고 안내하지만 직접 확인하지 못했다. `.env`에 `GITHUB_TOKEN`이 없었다.
-- 한도를 다 쓰면 남은 계정은 다음 주기로 넘긴다(D94). 처리 규칙은 [FAILURE.md](docs/FAILURE.md)에 있다.
+| 확인 항목 | 결과 |
+| --- | --- |
+| 비인증 REST 한도 | 시간당 60회 |
+| <code>/users/{username}</code> | 1회 소모 |
+| <code>/users/{username}/repos</code> | 페이지(100개)당 1회 소모 |
+| 비인증 GraphQL | 한도 0 (403) |
+| 검색 API | 시간당 10회, 미사용 |
+| 계정 1개 비용 | REST 최소 2회 + GraphQL 1회 → 개인 PAT 필수 (D93) |
+| 인증 시 한도 | **미확인.** 문서상 REST 5000회, GraphQL 5000점/시간 |
+| GraphQL 점수·토큰 권한 | **미확인** |
+| 한도 소진 시 | 다음 주기로 넘김 (D94, [FAILURE.md](docs/FAILURE.md)) |
 
 ### 외부 공모전·행사 데이터 소스 확인
 
-| 확인 항목   | 결과                                                                                             |
-| ----------- | ------------------------------------------------------------------------------------------------ |
-| 후보 수집처 | 공모아뷰 RSS(후보), 이용 조건이 명시된 주최기관 API/RSS                                          |
-| 접근 방법   | 교육생이 직접 curl로 요청하여 RSS XML 응답을 확인함                                              |
-| 제공 범위   | 기존 안내상 최신 100건의 공고·소식 혼합 피드. 제공된 발췌본에서는 공모 인사이트 게시글 13건 확인 |
-| 확인된 필드 | title, link, guid, category, description, pubDate                                                |
+| 확인 항목 | 결과 (기획 당시) |
+| --- | --- |
+| 후보 수집처 | 공모아뷰 RSS, 이용 조건이 명시된 주최기관 API/RSS |
+| 접근 방법 | curl로 RSS XML 확인 |
+| 제공 범위 | 최신 100건 혼합 피드, 발췌본에서 13건 확인 |
+| 확인 필드 | title, link, guid, category, description, pubDate |
+| 현재 | 상세 페이지에서 대상, 분야, 지역, 활동 기간, 혜택·상금 추가 수집 |
 
-위는 기획 당시의 확인 결과다. 현재는 RSS를 수집한 뒤 공모아뷰 상세 페이지에서 참가 대상, 분야, 지역, 활동 기간, 혜택·상금을 더 가져온다.
+### 공모전 RSS 수집
 
-### 공모아뷰 RSS 샘플 확인 결과
+공모전 공고를 6시간마다 받아 원본을 저장한 뒤 정제, 분류, 상세 보강한다.
 
-실제 응답 예시(제공된 item 중 1건):
+#### 기본 정보
+
+| 메서드 | URL | 인증 방식 |
+| --- | --- | --- |
+| `GET` | `https://www.gongmoaview.com/rss.xml` | 없음 |
+
+#### 요청
+
+| 헤더 | 값 |
+| --- | --- |
+| `User-Agent` | `ssafy-team-matching-collector` |
+
+파라미터는 없다.
+
+#### 응답
+
+`item` 가운데 `link` 경로가 `/contests/`로 시작하는 것만 저장한다. 원본은 `contest_raw_items.payload`에 두고, 정제해서 `contests`에 넣는다.
+
+| XML 필드 | 타입 | 설명 | 저장 컬럼 (`contests`) |
+| --- | --- | --- | --- |
+| `title` | String | 공고 제목 | `source_title` |
+| `link` | String | 공모아뷰 주소 (공식 공고 주소 아님) | `source_url` |
+| `guid` | String | 원본 식별자, 중복 판단 | `contest_raw_items.external_key` |
+| `category` | String | 원본 분류 | `source_category` |
+| `description` | String | 주최, 접수 기간, 상금 요약 | `source_description` |
+| `pubDate` | RFC 822 Datetime | 게시 시각 (접수일 아님) | `source_published_at` |
+
+상세 페이지에서 추가로 가져오는 값:
+
+| 페이지 항목 | 저장 컬럼 (`contests`) |
+| --- | --- |
+| 대상 | `eligibility` |
+| 분야 | `field_raw`, `field` |
+| 지역 | `region_raw`, `region` |
+| 활동 기간 | `activity_period` |
+| 혜택·상금 | `prize` |
+
+#### 예제
+
+요청
+
+```bash
+curl -A "ssafy-team-matching-collector" "https://www.gongmoaview.com/rss.xml"
+```
+
+응답 (item 1건. 2026-12-21 실제 값)
 
 ```xml
 <item>
-  <title>뉴스 데이터로 처음 해 볼 일은 질문 고르기예요</title>
-  <link>https://www.gongmoaview.com/board/insight/76</link>
-  <guid isPermaLink="true">https://www.gongmoaview.com/board/insight/76</guid>
-  <category>공모 인사이트</category>
-  <description>미디어 데이터 실습과 뉴스빅데이터 해커톤의 작업 범위 한국언론진흥재단은 12월 3일 온라인 실습에서 참가자가 생성형 AI로 분석 코드를 작성해 재단의 미디어 조사 원시자료를 그래프로 표현해 보도록 프로그램을 짰어요. 뉴스 속 주장을 확인하는 데 관심이…</description>
-  <pubDate>Fri, 4 Dec 2026 15:08:40 +0900</pubDate>
+  <title>2027년 혜안재단 제2기 미래장학생 모집</title>
+  <link>https://www.gongmoaview.com/contests/100073810-2027%EB%85%84-%ED%98%9C%EC%95%88%EC%9E%AC%EB%8B%A8-%EC%A0%9C2%EA%B8%B0-%EB%AF%B8%EB%9E%98%EC%9E%A5%ED%95%99%EC%83%9D-%EB%AA%A8%EC%A7%91</link>
+  <guid isPermaLink="true">https://www.gongmoaview.com/contests/100073810-2027%EB%85%84-%ED%98%9C%EC%95%88%EC%9E%AC%EB%8B%A8-%EC%A0%9C2%EA%B8%B0-%EB%AF%B8%EB%9E%98%EC%9E%A5%ED%95%99%EC%83%9D-%EB%AA%A8%EC%A7%91</guid>
+  <category>공모전</category>
+  <description>주최 재단법인 혜안재단 · 접수 2026.12.14 ~ 2027.01.20 · 상금 상금(총상금 : 400만원)</description>
+  <pubDate>Mon, 21 Dec 2026 16:40:00 +0900</pubDate>
 </item>
 ```
 
-| XML 필드    | 저장 필드           | 자료형      | 의미 및 처리 기준                                                 |
-| ----------- | ------------------- | ----------- | ----------------------------------------------------------------- |
-| title       | source_title        | TEXT        | 원본 제목                                                         |
-| link        | source_url          | TEXT        | 공모아뷰 게시글 URL. 주최기관의 공식 공고 URL과 구분              |
-| guid        | external_key        | TEXT        | 원본 항목 식별자. 공급자 ID와 함께 중복 판단                      |
-| category    | source_category     | VARCHAR     | 공급자 원본 분류                                                  |
-| description | source_description  | TEXT        | 원본 설명 또는 발췌문. 말줄임이 포함되어 전체 본문이 아닐 수 있음 |
-| pubDate     | source_published_at | TIMESTAMPTZ | 게시 시각. 접수 시작일·마감일과 구분                              |
+#### 에러
+
+| 상황 | 처리 |
+| --- | --- |
+| 요청 실패, XML 해석 실패 | 실행을 실패로 기록, 5분 간격 2회 재시도 |
+| 공고가 0건이거나 하나도 저장 못 함 | 실행을 실패로 기록 |
+| 항목에 `guid`·`title`·`link` 없음 | 그 항목만 실패로 세고 계속 |
 
 ## 저장 구조
 
 ### ERD
 
-PostgreSQL 테이블의 관계를 영역별로 나눠 그렸다. 그림에는 PK, FK, 유니크 컬럼만 적었다.
+PK, FK, 유니크 컬럼만 표시. 전체 컬럼과 제약은 [ERD.md](docs/ERD.md).
 
 #### 계정·프로필·기술
 
@@ -550,77 +738,129 @@ erDiagram
 
 ### Elasticsearch
 
-검색과 벡터 추천을 맡는다. 인덱스는 `students`, `recruitment_posts`, `contests` 세 개이고, 대상 1건이 문서 1개와 벡터 1개다. 한국어는 nori(`decompound_mode: none`)로 나눈다. 필드와 매핑을 바꾸는 절차는 [docs/SEARCH.md](docs/SEARCH.md)에 있다.
+| 인덱스 | 대상 | 용도 |
+| --- | --- | --- |
+| `students` | 교육생 | 검색, 벡터 추천 |
+| `recruitment_posts` | 모집글 | 검색, 벡터 추천 |
+| `contests` | 공모전 | 검색, 벡터 추천 |
+
+대상 1건 = 문서 1개 + 벡터 1개. 한국어는 nori(`decompound_mode: none`). [SEARCH.md](docs/SEARCH.md)
 
 ### PostgreSQL
 
-서비스의 기준 데이터를 저장한다. 테이블은 서비스 원본, 외부에서 받은 원본(raw), 가공 데이터로 나눈다.
-
 | 구분 | 테이블 | 저장 내용 |
 | --- | --- | --- |
-| 계정·프로필·기술 | `users`, `refresh_tokens`, `mattermost_verifications`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 희망 직무, 관심 분야, 프로젝트, 기술 |
-| 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, Mattermost 발송 기록 |
-| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부 시간, 포인트, 음료 주문 |
-| 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 추천 요청과 근거, 대화 |
-| 활동 로그·집계 | `search_events`, `profile_view_events`, `post_view_events`, `contest_view_events`, `mode_switch_events`, `facility_interaction_events`, `daily_technology_stats`, `daily_recruitment_stats` | 테이블만 있고 아직 기록·집계하지 않음 |
-| 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 수집 실행 기록, 받은 원본(JSONB) |
-| GitHub 연동 | `github_accounts`, `github_authorizations` | 연동 계정, 저장 대기 중인 인증 |
-| 가공 | `contests`, `contest_technologies`, `github_repositories`, `github_daily_contributions`, `github_repository_technologies` | 공모전 정보, GitHub 저장소와 잔디 |
-
-원본은 재수집하면 최신값으로 덮어쓰므로 날짜별 이전 원본은 남기지 않는다(D12). 지우는 데이터는 행을 남기고 삭제 표시를 한다. 컬럼과 제약은 [docs/ERD.md](docs/ERD.md)에 있다.
+| 계정·프로필·기술 | `users`, `refresh_tokens`, `mattermost_verifications`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 직무, 관심 분야, 프로젝트, 기술 |
+| 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, 발송 기록 |
+| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부, 포인트, 음료 |
+| 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 요청, 근거, 대화 |
+| 활동 로그·집계 | `search_events`, `profile_view_events`, `post_view_events`, `contest_view_events`, `mode_switch_events`, `facility_interaction_events`, `daily_technology_stats`, `daily_recruitment_stats` | 테이블만 있음 (기록·집계 없음) |
+| 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 실행 기록, 원본(JSONB) |
+| GitHub 연동 | `github_accounts`, `github_authorizations` | 연동 계정, 대기 인증 |
+| 가공 | `contests`, `contest_technologies`, `github_repositories`, `github_daily_contributions`, `github_repository_technologies` | 공모전, 저장소, 잔디 |
 
 ### 데이터 결측 및 실패 시 처리
 
-없는 값은 `null`로 두고 채워 넣지 않는다. 항목 하나가 실패해도 나머지는 저장하고 실패 수를 센다. 상세는 [docs/FAILURE.md](docs/FAILURE.md)에 있다.
+| 상황 | 처리 |
+| --- | --- |
+| 값 없음 | `null` 유지, 채워 넣지 않음 |
+| 항목 일부 실패 | 나머지 저장, 실패 수 기록 |
+| 재수집 | 원본을 최신값으로 덮어씀 (D12) |
+| 삭제 | 행은 남기고 삭제 표시 |
 
 # 데이터 처리와 서비스 구성
 
 ## 처리 방식
 
-데이터 기술은 Airflow, Elasticsearch, PostgreSQL을 사용한다. Kafka, Flink, Spark, Hadoop, Kibana는 사용하지 않는다.
+```mermaid
+flowchart LR
+  ext["GitHub, 공모전 RSS"] --> air["Airflow"]
+  air -->|"수집·정제"| pg[("PostgreSQL")]
+  air -->|"임베딩·색인"| es[("Elasticsearch")]
+  rt["Colyseus"] -->|"위치·채팅 /internal/v1"| api["Django"]
+  api --> pg
+```
 
-수집, 정제, 임베딩, 색인은 Airflow가 주기 배치로 한다. 일별 통계 집계는 아직 구현하지 않았다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
+| 구분 | 기술 |
+| --- | --- |
+| 사용 | Airflow, Elasticsearch, PostgreSQL |
+| 미사용 | Kafka, Flink, Spark, Hadoop, Kibana |
+| 미구현 | 일별 통계 집계 |
 
 ## 저장소 역할
 
-PostgreSQL은 원본과 이력을 둔다(통계 테이블은 아직 비어 있다). Elasticsearch는 검색용 복사본과 임베딩 벡터를 둔다. 벡터는 Elasticsearch에만 있다. [표](docs/ARCHITECTURE.md#저장소-역할)
+| 저장소 | 두는 것 | 두지 않는 것 |
+| --- | --- | --- |
+| PostgreSQL | 원본, 이력 (통계 테이블은 빈 상태) | 임베딩 벡터 |
+| Elasticsearch | 검색용 복사본, 벡터 (벡터는 여기에만) | 원본 |
+| 실시간 서버 메모리 | 룸 상태 | 영속 데이터 |
+| 브라우저 쿠키 | 인증 토큰 2개 (HttpOnly) | |
 
 ## 실패 처리
 
-모든 수집 실행은 `collection_runs`에 남기고, 실패해도 이미 저장된 데이터는 지우지 않는다. 알림은 Airflow 화면만 쓴다. [docs/FAILURE.md](docs/FAILURE.md)
+| 항목 | 방식 |
+| --- | --- |
+| 실행 기록 | `collection_runs` |
+| 실패 시 기존 데이터 | 삭제하지 않음 |
+| 알림 | Airflow 화면 |
+
+[FAILURE.md](docs/FAILURE.md)
 
 ## 구성도
 
-[docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 실행 구성과 배포 구성 그림이 있다. 화면 구성은 [docs/WIREFRAMES.md](docs/WIREFRAMES.md)에 있다.
+```mermaid
+flowchart LR
+  Browser["브라우저"] --> Nginx["Nginx"]
+  Nginx -->|"/"| Client["client<br/>Vue, Phaser"]
+  Nginx -->|"/api, /admin, /static"| Api["api<br/>Django"]
+  Nginx -->|"/realtime"| Realtime["realtime<br/>Colyseus"]
+  Realtime -->|"/internal/v1"| Api
+  Api --> PG[("PostgreSQL")]
+  Api -->|"검색 조회"| ES[("Elasticsearch")]
+  Api -->|"DAG 실행 요청"| Airflow["airflow"]
+  Api --> MM["Mattermost 웹훅"]
+  Api --> AI["AI API"]
+  Airflow --> PG
+  Airflow -->|"색인"| ES
+  Airflow --> GH["GitHub API"]
+  Airflow --> RSS["공모전 RSS"]
+  Airflow --> AI
+```
+
+[배포 구성](docs/ARCHITECTURE.md#배포-구성) · [화면 구성](docs/WIREFRAMES.md)
 
 # API 명세
 
-[docs/API.md](docs/API.md)
+[API.md](docs/API.md)
 
 ## REST 규칙
 
 | 항목 | 규칙 |
 | --- | --- |
-| 주소 | 화면용은 `/api/v1`, 내부용은 `/internal/v1`. 내부용은 밖에 열지 않는다 |
-| 메서드 | 조회 `GET`, 생성 `POST`, 수정 `PUT`·`PATCH`, 삭제 `DELETE` |
-| 형식 | JSON, 필드 이름 `snake_case`, ID는 UUID, 시각은 시간대를 포함한 ISO 8601. Agent 메시지 응답만 스트리밍 |
-| 응답 봉투 | 모든 JSON 응답은 `data`, `error`, `meta`를 가진다 |
+| 주소 | 화면 `/api/v1`, 내부 `/internal/v1` (외부 차단) |
+| 메서드 | `GET` 조회, `POST` 생성, `PUT`·`PATCH` 수정, `DELETE` 삭제 |
+| 형식 | JSON, `snake_case`, UUID, ISO 8601. Agent 메시지만 스트리밍 |
+| 응답 봉투 | `data`, `error`, `meta` |
 | 상태 코드 | 200, 201, 400, 401, 403, 404, 409, 429, 503 |
-| 결과 없음 | 목록은 `200`과 빈 배열, 단건은 `404` |
-| 인증 | `HttpOnly` 쿠키의 JWT(5분)와 재발급 토큰(14일). 변경 요청에는 `X-CSRFToken` 헤더 |
-| 페이지 나누기 | 검색·관리 목록은 `page`·`size`, 채팅 기록과 Agent 메시지는 cursor |
+| 결과 없음 | 목록 `200` + 빈 배열, 단건 `404` |
+| 인증 | `HttpOnly` 쿠키 JWT(5분) + 재발급 토큰(14일), 변경 요청은 `X-CSRFToken` |
+| 페이지 | `page`·`size`, 채팅·Agent 메시지는 cursor |
 
 ## 응답 예시
 
-명세에 있는 예시이며 실제 응답을 떠 온 것은 아니다. 다른 API의 예시는 [docs/API.md](docs/API.md)에 있다.
+명세의 예시이며 실제 응답은 아니다.
 
-교육생 탐색 `GET /api/v1/students`
+<details>
+<summary>교육생 탐색 <code>GET /api/v1/students</code></summary>
 
 ```json
 {"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
-팀원 추천 `POST /api/v1/recommendations`
+</details>
+
+<details>
+<summary>팀원 추천 <code>POST /api/v1/recommendations</code></summary>
 
 ```json
 {"kind": "TEAMMATE", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "include_similar": false, "size": 5}
@@ -630,76 +870,110 @@ PostgreSQL은 원본과 이력을 둔다(통계 테이블은 아직 비어 있�
 {"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
-모집글 작성자에게 연락 `POST /api/v1/recruitment-posts/{post_id}/contacts`
+</details>
+
+<details>
+<summary>연락 <code>POST /api/v1/recruitment-posts/{post_id}/contacts</code></summary>
 
 ```json
 {"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
 ```
 
-오류
+</details>
+
+<details>
+<summary>오류</summary>
 
 ```json
 {"data": null, "error": {"code": "AI_UNAVAILABLE", "message": "추천을 잠시 사용할 수 없습니다."}, "meta": {}}
 ```
 
+</details>
+
 ## API별 조회 데이터
 
 | 화면 기능 | API | 읽고 쓰는 데이터 | 값을 만드는 작업 | 결과 없음·오류 |
 | --- | --- | --- | --- | --- |
-| 프로필 | `GET`·`PUT`·`PATCH /me/profile` | PG `profiles`, `profile_projects`, `profile_technologies` | 사용자 입력, GitHub 수집 | 400 |
-| 교육생 탐색 | `GET /students` | PG `users`, `profiles`, `profile_technologies` | 저장 즉시 반영 | 빈 목록, 400 |
-| 교육생 상세 | `GET /students/{user_id}` | PG 프로필 테이블, `github_accounts`, `github_repositories`, `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) | 404 |
-| 모집글 | `/recruitment-posts` | PG `recruitment_posts`, `recruitment_post_technologies` | 사용자 입력 | 빈 목록, 400, 404 |
-| 연락 | `POST …/contacts` | PG `notification_logs`, Mattermost 웹훅 | 요청 안에서 바로 발송 | 404, 409, 503 |
-| 공모전 | `GET /contests`, `GET /contests/{contest_id}` | PG `contests`, `contest_technologies` | `contest_rss_collection` (6시간마다) | 빈 목록, 404 |
-| 팀원·팀·공모전 추천 | `POST /recommendations` | ES `students`, `recruitment_posts`, `contests`, PG `recommendation_requests`, `recommendation_items`, AI API | 색인 동기화 DAG 3개 (1분마다) | 빈 목록, 404, 503 |
-| Agent 대화 | `/agent/conversations` | PG `agent_conversations`, `agent_messages`, ES, AI API | 위와 같음 | 404, 503 |
-| 캐릭터·채팅 | `/me/character`, `/chat-messages` | PG `characters`, `character_positions`, `chat_messages` | 실시간 서버가 내부 API로 저장 | 404 |
+| 프로필 | `GET`·`PUT`·`PATCH /me/profile` | `profiles`, `profile_projects`, `profile_technologies` | 입력, GitHub 수집 | 400 |
+| 교육생 탐색 | `GET /students` | `users`, `profiles`, `profile_technologies` | 즉시 반영 | 빈 목록, 400 |
+| 교육생 상세 | `GET /students/{user_id}` | 프로필, `github_accounts`, `github_repositories`, `github_daily_contributions` | `github_collection` (03:00, 연동 직후) | 404 |
+| 모집글 | `/recruitment-posts` | `recruitment_posts`, `recruitment_post_technologies` | 입력 | 빈 목록, 400, 404 |
+| 연락 | `POST …/contacts` | `notification_logs`, 웹훅 | 즉시 발송 | 404, 409, 503 |
+| 공모전 | `GET /contests`, `/contests/{contest_id}` | `contests`, `contest_technologies` | `contest_rss_collection` (6시간) | 빈 목록, 404 |
+| 추천 | `POST /recommendations` | ES 3개 인덱스, `recommendation_requests`, `recommendation_items`, AI API | 색인 DAG 3개 (1분) | 빈 목록, 404, 503 |
+| Agent | `/agent/conversations` | `agent_conversations`, `agent_messages`, ES, AI API | 위와 같음 | 404, 503 |
+| 캐릭터·채팅 | `/me/character`, `/chat-messages` | `characters`, `character_positions`, `chat_messages` | 실시간 서버가 저장 | 404 |
 
-화면의 게시판 목록은 모두 PostgreSQL에서 읽고, Elasticsearch는 추천과 Agent만 읽는다. 추천 API 가운데 화면에서 쓰는 것은 Agent를 통한 팀원 추천이다.
+게시판 목록은 PostgreSQL, 추천·Agent만 Elasticsearch를 읽는다. 화면의 추천은 Agent를 통한 팀원 추천뿐이다.
 
 # 구현 계획과 결정 기록
 
 ## 일정 파악
 
-12/11 ~ 14에 기획을 정리하고 12/15에 구현을 시작했다. 아래는 커밋 기록을 기준으로 정리한 구현 과정이다.
+```mermaid
+gantt
+  dateFormat YYYY-MM-DD
+  axisFormat %m/%d
+  section 기획
+  기획 정리                 :2026-12-11, 2026-12-15
+  section 데이터
+  공모전 수집·가공          :2026-12-15, 1d
+  공모전 상세 확장          :2026-12-17, 2026-12-20
+  데이터 품질               :2026-12-21, 1d
+  section 서비스
+  기반 구성·회원            :2026-12-15, 1d
+  프로필·탐색·모집·GitHub   :2026-12-17, 1d
+  게시판·연락               :2026-12-18, 1d
+  인증 강화·화면            :2026-12-20, 1d
+  게시판 조회 개선          :2026-12-20, 2026-12-22
+  section 메타버스·AI
+  온보딩·메타버스 홈        :2026-12-16, 2026-12-18
+  게임 온보딩·실시간        :2026-12-19, 1d
+  RAG 추천·Agent            :2026-12-19, 1d
+```
 
-| 날짜 | 구현한 기능 | 구현 방식 |
+| 날짜 | 구현 | 방식 |
 | --- | --- | --- |
-| 12/15 | 기반 구성, 회원 | ERD·API 명세·서비스 간 계약 스키마를 먼저 정하고 Docker Compose로 실행 환경을 만들었다. 회원가입·로그인·비밀번호 재설정 API와 화면을 구현했다 |
-| 12/15 | 공모전 수집·가공 | 공모아뷰 RSS를 Airflow로 수집해 원본을 저장한 뒤 정제하고, LLM으로 분류해 Elasticsearch에 색인했다. 목록·상세 API를 만들었다 |
-| 12/16 ~ 17 | 온보딩, 메타버스 홈 | 단계형 NPC 온보딩을 만들고, 홈 화면을 Phaser 길드 홀로 바꿨다. 상점·옷차림·공부 시간 API를 추가했다 |
-| 12/17 | 프로필, 탐색, 모집, GitHub | 프로필·교육생 탐색·모집글 API를 만들고 검색 색인을 동기화했다. GitHub 저장소와 잔디를 수집했다 |
-| 12/17 ~ 19 | 공모전 상세 확장 | 공고 상세 페이지에서 참가 대상, 활동 기간 등을 추가로 수집하고 LLM으로 요약했다. 임베딩을 생성했다 |
-| 12/18 | 게임 게시판, 연락 | 게임 안 게시판을 실제 API에 연결했다. 참여 요청·합류 제안을 Mattermost 연락으로 바꿨다. 안내원 챗봇 창과 열람실 공부 좌석을 만들었다 |
-| 12/19 | 게임 안 온보딩, 실시간 | 온보딩을 게임 씬으로 옮기고 열람실·카페 맵을 추가했다. Colyseus 서버가 이동·채팅을 동기화하고 Django 내부 API로 저장하게 했다 |
-| 12/19 | RAG 추천, Agent | 교육생·모집글 임베딩 검색으로 조건이 정확히 일치하는 대상부터 찾고 근거를 함께 반환한다. Agent는 팀원·공모전·교육생 찾기 도구를 호출해 답한다 |
-| 12/20 | 인증 강화, 화면 | GitHub 연동을 OAuth 본인 확인으로, 가입 인증을 Mattermost 슬래시 커맨드로 바꿨다. 메인 화면, 채널 선택, 탈것을 추가했다. 기술 별칭으로 표기 차이를 맞췄다 |
-| 12/20 ~ 21 | 게시판 조회 | 색인 배치가 늦어도 새 글이 보이도록 교육생·모집글·공모전 목록을 PostgreSQL에서 읽게 바꿨다 |
-| 12/21 | 데이터 품질, 배포 | 개발 공모전 분류 프롬프트를 보강하고, 다른 주소로 다시 올라온 공고의 중복 저장을 막았다. GitHub에서 GitLab으로 미러링을 추가했다 |
+| 12/15 | 기반, 회원 | 계약(ERD·API) 우선, Docker Compose, 인증 API·화면 |
+| 12/15 | 공모전 | RSS 수집 → 정제 → LLM 분류 → 색인, 목록·상세 API |
+| 12/16~17 | 온보딩, 홈 | NPC 온보딩, Phaser 길드 홀, 상점·옷차림·공부 API |
+| 12/17 | 프로필, 탐색, 모집, GitHub | API, 색인 동기화, 저장소·잔디 수집 |
+| 12/17~19 | 공모전 상세 | 상세 페이지 수집, LLM 요약, 임베딩 |
+| 12/18 | 게시판, 연락 | 게임 게시판 API 연결, Mattermost 연락, 안내원 챗봇, 공부 좌석 |
+| 12/19 | 온보딩, 실시간 | 게임 씬 온보딩, 열람실·카페, Colyseus 이동·채팅 |
+| 12/19 | 추천, Agent | 임베딩 검색(정확 일치 우선) + 근거, Agent 도구 호출 |
+| 12/20 | 인증, 화면 | GitHub OAuth, 슬래시 커맨드 인증, 채널 선택, 탈것, 기술 별칭 |
+| 12/20~21 | 게시판 조회 | 목록을 PostgreSQL에서 읽기 |
+| 12/21 | 품질, 배포 | 분류 프롬프트 보강, 중복 공고 방지, GitLab 미러링 |
 
 ## 작업 순서
 
-앞 단계의 결과가 있어야 다음 단계를 확인할 수 있다. 첫 확인 흐름은 공모전 1건이 RSS 수집 → 가공 → 저장 → 화면까지 같은 ID로 이어지는 것이다.
+```mermaid
+flowchart LR
+  s1["1 계약·환경"] --> s2["2 회원·프로필"] --> s4["4 모집·탐색·연락"] --> s5["5 GitHub·색인"] --> s6["6 RAG·Agent"]
+  s1 --> s3["3 공모전"] --> s6
+  s2 --> s7["7 메타버스·실시간"]
+```
 
 | 순서 | 작업 | 담당 | 완료 기준 | 상태 |
 | --- | --- | --- | --- | --- |
-| 1 | ERD, API 계약, 실행 환경 | 이호섭 | 명령 한 번으로 전체 서비스가 뜬다 | 완료 |
-| 2 | 회원가입·로그인, 프로필, 참여 상태 | 이호섭 | 가입한 교육생이 프로필과 참여 의사를 등록·수정한다 | 완료 |
-| 3 | 공모전 수집·가공·탐색 | 정소향 | 수집한 공고가 개발 관련 여부, 요약과 함께 목록·상세에 보인다 | 완료 |
-| 4 | 모집글, 교육생 탐색, 연락 | 이호섭 | 조건으로 찾은 상대에게 Mattermost DM이 간다 | 완료 |
-| 5 | GitHub 연동, 저장·검색 색인 | 이호섭 | 본인 계정의 저장소와 잔디가 프로필에 보인다 | 완료 |
-| 6 | RAG 추천, Agent | 정소향 | 추천 결과마다 근거가 함께 나온다 | 완료 |
-| 7 | 메타버스, 실시간 동기화·채팅 | 이호섭 | 같은 채널의 두 사용자가 서로의 이동과 채팅을 본다 | 완료 |
+| 1 | ERD, API 계약, 실행 환경 | 이호섭 | 명령 한 번으로 전체 기동 | 완료 |
+| 2 | 회원, 프로필, 참여 상태 | 이호섭 | 프로필·참여 의사 등록·수정 | 완료 |
+| 3 | 공모전 수집·가공·탐색 | 정소향 | 개발 여부·요약이 목록·상세에 표시 | 완료 |
+| 4 | 모집글, 탐색, 연락 | 이호섭 | 찾은 상대에게 DM 전달 | 완료 |
+| 5 | GitHub 연동, 색인 | 이호섭 | 저장소·잔디가 프로필에 표시 | 완료 |
+| 6 | RAG 추천, Agent | 정소향 | 추천마다 근거 표시 | 완료 |
+| 7 | 메타버스, 동기화·채팅 | 이호섭 | 같은 채널에서 이동·채팅 공유 | 완료 |
+
 ## 변경 기록
 
-전체 결정과 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있다. 아래는 화면, API, 데이터에 영향을 준 주요 변경이다.
+전체: [DECISIONS.md](docs/DECISIONS.md)
 
-| 결정일 | 바뀐 내용 | 근거 | 영향 |
+| 결정일 | 변경 | 이유 | 영향 |
 | --- | --- | --- | --- |
-| 12/15 | Mattermost 발송을 봇에서 incoming webhook으로 변경 (D96) | 봇 승인을 기다리지 않는다 | 보내기만 가능 |
-| 12/18 | 참여 요청·합류 제안을 없애고 Mattermost 연락으로 대체 (D196) | 연락과 팀 구성 논의를 Mattermost에서 한다 | 참여 요청·합류 제안 기능 제거, 연락 API 추가, 관련 테이블 삭제 |
-| 12/19 | 온보딩을 웹 화면에서 게임 안으로 이동 | 가입 직후부터 메타버스에서 진행한다 | 웹 온보딩 화면 제거, 아바타 생성 단계 추가 |
-| 12/20 | GitHub 연동을 OAuth 본인 확인으로 변경 (D450, D451) | 본인이 로그인할 수 있는 계정만 연결한다 | 아이디 입력 방식 제거, `github_authorizations` 추가 |
-| 12/20 | 가입·비밀번호 재설정 인증을 슬래시 커맨드로 변경 (D461) | 아이디를 잘못 입력하면 남에게 인증 코드가 갔다 | 인증 API와 화면 변경 |
-| 12/20 ~ 21 | 게시판 목록을 PostgreSQL에서 읽도록 변경 (D419, D464) | 색인 배치가 멈춰도 새 글이 보인다 | 교육생·모집글·공모전 목록 |
+| 12/15 | 발송: 봇 → incoming webhook (D96) | 봇 승인 대기 없음 | 보내기만 가능 |
+| 12/18 | 참여 요청·합류 제안 → Mattermost 연락 (D196) | 논의를 Mattermost에서 | 기능·테이블 삭제, 연락 API |
+| 12/19 | 온보딩: 웹 → 게임 | 가입 직후부터 메타버스 | 아바타 단계 추가 |
+| 12/20 | GitHub 연동: OAuth (D450, D451) | 본인 계정만 연결 | `github_authorizations` 추가 |
+| 12/20 | 인증 코드: 슬래시 커맨드 (D461) | 오입력 시 타인에게 발송됨 | 인증 API·화면 |
+| 12/20~21 | 게시판 목록: PostgreSQL (D419, D464) | 색인이 멈춰도 새 글 표시 | 교육생·모집글·공모전 |
