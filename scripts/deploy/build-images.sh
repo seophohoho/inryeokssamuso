@@ -1,7 +1,7 @@
 #!/bin/sh
 set -eu
 
-repo="${DOCKERHUB_REPO:?DOCKERHUB_REPO를 지정해야 합니다}"
+repo="${IMAGE_REPO:?IMAGE_REPO를 지정해야 합니다}"
 tag="${IMAGE_TAG:?IMAGE_TAG를 지정해야 합니다}"
 root="$(cd "$(dirname "$0")/../.." && pwd)"
 

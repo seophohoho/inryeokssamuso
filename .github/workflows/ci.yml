@@ -1,0 +1,102 @@
+name: ci
+
+on:
+  push:
+    branches:
+      - dev
+  pull_request:
+    branches:
+      - dev
+      - main
+  workflow_call:
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.head_ref || github.ref }}
+  cancel-in-progress: true
+
+permissions:
+  contents: read
+
+env:
+  COREPACK_ENABLE_DOWNLOAD_PROMPT: "0"
+
+jobs:
+  api:
+    runs-on: ubuntu-24.04
+    services:
+      postgres:
+        image: postgres:17
+        env:
+          POSTGRES_DB: app
+          POSTGRES_USER: app
+          POSTGRES_PASSWORD: ci-only-postgres-password
+        ports:
+          - 5432:5432
+        options: >-
+          --health-cmd "pg_isready -h 127.0.0.1 -U app"
+          --health-interval 5s
+          --health-timeout 3s
+          --health-retries 20
+    env:
+      POSTGRES_DB: app
+      POSTGRES_USER: app
+      POSTGRES_PASSWORD: ci-only-postgres-password
+      POSTGRES_HOST: localhost
+      ELASTICSEARCH_URL: http://localhost:9200
+      DJANGO_SECRET_KEY: ci-only-django-secret-key-0123456789
+      INTERNAL_API_KEY: ci-only-internal-api-key-0123456789
+      REALTIME_TICKET_SECRET: ci-only-realtime-ticket-secret-0123456789
+    defaults:
+      run:
+        working-directory: src/api
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-python@v7
+        with:
+          python-version: "3.12"
+      - run: pip install -r requirements.txt
+      - run: python manage.py check
+      - run: python manage.py test
+
+  client:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/client
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+
+  realtime:
+    runs-on: ubuntu-24.04
+    defaults:
+      run:
+        working-directory: src/realtime
+    steps:
+      - uses: actions/checkout@v7
+      - uses: actions/setup-node@v7
+        with:
+          node-version: "24"
+      - run: corepack enable
+      - run: pnpm install --frozen-lockfile
+      - run: pnpm typecheck
+      - run: pnpm test
+
+  pipeline:
+    runs-on: ubuntu-24.04
+    steps:
+      - uses: actions/checkout@v7
+      - run: docker build -t pipeline-test -f src/pipeline/Dockerfile src
+      - run: >-
+          docker run --rm
+          -v "$PWD:/repo:ro"
+          -w /repo/src/pipeline
+          -e PYTHONPATH=/repo/src/pipeline
+          -e PYTHONDONTWRITEBYTECODE=1
+          --entrypoint python
+          pipeline-test -m unittest discover -s tests -t .

@@ -55,15 +55,19 @@ flowchart LR
 
 ## 배포 구성
 
-설계 단계다. 서버는 아직 없다. 설정 파일은 `chore/deploy`에서 만든다.
+서버는 Oracle Cloud 오사카 리전의 AMD(x86_64) 서버다(D474). 절차는 [DEPLOY.md](DEPLOY.md)에 있다.
 
 ```mermaid
 flowchart LR
   Dev["개발자"]
-  Hub["Docker Hub<br/>비공개 저장소 1개"]
+  GitHub["GitHub<br/>원본, Actions"]
+  GitLab["SSAFY GitLab<br/>미러"]
+  Hub["GHCR<br/>이미지 저장소"]
   LE["Let's Encrypt"]
+  Storage["OCI Object Storage<br/>DB 백업"]
 
-  subgraph server["서버"]
+  subgraph server["Oracle 서버"]
+    Runner["self-hosted 러너"]
     Nginx["Nginx<br/>80, 443"]
     Certbot["certbot<br/>12시간마다 갱신"]
     Stack["api, realtime, airflow<br/>elasticsearch, postgres"]
@@ -71,9 +75,13 @@ flowchart LR
 
   Admin["팀원"]
 
-  Dev -->|"이미지 빌드 후 push<br/>태그 = 서비스-커밋"| Hub
-  Dev -->|"SSH로 배포 명령"| server
+  Dev -->|"PR"| GitHub
+  GitHub -->|"Actions 미러링"| GitLab
+  GitHub -->|"x86_64 빌드 후 push<br/>태그 = 서비스-커밋"| Hub
+  Runner -->|"배포 작업을 받아 감"| GitHub
+  Runner -->|"deploy.sh"| Stack
   server -->|"이미지 pull"| Hub
+  Stack -->|"6시간마다 pg_dump"| Storage
   Certbot --> LE
   Certbot --> Nginx
   Nginx --> Stack
@@ -81,7 +89,7 @@ flowchart LR
 ```
 
 - 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
-- 배포는 손으로 한다. 저장소는 GitHub로 옮겼고 GitLab에는 GitHub Actions로 미러링한다. CI/CD는 아직 없다(D97). 자동 배포를 만들 때 AGENTS.md의 "master에는 push하지 않고 MR 대상으로도 삼지 않는다"와 부딪히는 점도 함께 정한다.
+- GitHub에서 `dev → main` PR을 merge하면 자동 배포한다(D470).
 - 이전 버전으로 돌릴 때는 이미지 태그를 되돌린다.
 
 ## 저장소 역할

@@ -1,3 +1,9 @@
+x-logging: &logging
+  driver: json-file
+  options:
+    max-size: "200m"
+    max-file: "5"
+
 x-postgres-env: &postgres-env
   POSTGRES_DB: ${POSTGRES_DB:-app}
   POSTGRES_USER: ${POSTGRES_USER:-app}
@@ -10,8 +16,9 @@ x-store-env: &store-env
   ELASTICSEARCH_URL: http://elasticsearch:9200
 
 x-api: &api
-  image: ${DOCKERHUB_REPO:?.env에 DOCKERHUB_REPO를 채워야 합니다}:api-${IMAGE_TAG:?IMAGE_TAG를 지정해야 합니다}
+  image: ${IMAGE_REPO:?.env에 IMAGE_REPO를 채워야 합니다}:api-${IMAGE_TAG:?IMAGE_TAG를 지정해야 합니다}
   restart: unless-stopped
+  logging: *logging
   environment:
     <<: *store-env
     DJANGO_SECRET_KEY: ${DJANGO_SECRET_KEY:?.env에 DJANGO_SECRET_KEY를 채워야 합니다}
@@ -28,10 +35,14 @@ x-api: &api
     GITHUB_OAUTH_CLIENT_SECRET: ${GITHUB_OAUTH_CLIENT_SECRET:-}
     GITHUB_OAUTH_REDIRECT_URI: ${GITHUB_OAUTH_REDIRECT_URI:-}
     GITHUB_TOKEN_ENCRYPTION_KEY: ${GITHUB_TOKEN_ENCRYPTION_KEY:-}
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_BASE_URL: ${LLM_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+    LLM_MODEL: ${LLM_MODEL:-gpt-5.4-nano}
 
 x-airflow: &airflow
-  image: ${DOCKERHUB_REPO}:airflow-${IMAGE_TAG}
+  image: ${IMAGE_REPO}:airflow-${IMAGE_TAG}
   restart: unless-stopped
+  logging: *logging
   environment:
     <<: *store-env
     AIRFLOW__DATABASE__SQL_ALCHEMY_CONN: postgresql+psycopg2://${POSTGRES_USER:-app}:${POSTGRES_PASSWORD}@postgres:5432/airflow
@@ -41,6 +52,14 @@ x-airflow: &airflow
     AIRFLOW__CORE__EXECUTION_API_SERVER_URL: http://airflow:8080/execution/
     AIRFLOW__API_AUTH__JWT_SECRET: ${AIRFLOW_JWT_SECRET:?.env에 AIRFLOW_JWT_SECRET을 채워야 합니다}
     AIRFLOW__SCHEDULER__ENABLE_HEALTH_CHECK: "true"
+    LLM_API_KEY: ${LLM_API_KEY:-}
+    LLM_BASE_URL: ${LLM_BASE_URL:-https://gms.ssafy.io/gmsapi/api.openai.com/v1}
+    LLM_MODEL: ${LLM_MODEL:-gpt-5.4-nano}
+    BACKUP_S3_ENDPOINT: ${BACKUP_S3_ENDPOINT:-}
+    BACKUP_S3_REGION: ${BACKUP_S3_REGION:-}
+    BACKUP_S3_BUCKET: ${BACKUP_S3_BUCKET:-}
+    BACKUP_S3_ACCESS_KEY: ${BACKUP_S3_ACCESS_KEY:-}
+    BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY:-}
     PYTHONDONTWRITEBYTECODE: "1"
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
   volumes:
@@ -54,6 +73,7 @@ x-airflow: &airflow
 services:
   postgres:
     image: postgres:17
+    logging: *logging
     restart: unless-stopped
     environment: *postgres-env
     ports:
@@ -68,7 +88,8 @@ services:
       retries: 20
 
   elasticsearch:
-    image: ${DOCKERHUB_REPO}:elasticsearch-${IMAGE_TAG}
+    image: ${IMAGE_REPO}:elasticsearch-${IMAGE_TAG}
+    logging: *logging
     restart: unless-stopped
     environment:
       discovery.type: single-node
@@ -113,7 +134,8 @@ services:
       start_interval: 2s
 
   realtime:
-    image: ${DOCKERHUB_REPO}:realtime-${IMAGE_TAG}
+    image: ${IMAGE_REPO}:realtime-${IMAGE_TAG}
+    logging: *logging
     restart: unless-stopped
     environment:
       PORT: "2567"
@@ -178,7 +200,8 @@ services:
       start_interval: 10s
 
   web:
-    image: ${DOCKERHUB_REPO}:web-${IMAGE_TAG}
+    image: ${IMAGE_REPO}:web-${IMAGE_TAG}
+    logging: *logging
     restart: unless-stopped
     environment:
       DOMAIN: ${DOMAIN}
@@ -195,6 +218,7 @@ services:
 
   certbot:
     image: certbot/certbot:v5.11.0
+    logging: *logging
     restart: unless-stopped
     entrypoint:
       - /bin/sh
