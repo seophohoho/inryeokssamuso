@@ -6,7 +6,7 @@
 
 인력싸무소는 SSAFY 교육생을 대상으로 팀을 찾는 교육생과 팀원을 모집하는 교육생을 연결하는 데이터 기반 팀 매칭 플랫폼이다.
 
-교육생은 자신의 기술 경험과 팀 참여 의사를 알리고, 원하는 조건에 맞는 팀이나 팀원을 탐색할 수 있다. 또한 일반 웹과 메타버스 환경을 통해 서비스를 이용할 수 있으며, 메타버스에서는 다른 교육생과 실시간으로 교류할 수 있다.
+교육생은 자신의 기술 경험과 팀 참여 의사를 알리고, 원하는 조건에 맞는 팀이나 팀원을 탐색할 수 있다. 서비스는 메타버스(게임 화면)를 중심으로 이용하며, 공모전 목록·상세는 일반 웹 화면에서도 볼 수 있다. 메타버스에서는 다른 교육생과 실시간으로 교류할 수 있다.
 
 ## 문제 정의
 
@@ -73,42 +73,43 @@ B씨는 인력싸무소에 프로젝트 내용과 필요한 팀원의 조건을 
 
 ```mermaid
 flowchart LR
-    start([서비스 접속]) --> signup[회원가입]
+    start([서비스 접속]) --> signup[회원가입<br/>Mattermost 인증]
     start --> login[로그인]
-    signup --> profile[프로필 등록]
-    profile --> mode[웹 또는 메타버스 선택]
-    login --> mode
+    signup --> onboard[게임 안 온보딩<br/>프로필·아바타]
+    onboard --> lobby[메타버스 로비]
+    login --> lobby
 
-    mode --> activity[공모전 및 행사<br/>탐색]
-    mode --> post[팀 모집글 등록]
-    mode --> search[팀 및 팀원 탐색]
+    lobby --> activity[공모전 게시판]
+    lobby --> post[팀 모집글 게시판]
+    lobby --> search[교육생 게시판]
+    lobby --> agent[안내원 AI Agent]
     activity --> post
 
-    search --> rag[AI 팀원 추천 RAG]
-    search --> request[Mattermost 연락 보내기]
-    rag --> request
+    agent --> search
+    post --> request[Mattermost 연락 보내기]
+    search --> request
     request --> contact[팀 구성 논의]
     contact --> team([팀 구성])
 
-    ext[외부 공모전 및 행사<br/>API / RSS] -.-> collect[주기적 수집<br/>및 가공]
+    ext[공모아뷰 RSS] -.-> collect[주기적 수집<br/>및 가공]
     collect -.-> activity
 
-    github[Github API] -.-> dev[개발 활동<br/>주기적 수집]
+    github[GitHub API] -.-> dev[개발 활동<br/>주기적 수집]
     dev -.-> update[프로필 데이터<br/>갱신]
     update -.-> search
-    update -.-> rag
+    update -.-> agent
 
     classDef user fill:#ffec99,stroke:#333,color:#000
     classDef system fill:#e9ecef,stroke:#333,color:#000
     classDef goal fill:#b2f2bb,stroke:#333,color:#000
-    class start,signup,login,profile,mode,activity,post,search,rag,request,contact user
+    class start,signup,login,onboard,lobby,activity,post,search,agent,request,contact user
     class ext,collect,github,dev,update system
     class team goal
 ```
 
 ## <b>MoSCoW</b>
 
-인력싸무소의 핵심 목적인 SSAFY 교육생 간 팀 구성을 중심으로 우선순위를 설정한다. 일반 웹과 메타버스, 외부 데이터 수집 및 AI 추천 기능을 함께 고려한다.
+인력싸무소의 핵심 목적인 SSAFY 교육생 간 팀 구성을 중심으로 우선순위를 설정한다. 일반 웹과 메타버스, 외부 데이터 수집 및 AI 추천 기능을 함께 고려한다. 상세 설명은 현재 코드 기준이며, 계획과 다른 항목에는 **일부** 또는 **미구현**을 표시했다.
 
 ### Must Have — 필수 기능
 
@@ -126,12 +127,12 @@ flowchart LR
 | M13 | 데이터     | GitHub API 연동        | 교육생의 공개 개발 활동 데이터 주기적 수집 및 갱신                                                                                          |
 | M14 | 탐색       | 외부 공모전·행사 탐색  | 수집된 개발 활동 정보 조회 및 검색                                                                                                          |
 | M15 | 모집       | 외부 활동 기반 팀 모집 | 공모전 및 행사 정보를 활용한 모집글 등록                                                                                                    |
-| M16 | AI         | RAG 기반 팀원 추천     | 모집 조건(직무, 기술 스택)을 입력받아 교육생 프로필과 GitHub 개발 활동 데이터에서 관련 정보를 검색하고, 적합한 팀원과 추천 근거를 함께 제공 |
-| M17 | AI         | 자연어 기반 탐색 Agent | 자연어 요청을 해석해 교육생·팀 검색, 팀원 추천, 공모전 조회 기능을 자동 호출하고 결과를 정리해 제공                                         |
-| M18 | 데이터     | 실시간 데이터 처리     | 수집 및 서비스 활동 데이터의 실시간 가공                                                                                                    |
-| M19 | 데이터     | 정기 데이터 집계       | 기술 수요 및 팀 매칭 현황에 대한 기간별 분석                                                                                                |
-| M20 | 데이터     | 데이터 저장 및 검색    | 원본·가공 데이터 저장, 검색 색인 및 장기 보관                                                                                               |
-| M21 | 인터페이스 | 일반 웹 모드           | 웹 페이지 기반의 핵심 서비스 기능 제공                                                                                                      |
+| M16 | AI | RAG 기반 팀원 추천 | 모집 조건(직무, 기술)으로 교육생을 추천하고 근거를 함께 제공. 검색 벡터는 소개와 프로젝트로 만들고, GitHub는 보유 기술 보강과 추천 근거에 사용. 화면에서는 안내원 Agent를 통해 이용 |
+| M17 | AI | 자연어 기반 탐색 Agent | 자연어 요청을 해석해 교육생 검색, 팀원 추천, 공모전 검색 도구를 호출. **일부:** 팀(모집글) 검색 도구는 없음 |
+| M18 | 데이터 | 실시간 데이터 처리 | **일부:** 위치와 채팅을 실시간으로 저장. 실시간 가공과 활동 로그 기록은 미구현 |
+| M19 | 데이터 | 정기 데이터 집계 | **미구현:** 일별 기술·모집 통계 테이블만 있음 |
+| M20 | 데이터 | 데이터 저장 및 검색 | PostgreSQL에 원본·가공 데이터를 저장하고 Elasticsearch에 색인. 별도 장기 보관은 없음 |
+| M21 | 인터페이스 | 일반 웹 모드 | **일부:** 로그인, 가입, 비밀번호 재설정, 공모전 목록·상세만 웹 화면. 나머지는 게임 안에서 제공 |
 
 ### Should Have — 중요 기능
 
@@ -140,16 +141,16 @@ flowchart LR
 | ID  | 분류       | 기능                 | 상세 설명                                       |
 | --- | ---------- | -------------------- | ----------------------------------------------- |
 | S01 | 인터페이스 | 메타버스 모드        | Phaser 기반 2D 가상 공간 제공                   |
-| S02 | 인터페이스 | 모드 전환            | 일반 웹과 메타버스 간 자유로운 전환             |
+| S02 | 인터페이스 | 모드 전환 | **미구현** |
 | S03 | 메타버스   | 캐릭터 생성 및 이동  | 캐릭터를 통한 가상 공간 탐색                    |
 | S04 | 메타버스   | 실시간 사용자 동기화 | 다른 교육생의 접속 상태 및 캐릭터 위치 확인     |
-| S05 | 메타버스   | 시설 상호작용        | 가상 공간 내 시설을 통한 서비스 기능 이용       |
+| S05 | 메타버스 | 시설 상호작용 | 가상 공간 내 시설을 통한 서비스 기능 이용 (이용 기록은 남기지 않음) |
 | S06 | 메타버스   | 사용자 상호작용      | 다른 교육생의 프로필 조회 및 연락          |
 | S07 | 메타버스   | 실시간 채팅          | 접속 중인 교육생 간 대화 및 교류                |
-| S09 | AI         | 개인화된 팀 추천     | 교육생의 기술 스택과 관심 분야에 적합한 팀 추천 |
-| S10 | AI         | 외부 개발 활동 추천  | 교육생의 관심 분야에 적합한 공모전 및 행사 추천 |
-| S11 | 알림       | MatterMost 알림      | 연락 DM 실시간 전달              |
-| S12 | 분석       | 통계 시각화          | 기술 수요, 모집 현황, 매칭 통계 제공            |
+| S09 | AI | 개인화된 팀 추천 | **일부:** API만 있고 화면에서 부르지 않음 |
+| S10 | AI | 외부 개발 활동 추천 | **일부:** API만 있고 화면에서 부르지 않음. Agent는 공모전 검색만 제공 |
+| S11 | 알림 | MatterMost 알림 | 연락을 보내면 DM 전달 |
+| S12 | 분석 | 통계 시각화 | **미구현:** 집계 작업, API, 화면이 없음 |
 
 ### Could Have — 선택 기능
 
@@ -175,7 +176,7 @@ flowchart LR
 | --- | -------- | ----------------- | ------------------------------------------- |
 | W01 | 메타버스 | 전투 시스템       | 캐릭터 간 전투 및 몬스터 사냥               |
 | W02 | 메타버스 | 성장 시스템       | 레벨 및 경험치 시스템                       |
-| W03 | 메타버스 | 경제 시스템       | 가상 재화 및 아이템 거래                    |
+| W03 | 메타버스 | 사용자 간 거래 | 교육생끼리의 재화·아이템 거래 (공부로 얻는 포인트와 상점은 제공) |
 | W04 | 소통     | 음성 및 화상 채팅 | 실시간 음성·영상 통신                       |
 | W05 | 프로젝트 | 프로젝트 관리     | 일정, 업무 분배, 칸반보드 등의 협업 도구    |
 | W06 | 프로젝트 | 소스 코드 관리    | Git 저장소 생성 및 코드 협업 기능           |
@@ -186,7 +187,7 @@ flowchart LR
 
 ## 데이터 소스 확인
 
-인력싸무소의 데이터는 교육생 간 팀 구성을 지원하기 위해 수집한다. 사용자가 직접 등록하는 프로필,모집글,연락 기록을 서비스의 기준 데이터로 삼고, GitHub 개발 활동과 외부 공모전/행사 정보를 주기적으로 갱신하여 탐색 및 AI 추천에 활용한다. <br />일반 웹과 메타버스는 동일한 서비스 데이터를 공유한다.
+인력싸무소의 데이터는 교육생 간 팀 구성을 지원하기 위해 수집한다. 사용자가 직접 등록하는 프로필,모집글,연락 기록을 서비스의 기준 데이터로 삼고, GitHub 개발 활동과 외부 공모전/행사 정보를 주기적으로 갱신하여 탐색 및 AI 추천에 활용한다. <br />일반 웹 화면과 메타버스는 동일한 서비스 데이터를 공유한다.
 
 ### 데이터 소스 목록
 
@@ -194,10 +195,10 @@ flowchart LR
 | ---------------- | ----------------------- | ------------------------------------------------------------------------------------------------- | --------------------------------------- | ------------------ |
 | 교육생 입력      | 서비스 내부 입력        | 기술 스택, 희망 직무, 프로젝트 경험, 관심 분야, 팀 참여 의사                                      | 프로필, 검색, 추천                      | M02\~M06           |
 | GitHub           | REST API, GraphQL API   | 사용자 ID, 공개 저장소 메타데이터, 최근 1년간 일별 기여 횟수(잔디)                                | 프로필 갱신, 개발 활동 시각화, RAG 추천 | M13, M16, C05      |
-| 외부 공모전·행사 | 허용된 API 또는 RSS     | RSS 확인 필드: 제목, 링크, GUID, 분류, 설명, 게시 시각. 주최·접수 기간·참가 조건은 추가 확인 필요 | 개발 활동 탐색, 모집글 작성             | M11, M12, M14, M15 |
+| 외부 공모전·행사 | 공모아뷰 RSS와 상세 페이지 | 제목, 링크, GUID, 분류, 설명, 게시 시각, 주최, 접수 기간, 참가 대상, 분야, 지역, 활동 기간, 혜택·상금 | 개발 활동 탐색, 모집글 작성 | M11, M12, M14, M15 |
 | 팀 모집 및 연락  | 서비스 내부 입력·이벤트 | 모집 조건, 연락 기록(보낸 사람, 받는 사람, 발송 결과)                                             | 팀 구성                                 | M04, M10           |
-| 서비스 활동 로그 | 내부 이벤트             | 이벤트 ID, 유형, 발생 시각, 대상 ID, 이용 모드                                                    | 실시간 가공, 기간별 분석                | M18, M19           |
-| MatterMost       | 승인된 봇 API           | 인증된 사용자 식별자, DM 발송 결과                                                                | 교육생 확인, 연락 전달                  | M01, M10           |
+| 서비스 활동 로그 | 미구현 | 테이블만 있고 기록하지 않음 | (예정) 실시간 가공, 기간별 분석 | M18, M19 |
+| MatterMost | Incoming webhook, 슬래시 커맨드 | Mattermost 사용자 ID와 아이디(슬래시 커맨드), DM 발송 결과(웹훅) | 교육생 인증, 연락 전달 | M01, M10 |
 | 메타버스         | 실시간 접속 상태        | 사용자 ID, 좌표, 방향, 접속 방 ID                                                                 | 캐릭터 동기화                           | S03, S04           |
 
 ### GitHub 데이터 소스 확인
@@ -237,6 +238,8 @@ flowchart LR
 | 제공 범위   | 기존 안내상 최신 100건의 공고·소식 혼합 피드. 제공된 발췌본에서는 공모 인사이트 게시글 13건 확인 |
 | 확인된 필드 | title, link, guid, category, description, pubDate                                                |
 
+위는 기획 당시의 확인 결과다. 현재는 RSS를 수집한 뒤 공모아뷰 상세 페이지에서 참가 대상, 분야, 지역, 활동 기간, 혜택·상금을 더 가져온다.
+
 ### 공모아뷰 RSS 샘플 확인 결과
 
 실제 응답 예시(제공된 item 중 1건):
@@ -265,7 +268,295 @@ flowchart LR
 
 ### ERD
 
-[docs/ERD.md](docs/ERD.md)
+PostgreSQL 테이블의 관계를 영역별로 나눠 그렸다. 그림에는 PK, FK, 유니크 컬럼만 적었다.
+
+#### 계정·프로필·기술
+
+```mermaid
+erDiagram
+    users ||--o| profiles : "프로필"
+    users ||--o{ refresh_tokens : "재발급 토큰"
+    profiles ||--o{ profile_projects : "프로젝트 경험"
+    profiles ||--o{ profile_technologies : "보유 기술"
+    technologies ||--o{ profile_technologies : ""
+    technologies ||--o{ technology_aliases : "별칭"
+    users {
+        uuid id PK
+        varchar login_id UK
+        varchar nickname UK
+        varchar mattermost_username UK
+    }
+    refresh_tokens {
+        uuid id PK
+        uuid user_id FK
+        varchar token_hash UK
+    }
+    mattermost_verifications {
+        uuid id PK
+        varchar mattermost_user_id
+    }
+    profiles {
+        uuid id PK
+        uuid user_id FK, UK
+    }
+    profile_projects {
+        uuid id PK
+        uuid profile_id FK
+    }
+    technologies {
+        uuid id PK
+        varchar name UK
+    }
+    technology_aliases {
+        uuid id PK
+        uuid technology_id FK
+        varchar alias UK
+    }
+    profile_technologies {
+        uuid id PK
+        uuid profile_id FK, UK
+        uuid technology_id FK, UK
+    }
+```
+
+#### 모집·알림
+
+```mermaid
+erDiagram
+    users ||--o{ recruitment_posts : "작성"
+    contests |o--o{ recruitment_posts : "기반 활동"
+    recruitment_posts ||--o{ recruitment_post_technologies : "필요 기술"
+    technologies ||--o{ recruitment_post_technologies : ""
+    users ||--o{ notification_logs : "수신"
+    users |o--o{ notification_logs : "발신"
+    recruitment_posts |o--o{ notification_logs : ""
+    recruitment_posts {
+        uuid id PK
+        uuid author_id FK
+        uuid contest_id FK
+    }
+    recruitment_post_technologies {
+        uuid id PK
+        uuid post_id FK, UK
+        uuid technology_id FK, UK
+    }
+    notification_logs {
+        uuid id PK
+        uuid recipient_id FK
+        uuid sender_id FK
+        uuid recruitment_post_id FK
+    }
+```
+
+#### 메타버스
+
+```mermaid
+erDiagram
+    users ||--o| characters : "외형"
+    users ||--o| character_positions : "마지막 위치"
+    users ||--o{ chat_messages : "작성"
+    users ||--o{ study_sessions : "공부"
+    users ||--o{ point_transactions : "포인트"
+    study_sessions |o--o| point_transactions : "적립"
+    users ||--o{ drink_orders : "음료 주문"
+    drink_orders |o--o| point_transactions : "결제"
+    characters {
+        uuid id PK
+        uuid user_id FK, UK
+    }
+    character_positions {
+        uuid id PK
+        uuid user_id FK, UK
+    }
+    chat_messages {
+        uuid id PK
+        uuid sender_id FK
+    }
+    study_sessions {
+        uuid id PK
+        uuid user_id FK
+    }
+    point_transactions {
+        uuid id PK
+        uuid user_id FK
+        uuid study_session_id FK, UK
+        uuid drink_order_id FK, UK
+    }
+    drink_orders {
+        uuid id PK
+        uuid user_id FK
+    }
+```
+
+#### AI 추천·Agent
+
+```mermaid
+erDiagram
+    users ||--o{ recommendation_requests : "요청"
+    recruitment_posts |o--o{ recommendation_requests : "기준 모집글"
+    agent_messages |o--o{ recommendation_requests : "대화에서 요청"
+    recommendation_requests ||--o{ recommendation_items : "결과"
+    users |o--o{ recommendation_items : "추천 교육생"
+    recruitment_posts |o--o{ recommendation_items : "추천 팀"
+    contests |o--o{ recommendation_items : "추천 공모전"
+    users ||--o{ agent_conversations : "대화"
+    agent_conversations ||--o{ agent_messages : "메시지"
+    recommendation_requests {
+        uuid id PK
+        uuid requester_id FK
+        uuid post_id FK
+        uuid agent_message_id FK
+    }
+    recommendation_items {
+        uuid id PK
+        uuid request_id FK, UK
+        smallint rank UK
+        uuid target_user_id FK
+        uuid target_post_id FK
+        uuid target_contest_id FK
+    }
+    agent_conversations {
+        uuid id PK
+        uuid user_id FK
+    }
+    agent_messages {
+        uuid id PK
+        uuid conversation_id FK
+    }
+```
+
+#### 활동 로그
+
+```mermaid
+erDiagram
+    users ||--o{ search_events : ""
+    users ||--o{ profile_view_events : ""
+    users ||--o{ post_view_events : ""
+    users ||--o{ contest_view_events : ""
+    users ||--o{ mode_switch_events : ""
+    users ||--o{ facility_interaction_events : ""
+    users ||--o{ profile_view_events : "조회 대상"
+    recruitment_posts ||--o{ post_view_events : ""
+    contests ||--o{ contest_view_events : ""
+    search_events {
+        uuid id PK
+        uuid user_id FK
+    }
+    profile_view_events {
+        uuid id PK
+        uuid user_id FK
+        uuid target_user_id FK
+    }
+    post_view_events {
+        uuid id PK
+        uuid user_id FK
+        uuid post_id FK
+    }
+    contest_view_events {
+        uuid id PK
+        uuid user_id FK
+        uuid contest_id FK
+    }
+    mode_switch_events {
+        uuid id PK
+        uuid user_id FK
+    }
+    facility_interaction_events {
+        uuid id PK
+        uuid user_id FK
+    }
+```
+
+#### 외부 원천(raw)
+
+```mermaid
+erDiagram
+    users ||--o| github_accounts : "연동"
+    users ||--o| github_authorizations : "대기 인증"
+    github_accounts ||--o{ github_raw_items : "응답"
+    collection_runs |o--o{ github_raw_items : ""
+    collection_runs |o--o{ contest_raw_items : ""
+    github_accounts |o--o{ collection_runs : "수집 대상"
+    github_accounts {
+        uuid id PK
+        uuid user_id FK, UK
+        bigint github_user_id UK
+    }
+    github_authorizations {
+        uuid id PK
+        uuid user_id FK, UK
+    }
+    collection_runs {
+        uuid id PK
+        uuid github_account_id FK
+    }
+    github_raw_items {
+        uuid id PK
+        uuid github_account_id FK, UK
+        varchar resource UK
+        text external_key UK
+        uuid collection_run_id FK
+    }
+    contest_raw_items {
+        uuid id PK
+        varchar provider UK
+        text external_key UK
+        uuid collection_run_id FK
+    }
+```
+
+#### GitHub·공모전
+
+```mermaid
+erDiagram
+    github_accounts ||--o{ github_repositories : "저장소"
+    github_accounts ||--o{ github_daily_contributions : "일별 기여"
+    github_repositories ||--o{ github_repository_technologies : "추출 기술"
+    technologies ||--o{ github_repository_technologies : ""
+    contest_raw_items ||--o| contests : "가공"
+    contests ||--o{ contest_technologies : "추출 기술"
+    technologies ||--o{ contest_technologies : ""
+    github_repositories {
+        uuid id PK
+        uuid github_account_id FK, UK
+        bigint github_repo_id UK
+    }
+    github_daily_contributions {
+        uuid id PK
+        uuid github_account_id FK, UK
+        date contributed_on UK
+    }
+    github_repository_technologies {
+        uuid id PK
+        uuid repository_id FK, UK
+        uuid technology_id FK, UK
+    }
+    contests {
+        uuid id PK
+        uuid raw_item_id FK, UK
+    }
+    contest_technologies {
+        uuid id PK
+        uuid contest_id FK, UK
+        uuid technology_id FK, UK
+    }
+```
+
+#### 일별 집계
+
+```mermaid
+erDiagram
+    technologies ||--o{ daily_technology_stats : ""
+    daily_technology_stats {
+        uuid id PK
+        date stat_date UK
+        uuid technology_id FK, UK
+    }
+    daily_recruitment_stats {
+        uuid id PK
+        date stat_date UK
+    }
+```
 
 ### Elasticsearch
 
@@ -277,11 +568,13 @@ flowchart LR
 
 | 구분 | 테이블 | 저장 내용 |
 | --- | --- | --- |
-| 계정·프로필·기술 | `users`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 희망 직무, 관심 분야, 프로젝트, 기술 |
+| 계정·프로필·기술 | `users`, `refresh_tokens`, `mattermost_verifications`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 희망 직무, 관심 분야, 프로젝트, 기술 |
 | 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, Mattermost 발송 기록 |
-| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부 시간, 포인트 |
+| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부 시간, 포인트, 음료 주문 |
 | 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 추천 요청과 근거, 대화 |
+| 활동 로그·집계 | `search_events`, `profile_view_events`, `post_view_events`, `contest_view_events`, `mode_switch_events`, `facility_interaction_events`, `daily_technology_stats`, `daily_recruitment_stats` | 테이블만 있고 아직 기록·집계하지 않음 |
 | 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 수집 실행 기록, 받은 원본(JSONB) |
+| GitHub 연동 | `github_accounts`, `github_authorizations` | 연동 계정, 저장 대기 중인 인증 |
 | 가공 | `contests`, `contest_technologies`, `github_repositories`, `github_daily_contributions`, `github_repository_technologies` | 공모전 정보, GitHub 저장소와 잔디 |
 
 원본은 재수집하면 최신값으로 덮어쓰므로 날짜별 이전 원본은 남기지 않는다(D12). 지우는 데이터는 행을 남기고 삭제 표시를 한다. 컬럼과 제약은 [docs/ERD.md](docs/ERD.md)에 있다.
@@ -296,11 +589,11 @@ flowchart LR
 
 데이터 기술은 Airflow, Elasticsearch, PostgreSQL을 사용한다. Kafka, Flink, Spark, Hadoop, Kibana는 사용하지 않는다.
 
-수집, 정제, 임베딩, 색인, 집계는 Airflow가 주기 배치로 한다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
+수집, 정제, 임베딩, 색인은 Airflow가 주기 배치로 한다. 일별 통계 집계는 아직 구현하지 않았다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
 
 ## 저장소 역할
 
-PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복사본과 임베딩 벡터를 둔다. 벡터는 Elasticsearch에만 있다. [표](docs/ARCHITECTURE.md#저장소-역할)
+PostgreSQL은 원본과 이력을 둔다(통계 테이블은 아직 비어 있다). Elasticsearch는 검색용 복사본과 임베딩 벡터를 둔다. 벡터는 Elasticsearch에만 있다. [표](docs/ARCHITECTURE.md#저장소-역할)
 
 ## 실패 처리
 
@@ -373,7 +666,7 @@ PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복�
 | Agent 대화 | `/agent/conversations` | PG `agent_conversations`, `agent_messages`, ES, AI API | 위와 같음 | 404, 503 |
 | 캐릭터·채팅 | `/me/character`, `/chat-messages` | PG `characters`, `character_positions`, `chat_messages` | 실시간 서버가 내부 API로 저장 | 404 |
 
-화면의 게시판 목록은 모두 PostgreSQL에서 읽고, Elasticsearch는 추천과 Agent만 읽는다.
+화면의 게시판 목록은 모두 PostgreSQL에서 읽고, Elasticsearch는 추천과 Agent만 읽는다. 추천 API 가운데 화면에서 쓰는 것은 Agent를 통한 팀원 추천이다.
 
 # 구현 계획과 결정 기록
 

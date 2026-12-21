@@ -13,11 +13,11 @@ flowchart LR
     Client["client<br/>Vue, Phaser"]
     Api["api<br/>Django"]
     Realtime["realtime<br/>Colyseus"]
-    Airflow["airflow<br/>수집, 색인, 집계"]
+    Airflow["airflow<br/>수집, 색인"]
   end
 
   subgraph store["저장소"]
-    PG[("PostgreSQL<br/>원본, 이력, 통계")]
+    PG[("PostgreSQL<br/>원본, 이력")]
     ES[("Elasticsearch<br/>검색, 벡터")]
   end
 
@@ -81,14 +81,14 @@ flowchart LR
 ```
 
 - 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
-- 배포는 손으로 한다. CI/CD는 저장소를 GitHub로 옮긴 뒤에 만든다(D97). 자동 배포를 만들 때 AGENTS.md의 "master에는 push하지 않고 MR 대상으로도 삼지 않는다"와 부딪히는 점도 함께 정한다.
+- 배포는 손으로 한다. 저장소는 GitHub로 옮겼고 GitLab에는 GitHub Actions로 미러링한다. CI/CD는 아직 없다(D97). 자동 배포를 만들 때 AGENTS.md의 "master에는 push하지 않고 MR 대상으로도 삼지 않는다"와 부딪히는 점도 함께 정한다.
 - 이전 버전으로 돌릴 때는 이미지 태그를 되돌린다.
 
 ## 저장소 역할
 
 | 저장소 | 두는 것 | 두지 않는 것 |
 |---|---|---|
-| PostgreSQL | 원본, 이력, 통계. 삭제는 soft delete | 임베딩 벡터 |
+| PostgreSQL | 원본, 이력. 삭제는 soft delete. 통계 테이블은 아직 비어 있다 | 임베딩 벡터 |
 | Elasticsearch | 검색용 복사본, 임베딩 벡터 | 원본. 지워져도 PG에서 다시 만든다. 벡터만 예외라 [SEARCH.md](SEARCH.md)의 절차를 따라야 한다 |
 | 실시간 서버 메모리 | 룸 상태(접속자 위치 등) | 저장할 것. 위치는 10초마다 api로 보낸다(D31, D35) |
 | 브라우저 쿠키 | 인증 토큰 두 개(HttpOnly, D33) | |
@@ -102,5 +102,5 @@ flowchart LR
 | client | 화면, 게임 렌더링 | 데이터 저장 |
 | api | REST API, 인증, 영속 데이터, AI와 추천 | 실시간 상태 |
 | realtime | 서버 권위 게임 상태, 이동·채널 | DB 쓰기 |
-| airflow | 수집, 정제, 임베딩, 색인, 집계 | 사용자 요청 처리 |
+| airflow | 수집, 정제, 임베딩, 색인 (집계는 미구현) | 사용자 요청 처리 |
 | shared | 서비스 사이 계약(JSON Schema) | 로직 |

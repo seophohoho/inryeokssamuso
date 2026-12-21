@@ -4,7 +4,7 @@
 
 ## 흐름
 
-CI/CD(검사, 이미지 빌드, 자동 배포)는 저장소를 GitHub로 옮긴 뒤에 만든다(D97). 그때까지는 손으로 배포한다.
+저장소는 GitHub로 옮겼지만 CI/CD(검사, 이미지 빌드, 자동 배포)는 아직 없다(D97). 지금 있는 GitHub Actions는 GitLab 미러링뿐이라 손으로 배포한다.
 
 1. 내 컴퓨터에서 이미지 5개(api, realtime, airflow, web, elasticsearch)를 빌드해 Docker Hub의 한 저장소에 올린다(D84). 태그는 `<서비스>-<IMAGE_TAG>`다.
 
@@ -99,7 +99,7 @@ DB 마이그레이션은 되돌려지지 않는다. 마이그레이션이 든 �
 
 ## 쿠키
 
-운영(`DJANGO_DEBUG=false`)에서 Django의 CSRF와 세션 쿠키에는 `Secure`가 붙는다. 토큰 쿠키(D33)를 구현할 때도 `secure`를 `not DEBUG`로 맞춘다. 아직 인증이 구현되지 않아 토큰 쿠키는 확인하지 못했다.
+운영(`DJANGO_DEBUG=false`)에서 Django의 CSRF와 세션 쿠키에는 `Secure`가 붙는다. 토큰 쿠키(D33)의 `secure`는 `AUTH_COOKIE_SECURE` 설정을 따른다. 운영 모드에서 토큰 쿠키를 확인한 기록은 아직 없다.
 
 ## 로컬에서 운영 모드 확인
 
@@ -136,7 +136,7 @@ docker compose --env-file 임시.env -p insaprod -f docker-compose.prod.yml up -
 
 확인하지 못한 것:
 
-- CI/CD 전체. GitHub로 옮긴 뒤에 만든다(D97).
+- CI/CD 전체. 아직 만들지 않았다(D97).
 - Docker Hub에 push.
 - SSH 배포.
 - 실제 Let's Encrypt 발급과 갱신(도메인과 서버 필요).

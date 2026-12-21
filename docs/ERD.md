@@ -128,8 +128,8 @@ erDiagram
 | cohort | smallint | | O | 기수. `16`, `17`. 본인이 입력 |
 | class_no | smallint | | O | 반. 1~6. 본인이 입력 |
 | onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
-| desired_roles | text[] | | | 희망 직무. 자유 입력 |
-| interest_domains | text[] | | | 관심 분야. 자유 입력 |
+| desired_roles | text[] | | | 희망 직무. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
+| interest_domains | text[] | | | 관심 분야. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -217,6 +217,8 @@ erDiagram
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | |
 
+인덱스: `(created_at)`
+
 #### recruitment_post_technologies
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
@@ -252,7 +254,9 @@ erDiagram
     users ||--o{ chat_messages : "작성"
     users ||--o{ study_sessions : "공부"
     users ||--o{ point_transactions : "포인트"
-    study_sessions ||--o| point_transactions : "적립"
+    study_sessions |o--o| point_transactions : "적립"
+    users ||--o{ drink_orders : "음료 주문"
+    drink_orders |o--o| point_transactions : "결제"
     characters {
         uuid id PK
         uuid user_id FK, UK
@@ -273,6 +277,11 @@ erDiagram
         uuid id PK
         uuid user_id FK
         uuid study_session_id FK, UK
+        uuid drink_order_id FK, UK
+    }
+    drink_orders {
+        uuid id PK
+        uuid user_id FK
     }
 ```
 
@@ -328,13 +337,24 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
 | kind | varchar(20) | | | `STUDY`, `PURCHASE`, `ORDER`, `GRANT` |
-| amount | integer | | | 적립은 양수, 구매는 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0 |
+| amount | integer | | | 적립은 양수, 구매와 음료 주문은 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0 |
 | study_session_id | uuid | FK, UK | O | 적립의 근거 |
 | item_key | varchar(80) | | O | 사거나 받은 상품. `config/items.json`의 키 |
+| drink_order_id | uuid | FK, UK | O | 음료 주문(`ORDER`)의 근거 |
 | created_at | timestamptz | | | |
 
 - 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.
 - `item_key`가 있는 행은 사용자와 상품마다 1건이다(부분 UNIQUE). 이 행이 곧 소유 기록이다.
+
+#### drink_orders
+
+카페 음료 주문 1건이 1행이다.
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| drink_key | varchar(50) | | | 주문한 음료의 설정 키 |
+| created_at | timestamptz | | | |
 
 ### A-4. AI 추천·Agent
 
@@ -424,7 +444,7 @@ erDiagram
 
 ### A-5. 활동 로그
 
-이벤트 종류마다 테이블을 둔다.
+이벤트 종류마다 테이블을 둔다. **테이블만 만들었고 기록하는 코드와 API는 아직 없다.**
 
 ```mermaid
 erDiagram
@@ -501,8 +521,8 @@ erDiagram
     users ||--o| github_accounts : "연동"
     users ||--o| github_authorizations : "대기 인증"
     github_accounts ||--o{ github_raw_items : "응답"
-    collection_runs ||--o{ github_raw_items : ""
-    collection_runs ||--o{ contest_raw_items : ""
+    collection_runs |o--o{ github_raw_items : ""
+    collection_runs |o--o{ contest_raw_items : ""
     github_accounts |o--o{ collection_runs : "수집 대상"
     github_accounts {
         uuid id PK
@@ -706,7 +726,7 @@ erDiagram
 
 ### C-2. 일별 집계
 
-지표마다 테이블을 둔다. 같은 날짜를 다시 집계하면 같은 행을 덮어쓴다.
+지표마다 테이블을 둔다. 같은 날짜를 다시 집계하면 같은 행을 덮어쓰도록 설계했다. **집계 작업은 아직 없어서 테이블이 비어 있다.**
 
 ```mermaid
 erDiagram
@@ -751,34 +771,35 @@ erDiagram
 | M02 프로필 | profiles, profile_projects, profile_technologies, technologies, technology_aliases |
 | M03 참여 상태 | profiles |
 | M04 모집글 | recruitment_posts, recruitment_post_technologies |
-| M05 팀 탐색 | recruitment_posts, recruitment_post_technologies, search_events |
-| M06 교육생 탐색 | users, profiles, profile_technologies, search_events |
+| M05 팀 탐색 | recruitment_posts, recruitment_post_technologies |
+| M06 교육생 탐색 | users, profiles, profile_technologies |
 | M07 참여 요청, M08 합류 제안, M09 요청·응답 관리 | 없앴다. 연락은 notification_logs에 남는다(D196) |
 | M10 Mattermost 연동 | users, notification_logs |
 | M11 공모전 수집 | contest_raw_items, collection_runs |
 | M12 데이터 가공 | contests, contest_technologies |
 | M13 GitHub 연동 | github_accounts, github_authorizations, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
-| M14 공모전 탐색 | contests, contest_technologies, contest_view_events, search_events |
+| M14 공모전 탐색 | contests, contest_technologies |
 | M15 공모전 기반 모집 | recruitment_posts(contest_id), contests |
 | M16 팀원 추천 | recommendation_requests, recommendation_items, profiles, github_repositories |
 | M17 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
-| M18 실시간 처리 | 활동 로그 테이블, 원천 테이블 |
-| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats |
+| M18 실시간 처리 | chat_messages, character_positions. 활동 로그는 미구현 |
+| M19 정기 집계 | daily_technology_stats, daily_recruitment_stats (미구현) |
 | M20 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
-| M21 일반 웹 | 전용 테이블 없음 |
+| M21 일반 웹 | 전용 테이블 없음. 웹 화면은 인증과 공모전만 |
 | S01 메타버스 | characters, character_positions |
-| S02 모드 전환 | mode_switch_events |
+| S02 모드 전환 | mode_switch_events (미구현) |
 | S03 캐릭터 | characters, character_positions |
 | 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
 | 공부 모드 | study_sessions, point_transactions |
+| 카페 음료 주문 | drink_orders, point_transactions |
 | S04 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
-| S05 시설 상호작용 | facility_interaction_events. 시설 목록은 정적 설정 |
-| S06 사용자 상호작용 | profile_view_events, notification_logs |
+| S05 시설 상호작용 | 시설 목록은 정적 설정. facility_interaction_events 기록은 미구현 |
+| S06 사용자 상호작용 | profiles, notification_logs. profile_view_events 기록은 미구현 |
 | S07 실시간 채팅 | chat_messages |
 | S09 팀 추천 | recommendation_requests, recommendation_items |
 | S10 공모전 추천 | recommendation_requests, recommendation_items |
 | S11 Mattermost 알림 | notification_logs |
-| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats |
+| S12 통계 시각화 | daily_technology_stats, daily_recruitment_stats (미구현) |
 
 ## 가정
 

@@ -71,7 +71,7 @@
 
 ### 화면 모드 헤더
 
-`X-Client-Mode: WEB` 또는 `METAVERSE`. 활동 로그의 `mode`에 쓴다. 없으면 `WEB`이다.
+`X-Client-Mode: WEB` 또는 `METAVERSE`. 화면은 이 헤더를 보내지만 활동 로그 기록은 아직 구현하지 않았다. 없으면 `WEB`이다.
 
 ### 페이지 나누기
 
@@ -94,11 +94,11 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | PG | 저장 직후 반영 |
 | ES | Airflow 배치가 1분마다 바뀐 것만 옮긴다. 최대 약 1분 늦다 |
 | 일별 | 하루 1번 집계 |
-| 수집 | 매일 03:00(한국 시간)에 모두 수집한다. 연동하거나 아이디를 바꾸면 바로 수집을 요청한다 |
+| 수집 | 매일 03:00(한국 시간)에 모두 수집한다. 연동하면 바로 수집을 요청한다 |
 
 - 화면의 게시판 조회는 PG에서 읽는다. ES는 에이전트(검색 도구와 추천)만 읽는다(D419). 공모전 목록도 PG에서 읽는다(D464).
 - Elasticsearch가 죽어도 저장은 된다. 색인을 읽는 API만 `503 SEARCH_UNAVAILABLE`이다.
-- 배치는 `updated_at`이 바뀐 행을 옮긴다. 연결 행, 하위 항목, 팀원 수가 바뀌면 부모 행의 `updated_at`을 갱신한다.
+- 배치는 `updated_at`이 바뀐 행을 옮긴다. 연결 행이나 하위 항목이 바뀌면 부모 행의 `updated_at`을 갱신한다.
 - `deleted_at`이 있는 행은 색인에서 지운다.
 - 색인 이름은 `students`, `recruitment_posts`, `contests`다. 매핑은 별도 작업이다.
 
@@ -140,7 +140,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M04 | GET | `/api/v1/me/recruitment-posts` | PG |
 | M10 | POST | `/api/v1/recruitment-posts/{post_id}/contacts` | PG, Mattermost |
 | M10 | POST | `/api/v1/students/{user_id}/contacts` | PG, Mattermost |
-| M14 | GET | `/api/v1/contests` | ES |
+| M14 | GET | `/api/v1/contests` | PG |
 | M14 | GET | `/api/v1/contests/{contest_id}` | PG |
 | M13 | GET | `/api/v1/me/github` | PG, 수집 |
 | M13 | DELETE | `/api/v1/me/github` | PG, GitHub |
@@ -162,13 +162,13 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S01, S04 | POST | `/api/v1/realtime/tickets` | PG |
 | S04 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S07 | GET | `/api/v1/chat-messages` | PG |
-| S02 | POST | `/api/v1/events/mode-switches` | PG |
-| S05 | POST | `/api/v1/events/facility-interactions` | PG |
-| S12 | GET | `/api/v1/stats/technologies` | 일별 |
-| S12 | GET | `/api/v1/stats/recruitment` | 일별 |
+| S02 | POST | `/api/v1/events/mode-switches` | 미구현 |
+| S05 | POST | `/api/v1/events/facility-interactions` | 미구현 |
+| S12 | GET | `/api/v1/stats/technologies` | 미구현 |
+| S12 | GET | `/api/v1/stats/recruitment` | 미구현 |
 | 운영 | GET | `/api/v1/health` | PG |
 
-M07~M09(참여 요청, 합류 제안, 응답 관리)는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다. M21은 이 API 전체를 쓰는 웹 화면이다.
+M07~M09(참여 요청, 합류 제안, 응답 관리)는 없애고 연락 API로 바꿨다(D196). M10과 S11은 연락 API가 Mattermost DM을 보내는 것으로 처리한다. M11, M12, M18~M20은 수집·가공 작업이라 화면 API가 없다(일별 집계와 활동 로그 기록은 미구현). 대부분의 API는 게임 화면이 부른다. 웹 화면은 인증, 공모전, GitHub 연동 확인만 부른다. `GET /api/v1/me/recruitment-posts`, `DELETE /api/v1/me`, `/api/v1/recommendations`, `/api/v1/me/drink-orders`는 API는 있지만 화면에서 부르지 않는다.
 
 ## 1. 인증·계정
 
@@ -1283,6 +1283,8 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 
 ### `POST /api/v1/events/mode-switches`
 
+> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
+
 ```json
 {"from_mode": "WEB", "to_mode": "METAVERSE"}
 ```
@@ -1300,6 +1302,8 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 ```
 
 ### `POST /api/v1/events/facility-interactions`
+
+> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
 
 ```json
 {"facility_key": "recruitment_board"}
@@ -1323,6 +1327,8 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 
 ### `GET /api/v1/stats/technologies`
 
+> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
+
 `technology_id`로 한 기술만 볼 수 있다.
 
 ```json
@@ -1336,6 +1342,8 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 ```
 
 ### `GET /api/v1/stats/recruitment`
+
+> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
 
 ```json
 {"data": {"items": [{"stat_date": "2026-12-14", "open_post_count": 9, "created_post_count": 3, "closed_post_count": 1, "seeking_user_count": 27}]}, "error": null, "meta": {}}
