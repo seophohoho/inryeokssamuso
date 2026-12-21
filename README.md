@@ -346,22 +346,6 @@ GraphQL은 `200` 응답의 `errors[].type`으로도 오류를 알린다. HTTP �
 | `FORBIDDEN`, `INSUFFICIENT_SCOPES` | 해당 계정만 실패 기록 |
 | 그 외 | 실패 기록, 5개 계정 연속이면 중단 |
 
-### GitHub 요청 한도 확인 결과
-
-2026-12-15, 토큰 없이 공개 계정(octocat)으로 호출.
-
-| 확인 항목 | 결과 |
-| --- | --- |
-| 비인증 REST 한도 | 시간당 60회 |
-| <code>/users/{username}</code> | 1회 소모 |
-| <code>/users/{username}/repos</code> | 페이지(100개)당 1회 소모 |
-| 비인증 GraphQL | 한도 0 (403) |
-| 검색 API | 시간당 10회, 미사용 |
-| 계정 1개 비용 | REST 최소 2회 + GraphQL 1회 → 개인 PAT 필수 (D93) |
-| 인증 시 한도 | **미확인.** 문서상 REST 5000회, GraphQL 5000점/시간 |
-| GraphQL 점수·토큰 권한 | **미확인** |
-| 한도 소진 시 | 다음 주기로 넘김 (D94, [FAILURE.md](docs/FAILURE.md)) |
-
 ### 외부 공모전·행사 데이터 소스 확인
 
 | 확인 항목 | 결과 (기획 당시) |
@@ -391,8 +375,6 @@ GraphQL은 `200` 응답의 `errors[].type`으로도 오류를 알린다. HTTP �
 파라미터는 없다.
 
 #### 응답
-
-`item` 가운데 `link` 경로가 `/contests/`로 시작하는 것만 저장한다. 원본은 `contest_raw_items.payload`에 두고, 정제해서 `contests`에 넣는다.
 
 | XML 필드 | 타입 | 설명 | 저장 컬럼 (`contests`) |
 | --- | --- | --- | --- |
@@ -445,8 +427,6 @@ curl -A "ssafy-team-matching-collector" "https://www.gongmoaview.com/rss.xml"
 ## 저장 구조
 
 ### ERD
-
-PK, FK, 유니크 컬럼만 표시. 전체 컬럼과 제약은 [ERD.md](docs/ERD.md).
 
 #### 계정·프로필·기술
 
@@ -744,8 +724,6 @@ erDiagram
 | `recruitment_posts` | 모집글 | 검색, 벡터 추천 |
 | `contests` | 공모전 | 검색, 벡터 추천 |
 
-대상 1건 = 문서 1개 + 벡터 1개. 한국어는 nori(`decompound_mode: none`). [SEARCH.md](docs/SEARCH.md)
-
 ### PostgreSQL
 
 | 구분 | 테이블 | 저장 내용 |
@@ -914,6 +892,7 @@ flowchart LR
 gantt
   dateFormat YYYY-MM-DD
   axisFormat %m/%d
+  todayMarker off
   section 기획
   기획 정리                 :2026-12-11, 2026-12-15
   section 데이터
