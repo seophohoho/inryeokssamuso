@@ -18,11 +18,36 @@ jobs:
     permissions:
       contents: read
       packages: write
+      pull-requests: read
     outputs:
       tag: ${{ steps.image.outputs.tag }}
+      version: ${{ steps.version.outputs.version }}
+      release_tag: ${{ steps.version.outputs.release_tag }}
       latest: ${{ steps.head.outputs.latest }}
     steps:
       - uses: actions/checkout@v7
+        with:
+          fetch-depth: 0
+      - id: version
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          existing="$(git tag --points-at "$GITHUB_SHA" --sort=-v:refname | awk '!found && /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { print; found=1 }')"
+          if [ -n "$existing" ]; then
+            version="${existing#v}"
+          else
+            latest="$(git tag --sort=-v:refname | awk '!found && /^v(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)\.(0|[1-9][0-9]*)$/ { print; found=1 }')"
+            labels="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq '[.[] | select(.base.ref == "main") | .labels[].name | ascii_downcase] | join("\n")')"
+            bump="patch"
+            if printf '%s\n' "$labels" | grep -qx "major"; then
+              bump="major"
+            elif printf '%s\n' "$labels" | grep -qx "minor"; then
+              bump="minor"
+            fi
+            version="$(sh scripts/deploy/next-version.sh "$latest" "$bump")"
+          fi
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+          echo "release_tag=v$version" >> "$GITHUB_OUTPUT"
       - id: image
         run: |
           echo "repo=ghcr.io/${GITHUB_REPOSITORY,,}" >> "$GITHUB_OUTPUT"
@@ -34,6 +59,7 @@ jobs:
         env:
           IMAGE_REPO: ${{ steps.image.outputs.repo }}
           IMAGE_TAG: ${{ steps.image.outputs.tag }}
+          APP_VERSION: ${{ steps.version.outputs.version }}
       - id: head
         run: |
           head="$(git ls-remote origin refs/heads/main | cut -f1)"
@@ -68,3 +94,28 @@ jobs:
           TAG: ${{ needs.build.outputs.tag }}
       - if: always()
         run: docker logout ghcr.io
+
+  release:
+    needs: [build, deploy]
+    if: needs.deploy.result == 'success'
+    runs-on: ubuntu-24.04
+    permissions:
+      contents: write
+    steps:
+      - env:
+          GH_TOKEN: ${{ github.token }}
+          RELEASE_TAG: ${{ needs.build.outputs.release_tag }}
+        run: |
+          if ! gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
+            gh release create "$RELEASE_TAG" \
+              --repo "$GITHUB_REPOSITORY" \
+              --target "$GITHUB_SHA" \
+              --title "$RELEASE_TAG" \
+              --generate-notes
+          fi
+
+  mirror:
+    needs: release
+    if: needs.release.result == 'success'
+    uses: ./.github/workflows/mirror-to-gitlab.yml
+    secrets: inherit
