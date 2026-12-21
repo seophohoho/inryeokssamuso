@@ -47,15 +47,45 @@ class ParserTest(unittest.TestCase):
         self.assertIsNone(contest_parser.parse_published_at("잘못된 값"))
         self.assertIsNone(contest_parser.parse_published_at(None))
 
-    def test_dedup_key_ignores_trailing_deadline_note(self):
-        a = contest_parser.dedup_key("나를 브랜딩 하라! 팀 화이트 32기 모집", date(2026, 12, 14), date(2026, 12, 27))
-        b = contest_parser.dedup_key("나를 브랜딩 하라! 팀 화이트 32기 모집 (~12/27)", date(2026, 12, 14), date(2026, 12, 27))
-        self.assertEqual(a, b)
+    def assert_same(self, first, second, organizer="주최기관"):
+        day = date(2026, 12, 27)
+        self.assertEqual(
+            contest_parser.dedup_key(first, organizer, date(2026, 12, 1), day),
+            contest_parser.dedup_key(second, organizer, date(2026, 12, 14), day),
+        )
 
-    def test_dedup_key_separates_different_dates(self):
-        a = contest_parser.dedup_key("같은 제목", date(2026, 12, 1), date(2026, 12, 10))
-        b = contest_parser.dedup_key("같은 제목", date(2026, 12, 1), date(2026, 12, 11))
-        self.assertNotEqual(a, b)
+    def assert_different(self, first, second, organizer="주최기관"):
+        start, end = date(2026, 12, 1), date(2026, 12, 27)
+        self.assertNotEqual(
+            contest_parser.dedup_key(first, organizer, start, end),
+            contest_parser.dedup_key(second, organizer, start, end),
+        )
+
+    def test_dedup_key_ignores_trailing_decorations(self):
+        self.assert_same("팀 화이트 32기 모집", "팀 화이트 32기 모집 (~12/27)")
+        self.assert_same("홍보영상 공모전", "홍보영상 공모전 (총상금 50만 원)")
+
+    def test_dedup_key_ignores_prize_and_organizer_tags(self):
+        self.assert_same("개발 공모전 2027", "[총상금 1,000만 원] 개발 공모전 2027")
+        self.assert_same("웹소설 이벤트", "[환경재단] 웹소설 이벤트", "(재) 환경재단")
+
+    def test_dedup_key_keeps_meaningful_notes(self):
+        self.assert_different("장학생 모집 (대학생 부문)", "장학생 모집 (일반 부문)")
+        self.assert_different("[국비지원] 물류 과정", "물류 과정")
+        self.assert_different("창작대전 (영상 공모전)", "창작대전 (사진 공모전)")
+
+    def test_dedup_key_separates_organizers_and_deadlines(self):
+        day = date(2026, 12, 1)
+        key = contest_parser.dedup_key("같은 제목", "가 기관", day, date(2026, 12, 10))
+        self.assertNotEqual(key, contest_parser.dedup_key("같은 제목", "나 기관", day, date(2026, 12, 10)))
+        self.assertNotEqual(key, contest_parser.dedup_key("같은 제목", "가 기관", day, date(2026, 12, 11)))
+
+    def test_dedup_key_without_organizer_also_compares_start(self):
+        end = date(2026, 12, 27)
+        self.assertNotEqual(
+            contest_parser.dedup_key("같은 제목", None, date(2026, 12, 1), end),
+            contest_parser.dedup_key("같은 제목", None, date(2026, 12, 2), end),
+        )
 
 
 class FakeRepo:
@@ -63,6 +93,14 @@ class FakeRepo:
         self.items = items
         self.inserted = []
         self.updated = []
+        self.alive = []
+        self.deleted = []
+
+    def load_alive_contests(self, conn):
+        return self.alive
+
+    def delete_contest(self, conn, contest_id):
+        self.deleted.append(contest_id)
 
     def load_items(self, conn):
         return self.items
@@ -89,6 +127,7 @@ def raw(raw_id, data, contest=None):
         "apply_starts_on": None,
         "apply_ends_on": None,
         "deleted_at": None,
+        "organizer": None,
     }
     if contest:
         item.update(contest)
@@ -128,6 +167,7 @@ class ProcessTest(unittest.TestCase):
                 "source_description": DESC,
                 "apply_starts_on": date(2026, 12, 14),
                 "apply_ends_on": date(2026, 12, 27),
+                "organizer": "한국소비자포럼",
             },
         )
         new = raw("r2", payload("팀 화이트 32기 모집 (~12/27)", DESC, f"{BASE}/contests/2"))
@@ -135,6 +175,24 @@ class ProcessTest(unittest.TestCase):
         result = contests.process(FakeConn(), repo=repo)
         self.assertEqual((result["created"], result["updated"], result["duplicated"]), (0, 0, 1))
         self.assertTrue(repo.inserted[0][2])
+
+    def test_removes_existing_duplicates_but_keeps_referenced_ones(self):
+        repo = FakeRepo([])
+        row = {
+            "organizer": "한국소비자포럼",
+            "apply_starts_on": date(2026, 12, 14),
+            "apply_ends_on": date(2026, 12, 27),
+            "referenced": False,
+        }
+        repo.alive = [
+            {**row, "id": "c1", "source_title": "공모전 A", "referenced": True},
+            {**row, "id": "c2", "source_title": "[총상금 10만 원] 공모전 A"},
+            {**row, "id": "c3", "source_title": "공모전 A", "referenced": True},
+            {**row, "id": "c4", "source_title": "공모전 B"},
+        ]
+        result = contests.process(FakeConn(), repo=repo)
+        self.assertEqual(repo.deleted, ["c2"])
+        self.assertEqual(result["duplicated"], 1)
 
     def test_unchanged_contest_is_left_alone(self):
         data = payload("공모전 A", DESC)

@@ -22,9 +22,7 @@ def process(conn, repo=repository):
     alive_keys = {}
     for item in items:
         if item["contest_id"] and item["deleted_at"] is None:
-            key = contest_parser.dedup_key(
-                item["source_title"], item["apply_starts_on"], item["apply_ends_on"]
-            )
+            key = _key(item)
             alive_keys.setdefault(key, item["contest_id"])
     created = updated = duplicated = failed = 0
     for item in items:
@@ -33,9 +31,7 @@ def process(conn, repo=repository):
             if not fields["source_title"] or not fields["source_url"]:
                 raise ValueError("제목이나 링크가 없습니다.")
             if item["contest_id"] is None:
-                key = contest_parser.dedup_key(
-                    fields["source_title"], fields["apply_starts_on"], fields["apply_ends_on"]
-                )
+                key = _key(fields)
                 duplicate = key in alive_keys
                 repo.insert_contest(conn, item["raw_item_id"], fields, duplicate)
                 if duplicate:
@@ -50,7 +46,27 @@ def process(conn, repo=repository):
             conn.rollback()
             logger.exception("공고 가공에 실패했습니다: %s", item["raw_item_id"])
             failed += 1
+    duplicated += _remove_duplicates(conn, repo)
     return {"created": created, "updated": updated, "duplicated": duplicated, "failed": failed}
+
+
+def _key(row):
+    return contest_parser.dedup_key(
+        row["source_title"], row["organizer"], row["apply_starts_on"], row["apply_ends_on"]
+    )
+
+
+def _remove_duplicates(conn, repo):
+    kept = set()
+    removed = 0
+    for contest in repo.load_alive_contests(conn):
+        key = _key(contest)
+        if key not in kept:
+            kept.add(key)
+        elif not contest["referenced"]:
+            repo.delete_contest(conn, contest["id"])
+            removed += 1
+    return removed
 
 
 def _changed(item, fields):
