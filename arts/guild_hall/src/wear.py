@@ -7,6 +7,12 @@ from hair import around, between, bodies, joined, specks, tidy
 from palette import PALETTE
 
 CLOTH = {
+    "cobalt": ("B0", "A1", "A2", "A3"),
+    "violet": ("B0", "U1", "U2", "C2"),
+    "leaf": ("V0", "V1", "N1", "N2"),
+    "oat": ("S3", "E1", "E2", "E3"),
+    "butter": ("G2", "G3", "F3", "F4"),
+    "ink": ("B0", "B1", "C1", "C2"),
     "linen": ("P1", "P2", "P3", "F4"),
     "tan": ("T1", "T3", "T4", "T5"),
     "leather": ("W0", "W2", "W3", "W4"),

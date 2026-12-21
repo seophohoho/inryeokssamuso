@@ -1,3 +1,4 @@
+import street
 from modern import (BEIGE, BLACK, BLUE, BROWN, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, STONE, WHITE,
                     camo, cargo, chino, corduroy, denim, hue, jogger, parachute, santapants, shorts, slacks, track)
 from wear import Bottom
@@ -53,4 +54,14 @@ GARMENTS = (
     Bottom("male_school", slacks(GRAY), **STRAIGHT),
     Bottom("male_school_navy", slacks(NAVY), **STRAIGHT),
     Bottom("male_santa", santapants, **SANTA),
+    Bottom("male_moto", street.moto, **TRACK),
+    Bottom("male_cuffdenim", street.turnup(BLUE, LIGHT, 0.75), **WIDE),
+    Bottom("male_carpenter", street.carpenter, **CARGO),
+    Bottom("male_courtside", street.courtside, **BERMUDA),
+    Bottom("male_barrel", street.barrel, **BALLOON),
+    Bottom("male_buckle", street.buckle, **JOGGER),
+    Bottom("male_linen", street.turnup(street.OAT, CREAM, 0.5), **SHORTS),
+    Bottom("male_summit", street.summit, **CARGO),
+    Bottom("male_skater", street.turnup(CHARCOAL, GRAY, 0.55), **BERMUDA),
+    Bottom("male_windowpane", street.windowpane, **STRAIGHT),
 )

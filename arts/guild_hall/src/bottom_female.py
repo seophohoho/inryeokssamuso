@@ -1,4 +1,5 @@
-from modern import (BEIGE, BLACK, BLUE, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, PINK, STONE, WHITE, WINE,
+import street
+from modern import (BEIGE, BLACK, BLUE, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, PINK, STONE, WHITE, WINE,
                     cargo, cargoskirt, denim, fold, jogger, leggings, office, parachute, plaid, pleats, santaskirt, satin, shorts, skirt, slacks, track)
 from wear import Bottom
 
@@ -29,6 +30,7 @@ SATIN = {"leg": -1, "skirt": ((4.2, 7.7, 6.6), (9, 6.6, 5.5), (13, 6.0, 4.9)) + 
 PENCIL = {"leg": -1, "skirt": ((6.8, 5.7, 4.6), (12, 6.0, 4.9)) + TOP[1:]}
 SCHOOL = {"leg": -1, "skirt": ((6.6, 7.6, 6.4),) + TOP}
 SANTA = {"leg": -1, "skirt": ((7, 7.9, 6.7), (8.9, 7.7, 6.5)) + TOP}
+TIERS = {"leg": -1, "skirt": ((5, 8.6, 7.2), (8.8, 7.8, 6.6), (12.6, 7.1, 5.9)) + TOP}
 
 GARMENTS = (
     Bottom("female_jeans", denim(BLUE), **STRAIGHT),
@@ -82,4 +84,14 @@ GARMENTS = (
     Bottom("female_pencil", office(BLACK), **PENCIL),
     Bottom("female_school", school, **SCHOOL),
     Bottom("female_santa", santaskirt(7), **SANTA),
+    Bottom("female_tiers", street.tiers, **TIERS),
+    Bottom("female_split", street.split, **FLARE),
+    Bottom("female_buttons", street.buttons, **DENIM),
+    Bottom("female_patch", street.patch, **SHORTS),
+    Bottom("female_tartan", street.tartan, **PLEATS),
+    Bottom("female_tailored", street.turnup(street.OAT, CAMEL, 0.55), **BERMUDA),
+    Bottom("female_twinkle", street.twinkle, **FLARE),
+    Bottom("female_trail", street.trail, leg=-1, skirt=((6, 7.2, 6.3),) + TOP),
+    Bottom("female_dungarees", street.turnup(NAVY, LIGHT, 0.75), **WIDE),
+    Bottom("female_wildflower", street.wildflower, **MIDI),
 )
