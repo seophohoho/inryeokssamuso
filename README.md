@@ -732,7 +732,6 @@ erDiagram
 | 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, 발송 기록 |
 | 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부, 포인트, 음료 |
 | 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 요청, 근거, 대화 |
-| 활동 로그·집계 | `search_events`, `profile_view_events`, `post_view_events`, `contest_view_events`, `mode_switch_events`, `facility_interaction_events`, `daily_technology_stats`, `daily_recruitment_stats` | 테이블만 있음 (기록·집계 없음) |
 | 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 실행 기록, 원본(JSONB) |
 | GitHub 연동 | `github_accounts`, `github_authorizations` | 연동 계정, 대기 인증 |
 | 가공 | `contests`, `contest_technologies`, `github_repositories`, `github_daily_contributions`, `github_repository_technologies` | 공모전, 저장소, 잔디 |
@@ -762,14 +761,12 @@ flowchart LR
 | 구분 | 기술 |
 | --- | --- |
 | 사용 | Airflow, Elasticsearch, PostgreSQL |
-| 미사용 | Kafka, Flink, Spark, Hadoop, Kibana |
-| 미구현 | 일별 통계 집계 |
 
 ## 저장소 역할
 
 | 저장소 | 두는 것 | 두지 않는 것 |
 | --- | --- | --- |
-| PostgreSQL | 원본, 이력 (통계 테이블은 빈 상태) | 임베딩 벡터 |
+| PostgreSQL | 원본, 이력 | 임베딩 벡터 |
 | Elasticsearch | 검색용 복사본, 벡터 (벡터는 여기에만) | 원본 |
 | 실시간 서버 메모리 | 룸 상태 | 영속 데이터 |
 | 브라우저 쿠키 | 인증 토큰 2개 (HttpOnly) | |
