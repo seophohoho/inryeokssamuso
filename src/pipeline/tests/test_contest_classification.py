@@ -107,6 +107,10 @@ class ParseTest(unittest.TestCase):
         self.assertIn("1. 제목: ax해커톤 1기", messages[1]["content"])
         self.assertIn("허용 기술 목록: Python", messages[1]["content"])
 
+    def test_prompt_counts_software_building_contests_as_dev_related(self):
+        messages = llm.build_messages([contest("제3회 컴투스 글로벌 게임개발 공모전")], [])
+        self.assertIn("게임·앱·웹·소프트웨어를 직접 개발해 출품하는 공모전", messages[0]["content"])
+
     def test_call_chat_requires_key(self):
         import os
 
