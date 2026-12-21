@@ -13803,6 +13803,23 @@
       }
     },
     {
+      "name": "toy_horse",
+      "file": "out/characters/vehicle/toy_horse.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 6,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 10,
+        "wide": 4.5,
+        "ahead": 0
+      }
+    },
+    {
       "name": "kart",
       "file": "out/characters/vehicle/kart.png",
       "bodies": [
@@ -13817,6 +13834,23 @@
         "long": 15,
         "wide": 9,
         "ahead": 0
+      }
+    },
+    {
+      "name": "bicycle",
+      "file": "out/characters/vehicle/bicycle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 7,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 14,
+        "wide": 4,
+        "ahead": 3
       }
     },
     {
@@ -13854,6 +13888,23 @@
       }
     },
     {
+      "name": "sled",
+      "file": "out/characters/vehicle/sled.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0,
+      "pose": "sit",
+      "slim": false,
+      "smoke": false,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "buggy",
       "file": "out/characters/vehicle/buggy.png",
       "bodies": [
@@ -13867,6 +13918,23 @@
       "shadow": {
         "long": 15,
         "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "camel",
+      "file": "out/characters/vehicle/camel.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 10,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 12,
+        "wide": 5,
         "ahead": 0
       }
     },
@@ -13901,6 +13969,23 @@
       "shadow": {
         "long": 15,
         "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "horse",
+      "file": "out/characters/vehicle/horse.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 9,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 12,
+        "wide": 5,
         "ahead": 0
       }
     },
@@ -14007,6 +14092,23 @@
       }
     },
     {
+      "name": "superbike",
+      "file": "out/characters/vehicle/superbike.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 4,
+      "pose": "sit",
+      "slim": true,
+      "smoke": true,
+      "shadow": {
+        "long": 15.5,
+        "wide": 4.5,
+        "ahead": 4
+      }
+    },
+    {
       "name": "formula",
       "file": "out/characters/vehicle/formula.png",
       "bodies": [
@@ -14020,6 +14122,23 @@
       "shadow": {
         "long": 15,
         "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "unicorn",
+      "file": "out/characters/vehicle/unicorn.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 9,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 12,
+        "wide": 5,
         "ahead": 0
       }
     },
@@ -14054,6 +14173,23 @@
       "shadow": {
         "long": 15,
         "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "pegasus",
+      "file": "out/characters/vehicle/pegasus.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 9,
+      "pose": "sit",
+      "slim": true,
+      "smoke": false,
+      "shadow": {
+        "long": 12,
+        "wide": 5,
         "ahead": 0
       }
     },

@@ -305,6 +305,7 @@ def check_vehicles(m):
         if sheet.tobytes() in seen:
             wrong.append("%s equals %s" % (v["name"], seen[sheet.tobytes()]))
         seen[sheet.tobytes()] = v["name"]
+        alive = v["name"] in vehicles.ANIMALS
         for j, d in enumerate(turns):
             cells = [sheet.crop((i * w, j * h, i * w + w, j * h + h)) for i in range(phases * 2)]
             cut = [opaque(cell) for cell in cells]
@@ -313,20 +314,21 @@ def check_vehicles(m):
                 wrong.append(name + " has an empty layer")
             if any(cut[k * 2] & cut[k * 2 + 1] for k in range(phases)):
                 wrong.append(name + " layers overlap")
-            if any(cut[k * 2] | cut[k * 2 + 1] != cut[0] | cut[1] for k in range(phases)):
-                wrong.append(name + " changes its outline as the wheels turn")
-            if any(x in (0, w - 1) or y in (0, h - 1) for x, y in cut[0] | cut[1]):
+            if alive != any(cut[k * 2] | cut[k * 2 + 1] != cut[0] | cut[1] for k in range(phases)):
+                wrong.append(name + (" keeps its legs still" if alive else " changes its outline as the wheels turn"))
+            if any(x in (0, w - 1) or y in (0, h - 1) for x, y in set().union(*cut)):
                 wrong.append(name + " touches the frame edge")
             if len({cells[k * 2].tobytes() + cells[k * 2 + 1].tobytes() for k in range(phases)}) != phases:
                 wrong.append(name + " wheels do not turn")
             if any(opaque(cell) != opaque(other) or any((cell.getpixel(q)[:3] in paint) != (cell.getpixel(q) != other.getpixel(q)) for q in opaque(cell))
                    for cell, other in zip(cells, vehicles.frames(v["name"], d, vehicles.PROBE))):
                 wrong.append(name + " has a paint tone off the paint, or paint in another tone")
-        if not paint <= {q[:3] for _, q in sheet.getcolors(1 << 16)}:
-            wrong.append(v["name"] + " does not use every paint tone")
+        used = paint & {q[:3] for _, q in sheet.getcolors(1 << 16)}
+        if used != (set() if alive else paint):
+            wrong.append(v["name"] + (" is an animal with paint" if alive else " does not use every paint tone"))
     if ride["paint"] != ["#%02x%02x%02x" % PALETTE[t] for t in reversed(vehicles.PAINT)]:
         wrong.append("manifest paint is %s" % ride["paint"])
-    check("vehicles are whole, in palette, split in two layers, turn their wheels and keep the paint tones to the paint", wrong)
+    check("vehicles are whole, in palette, split in two layers, turn their wheels or move their legs and keep the paint tones to the paint", wrong)
 
 
 def check_smoke(m):
