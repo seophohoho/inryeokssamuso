@@ -1,9 +1,17 @@
 LOAD_ITEMS = (
     "SELECT r.id, r.payload, c.id, c.source_title, c.source_description, "
-    "c.apply_starts_on, c.apply_ends_on, c.deleted_at "
+    "c.apply_starts_on, c.apply_ends_on, c.deleted_at, c.organizer "
     "FROM contest_raw_items r "
     "LEFT JOIN contests c ON c.raw_item_id = r.id "
     "ORDER BY r.collected_at, r.id"
+)
+
+LOAD_ALIVE_CONTESTS = (
+    "SELECT c.id, c.source_title, c.organizer, c.apply_starts_on, c.apply_ends_on, "
+    "EXISTS (SELECT 1 FROM recruitment_posts p "
+    "WHERE p.contest_id = c.id AND p.deleted_at IS NULL) AS referenced "
+    "FROM contests c WHERE c.deleted_at IS NULL "
+    "ORDER BY referenced DESC, c.created_at, c.id"
 )
 
 FIELD_COLUMNS = (
@@ -32,9 +40,36 @@ def load_items(conn):
             "apply_starts_on": row[5],
             "apply_ends_on": row[6],
             "deleted_at": row[7],
+            "organizer": row[8],
         }
         for row in rows
     ]
+
+
+def load_alive_contests(conn):
+    with conn.cursor() as cur:
+        cur.execute(LOAD_ALIVE_CONTESTS)
+        rows = cur.fetchall()
+    return [
+        {
+            "id": row[0],
+            "source_title": row[1],
+            "organizer": row[2],
+            "apply_starts_on": row[3],
+            "apply_ends_on": row[4],
+            "referenced": row[5],
+        }
+        for row in rows
+    ]
+
+
+def delete_contest(conn, contest_id):
+    with conn.cursor() as cur:
+        cur.execute(
+            "UPDATE contests SET deleted_at = now(), updated_at = now() WHERE id = %s",
+            (contest_id,),
+        )
+    conn.commit()
 
 
 def insert_contest(conn, raw_item_id, fields, duplicate):
