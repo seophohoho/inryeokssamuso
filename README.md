@@ -274,7 +274,20 @@ flowchart LR
 
 검색과 벡터 추천을 맡는다. 인덱스는 `students`, `recruitment_posts`, `contests` 세 개이고, 대상 1건이 문서 1개와 벡터 1개다. 한국어는 nori(`decompound_mode: none`)로 나눈다. 필드와 매핑을 바꾸는 절차는 [docs/SEARCH.md](docs/SEARCH.md)에 있다.
 
-### HDFS — 장기 보관 구조
+### PostgreSQL
+
+서비스의 기준 데이터를 저장한다. 테이블은 서비스 원본, 외부에서 받은 원본(raw), 가공 데이터로 나눈다.
+
+| 구분 | 테이블 | 저장 내용 |
+| --- | --- | --- |
+| 계정·프로필·기술 | `users`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 희망 직무, 관심 분야, 프로젝트, 기술 |
+| 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, Mattermost 발송 기록 |
+| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부 시간, 포인트 |
+| 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 추천 요청과 근거, 대화 |
+| 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 수집 실행 기록, 받은 원본(JSONB) |
+| 가공 | `contests`, `contest_technologies`, `github_repositories`, `github_daily_contributions`, `github_repository_technologies` | 공모전 정보, GitHub 저장소와 잔디 |
+
+원본은 재수집하면 최신값으로 덮어쓰므로 날짜별 이전 원본은 남기지 않는다(D12). 지우는 데이터는 행을 남기고 삭제 표시를 한다. 컬럼과 제약은 [docs/ERD.md](docs/ERD.md)에 있다.
 
 ### 데이터 결측 및 실패 시 처리
 
@@ -283,6 +296,8 @@ flowchart LR
 # 데이터 처리와 서비스 구성
 
 ## 처리 방식
+
+데이터 기술은 Airflow, Elasticsearch, PostgreSQL을 사용한다. Kafka, Flink, Spark, Hadoop, Kibana는 사용하지 않는다.
 
 수집, 정제, 임베딩, 색인, 집계는 Airflow가 주기 배치로 한다. 위치와 채팅 같은 실시간 데이터는 Colyseus가 Django 내부 API로 보내 저장한다. 자세한 구성은 [docs/ARCHITECTURE.md](docs/ARCHITECTURE.md)에 있다.
 
@@ -304,14 +319,108 @@ PostgreSQL은 원본, 이력, 통계를 둔다. Elasticsearch는 검색용 복�
 
 ## REST 규칙
 
+| 항목 | 규칙 |
+| --- | --- |
+| 주소 | 화면용은 `/api/v1`, 내부용은 `/internal/v1`. 내부용은 밖에 열지 않는다 |
+| 메서드 | 조회 `GET`, 생성 `POST`, 수정 `PUT`·`PATCH`, 삭제 `DELETE` |
+| 형식 | JSON, 필드 이름 `snake_case`, ID는 UUID, 시각은 시간대를 포함한 ISO 8601. Agent 메시지 응답만 스트리밍 |
+| 응답 봉투 | 모든 JSON 응답은 `data`, `error`, `meta`를 가진다 |
+| 상태 코드 | 200, 201, 400, 401, 403, 404, 409, 429, 503 |
+| 결과 없음 | 목록은 `200`과 빈 배열, 단건은 `404` |
+| 인증 | `HttpOnly` 쿠키의 JWT(5분)와 재발급 토큰(14일). 변경 요청에는 `X-CSRFToken` 헤더 |
+| 페이지 나누기 | 검색·관리 목록은 `page`·`size`, 채팅 기록과 Agent 메시지는 cursor |
+
 ## 응답 예시
 
+명세에 있는 예시이며 실제 응답을 떠 온 것은 아니다. 다른 API의 예시는 [docs/API.md](docs/API.md)에 있다.
+
+교육생 탐색 `GET /api/v1/students`
+
+```json
+{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+```
+
+팀원 추천 `POST /api/v1/recommendations`
+
+```json
+{"kind": "TEAMMATE", "conditions": {"roles": ["백엔드"], "technology_ids": ["1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b"]}, "include_similar": false, "size": 5}
+```
+
+```json
+{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
+```
+
+모집글 작성자에게 연락 `POST /api/v1/recruitment-posts/{post_id}/contacts`
+
+```json
+{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+```
+
+오류
+
+```json
+{"data": null, "error": {"code": "AI_UNAVAILABLE", "message": "추천을 잠시 사용할 수 없습니다."}, "meta": {}}
+```
+
 ## API별 조회 데이터
+
+| 화면 기능 | API | 읽고 쓰는 데이터 | 값을 만드는 작업 | 결과 없음·오류 |
+| --- | --- | --- | --- | --- |
+| 프로필 | `GET`·`PUT`·`PATCH /me/profile` | PG `profiles`, `profile_projects`, `profile_technologies` | 사용자 입력, GitHub 수집 | 400 |
+| 교육생 탐색 | `GET /students` | PG `users`, `profiles`, `profile_technologies` | 저장 즉시 반영 | 빈 목록, 400 |
+| 교육생 상세 | `GET /students/{user_id}` | PG 프로필 테이블, `github_accounts`, `github_repositories`, `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) | 404 |
+| 모집글 | `/recruitment-posts` | PG `recruitment_posts`, `recruitment_post_technologies` | 사용자 입력 | 빈 목록, 400, 404 |
+| 연락 | `POST …/contacts` | PG `notification_logs`, Mattermost 웹훅 | 요청 안에서 바로 발송 | 404, 409, 503 |
+| 공모전 | `GET /contests`, `GET /contests/{contest_id}` | PG `contests`, `contest_technologies` | `contest_rss_collection` (6시간마다) | 빈 목록, 404 |
+| 팀원·팀·공모전 추천 | `POST /recommendations` | ES `students`, `recruitment_posts`, `contests`, PG `recommendation_requests`, `recommendation_items`, AI API | 색인 동기화 DAG 3개 (1분마다) | 빈 목록, 404, 503 |
+| Agent 대화 | `/agent/conversations` | PG `agent_conversations`, `agent_messages`, ES, AI API | 위와 같음 | 404, 503 |
+| 캐릭터·채팅 | `/me/character`, `/chat-messages` | PG `characters`, `character_positions`, `chat_messages` | 실시간 서버가 내부 API로 저장 | 404 |
+화면의 게시판 목록은 모두 PostgreSQL에서 읽고, Elasticsearch는 추천과 Agent만 읽는다.
 
 # 구현 계획과 결정 기록
 
 ## 일정 파악
 
+12/11 ~ 14에 기획을 정리하고 12/15에 구현을 시작했다. 아래는 커밋 기록을 기준으로 정리한 구현 과정이다.
+
+| 날짜 | 구현한 기능 | 구현 방식 |
+| --- | --- | --- |
+| 12/15 | 기반 구성, 회원 | ERD·API 명세·서비스 간 계약 스키마를 먼저 정하고 Docker Compose로 실행 환경을 만들었다. 회원가입·로그인·비밀번호 재설정 API와 화면을 구현했다 |
+| 12/15 | 공모전 수집·가공 | 공모아뷰 RSS를 Airflow로 수집해 원본을 저장한 뒤 정제하고, LLM으로 분류해 Elasticsearch에 색인했다. 목록·상세 API를 만들었다 |
+| 12/16 ~ 17 | 온보딩, 메타버스 홈 | 단계형 NPC 온보딩을 만들고, 홈 화면을 Phaser 길드 홀로 바꿨다. 상점·옷차림·공부 시간 API를 추가했다 |
+| 12/17 | 프로필, 탐색, 모집, GitHub | 프로필·교육생 탐색·모집글 API를 만들고 검색 색인을 동기화했다. GitHub 저장소와 잔디를 수집했다 |
+| 12/17 ~ 19 | 공모전 상세 확장 | 공고 상세 페이지에서 참가 대상, 활동 기간 등을 추가로 수집하고 LLM으로 요약했다. 임베딩을 생성했다 |
+| 12/18 | 게임 게시판, 연락 | 게임 안 게시판을 실제 API에 연결했다. 참여 요청·합류 제안을 Mattermost 연락으로 바꿨다. 안내원 챗봇 창과 열람실 공부 좌석을 만들었다 |
+| 12/19 | 게임 안 온보딩, 실시간 | 온보딩을 게임 씬으로 옮기고 열람실·카페 맵을 추가했다. Colyseus 서버가 이동·채팅을 동기화하고 Django 내부 API로 저장하게 했다 |
+| 12/19 | RAG 추천, Agent | 교육생·모집글 임베딩 검색으로 조건이 정확히 일치하는 대상부터 찾고 근거를 함께 반환한다. Agent는 팀원·공모전·교육생 찾기 도구를 호출해 답한다 |
+| 12/20 | 인증 강화, 화면 | GitHub 연동을 OAuth 본인 확인으로, 가입 인증을 Mattermost 슬래시 커맨드로 바꿨다. 메인 화면, 채널 선택, 탈것을 추가했다. 기술 별칭으로 표기 차이를 맞췄다 |
+| 12/20 ~ 21 | 게시판 조회 | 색인 배치가 늦어도 새 글이 보이도록 교육생·모집글·공모전 목록을 PostgreSQL에서 읽게 바꿨다 |
+| 12/21 | 데이터 품질, 배포 | 개발 공모전 분류 프롬프트를 보강하고, 다른 주소로 다시 올라온 공고의 중복 저장을 막았다. GitHub에서 GitLab으로 미러링을 추가했다 |
+
 ## 작업 순서
 
+앞 단계의 결과가 있어야 다음 단계를 확인할 수 있다. 첫 확인 흐름은 공모전 1건이 RSS 수집 → 가공 → 저장 → 화면까지 같은 ID로 이어지는 것이다.
+
+| 순서 | 작업 | 담당 | 완료 기준 | 상태 |
+| --- | --- | --- | --- | --- |
+| 1 | ERD, API 계약, 실행 환경 | 이호섭 | 명령 한 번으로 전체 서비스가 뜬다 | 완료 |
+| 2 | 회원가입·로그인, 프로필, 참여 상태 | 이호섭 | 가입한 교육생이 프로필과 참여 의사를 등록·수정한다 | 완료 |
+| 3 | 공모전 수집·가공·탐색 | 정소향 | 수집한 공고가 개발 관련 여부, 요약과 함께 목록·상세에 보인다 | 완료 |
+| 4 | 모집글, 교육생 탐색, 연락 | 이호섭 | 조건으로 찾은 상대에게 Mattermost DM이 간다 | 완료 |
+| 5 | GitHub 연동, 저장·검색 색인 | 이호섭 | 본인 계정의 저장소와 잔디가 프로필에 보인다 | 완료 |
+| 6 | RAG 추천, Agent | 정소향 | 추천 결과마다 근거가 함께 나온다 | 완료 |
+| 7 | 메타버스, 실시간 동기화·채팅 | 이호섭 | 같은 채널의 두 사용자가 서로의 이동과 채팅을 본다 | 완료 |
 ## 변경 기록
+
+전체 결정과 이유는 [docs/DECISIONS.md](docs/DECISIONS.md)에 있다. 아래는 화면, API, 데이터에 영향을 준 주요 변경이다.
+
+| 결정일 | 바뀐 내용 | 근거 | 영향 |
+| --- | --- | --- | --- |
+| 12/15 | Mattermost 발송을 봇에서 incoming webhook으로 변경 (D96) | 봇 승인을 기다리지 않는다 | 보내기만 가능 |
+| 12/18 | 참여 요청·합류 제안을 없애고 Mattermost 연락으로 대체 (D196) | 연락과 팀 구성 논의를 Mattermost에서 한다 | M07~M09 제거, 연락 API 추가, 관련 테이블 삭제 |
+| 12/19 | 온보딩을 웹 화면에서 게임 안으로 이동 | 가입 직후부터 메타버스에서 진행한다 | 웹 온보딩 화면 제거, 아바타 생성 단계 추가 |
+| 12/20 | GitHub 연동을 OAuth 본인 확인으로 변경 (D450, D451) | 본인이 로그인할 수 있는 계정만 연결한다 | 아이디 입력 방식 제거, `github_authorizations` 추가 |
+| 12/20 | 가입·비밀번호 재설정 인증을 슬래시 커맨드로 변경 (D461) | 아이디를 잘못 입력하면 남에게 인증 코드가 갔다 | 인증 API와 화면 변경 |
+| 12/20 ~ 21 | 게시판 목록을 PostgreSQL에서 읽도록 변경 (D419, D464) | 색인 배치가 멈춰도 새 글이 보인다 | 교육생·모집글·공모전 목록 |
+
+사용자 스토리와 MoSCoW의 참여 요청·합류 제안 내용은 12/18 결정 전의 것이다.
