@@ -53,6 +53,7 @@ process.env.REALTIME_TICKET_SECRET = "test-ticket-secret-0123456789abcdef";
 
 const { startServer } = await import("../src/server.js");
 export const { realtimeConfig } = await import("../src/config.js");
+export const { startMetrics } = await import("../src/features/metrics/metrics.js");
 export const { forgetPositions, recallPosition } = await import("../src/features/movement/positions.js");
 const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
 const PORT = Number(process.env.TEST_PORT || 2599);

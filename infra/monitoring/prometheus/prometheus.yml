@@ -1,0 +1,49 @@
+global:
+  scrape_interval: 5s
+  scrape_timeout: 4s
+
+scrape_configs:
+  - job_name: host
+    static_configs:
+      - targets: ["node-exporter:9100"]
+
+  - job_name: containers
+    static_configs:
+      - targets: ["cadvisor:8080"]
+    metric_relabel_configs:
+      - source_labels: [__name__]
+        regex: container_cpu_usage_seconds_total|container_memory_working_set_bytes
+        action: keep
+      - source_labels: [container_label_com_docker_compose_service]
+        regex: .+
+        action: keep
+      - source_labels: [container_label_com_docker_compose_service]
+        target_label: service
+      - regex: container_label_com_docker_compose_service|image
+        action: labeldrop
+
+  - job_name: game
+    static_configs:
+      - targets: ["realtime:9464"]
+
+  - job_name: api-requests
+    honor_timestamps: false
+    static_configs:
+      - targets: ["vector:9598"]
+
+  - job_name: health
+    metrics_path: /probe
+    params:
+      module: [health]
+    static_configs:
+      - targets: ["http://api:8000/api/v1/health"]
+        labels:
+          service: API
+      - targets: ["http://realtime:2567/health"]
+        labels:
+          service: 게임 서버
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: __address__
+        replacement: blackbox:9115

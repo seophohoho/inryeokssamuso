@@ -23,6 +23,7 @@ indices=ready
 
 docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags reserialize
 docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags unpause --treat-dag-id-as-regex --yes '.*'
+docker compose -f docker-compose.prod.yml restart prometheus blackbox vector grafana || echo "모니터링을 다시 시작하지 못했습니다" >&2
 docker image prune -f
 
 if [ "$indices" = failed ]; then
