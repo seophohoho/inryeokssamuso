@@ -2,11 +2,14 @@ import json
 import uuid
 from unittest import mock
 
+from datetime import timedelta
+
 from django.test import TestCase, override_settings
+from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from agent import llm, tools
+from agent import llm, runner, services, tools
 from agent.models import AgentConversation, AgentMessage
 from common.exceptions import ApiError
 from technologies.models import Technology, TechnologyAlias
@@ -195,6 +198,37 @@ class AgentApiTest(TestCase):
             response = self.client.post(self.url(conversation), {"content": "안녕"}, format="json")
         self.assertEqual((response.status_code, response.data["error"]["code"]), (503, "AI_UNAVAILABLE"))
         self.assertEqual(AgentMessage.objects.count(), 0)
+
+    def test_message_rate_limit_per_minute_and_day(self):
+        conversation = self.conversation()
+        for _ in range(services.MINUTE_LIMIT):
+            AgentMessage.objects.create(conversation=conversation, role="USER", content="a")
+        response = self.client.post(self.url(conversation), {"content": "또"}, format="json")
+        self.assertEqual((response.status_code, response.data["error"]["code"]), (429, "TOO_MANY_REQUESTS"))
+        AgentMessage.objects.filter(conversation=conversation).update(created_at=timezone.now() - timedelta(minutes=5))
+        with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+            self.assertEqual(self.client.post(self.url(conversation), {"content": "또"}, format="json").status_code, 200)
+        with mock.patch.object(services, "DAY_LIMIT", 3):
+            response = self.client.post(self.url(conversation), {"content": "또"}, format="json")
+        self.assertEqual(response.status_code, 429)
+
+    def test_llm_retries_once_after_a_failure(self):
+        replies = [ApiError("AI_UNAVAILABLE", "x", 503), {"choices": [{"message": text_reply("ok")}]}]
+        with mock.patch("recommendations.ai.post", side_effect=replies) as post:
+            self.assertEqual(llm.complete([], None)["content"], "ok")
+        self.assertEqual(post.call_count, 2)
+        with mock.patch("recommendations.ai.post", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)) as post:
+            with self.assertRaises(ApiError):
+                llm.complete([], None)
+        self.assertEqual(post.call_count, 2)
+
+    def test_reply_text_drops_markdown_and_code_values(self):
+        text = "## 결과\n**a** 님\n```\ncode\n```\n| 닉네임 | 상태 |\n|---|---|\n| a | NOT_SEEKING |\n* b"
+        cleaned = runner.clean_text(text)
+        for banned in ("#", "**", "```", "|", "NOT_SEEKING"):
+            self.assertNotIn(banned, cleaned)
+        self.assertIn("a / 팀을 찾지 않음", cleaned)
+        self.assertIn("- b", cleaned)
 
     def test_requires_login(self):
         self.client.force_authenticate(None)

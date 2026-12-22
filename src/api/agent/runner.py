@@ -1,5 +1,6 @@
 import json
 import logging
+import re
 import uuid
 
 from agent import llm, prompts, tools
@@ -13,6 +14,27 @@ MAX_ROUNDS = 3
 CHUNK_SIZE = 6
 FAILURE_NOTICE = "응답을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
 STREAM_ERROR = {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다."}
+
+
+CODE_WORDS = {
+    "NOT_SEEKING": "팀을 찾지 않음",
+    "SEEKING": "팀을 찾는 중",
+    "IN_TEAM": "팀에 속함",
+    "EXACT": "정확히 맞는 분",
+    "SIMILAR": "비슷한 분",
+}
+CODE_PATTERN = re.compile("|".join(sorted(CODE_WORDS, key=len, reverse=True)))
+
+
+def clean_text(text):
+    text = re.sub(r"```[^\n]*\n?", "", text)
+    text = re.sub(r"^\s*#{1,6}\s*", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*\|?[\s:|-]*-{3,}[\s:|-]*\|?\s*$", "", text, flags=re.MULTILINE)
+    text = re.sub(r"^\s*\|(.*)\|\s*$", lambda match: " / ".join(cell.strip() for cell in match.group(1).split("|")), text, flags=re.MULTILINE)
+    text = re.sub(r"(\*\*|__|`)", "", text)
+    text = re.sub(r"^\s*\*\s+", "- ", text, flags=re.MULTILINE)
+    text = CODE_PATTERN.sub(lambda match: CODE_WORDS[match.group(0)], text)
+    return re.sub(r"\n{3,}", "\n\n", text).strip()
 
 
 def event(name, data):
@@ -57,7 +79,7 @@ def stream_reply(user, conversation):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
             calls = reply.get("tool_calls") or []
             if not calls:
-                text = (reply.get("content") or "").strip()
+                text = clean_text(reply.get("content") or "")
                 break
             messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
             for call in calls:
