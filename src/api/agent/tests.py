@@ -147,6 +147,39 @@ class AgentApiTest(TestCase):
         self.assertFalse(conditions["include_similar"])
         self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["recommendation_id"], recommended["id"])
 
+    def test_student_lookup_reports_students_for_cards(self):
+        conversation = self.conversation()
+        student = {"user_id": uuid.uuid4(), "nickname": "qa_0096", "participation_status": "SEEKING", "campus": None, "cohort": None, "class_no": None, "desired_roles": ["백엔드"], "interest_domains": [], "technologies": []}
+        replies = iter([tool_reply("search_students", {"keyword": "qa_0096"}), text_reply("찾았습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("profiles.student_search.search_students", return_value=([student], 1)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "qa_0096이랑 팀 하고 싶어"}, format="json"))
+        self.assertEqual(events[2][1]["students"][0]["nickname"], "qa_0096")
+        self.assertEqual(events[2][1]["students"][0]["user_id"], str(student["user_id"]))
+        self.assertNotIn("recommendation_id", events[2][1])
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["cards"][0]["nickname"], "qa_0096")
+
+    def test_student_list_and_recommendation_have_no_cards(self):
+        conversation = self.conversation()
+        student = {"user_id": uuid.uuid4(), "nickname": "qa_0096", "participation_status": "SEEKING", "campus": None, "cohort": None, "class_no": None, "desired_roles": ["백엔드"], "interest_domains": [], "technologies": []}
+        replies = iter([tool_reply("search_students", {"keyword": "Django"}), text_reply("찾았습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("profiles.student_search.search_students", return_value=([student], 1)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "Django 하는 사람"}, format="json"))
+        self.assertNotIn("students", events[2][1])
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["cards"], [])
+
+    def test_reply_is_saved_even_when_the_client_leaves_mid_stream(self):
+        conversation = self.conversation()
+        AgentMessage.objects.create(conversation=conversation, role="USER", content="안녕")
+        with mock.patch.object(llm, "complete", return_value=text_reply("안녕하세요. 무엇을 찾아 드릴까요?")):
+            stream = runner.stream_reply(self.user, conversation)
+            while "event: delta" not in next(stream):
+                pass
+            stream.close()
+        saved = AgentMessage.objects.get(conversation=conversation, role="ASSISTANT")
+        self.assertEqual(saved.content, "안녕하세요. 무엇을 찾아 드릴까요?")
+
     def test_tool_error_is_given_to_the_model_instead_of_breaking_the_stream(self):
         conversation = self.conversation()
         replies = iter([tool_reply("search_contests", {}), text_reply("검색이 잠시 안 됩니다.")])
@@ -318,6 +351,26 @@ class AgentToolTest(TestCase):
         self.assertEqual(result["max_size"], tools.MAX_RESULTS)
         self.assertEqual(result["candidates"][0]["score"], 0.81)
         self.assertEqual(result["candidates"][0]["evidence"], [{"from": "프로젝트", "text": "게임 백엔드: Spring API"}])
+
+    def test_teammate_exclusion_drops_shown_people_and_keeps_the_requested_size(self):
+        user = make_user("t6")
+
+        def person(rank, nickname):
+            student = {"nickname": nickname, "participation_status": "SEEKING", "desired_roles": [], "technologies": []}
+            return {"rank": rank, "match_type": "EXACT", "reason": "이유", "score": 0.8, "evidence": [], "student": student}
+
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": [person(1, "a"), person(2, "B"), person(3, "c"), person(4, "d")]}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            result, _ = tools.run(user, "recommend_teammates", json.dumps({"roles": ["백엔드"], "size": 2, "exclude_nicknames": ["A", " b "]}))
+        self.assertEqual(create.call_args.args[1]["size"], 4)
+        self.assertEqual([item["nickname"] for item in result["candidates"]], ["c", "d"])
+
+    def test_size_defaults_to_three(self):
+        user = make_user("t7")
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": []}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            tools.run(user, "recommend_teammates", json.dumps({"roles": ["백엔드"]}))
+        self.assertEqual(create.call_args.args[1]["size"], 3)
 
     def test_contest_recommendation_uses_the_profile_based_recommendation(self):
         user = make_user("t5")

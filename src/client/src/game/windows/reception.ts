@@ -1,8 +1,8 @@
 import * as Phaser from "phaser";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
-import type { TeammateItem } from "@shared/types/contracts";
-import { createConversation, latestConversation, loadMessages, recommendedStudents, sendMessage } from "../data/agent";
+import type { StudentSummary } from "@shared/types/contracts";
+import { createConversation, latestConversation, loadMessages, sendMessage } from "../data/agent";
 import { contactStudent } from "../data/server";
 import { PX } from "../size";
 import { Button } from "../ui/button";
@@ -50,7 +50,7 @@ interface Line {
   words: string;
   status?: string;
   note?: string;
-  cards?: TeammateItem[];
+  cards?: StudentSummary[];
 }
 
 export class Reception implements App {
@@ -75,19 +75,19 @@ export class Reception implements App {
     this.hold(abort);
     try {
       const id = await latestConversation(abort.signal);
-      if (!id) return;
+      if (!id) return this.hold(null);
       const rows = await loadMessages(id, abort.signal);
       const lines: Line[] = [];
-      let asked: string | null = null;
+      let shown: StudentSummary[] = [];
       for (const row of rows) {
         if (row.role === "USER") lines.push({ mine: true, words: row.content });
         else if (row.role === "TOOL") {
-          const found = (row.tool_payload as { recommendation_id?: string } | null)?.recommendation_id;
-          if (found) asked = found;
+          const payload = row.tool_payload as { cards?: StudentSummary[] } | null;
+          if (payload?.cards?.length) shown.push(...payload.cards);
         } else {
           const line: Line = { mine: false, words: row.content };
-          if (asked) line.cards = await recommendedStudents(asked, abort.signal).catch(() => []);
-          asked = null;
+          if (shown.length) line.cards = shown;
+          shown = [];
           lines.push(line);
         }
       }
@@ -160,7 +160,7 @@ export class Reception implements App {
     flow.put(box, gap);
   }
 
-  private card(inner: Flow, { student }: TeammateItem, gap: number) {
+  private card(inner: Flow, student: StudentSummary, gap: number) {
     const { scene } = inner;
     const mail = this.mails.get(student.user_id);
     const busy = student.participation_status !== "SEEKING";
@@ -230,13 +230,9 @@ export class Reception implements App {
             reply.status = searching(name);
             this.shell.redraw();
           },
-          recommended: (id) => {
-            void recommendedStudents(id, abort.signal)
-              .then((items) => {
-                reply.cards = items;
-                this.shell.redraw();
-              })
-              .catch(() => undefined);
+          found: (students) => {
+            reply.cards = [...(reply.cards ?? []), ...students];
+            this.shell.redraw();
           },
         },
         abort.signal,

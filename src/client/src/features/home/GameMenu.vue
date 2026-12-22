@@ -1,15 +1,14 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue";
 import type { Link } from "@/game/net/link";
+import { appVersion } from "@/game/version";
 import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
 import { useCityTime } from "@/features/accounts/cityTime";
-import { version as packageVersion } from "../../../package.json";
 import ChannelPanel from "./ChannelPanel.vue";
 import { splashes } from "./splashes";
 
 defineProps<{ link: Link }>();
 const emit = defineEmits<{ logout: [] }>();
-const version = (import.meta.env.VITE_APP_VERSION?.trim() || packageVersion).replace(/^v/, "");
 const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.length)] : null;
 const time = useCityTime();
 const picking = ref(false);
@@ -35,7 +34,7 @@ function logout() {
       <h1>
         <img src="/landing/title_logo_4x.png" width="648" height="140" alt="인력싸무소" />
       </h1>
-      <span class="version">v{{ version }}</span>
+      <span class="version">v{{ appVersion }}</span>
       <span v-if="splash" class="splash" :class="{ quote: splash.author }">
         <template v-if="splash.author">
           <q :cite="splash.source">{{ splash.text }}</q>
