@@ -12,7 +12,7 @@ RUN pnpm build
 
 FROM nginx:1.30-alpine
 ENV NGINX_ENVSUBST_FILTER=DOMAIN
-RUN apk add --no-cache openssl
+RUN apk add --no-cache openssl && mkdir -p /var/log/api-timing
 COPY --from=client-build /app/client/dist /usr/share/nginx/html
 COPY --from=nginx templates/ /etc/nginx/templates/
 COPY --from=nginx entrypoint/select-ssl.sh /usr/local/bin/select-ssl.sh
