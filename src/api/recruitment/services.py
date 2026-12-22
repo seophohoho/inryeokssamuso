@@ -26,6 +26,7 @@ def create_post(author_id, data):
 def update_post(user_id, post_id, data):
     with transaction.atomic():
         post = _lock_own_post(user_id, post_id, "작성자만 수정할 수 있습니다.")
+        _refuse_closed_contest(post.contest, "공모전 접수가 마감되어 모집글을 수정할 수 없습니다.")
         _check_technologies(data["technology_ids"])
         if data["contest_id"] != post.contest_id:
             _check_contest(data["contest_id"])
@@ -41,6 +42,8 @@ def change_status(user_id, post_id, status):
     with transaction.atomic():
         post = _lock_own_post(user_id, post_id, "작성자만 마감할 수 있습니다.")
         if post.status != status:
+            if status == RecruitmentPost.Status.OPEN:
+                _refuse_closed_contest(post.contest, "공모전 접수가 마감되어 다시 모집할 수 없습니다.")
             post.status = status
             post.closed_at = timezone.now() if status == RecruitmentPost.Status.CLOSED else None
             post.save(update_fields=["status", "closed_at"])
@@ -67,8 +70,17 @@ def _check_technologies(technology_ids):
 
 
 def _check_contest(contest_id):
-    if contest_id is not None and contest_selectors.get_contest(contest_id) is None:
+    if contest_id is None:
+        return
+    contest = contest_selectors.get_contest(contest_id)
+    if contest is None:
         raise ApiError("NOT_FOUND", "공모전이 없습니다.", 404)
+    _refuse_closed_contest(contest, "접수가 마감된 공모전으로는 모집글을 쓸 수 없습니다.")
+
+
+def _refuse_closed_contest(contest, message):
+    if contest is not None and contest_selectors.is_closed(contest):
+        raise ApiError("CONTEST_CLOSED", message, 409)
 
 
 def _add_technologies(post, technology_ids):

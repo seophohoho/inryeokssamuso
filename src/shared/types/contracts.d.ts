@@ -674,6 +674,7 @@ export interface PostDetail {
     id: Uuid;
     source_title: string;
     source_url: string;
+    apply_ends_on: DateString | null;
   } | null;
   external_url: string | null;
   closed_at: Timestamp | null;
