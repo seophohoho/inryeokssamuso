@@ -1,0 +1,66 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "gacha_grade": {
+      "type": "string",
+      "enum": ["COMMON", "RARE", "EPIC", "LEGENDARY"],
+      "examples": ["RARE"]
+    },
+    "gacha_payment": {
+      "type": "string",
+      "enum": ["POINT", "TICKET"],
+      "examples": ["TICKET"]
+    },
+    "gacha_ticket_grant": {
+      "type": "object",
+      "properties": {
+        "kind": { "type": "string", "enum": ["DAILY", "EVENT"] },
+        "name": { "type": "string", "maxLength": 30 },
+        "ticket_count": { "type": "integer", "minimum": 1 }
+      },
+      "required": ["kind", "name", "ticket_count"],
+      "examples": [{ "kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200 }]
+    },
+    "my_gacha": {
+      "type": "object",
+      "properties": {
+        "tickets": { "type": "integer", "minimum": 0 },
+        "duplicate_percent": { "type": ["number", "null"] }
+      },
+      "required": ["tickets", "duplicate_percent"],
+      "examples": [{ "tickets": 201, "duplicate_percent": 12.5 }]
+    },
+    "gacha_pull": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "draw_count": { "type": "integer", "enum": [1, 10] },
+        "paid_with": { "$ref": "#/$defs/gacha_payment" }
+      },
+      "required": ["id", "draw_count", "paid_with"],
+      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draw_count": 10, "paid_with": "TICKET" }]
+    },
+    "gacha_draw": {
+      "type": "object",
+      "properties": {
+        "item_key": { "type": "string", "maxLength": 80 },
+        "grade": { "$ref": "#/$defs/gacha_grade" },
+        "is_duplicate": { "type": "boolean" }
+      },
+      "required": ["item_key", "grade", "is_duplicate"],
+      "examples": [{ "item_key": "top/male_hoodie", "grade": "COMMON", "is_duplicate": false }]
+    },
+    "gacha_pull_result": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "draws": { "type": "array", "minItems": 1, "maxItems": 10, "items": { "$ref": "#/$defs/gacha_draw" } },
+        "points": { "type": "integer" },
+        "tickets": { "type": "integer", "minimum": 0 },
+        "duplicate_percent": { "type": ["number", "null"] }
+      },
+      "required": ["id", "draws", "points", "tickets", "duplicate_percent"],
+      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draws": [{ "item_key": "top/male_hoodie", "grade": "COMMON", "is_duplicate": false }], "points": 0, "tickets": 190, "duplicate_percent": 12.5 }]
+    }
+  }
+}

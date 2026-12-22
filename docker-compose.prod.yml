@@ -136,6 +136,7 @@ services:
     volumes:
       - activity-log:/app/activity-log
       - error-log:/app/error-log
+      - profile-photos:/app/profile-photos
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -226,6 +227,7 @@ services:
       - "${HTTPS_PUBLISH_PORT:-443}:443"
     volumes:
       - static-data:/srv/static:ro
+      - profile-photos:/srv/profile-photos:ro
       - certbot-webroot:/var/www/certbot:ro
       - letsencrypt:/etc/letsencrypt:ro
       - api-timing:/var/log/api-timing
@@ -379,6 +381,7 @@ volumes:
   postgres-data:
   elasticsearch-data:
   static-data:
+  profile-photos:
   airflow-logs:
   activity-log:
   error-log:

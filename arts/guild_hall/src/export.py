@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import gacha_show
 import hud
 import modern_study
 import panel
@@ -338,6 +339,7 @@ def main():
     print("hall", export_rooms(manifest))
     print("shelf", export_closet(manifest))
     print("ui", export_ui())
+    print(gacha_show.NAME, gacha_show.export(pack, dump, CLIENT))
 
 
 if __name__ == "__main__":

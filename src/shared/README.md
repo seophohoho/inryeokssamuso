@@ -18,6 +18,7 @@
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
 | `schemas/cafe.json` | 카페 음료 주문 | api |
+| `schemas/gacha.json` | 가챠 뽑기와 결과, 티켓 지급, 상품 등급 | api, client |
 | `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
 | `schemas/activity-log.json` | 활동 로그 파일의 한 줄 | api, pipeline |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
@@ -35,9 +36,10 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기·뛰기·탈것 속도, 탈것의 충돌 크기, 이동 보고·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
-| `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
+| `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 가챠 등급(`grade`), 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
 | `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
+| `config/gacha.json` | 가챠 한 장의 값, 매일 주는 티켓 수, 티켓 이벤트(키, 이름, 장수), 등급별 이름과 확률(%) | api, client |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
 | `config/choices.json` | 직무와 관심 분야의 기본 선택지 | client |
@@ -46,6 +48,8 @@
 - Django는 가입과 프로필 수정에서 `campus`, `cohort`, `class_no`를 `affiliations.json`으로 검사한다. 온보딩 저장(`PUT /me/onboarding`)도 같은 목록으로 검사한다. 목록을 바꿀 때 마이그레이션은 필요 없다.
 - 직무와 관심 분야는 자유 입력이다. `choices.json`은 고르기 쉽게 보여 주는 기본 목록이고, 서버는 이 목록으로 검사하지 않는다. 화면은 이 목록 뒤에 `GET /choices`의 저장된 값을 붙인다.
 - `items.json`의 키는 `부위/그림 이름`이다. 그림을 더하거나 빼면 이 파일도 함께 고친다.
+- `items.json`의 상품에는 모두 `grade`를 적는다. 캐릭터마다 모든 등급에 쓸 수 있는 상품이 하나는 있어야 한다. `gacha.json`의 확률은 더해서 100이다(api 테스트가 둘 다 검사한다).
+- `gacha.json`의 `event_key`는 이벤트마다 다르게 적고, 티켓을 주기 시작한 뒤에는 바꾸지 않는다. 바꾸면 이미 받은 사람이 다시 받는다.
 - 노트북의 부위는 `laptop`이다. `starter`가 `true`인 첫 노트북이 기본 노트북이다. `outfit.laptop`이 없으면 서버와 화면 모두 기본 노트북으로 본다.
 - 탈것의 부위는 `vehicle`이다. `outfit.vehicle`이 `null`이거나 없으면 타지 않은 것이다. 시작 아이템인 탈것은 없다.
 - 탈것은 종류마다 상품이 하나다. 색은 상품이 아니고 `outfit.vehicle_color`(`#rrggbb`, 소문자)에 둔다. `null`이거나 없으면 원래 색이다. 실시간 서버는 이 값을 검사하지 않고 룸 상태에 싣기만 한다.

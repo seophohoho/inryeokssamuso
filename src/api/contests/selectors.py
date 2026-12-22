@@ -61,6 +61,10 @@ def get_contest(contest_id):
     return _base_queryset().filter(id=contest_id).first()
 
 
+def is_closed(contest):
+    return contest.apply_ends_on is not None and contest.apply_ends_on < timezone.localdate()
+
+
 def _order(contests, sort, today):
     if sort == "deadline":
         group = Case(

@@ -1,10 +1,11 @@
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotAuthenticated, ValidationError
 
+from accounts import selectors as account_selectors
 from common.exceptions import ApiError
 from github_data import services as github_services
-from profiles import selectors
+from profiles import photos, selectors
 from profiles.choices import GITHUB_CONNECT, GITHUB_DISCONNECT
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from technologies import selectors as technology_selectors
@@ -15,24 +16,29 @@ ONBOARDING_FIELDS = (*AFFILIATION_FIELDS, "desired_roles", "interest_domains")
 PROJECT_FIELDS = ("title", "description", "role", "url", "started_on", "ended_on")
 
 
-def create_for_signup(user, affiliation):
+def create_for_signup(user, affiliation, photo_key=None):
     values = {field: affiliation.get(field) for field in AFFILIATION_FIELDS}
-    Profile.objects.update_or_create(
+    profile, _ = Profile.objects.update_or_create(
         user=user,
         defaults=values,
         create_defaults={**values, "participation_status": Profile.ParticipationStatus.SEEKING},
     )
+    _replace_photo(profile, photo_key)
 
 
 def save_profile(user, data):
     _check_technologies(data["technology_ids"])
     values = {field: data.get(field) for field in PROFILE_FIELDS}
-    with transaction.atomic():
+    with photos.stored(data.get("photo")) as photo_key, transaction.atomic():
         profile, _ = Profile.objects.update_or_create(
             user_id=user.pk,
             defaults=values,
             create_defaults={**values, "onboarded_at": timezone.now()},
         )
+        if account_selectors.get_active_user(user.pk) is None:
+            raise NotAuthenticated
+        if "photo" in data:
+            _replace_photo(profile, photo_key)
         _replace_technologies(profile, data["technology_ids"])
         _apply_github(user, data)
     return selectors.get_profile_detail(user.pk)
@@ -51,6 +57,12 @@ def update_profile(user_id, changes):
         if technology_ids is not None:
             _replace_technologies(profile, technology_ids)
     return selectors.get_profile_detail(user_id)
+
+
+def remove_photo(user_id):
+    profile = Profile.objects.select_for_update(no_key=True).filter(user_id=user_id).first()
+    if profile is not None:
+        _replace_photo(profile, None)
 
 
 def mark_updated(user_id, at):
@@ -148,6 +160,16 @@ def _apply_github(user, data):
         github_services.confirm_authorization(user)
     elif data.get("github") == GITHUB_DISCONNECT:
         github_services.unlink(user)
+
+
+def _replace_photo(profile, photo_key):
+    previous = profile.photo_key
+    if previous == photo_key:
+        return
+    profile.photo_key = photo_key
+    profile.save(update_fields=["photo_key"])
+    if previous is not None:
+        transaction.on_commit(lambda: photos.discard(previous))
 
 
 def _replace_technologies(profile, technology_ids):

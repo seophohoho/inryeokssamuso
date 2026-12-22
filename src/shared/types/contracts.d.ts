@@ -2,15 +2,18 @@ export type ActivityKind =
   "LOGIN" | "CONTEST_VIEW" | "POST_VIEW" | "STUDENT_VIEW" | "CONTEST_SEARCH" | "POST_SEARCH" | "STUDENT_SEARCH";
 export type Uuid = string;
 export type Timestamp = string;
+export type PhotoUrl = string | null;
+export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type CampusCode = "DAEJEON";
+export type Cohort = 16 | 17;
+export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
 export type MattermostUsername = string;
 export type VerificationCode = string;
 export type VerificationToken = string;
 export type VerificationStatusValue = "PENDING" | "VERIFIED" | "EXPIRED" | "CONSUMED";
 export type LoginId = string;
 export type Password = string;
-export type CampusCode = "DAEJEON";
-export type Cohort = 16 | 17;
-export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
+export type PhotoInput = string | null;
 export type GuideKey = "MOVE" | "BOARD" | "STUDY";
 export type DateString = string;
 export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
@@ -37,7 +40,8 @@ export type ContestRegion =
   | "경북"
   | "경남"
   | "제주";
-export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
+export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
+export type GachaPayment = "POINT" | "TICKET";
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
@@ -55,14 +59,6 @@ export interface ActivityLogLine {
   target_id: Uuid | null;
   keyword: string | null;
   result_count: number | null;
-}
-export interface ErrorLogLine {
-  occurred_at: Timestamp;
-  service: "API" | "REALTIME" | "PIPELINE";
-  user_id: Uuid | null;
-  message: string;
-  cause: string | null;
-  detail: string | null;
 }
 export interface ConversationCreate {
   title: string;
@@ -94,6 +90,23 @@ export interface AgentToolResult {
   tool_name: string;
   recommendation_id?: Uuid;
   students?: StudentSummary[];
+}
+export interface StudentSummary {
+  user_id: Uuid;
+  nickname: string;
+  photo_url?: PhotoUrl;
+  participation_status: ParticipationStatus;
+  campus: CampusCode | null;
+  cohort: Cohort | null;
+  class_no: ClassNo | null;
+  desired_roles: string[];
+  interest_domains: string[];
+  technologies: Technology[];
+}
+export interface Technology {
+  id: Uuid;
+  name: string;
+  aliases: string[];
 }
 export interface AgentDelta {
   text: string;
@@ -131,6 +144,7 @@ export interface AccountCreate {
   cohort?: Cohort | null;
   class_no?: ClassNo | null;
   privacy_consent: true;
+  photo?: PhotoInput;
 }
 export interface SessionCreate {
   login_id: string;
@@ -220,11 +234,6 @@ export interface PageMeta {
 export interface CursorMeta {
   next_cursor: string | null;
 }
-export interface Technology {
-  id: Uuid;
-  name: string;
-  aliases: string[];
-}
 export interface UserRef {
   user_id: Uuid;
   nickname: string;
@@ -236,6 +245,7 @@ export interface UserContact {
 }
 export interface ContactResult {
   notification_status: "SENT";
+  receipt_status: "SENT" | "FAILED";
 }
 export interface ContestSummary {
   id: Uuid;
@@ -273,6 +283,40 @@ export interface ContestDetail {
   prize: string | null;
   technologies: Technology[];
 }
+export interface ErrorLogLine {
+  occurred_at: Timestamp;
+  service: "API" | "REALTIME" | "PIPELINE";
+  user_id: Uuid | null;
+  message: string;
+  cause: string | null;
+  detail: string | null;
+}
+export interface GachaTicketGrant {
+  kind: "DAILY" | "EVENT";
+  name: string;
+  ticket_count: number;
+}
+export interface MyGacha {
+  tickets: number;
+  duplicate_percent: number | null;
+}
+export interface GachaPull {
+  id: Uuid;
+  draw_count: 1 | 10;
+  paid_with: GachaPayment;
+}
+export interface GachaDraw {
+  item_key: string;
+  grade: GachaGrade;
+  is_duplicate: boolean;
+}
+export interface GachaPullResult {
+  id: Uuid;
+  draws: GachaDraw[];
+  points: number;
+  tickets: number;
+  duplicate_percent: number | null;
+}
 export interface Project {
   id: Uuid;
   title: string;
@@ -292,6 +336,7 @@ export interface ProjectInput {
 }
 export interface Profile {
   user_id: Uuid;
+  photo_url: PhotoUrl;
   introduction: string | null;
   participation_status: ParticipationStatus;
   campus: CampusCode | null;
@@ -314,6 +359,7 @@ export interface ProfileInput {
   technology_ids: Uuid[];
   github?: "connect" | "disconnect";
   github_consent?: boolean;
+  photo?: PhotoInput;
 }
 export interface ProfilePatch {
   introduction?: string | null;
@@ -378,20 +424,10 @@ export interface GithubLink {
   total_contributions: number;
   error_message: string | null;
 }
-export interface StudentSummary {
-  user_id: Uuid;
-  nickname: string;
-  participation_status: ParticipationStatus;
-  campus: CampusCode | null;
-  cohort: Cohort | null;
-  class_no: ClassNo | null;
-  desired_roles: string[];
-  interest_domains: string[];
-  technologies: Technology[];
-}
 export interface StudentDetail {
   user_id: Uuid;
   nickname: string;
+  photo_url: PhotoUrl;
   mattermost_username: string | null;
   introduction: string | null;
   participation_status: ParticipationStatus;
@@ -557,6 +593,7 @@ export interface TicketClaims {
 export interface TicketResult {
   ticket: string;
   expires_in: number;
+  gacha_tickets: GachaTicketGrant[];
 }
 export interface JoinOptions {
   ticket: string;
@@ -645,6 +682,7 @@ export interface PostDetail {
     id: Uuid;
     source_title: string;
     source_url: string;
+    apply_ends_on: DateString | null;
   } | null;
   external_url: string | null;
   closed_at: Timestamp | null;
@@ -708,6 +746,7 @@ export interface ItemsConfig {
     slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop" | "vehicle";
     avatar_keys: string[];
     price: number;
+    grade: GachaGrade;
     starter?: boolean;
   }[];
 }
@@ -715,6 +754,20 @@ export interface PointsConfig {
   starter_points: number;
   study_points_per_minute: number;
   study_max_minutes: number;
+}
+export interface GachaConfig {
+  draw_price: number;
+  daily_ticket_count: number;
+  events: {
+    event_key: string;
+    name: string;
+    ticket_count: number;
+  }[];
+  grades: {
+    grade: GachaGrade;
+    name: string;
+    percent: number;
+  }[];
 }
 export interface DrinksConfig {
   drinks: {

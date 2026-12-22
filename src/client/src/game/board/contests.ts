@@ -9,7 +9,7 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import { SPACE, type Board, type Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { day, openSite, stateRow } from "./parts";
+import { day, isOver, openSite, stateRow } from "./parts";
 import { anyPost, contestPosts, postForm } from "./posts";
 
 const TITLE = "공모전 게시판";
@@ -20,19 +20,20 @@ const anyContest = (): ContestSearch => ({ keyword: "", kind: "", dev_only: true
 
 type Period = Pick<ContestSummary, "apply_starts_on" | "apply_ends_on">;
 
-function phase({ apply_starts_on: from, apply_ends_on: to }: Period) {
-  const today = day(new Date());
-  if (to && to < today) return "접수 마감";
-  if (from && from > today) return "접수 전";
+function phase(contest: Period) {
+  const { apply_starts_on: from, apply_ends_on: to } = contest;
+  if (isOver(contest)) return "접수 마감";
+  if (from && from > day(new Date())) return "접수 전";
   return from || to ? "접수 중" : "";
 }
 
-const isOver = (contest: Period) => phase(contest) === "접수 마감";
 const period = ({ apply_starts_on: from, apply_ends_on: to }: Period) => (from || to ? `${from ?? ""} ~ ${to ?? ""}`.trim() : "-");
 const kindOf = ({ kind }: Pick<ContestSummary, "kind">) => (kind ? KIND[kind] : "");
 
-const recruit = (scene: Phaser.Scene, board: Board, { id, source_title }: ContestSummary | ContestDetail, look: ButtonLook) =>
-  new Button(scene, "이 공모전으로 모집글 쓰기", () => void board.go(postForm(null, { id, source_title })), look);
+const recruit = (scene: Phaser.Scene, board: Board, contest: ContestSummary | ContestDetail, look: ButtonLook) => {
+  const { id, source_title } = contest;
+  return new Button(scene, "이 공모전으로 모집글 쓰기", () => void board.go(postForm(null, { id, source_title })), { ...look, off: isOver(contest) });
+};
 
 export const contestList: Draw = async (board) => {
   const search = board.remember("contests", anyContest);

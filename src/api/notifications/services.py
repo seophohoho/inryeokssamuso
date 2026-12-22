@@ -1,4 +1,6 @@
-from django.db import IntegrityError, transaction
+import logging
+
+from django.db import DatabaseError, IntegrityError, transaction
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
@@ -8,6 +10,8 @@ from notifications.models import NotificationLog
 from profiles import selectors as profile_selectors
 from profiles.models import Profile
 from recruitment.models import RecruitmentPost
+
+logger = logging.getLogger(__name__)
 
 Kind = NotificationLog.Kind
 Status = NotificationLog.Status
@@ -24,7 +28,8 @@ def contact_author(user, post_id):
     if post.author.deleted_at is not None:
         raise ApiError("NOT_FOUND", "작성자가 탈퇴했습니다.", 404)
     text = messages.post_contact(user.nickname, user.mattermost_username, post.title)
-    return _contact(user, post.author, text, "이 모집글의 작성자에게 이미 보냈습니다.", recruitment_post=post)
+    receipt = messages.post_receipt(post.author.nickname, post.author.mattermost_username, post.title)
+    return _contact(user, post.author, text, receipt, "이 모집글의 작성자에게 이미 보냈습니다.", recruitment_post=post)
 
 
 def contact_student(user, student_id):
@@ -37,10 +42,11 @@ def contact_student(user, student_id):
     if profile.participation_status != Profile.ParticipationStatus.SEEKING:
         raise ApiError("NOT_SEEKING", "팀 제안을 받지 않는 교육생입니다.", 409)
     text = messages.student_contact(user.nickname, user.mattermost_username)
-    return _contact(user, student, text, "이 교육생에게 이미 보냈습니다.")
+    receipt = messages.student_receipt(student.nickname, student.mattermost_username)
+    return _contact(user, student, text, receipt, "이 교육생에게 이미 보냈습니다.")
 
 
-def _contact(sender, recipient, text, repeated, recruitment_post=None):
+def _contact(sender, recipient, text, receipt, repeated, recruitment_post=None):
     try:
         with transaction.atomic():
             log = open_log(Kind.CONTACT, recipient, sender=sender, recruitment_post=recruitment_post)
@@ -50,6 +56,7 @@ def _contact(sender, recipient, text, repeated, recruitment_post=None):
         raise ApiError("ALREADY_CONTACTED", repeated, 409) from error
     if deliver(log, text) != Status.SENT:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost로 보내지 못했습니다. 잠시 뒤 다시 시도해 주세요.", 503)
+    deliver_receipt(log, receipt)
     return log
 
 
@@ -80,3 +87,18 @@ def deliver(log, text):
         log.sent_at = timezone.now()
     log.save(update_fields=["status", "attempt_count", "error_message", "sent_at"])
     return log.status
+
+
+def deliver_receipt(log, text):
+    try:
+        mattermost.send_direct_message(log.sender.mattermost_username, text)
+    except mattermost.MattermostError as error:
+        log.receipt_status = Status.FAILED
+        log.receipt_error_message = f"{type(error).__name__}: {error}"
+    else:
+        log.receipt_status = Status.SENT
+    try:
+        log.save(update_fields=["receipt_status", "receipt_error_message"])
+    except DatabaseError:
+        logger.exception("확인 메시지의 결과를 기록하지 못했습니다.")
+    return log.receipt_status

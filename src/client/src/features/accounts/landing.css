@@ -513,6 +513,29 @@
   cursor: not-allowed;
 }
 
+.lp-photo {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 12px;
+}
+
+.lp-photo-face {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex: none;
+  width: 80px;
+  height: 80px;
+  border: 2px solid var(--lp-border-frame);
+  border-radius: 50%;
+  background-color: var(--lp-bg-input);
+  color: var(--lp-text-subtle);
+  font-family: var(--lp-font-display);
+  font-size: 33px;
+  object-fit: cover;
+}
+
 .lp-hint {
   font-family: var(--lp-font-caption);
   font-size: 12px;

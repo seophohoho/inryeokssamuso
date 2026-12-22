@@ -1,16 +1,31 @@
-PREFIX = "[인력싸무소]"
+HEADING = "## [ 📮 인력싸무소 ]\n#### 인력싸무소에서 연락드립니다. 👋"
+ASK_REPLY = "💌 관심이 있으면 답장해 주세요."
 
 
 def post_contact(nickname, username, title):
-    return f"{PREFIX} {_code(nickname)} 님이 {_code(title)} 모집글을 보고 연락을 원합니다. {_reply_to(username)}"
+    return _message(
+        f"🙌 {_person(nickname, username)}님이 {_code(title)} 모집글을 보고 **함께 팀을 하고 싶어 합니다.**", ASK_REPLY
+    )
 
 
 def student_contact(nickname, username):
-    return f"{PREFIX} {_code(nickname)} 님이 함께할 팀원을 찾다가 연락을 원합니다. {_reply_to(username)}"
+    return _message(f"🙌 {_person(nickname, username)}님이 **함께 팀을 하고 싶어 합니다.**", ASK_REPLY)
 
 
-def _reply_to(username):
-    return f"@{username} 에게 메시지를 보내 주세요."
+def post_receipt(nickname, username, title):
+    return _message(f"✅ {_person(nickname, username)}님에게 {_code(title)} 모집글로 **연락을 보냈습니다.**")
+
+
+def student_receipt(nickname, username):
+    return _message(f"✅ {_person(nickname, username)}님에게 **연락을 보냈습니다.**")
+
+
+def _message(*lines):
+    return "\n".join([HEADING, "", *lines])
+
+
+def _person(nickname, username):
+    return f"{_code(nickname)}(@{username})"
 
 
 def _code(text):

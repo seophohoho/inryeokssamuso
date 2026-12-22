@@ -79,6 +79,8 @@ const NAMES: Record<string, string> = {
   cafe_cashier: "카페 점원",
   cafe_barista: "바리스타",
   water_purifier: "정수기",
+  gacha_machine: "뽑기기계",
+  gacha_machine_back: "뽑기기계",
   potted_plant: "화분",
   chest: "보물 상자",
   barrel: "술통",
@@ -157,6 +159,7 @@ export const FACILITIES: Record<string, string> = {
   student_board: "교육생 목록 게시판",
   reception: "안내원",
   wardrobe: "옷장",
+  gacha: "뽑기기계",
 };
 
 export const BEACONS = new Set(["recruitment_board", "contest_board", "student_board", "reception"]);

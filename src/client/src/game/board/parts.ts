@@ -1,18 +1,22 @@
 import type * as Phaser from "phaser";
 import affiliations from "@shared/config/affiliations.json";
-import type { GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
+import type { ContactResult, ContestSummary, GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
+import { contactWords } from "../data/contact";
 import { CONSENT } from "../onboarding/script";
 import { group, paper, text, type Flow, type Node } from "../ui/flow";
 import { Tag, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
+import { Portrait } from "../ui/portrait";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
 import { grass } from "./grass";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+
+export const isOver = ({ apply_ends_on: to }: Pick<ContestSummary, "apply_ends_on">) => to !== null && to < day(new Date());
 
 export const tagBox = (scene: Phaser.Scene, width: number, names: string[], size: number = SIZE.body) =>
   group(scene, width, (flow) => {
@@ -61,7 +65,7 @@ export function entry(flow: Flow, title: string, look: Omit<FieldLook, "width">,
 
 export interface Letter {
   words: string;
-  send: () => Promise<unknown>;
+  send: () => Promise<ContactResult>;
   off: boolean;
   state: "fresh" | "sending" | "sent";
 }
@@ -73,15 +77,16 @@ export function letterButton(scene: Phaser.Scene, board: Board, letter: Letter) 
     board.redraw();
     const work = async () => {
       try {
-        await send();
+        const result = await send();
         letter.state = "sent";
+        return result;
       } catch (error) {
         const repeated = error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED";
         letter.state = repeated ? "sent" : "fresh";
         throw error;
       }
     };
-    void board.act(work, "Mattermost로 보냈습니다. 답장을 기다려 주세요.", async () => board.redraw());
+    void board.act(work, contactWords, async () => board.redraw());
   };
   return new Button(scene, { fresh: words, sending: "보내는 중입니다", sent: "보냈습니다" }[state], post, { look: "main", off: off || state !== "fresh" });
 }
@@ -91,6 +96,8 @@ const TOPICS_SHOWN = 4;
 const SYNC_WORDS: Record<GithubSyncStatus, string> = { PENDING: "수집 대기 중", COLLECTING: "수집 중", SUCCEEDED: "수집 완료", FAILED: "수집 실패" };
 
 const MARK = 57;
+const FACE = 120;
+const BESIDE = 24;
 const CONSENT_SPACE = 30;
 
 export function consentCard(scene: Phaser.Scene, width: number) {
@@ -109,19 +116,18 @@ export function consentCard(scene: Phaser.Scene, width: number) {
   }).box;
 }
 
-export function nameplate(flow: Flow, nickname: string, login: string | null) {
+export function nameplate(flow: Flow, nickname: string, photo: string | null, login: string | null) {
   const { scene } = flow;
   const top = flow.y;
   const visit = () => {
     if (login) openSite(`https://github.com/${login}`);
   };
   const mark = new Button(scene, "", visit, { icon: "github", width: MARK, height: MARK, off: !login });
-  const title = flow.text(nickname, { size: SIZE.title, bold: true, width: flow.width - MARK - 18 });
-  const tall = Math.max(title.height, MARK);
-  title.y = top + Math.round((tall - title.height) / 2);
+  const title = text(scene, nickname, { size: SIZE.title, bold: true, width: flow.width - FACE - BESIDE - MARK - 18 });
+  flow.lead(new Portrait(scene, nickname, photo, FACE), title, BESIDE);
+  const tall = flow.y - top;
   mark.setPosition(flow.x + flow.width - MARK, top + Math.round((tall - MARK) / 2));
   flow.box.add(mark);
-  flow.y = top + tall;
 }
 
 export const isCollecting = (link: GithubLink | null) => link?.sync_status === "PENDING" || link?.sync_status === "COLLECTING";

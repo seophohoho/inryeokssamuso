@@ -11,6 +11,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 3. `deploy` 워크플로가 검사, 버전 계산과 이미지 5개 빌드, GHCR에 올리기, 서버 배포, Git 태그와 GitHub Release 생성, GitLab 미러링을 차례로 한다. 앞 단계가 실패하면 배포와 릴리스 생성을 하지 않는다(D481, D504).
 
 - 이미지 태그는 `<서비스>-<커밋 앞 7자리>`다(D472).
+- 이미지를 올리다 실패하면 그 이미지만 10초 간격으로 8번까지 올린다(D588). 끝내 실패하면 배포하지 않고 멈춘다.
 - 배포 버전은 최신 `vX.Y.Z` 태그를 기준으로 계산한다(없으면 `0.1.0` 기준). `dev → main` PR에 라벨이 없으면 patch를 올리고(`v0.1.0` → `v0.1.1`), `minor` 라벨이면 minor(`v0.2.0`), `major` 라벨이면 major(`v1.0.0`)를 올린다(D504).
 - 계산한 버전은 `web` 이미지 빌드 시 `APP_VERSION`(`VITE_APP_VERSION`)으로 주입되어 인게임 메인화면 타이틀 좌측 하단에 표시된다(D505).
 - 게임 그림 주소에도 같은 버전이 붙는다(`/game/hall.png?v=0.2.1`). 배포할 때마다 브라우저가 그림을 새로 받는다(D536).
@@ -122,7 +123,7 @@ docker compose -f docker-compose.prod.yml exec -T airflow-scheduler airflow dags
 ```
 
 - 실패는 Airflow 화면에만 보인다(D95). 7일 넘게 실패하면 수명 주기 규칙 때문에 남는 백업이 없어진다.
-- 백업하지 않는 것: Elasticsearch(색인은 DB에서 다시 만든다. 벡터는 [SEARCH.md](SEARCH.md)를 본다), Airflow 실행 기록, `.env`.
+- 백업하지 않는 것: 프로필 사진(볼륨 `profile-photos`. 서버를 옮길 때는 이 볼륨을 따로 복사한다. 없으면 닉네임 첫 글자로 보인다, D578), Elasticsearch(색인은 DB에서 다시 만든다. 벡터는 [SEARCH.md](SEARCH.md)를 본다), Airflow 실행 기록, `.env`.
 - `.env`는 사본을 안전한 곳에 따로 둔다. `GITHUB_TOKEN_ENCRYPTION_KEY`가 없으면 복원한 DB의 GitHub 토큰을 풀 수 없다.
 
 ### 복원

@@ -4,6 +4,7 @@ import { Button } from "./button";
 import { closeField } from "./field";
 import { Flow, icon, paper, text, type Node } from "./flow";
 import { hintOver } from "./hint";
+import { dropPhotos } from "./portrait";
 import { ScrollArea, type Area } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
@@ -20,6 +21,7 @@ const FOOT = 51;
 const FRESH = 5000;
 const TIP = 300;
 const BACK = 48;
+const CORNER = 24;
 
 export const MAIN: Area = { x: X + EDGE, y: Y + EDGE + HEAD, w: W - EDGE * 2, h: H - EDGE * 2 - HEAD - FOOT };
 export const PAD = 33;
@@ -50,6 +52,8 @@ export interface Page {
 
 export interface App {
   locked?: boolean;
+  bare?: boolean;
+  tap?(): void;
   open(shell: WindowScene): void;
   shut?(): void;
 }
@@ -81,15 +85,16 @@ export class WindowScene extends Phaser.Scene {
   create() {
     if (!this.isOpen) return;
     this.frame = this.add.container();
-    const { locked } = this.app;
-    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, locked ? 0 : 0.5).setOrigin(0).setInteractive();
-    if (!locked) cover.on("pointerdown", () => this.close());
-    const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" });
+    const { locked, bare } = this.app;
+    const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, locked ? 0 : bare ? 0.85 : 0.5).setOrigin(0).setInteractive();
+    if (bare) cover.on("pointerdown", () => this.app.tap?.());
+    else if (!locked) cover.on("pointerdown", () => this.close());
+    const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" }).setVisible(!bare);
     this.title = text(this, "", { size: SIZE.title, bold: true }).setOrigin(0, 0.5).setPosition(MAIN.x + PAD, LINE);
     this.note = text(this, "", { size: SIZE.small, color: SOFT }).setPosition(MAIN.x + PAD, MAIN.y + MAIN.h + 12);
     this.fixed = new Phaser.GameObjects.Container(this);
     this.frame.add([cover, body, this.title, this.note, this.fixed]);
-    if (!locked) this.frame.add(new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(SHUT, LINE - BACK / 2));
+    if (!locked) this.frame.add(new Button(this, "", () => this.close(), { icon: "close", width: BACK, height: BACK }).setPosition(bare ? WIDTH - CORNER - BACK : SHUT, bare ? CORNER : LINE - BACK / 2));
     this.scroll = new ScrollArea(this, this.frame, MAIN);
     this.over = this.add.container();
     this.cameras.main.ignore(this.over);
@@ -98,10 +103,19 @@ export class WindowScene extends Phaser.Scene {
     this.input.setPollRate(100);
     this.input.on("wheel", () => this.tip(null));
     this.scene.bringToTop();
-    this.events.once("shutdown", () => dropSkins(this));
+    this.events.once("shutdown", () => {
+      dropSkins(this);
+      dropPhotos(this);
+    });
     for (const camera of this.cameras.cameras) camera.setAlpha(0);
     this.tweens.add({ targets: [...this.cameras.cameras], alpha: 1, duration: 120 });
     this.app.open(this);
+  }
+
+  paint(fill: (box: Phaser.GameObjects.Container) => void) {
+    this.tip(null);
+    this.fixed.removeAll(true);
+    fill(this.fixed);
   }
 
   show(page: Page, at = 0) {

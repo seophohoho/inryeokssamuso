@@ -104,10 +104,11 @@ export class Board implements App {
     }
   }
 
-  async act(work: () => Promise<unknown>, done: string, next: () => Promise<unknown> = () => this.render(this.shell.at), refuse?: (wrong: Wrong) => void) {
+  async act<T>(work: () => Promise<T>, done: string | ((result: T) => string), next: () => Promise<unknown> = () => this.render(this.shell.at), refuse?: (wrong: Wrong) => void) {
     const turn = this.turn;
+    let result: T;
     try {
-      await work();
+      result = await work();
     } catch (error) {
       refuse?.((error instanceof ApiRequestError && error.body.fields) || {});
       if (turn !== this.turn) return;
@@ -118,7 +119,7 @@ export class Board implements App {
     this.dirty = false;
     if (turn !== this.turn) return;
     await next();
-    this.shell.say(done);
+    this.shell.say(typeof done === "string" ? done : done(result));
   }
 
   private lay(page: Leaf, at: number) {

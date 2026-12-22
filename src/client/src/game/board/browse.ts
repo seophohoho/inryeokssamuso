@@ -3,7 +3,7 @@ import { describeError } from "@/shared/api/errors";
 import type { Found } from "../data/server";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
-import { paper, trouble as stuck, type Flow, type Node } from "../ui/flow";
+import { paper, text, trouble as stuck, type Flow, type Node } from "../ui/flow";
 import { Select, Tag } from "../ui/inputs";
 import type { Option } from "../ui/popup";
 import { onTap } from "../ui/tap";
@@ -17,6 +17,7 @@ const COLUMNS = 2;
 const GAP = 18;
 const CARD = (WIDE - GAP) / COLUMNS;
 const NUMBERS = 5;
+const BESIDE = 15;
 
 interface Search {
   keyword: string;
@@ -27,6 +28,7 @@ interface Search {
 
 export interface Card {
   title: string;
+  face?: Node;
   old: boolean;
   open: () => void;
   fill: (flow: Flow) => void;
@@ -51,10 +53,12 @@ interface Browse<S extends Search, T> {
 
 export type Set<S> = <K extends keyof S>(key: K, value: S[K]) => void;
 
-export function notice(scene: Phaser.Scene, look: string, { title, open, fill }: Card) {
+export function notice(scene: Phaser.Scene, look: string, { title, face, open, fill }: Card) {
   let name!: Phaser.GameObjects.Text;
   const { box, skin } = paper(scene, look, CARD, 21, (flow) => {
-    name = flow.text(title, { size: SIZE.body, bold: true, spacing: 4 });
+    name = text(scene, title, { size: SIZE.body, bold: true, spacing: 4, width: flow.width - (face ? face.displayWidth + BESIDE : 0) });
+    if (face) flow.lead(face, name, BESIDE);
+    else flow.put(name);
     fill(flow);
   });
   onTap(skin, open);

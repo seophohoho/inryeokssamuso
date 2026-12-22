@@ -4569,6 +4569,94 @@
       "outline": "out/outlines/water_purifier_outline.png"
     },
     {
+      "name": "gacha_machine_c",
+      "file": "out/props/gacha_machine_c.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gacha_machine_c_outline.png"
+    },
+    {
+      "name": "gacha_machine_r",
+      "file": "out/props/gacha_machine_r.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gacha_machine_r_outline.png"
+    },
+    {
+      "name": "gacha_machine_back_c",
+      "file": "out/props/gacha_machine_back_c.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gacha_machine_back_c_outline.png"
+    },
+    {
+      "name": "gacha_machine_back_r",
+      "file": "out/props/gacha_machine_back_r.png",
+      "width": 64,
+      "height": 80,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/gacha_machine_back_r_outline.png"
+    },
+    {
       "name": "wall_chart_c",
       "file": "out/props/wall_chart_c.png",
       "width": 128,

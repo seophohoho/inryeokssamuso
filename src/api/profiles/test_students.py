@@ -152,6 +152,7 @@ class StudentListApiTest(APITestCase):
                 {
                     "user_id": str(student.pk),
                     "nickname": "api_kim",
+                    "photo_url": None,
                     "participation_status": "SEEKING",
                     "campus": "DAEJEON",
                     "cohort": 16,
@@ -165,7 +166,7 @@ class StudentListApiTest(APITestCase):
                 }
             ],
         )
-        self.assertEqual(set(response.data["data"]["items"][0]), SUMMARY_FIELDS)
+        self.assertEqual(set(response.data["data"]["items"][0]), SUMMARY_FIELDS | {"photo_url"})
 
     def test_empty_result(self):
         response = self.get()
@@ -360,6 +361,7 @@ class StudentDetailApiTest(APITestCase):
             {
                 "user_id": str(self.student.pk),
                 "nickname": "api_kim",
+                "photo_url": None,
                 "mattermost_username": "api_kim",
                 "introduction": "API 설계를 좋아합니다.",
                 "participation_status": "SEEKING",

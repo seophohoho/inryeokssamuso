@@ -518,6 +518,10 @@ erDiagram
     study_sessions |o--o| point_transactions : "적립"
     users ||--o{ drink_orders : "음료 주문"
     drink_orders |o--o| point_transactions : "결제"
+    users ||--o{ gacha_ticket_grants : "가챠 티켓"
+    users ||--o{ gacha_pulls : "가챠 뽑기"
+    gacha_pulls ||--|{ gacha_draws : "나온 상품"
+    gacha_pulls |o--o| point_transactions : "결제"
     characters {
         uuid id PK
         uuid user_id FK, UK
@@ -539,10 +543,23 @@ erDiagram
         uuid user_id FK
         uuid study_session_id FK, UK
         uuid drink_order_id FK, UK
+        uuid gacha_pull_id FK, UK
     }
     drink_orders {
         uuid id PK
         uuid user_id FK
+    }
+    gacha_ticket_grants {
+        uuid id PK
+        uuid user_id FK
+    }
+    gacha_pulls {
+        uuid id PK
+        uuid user_id FK
+    }
+    gacha_draws {
+        uuid id PK
+        uuid pull_id FK
     }
 ```
 
@@ -699,7 +716,7 @@ erDiagram
 | --- | --- | --- |
 | 계정·프로필·기술 | `users`, `refresh_tokens`, `mattermost_verifications`, `profiles`, `profile_projects`, `technologies`, `technology_aliases`, `profile_technologies` | 계정, 소속, 직무, 관심 분야, 프로젝트, 기술 |
 | 모집·연락 | `recruitment_posts`, `recruitment_post_technologies`, `notification_logs` | 모집글, 발송 기록 |
-| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders` | 아바타, 위치, 채팅, 공부, 포인트, 음료 |
+| 메타버스 | `characters`, `character_positions`, `chat_messages`, `study_sessions`, `point_transactions`, `drink_orders`, `gacha_ticket_grants`, `gacha_pulls`, `gacha_draws` | 아바타, 위치, 채팅, 공부, 포인트, 음료, 가챠 |
 | 추천·Agent | `recommendation_requests`, `recommendation_items`, `agent_conversations`, `agent_messages` | 요청, 근거, 대화 |
 | 외부 원본 | `collection_runs`, `contest_raw_items`, `github_raw_items` | 실행 기록, 원본(JSONB) |
 | GitHub 연동 | `github_accounts`, `github_authorizations` | 연동 계정, 대기 인증 |
@@ -820,7 +837,7 @@ flowchart LR
 <summary>연락 <code>POST /api/v1/recruitment-posts/{post_id}/contacts</code></summary>
 
 ```json
-{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"notification_status": "SENT", "receipt_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 </details>
