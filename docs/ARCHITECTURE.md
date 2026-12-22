@@ -74,7 +74,7 @@ flowchart LR
     Nginx["Nginx<br/>80, 443"]
     Certbot["certbot<br/>12시간마다 갱신"]
     Stack["api, realtime, airflow<br/>elasticsearch, postgres"]
-    Monitor["grafana, prometheus<br/>수집기 4개"]
+    Monitor["grafana, prometheus, loki<br/>수집기 4개"]
   end
 
   Admin["팀원"]
@@ -93,7 +93,7 @@ flowchart LR
   Nginx --> Stack
   Admin -->|"SSH 터널<br/>ES, Airflow 화면"| Stack
   Admin -->|"SSH 터널<br/>모니터링 화면"| Monitor
-  Monitor -->|"5초마다 수집<br/>활동 로그 읽기"| Stack
+  Monitor -->|"5초마다 수집<br/>활동 로그와 오류 기록 읽기"| Stack
   Monitor -->|"응답 시간 로그"| Nginx
   Monitor -->|"멈춤, 오류율, 디스크"| Telegram
   Stack -->|"예약 작업 실패"| Telegram
@@ -111,6 +111,7 @@ flowchart LR
 | PostgreSQL | 원본, 이력. 삭제는 soft delete. 통계 테이블은 아직 비어 있다 | 임베딩 벡터 |
 | Elasticsearch | 검색용 복사본, 임베딩 벡터 | 원본. 지워져도 PG에서 다시 만든다. 벡터만 예외라 [SEARCH.md](SEARCH.md)의 절차를 따라야 한다 |
 | 실시간 서버 메모리 | 룸 상태(접속자 위치 등) | 저장할 것. 위치는 10초마다 api로 보낸다(D31, D35) |
+| 오류 기록 파일(볼륨 `error-log`) | 로키로 보내기 전의 오류. 마지막으로 적힌 뒤 7일이 지나면 지운다(D547) | 활동 기록 |
 | 활동 로그 파일(볼륨 `activity-log`) | 아직 PG로 옮기지 않은 행동 기록. 최대 30분쯤 머문다(D512) | 옮긴 기록. 원본을 남기지 않는다 |
 | 브라우저 쿠키 | 인증 토큰 두 개(HttpOnly, D33) | |
 

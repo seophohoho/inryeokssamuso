@@ -1,4 +1,5 @@
 import { createServer } from "node:http";
+import { recordError } from "../../shared/errorLog.js";
 import { listChannels } from "../channels/channels.js";
 
 async function metricsText() {
@@ -20,7 +21,7 @@ export async function startMetrics(port: number) {
       const body = await metricsText();
       response.writeHead(200, { "Content-Type": "text/plain; version=0.0.4; charset=utf-8" }).end(body);
     } catch (error) {
-      console.error("측정값을 만들지 못했습니다.", error);
+      recordError("측정값을 만들지 못했습니다.", error);
       response.writeHead(500).end();
     }
   });

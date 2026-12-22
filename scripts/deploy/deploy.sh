@@ -12,7 +12,7 @@ grep -v '^IMAGE_TAG=' .env > "$tmp" || true
 printf 'IMAGE_TAG=%s\n' "$tag" >> "$tmp"
 mv "$tmp" .env
 
-monitoring="prometheus node-exporter cadvisor blackbox vector grafana-db grafana"
+monitoring="prometheus node-exporter cadvisor blackbox loki vector grafana-db grafana"
 services="$(docker compose -f docker-compose.prod.yml config --services | grep -vxE "$(echo "$monitoring" | tr ' ' '|')")"
 
 docker compose -f docker-compose.prod.yml pull $services
@@ -31,7 +31,7 @@ monitored=ready
 {
   docker compose -f docker-compose.prod.yml pull $monitoring &&
     docker compose -f docker-compose.prod.yml up -d --no-deps $monitoring &&
-    docker compose -f docker-compose.prod.yml restart prometheus blackbox vector grafana
+    docker compose -f docker-compose.prod.yml restart prometheus blackbox loki vector grafana
 } || monitored=failed
 docker image prune -f
 

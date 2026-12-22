@@ -7,6 +7,14 @@ sources:
       - /var/log/api-timing/access.log
     read_from: end
 
+  error_log:
+    type: file
+    include:
+      - /var/log/errors/*.jsonl
+    max_line_bytes: 1048576
+    oldest_first: true
+    remove_after_secs: 604800
+
   api_requests_zero:
     type: static_metrics
     namespace: api
@@ -59,6 +67,28 @@ transforms:
         "status": slice!(status, 0, 1) + "xx",
       }
 
+  errors:
+    type: remap
+    inputs: [error_log]
+    drop_on_error: true
+    source: |
+      error = object!(parse_json!(string!(.message)))
+      names = {"API": "API", "REALTIME": "게임 서버", "PIPELINE": "예약 작업"}
+      user = null
+      if error.user_id != null {
+        user = "회원 " + string!(error.user_id)
+      }
+      cause = null
+      if error.cause != null {
+        cause = split(string!(error.cause), "\n", 2)[0]
+      }
+      service = string(get(names, [error.service]) ?? null) ?? "기타"
+      . = {
+        "message": strip_whitespace("[" + service + "] " + join!(compact([cause, error.message, user]), " | ") + "\n" + (string(error.detail) ?? "")),
+        "service": service,
+        "timestamp": parse_timestamp!(error.occurred_at, "%+"),
+      }
+
   api_request_metrics:
     type: log_to_metric
     inputs: [api_requests]
@@ -91,3 +121,17 @@ sinks:
     address: 0.0.0.0:9598
     flush_period_secs: 2592000
     buckets: [0.01, 0.025, 0.05, 0.1, 0.2, 0.3, 0.5, 0.75, 1, 1.5, 2, 3, 5, 10, 30]
+
+  loki:
+    type: loki
+    inputs: [errors]
+    endpoint: http://loki:3100
+    encoding:
+      codec: text
+    labels:
+      service: "{{ service }}"
+    remove_label_fields: true
+    request:
+      concurrency: none
+    acknowledgements:
+      enabled: true
