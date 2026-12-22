@@ -18,6 +18,7 @@ GITHUB_OAUTH_REDIRECT_URI = os.environ.get("GITHUB_OAUTH_REDIRECT_URI", "")
 GITHUB_TOKEN_ENCRYPTION_KEY = os.environ.get("GITHUB_TOKEN_ENCRYPTION_KEY", "")
 AIRFLOW_API_URL = os.environ.get("AIRFLOW_API_URL", "")
 ACTIVITY_LOG_DIR = os.environ.get("ACTIVITY_LOG_DIR", "")
+ERROR_LOG_DIR = os.environ.get("ERROR_LOG_DIR", "")
 ALLOWED_HOSTS = [
     host for host in os.environ.get("DJANGO_ALLOWED_HOSTS", "localhost,127.0.0.1").split(",") if host
 ]
@@ -120,16 +121,16 @@ REST_FRAMEWORK = {
 LOGGING = {
     "version": 1,
     "disable_existing_loggers": False,
-    "filters": {"user": {"()": "common.logs.UserFilter"}},
     "formatters": {
-        "line": {"format": "{asctime} {levelname} {name} user={user_id} {message}", "style": "{"},
+        "line": {"format": "{asctime} {levelname} {name} {message}", "style": "{"},
     },
     "handlers": {
-        "console": {"class": "logging.StreamHandler", "filters": ["user"], "formatter": "line"},
+        "console": {"class": "logging.StreamHandler", "formatter": "line"},
+        "error_file": {"class": "common.logs.ErrorFileHandler", "level": "ERROR"},
     },
-    "root": {"handlers": ["console"], "level": "WARNING"},
+    "root": {"handlers": ["console", "error_file"], "level": "WARNING"},
     "loggers": {
-        "django": {"handlers": ["console"], "level": "INFO", "propagate": False},
+        "django": {"handlers": ["console", "error_file"], "level": "INFO", "propagate": False},
         "django.request": {"level": "WARNING" if DEBUG else "ERROR"},
         "django.security.DisallowedHost": {"level": "CRITICAL"},
     },

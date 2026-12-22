@@ -29,6 +29,7 @@ x-api: &api
     REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
     AIRFLOW_API_URL: http://airflow:8080
     ACTIVITY_LOG_DIR: /app/activity-log
+    ERROR_LOG_DIR: /app/error-log
     MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
     MATTERMOST_SLASH_TOKEN: ${MATTERMOST_SLASH_TOKEN:-}
     MATTERMOST_SLASH_COMMAND: ${MATTERMOST_SLASH_COMMAND:-/인력싸무소}
@@ -63,12 +64,14 @@ x-airflow: &airflow
     BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY:-}
     PYTHONDONTWRITEBYTECODE: "1"
     ACTIVITY_LOG_DIR: /app/activity-log
+    ERROR_LOG_DIR: /app/error-log
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
     TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?.env에 TELEGRAM_BOT_TOKEN을 채워야 합니다}
     TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?.env에 TELEGRAM_CHAT_ID를 채워야 합니다}
   volumes:
     - airflow-logs:/opt/airflow/logs
     - activity-log:/app/activity-log
+    - error-log:/app/error-log
   depends_on:
     airflow-init:
       condition: service_completed_successfully
@@ -130,6 +133,7 @@ services:
       - --timeout=30
     volumes:
       - activity-log:/app/activity-log
+      - error-log:/app/error-log
     depends_on:
       migrate:
         condition: service_completed_successfully
@@ -149,6 +153,9 @@ services:
       INTERNAL_API_KEY: ${INTERNAL_API_KEY:?.env에 INTERNAL_API_KEY를 채워야 합니다}
       REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
       DJANGO_INTERNAL_URL: http://api:8000
+      ERROR_LOG_DIR: /app/error-log
+    volumes:
+      - error-log:/app/error-log
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://localhost:2567/health').then(r=>process.exit(r.ok?0:1)).catch(()=>process.exit(1))"]
       interval: 30s
@@ -308,6 +315,18 @@ services:
     volumes:
       - ./infra/monitoring/vector:/etc/vector:ro
       - api-timing:/var/log/api-timing:ro
+      - error-log:/var/log/errors
+      - vector-data:/var/lib/vector
+
+  loki:
+    image: grafana/loki:3.6.24
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 512m
+    command: ["-config.file=/etc/loki/loki.yaml"]
+    volumes:
+      - ./infra/monitoring/loki:/etc/loki:ro
+      - loki-data:/loki
 
   grafana-db:
     image: postgres:17
@@ -360,7 +379,10 @@ volumes:
   static-data:
   airflow-logs:
   activity-log:
+  error-log:
   certbot-webroot:
   letsencrypt:
   api-timing:
   prometheus-data:
+  vector-data:
+  loki-data:

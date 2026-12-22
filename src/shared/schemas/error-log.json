@@ -1,0 +1,21 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "error_log_line": {
+      "type": "object",
+      "properties": {
+        "occurred_at": { "$ref": "common.json#/$defs/timestamp" },
+        "service": { "type": "string", "enum": ["API", "REALTIME", "PIPELINE"] },
+        "user_id": { "anyOf": [{ "$ref": "common.json#/$defs/uuid" }, { "type": "null" }] },
+        "message": { "type": "string" },
+        "cause": { "type": ["string", "null"] },
+        "detail": { "type": ["string", "null"] }
+      },
+      "required": ["occurred_at", "service", "user_id", "message", "cause", "detail"],
+      "examples": [
+        { "occurred_at": "2026-12-22T05:30:12.345678+00:00", "service": "API", "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "message": "Internal Server Error: /api/v1/contests", "cause": "KeyError: 'title'", "detail": "Traceback (most recent call last):\n  File \"/app/api/contests/views.py\", line 31, in get\n    title = row[\"title\"]\nKeyError: 'title'" },
+        { "occurred_at": "2026-12-22T05:30:20.123Z", "service": "REALTIME", "user_id": null, "message": "위치 저장 실패 (3명)", "cause": "Error: INTERNAL_ERROR", "detail": "Error: INTERNAL_ERROR\n    at callDjango (dist/index.js:20:29)" }
+      ]
+    }
+  }
+}

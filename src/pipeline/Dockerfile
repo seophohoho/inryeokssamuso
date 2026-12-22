@@ -7,5 +7,5 @@ RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /tmp/requ
 COPY pipeline/ /app/pipeline/
 COPY shared/ /app/shared/
 USER root
-RUN mkdir -m 775 /app/activity-log
+RUN mkdir -m 775 /app/activity-log /app/error-log
 USER airflow

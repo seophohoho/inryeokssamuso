@@ -6,6 +6,6 @@ COPY realtime/package.json realtime/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY realtime/ .
 COPY shared/ /app/shared/
-RUN pnpm build
+RUN pnpm build && mkdir -m 775 /app/error-log
 EXPOSE 2567
 CMD ["node", "dist/index.js"]

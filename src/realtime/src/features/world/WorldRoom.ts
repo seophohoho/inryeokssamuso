@@ -4,6 +4,7 @@ import { COMPASS } from "../../../../shared/logic/room.js";
 import type { Character, ChatSend, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
+import { recordError } from "../../shared/errorLog.js";
 import { Chat } from "../chat/chat.js";
 import { doorTo, halt, move, remember, rest, rested } from "../movement/movement.js";
 import { recallPosition, savePositions } from "../movement/positions.js";
@@ -170,7 +171,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
         member.player.skin_color = skin_color;
         member.player.outfit = toOutfit(outfit);
       } catch (error) {
-        console.error("옷차림 조회 실패", member.userId, error);
+        recordError("옷차림 조회 실패", error, member.userId);
       }
     }
     member.refreshing = false;

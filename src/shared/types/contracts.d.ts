@@ -56,6 +56,14 @@ export interface ActivityLogLine {
   keyword: string | null;
   result_count: number | null;
 }
+export interface ErrorLogLine {
+  occurred_at: Timestamp;
+  service: "API" | "REALTIME" | "PIPELINE";
+  user_id: Uuid | null;
+  message: string;
+  cause: string | null;
+  detail: string | null;
+}
 export interface ConversationCreate {
   title: string;
 }
