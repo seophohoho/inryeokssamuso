@@ -74,6 +74,7 @@ def disconnect(user):
 def unlink(user):
     now = timezone.now()
     with transaction.atomic():
+        Profile.objects.select_for_update(no_key=True).filter(user=user).first()
         pending = GithubAuthorization.objects.select_for_update().filter(user=user).first()
         account = GithubAccount.objects.select_for_update().filter(user=user).first()
         if account is not None:

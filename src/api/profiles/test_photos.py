@@ -1,19 +1,25 @@
 import base64
 import io
 import tempfile
+import threading
+import time
 from datetime import timedelta
 from pathlib import Path
 from unittest import mock
 
-from django.test import SimpleTestCase, override_settings
+from django.db import connection
+from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from PIL import Image
+from rest_framework.exceptions import NotAuthenticated
 from rest_framework.test import APIClient, APITestCase
 
+from accounts import services as account_services
 from accounts.models import MattermostVerification, User
 from accounts.tokens import hash_verification_code, hash_verification_token
 from github_data import services as github_services
-from profiles import photos
+from github_data.models import GithubAccount
+from profiles import photos, services
 from profiles.models import Profile
 
 ACCOUNTS_PATH = "/api/v1/auth/accounts"
@@ -256,3 +262,98 @@ class ProfilePhotoTest(PhotoCase):
         with mock.patch.object(Path, "unlink", side_effect=PermissionError), self.assertLogs(photos.logger, "ERROR"):
             self.assertEqual(self.withdraw().status_code, 200)
         self.assertEqual(self.viewer.get(url).status_code, 404)
+
+
+class WithdrawalRaceTest(TransactionTestCase):
+    def setUp(self):
+        folder = tempfile.TemporaryDirectory()
+        self.addCleanup(folder.cleanup)
+        self.folder = Path(folder.name)
+        override = override_settings(PROFILE_PHOTO_DIR=self.folder)
+        override.enable()
+        self.addCleanup(override.disable)
+        now = timezone.now()
+        self.user = User(
+            login_id="leaver",
+            nickname="leaver",
+            mattermost_username="leaver",
+            mattermost_verified_at=now,
+            privacy_consented_at=now,
+        )
+        self.user.set_password(PASSWORD)
+        self.user.save()
+        Profile.objects.create(user=self.user, participation_status="SEEKING")
+
+    def wait_for_blocked_query(self):
+        deadline = time.monotonic() + 5
+        while time.monotonic() < deadline:
+            with connection.cursor() as cursor:
+                cursor.execute(
+                    "SELECT EXISTS (SELECT 1 FROM pg_locks "
+                    "WHERE NOT granted AND pg_backend_pid() = ANY(pg_blocking_pids(pid)))"
+                )
+                if cursor.fetchone()[0]:
+                    return
+            time.sleep(0.02)
+        raise AssertionError("겹치지 않았습니다.")
+
+    def overlap(self, first, second, pause_at):
+        original = getattr(github_services, pause_at)
+        paused = threading.Event()
+        errors = {}
+
+        def pause(*args):
+            if threading.current_thread().name == "first" and not paused.is_set():
+                paused.set()
+                self.wait_for_blocked_query()
+            return original(*args)
+
+        def run(name, job):
+            try:
+                if name == "second":
+                    paused.wait(5)
+                job(User.objects.get(pk=self.user.pk) if name == "first" else stale)
+            except BaseException as error:
+                errors[name] = type(error)
+            finally:
+                connection.close()
+
+        stale = User.objects.get(pk=self.user.pk)
+        with mock.patch.object(github_services, pause_at, pause):
+            threads = [
+                threading.Thread(name=name, target=run, args=(name, job))
+                for name, job in (("first", first), ("second", second))
+            ]
+            for thread in threads:
+                thread.start()
+            for thread in threads:
+                thread.join()
+        return errors
+
+    def test_save_that_waited_for_withdrawal_leaves_no_photo(self):
+        content = photos.to_webp(picture())
+        body = {
+            "participation_status": "SEEKING",
+            "desired_roles": [],
+            "interest_domains": [],
+            "technology_ids": [],
+            "photo": content,
+        }
+        errors = self.overlap(
+            lambda user: account_services.withdraw(user, PASSWORD),
+            lambda user: services.save_profile(user, body),
+            "unlink",
+        )
+        self.assertEqual(errors, {"second": NotAuthenticated})
+        self.assertIsNone(Profile.objects.get(user_id=self.user.pk).photo_key)
+        self.assertEqual(list(self.folder.iterdir()), [])
+
+    def test_withdrawal_and_github_disconnect_do_not_deadlock(self):
+        GithubAccount.objects.create(user=self.user, login="leaver", github_user_id=1, consented_at=timezone.now())
+        errors = self.overlap(
+            github_services.disconnect,
+            lambda user: account_services.withdraw(user, PASSWORD),
+            "_revoke_after_commit",
+        )
+        self.assertEqual(errors, {})
+        self.assertFalse(User.objects.filter(pk=self.user.pk).exists())

@@ -1,7 +1,8 @@
 from django.db import transaction
 from django.utils import timezone
-from rest_framework.exceptions import ValidationError
+from rest_framework.exceptions import NotAuthenticated, ValidationError
 
+from accounts import selectors as account_selectors
 from common.exceptions import ApiError
 from github_data import services as github_services
 from profiles import photos, selectors
@@ -34,6 +35,8 @@ def save_profile(user, data):
             defaults=values,
             create_defaults={**values, "onboarded_at": timezone.now()},
         )
+        if account_selectors.get_active_user(user.pk) is None:
+            raise NotAuthenticated
         if "photo" in data:
             _replace_photo(profile, photo_key)
         _replace_technologies(profile, data["technology_ids"])
