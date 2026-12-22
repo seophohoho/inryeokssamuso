@@ -2,7 +2,6 @@ import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { closetFile } from "../assets";
-import { isStarter } from "../character/catalog";
 import { BY_BODY, fitting, SLOT_TITLES, type ClosetFile } from "../character/closet";
 import { starter, type Look } from "../character/look";
 import { wearName } from "../character/names";
@@ -151,9 +150,7 @@ export class AvatarForm implements App {
 
   private drawChoices(flow: Flow) {
     const { tab, closet, trying } = this;
-    const names = fitting(closet, tab, trying.body)
-      .map(({ name }) => name)
-      .filter((name) => isStarter(tab, name));
+    const names = fitting(closet, tab, trying.body).map(({ name }) => name);
     this.refresh = drawShelf(flow, {
       shell: this.shell,
       slot: tab,

@@ -247,15 +247,26 @@ def globe_lamp():
     return p.finish(outer=True, ink="S2")
 
 
-def seat(cells, facing, tones, back, pillows):
+CUSHION = (11, 29)
+CUSHION_TOP = 15
+GRAND_TOP = 25
+TEA_TOP = 23
+PERCHES = {1: (16,), 2: (20, 44)}
+
+
+def seat(cells, facing, tones, back, pillows, away=False):
     n = 32 * cells
     p = Prop(1, cells, back + 48, facing) if facing == "c" else Prop(cells, 1, back + 48, facing)
     deep, lo, base, hi = tones
     ahead, flank = lit_face(p), lit_face(p, False)
+
+    def part(l0, l1, d0, d1, *faces):
+        p.box(l0, l1, *((32 - d1, 32 - d0) if away else (d0, d1)), *faces)
+
     for l in (4, n - 7):
         for d in (5, 26):
-            p.box(l, l + 3, d, d + 3, 0, 4, "!T5", "!T5", "!P1")
-    p.box(3, n - 3, 4, 29, 4, 7, None, *steps(p, *BOARD[:2]))
+            part(l, l + 3, d, d + 3, 0, 4, "!T5", "!T5", "!P1")
+    part(3, n - 3, 4, 29, 4, 7, None, *steps(p, *BOARD[:2]))
     seam = lambda l: cells > 1 and l == n // 2 - 8
 
     def cushion(lit, tall):
@@ -265,15 +276,22 @@ def seat(cells, facing, tones, back, pillows):
     def pad(lit):
         return lambda d, z: "!" + ((lo if z == 0 else base) if lit else (deep if z == 0 else lo))
 
+    def rear(lit):
+        wood, wide, tall = oak(lit, 3), n - 6, back - 3
+        face, low = (base, lo) if lit else (lo, deep)
+        return lambda l, z: wood(l, z) if min(l, wide - 1 - l) < 2 or z < 3 or z >= tall - 2 else "!" + (low if z == 3 else face)
+
     top = lambda l, d: "!" + (lo if seam(l) else hi)
-    p.box(8, n - 8, 4, 12, 7, back, top, cushion(ahead, back - 7), pad(flank))
-    p.box(8, n - 8, 11, 29, 7, 15, top, cushion(ahead, 8), pad(flank))
-    for l, tone in pillows:
-        p.box(l, l + 11, 12, 16, 15, 25, "!" + tone, "!" + (tone if ahead else shift(tone, -1)), "!" + (tone if flank else shift(tone, -1)))
+    part(8, n - 8, 4, 12, 7, back, top, cushion(ahead, back - 7), pad(flank))
+    part(8, n - 8, *CUSHION, 7, CUSHION_TOP, top, cushion(ahead, CUSHION_TOP - 7), pad(flank))
+    for l, tone in () if away else pillows:
+        part(l, l + 11, 12, 16, 15, 25, "!" + tone, "!" + (tone if ahead else shift(tone, -1)), "!" + (tone if flank else shift(tone, -1)))
     for l in (3, n - 9):
-        p.box(l, l + 6, 4, 29, 4, 21, "!" + hi, pad(ahead), pad(flank))
-        p.box(l, l + 6, 4, 29, 21, 23, "!P3", *steps(p, *BOARD[1:]))
-    p.box(3, n - 3, 2, 5, 4, back + 1, "!P3", oak(ahead, 3), oak(flank, 4))
+        part(l, l + 6, 4, 29, 4, 21, "!" + hi, pad(ahead), pad(flank))
+        part(l, l + 6, 4, 29, 21, 23, "!P3", *steps(p, *BOARD[1:]))
+    part(3, n - 3, 2, 5, 4, back + 1, "!P3", rear(ahead) if away else oak(ahead, 3), oak(flank, 4))
+    from modern_study import lounge
+    p.extra = lounge(facing, cells, PERCHES[cells], CUSHION[1] - 4, CUSHION_TOP, GRAND_TOP, away)
     return p.finish(ink="T1")
 
 
@@ -281,8 +299,12 @@ def sofa(facing):
     return seat(2, facing, ("S3", "S4", "E1", "E2"), 32, ((10, "N2"), (42, "R3")))
 
 
-def armchair(facing):
-    return seat(1, facing, ("S4", "E1", "E2", "E3"), 33, ())
+def armchair(facing, away=False):
+    return seat(1, facing, ("S4", "E1", "E2", "E3"), 33, (), away)
+
+
+def armchair_back(facing):
+    return armchair(facing, True)
 
 
 def slab_leg(p, l, d0, d1, h):
@@ -295,16 +317,16 @@ def slab_leg(p, l, d0, d1, h):
 def grand_table(facing):
     p = Prop(1, 3, 104, facing) if facing == "c" else Prop(3, 1, 104, facing)
     for l in (6, 87):
-        slab_leg(p, l, 5, 29, 21)
-    p.box(1, 95, 2, 30, 21, 25, oak(True, 4, False, (), (9, 18)), *steps(p, ("P2", "T5"), ("P2", "T5"), ("O1", "P2"), ("O1", "P2")))
+        slab_leg(p, l, 5, 29, GRAND_TOP - 4)
+    p.box(1, 95, 2, 30, GRAND_TOP - 4, GRAND_TOP, oak(True, 4, False, (), (9, 18)), *steps(p, ("P2", "T5"), ("P2", "T5"), ("O1", "P2"), ("O1", "P2")))
     return p.finish(ink="W3")
 
 
-def tea_table():
+def tea_table(top=TEA_TOP):
     p = Prop(1, 1, 72)
     p.lathe(16, 16, 0, 2, 13.5, chalk, "E3")
-    p.lathe(16, 16, 2, 20, lambda z: 2.6 + max(0, 5 - z) * 0.7, chalk)
-    p.lathe(16, 16, 20, 23, 20.5, lambda nx, z, w: timber(nx) if z < 22 else chalk(nx), lambda nx, ny, z: "P3" if math.hypot(nx, ny) > 0.94 else "L3")
+    p.lathe(16, 16, 2, top - 3, lambda z: 2.6 + max(0, 5 - z) * 0.7, chalk)
+    p.lathe(16, 16, top - 3, top, 20.5, lambda nx, z, w: timber(nx) if z < top - 1 else chalk(nx), lambda nx, ny, z: "P3" if math.hypot(nx, ny) > 0.94 else "L3")
     return p.finish(ink="T1")
 
 
@@ -562,6 +584,7 @@ CATALOG = [
     ("velvet_bench_c", velvet_bench, "c", 1, 2, False), ("velvet_bench_r", velvet_bench, "r", 2, 1, False),
     ("sofa_c", sofa, "c", 1, 2, False), ("sofa_r", sofa, "r", 2, 1, False),
     ("armchair_c", armchair, "c", 1, 1, False), ("armchair_r", armchair, "r", 1, 1, False),
+    ("armchair_back_c", armchair_back, "c", 1, 1, False), ("armchair_back_r", armchair_back, "r", 1, 1, False),
     ("tall_clock_c", tall_clock, "c", 1, 1, True), ("tall_clock_r", tall_clock, "r", 1, 1, True),
     ("tea_table", tea_table, None, 1, 1, False), ("globe", globe, None, 1, 1, False), ("indoor_tree", indoor_tree, None, 1, 1, True),
     ("globe_lamp", globe_lamp, None, 1, 1, True), ("planter", planter, None, 1, 1, False),
