@@ -14,7 +14,7 @@ import { day, entry, letterButton, openSite, stateRow, tagBox, warn, type Letter
 import { allChoices, optionsOf, Picker } from "./picker";
 import { studentDetail } from "./students";
 
-const TITLE = "팀원 모집";
+const TITLE = "팀원 모집 게시판";
 const STATUS: Record<PostStatus, string> = { OPEN: "모집 중", CLOSED: "마감" };
 const KIND: Record<PostKind, string> = { CONTEST: "공모전", HACKATHON: "해커톤", PROJECT: "프로젝트", OTHER: "기타" };
 const KINDS = Object.keys(KIND) as PostKind[];

@@ -3,7 +3,7 @@ import { postDetail, postForm } from './posts.js';
 import { api } from './sample.js';
 import { button, callName, choices, h, isMe, row, seal, tags } from './ui.js';
 
-const TITLE = '팀원 찾기';
+const TITLE = '교육생 목록 게시판';
 const JOINING = { SEEKING: '팀 구하는 중', IN_TEAM: '팀 있음', NOT_SEEKING: '구하지 않음' };
 
 const anyStudent = () => ({ keyword: '', desired_role: '', participation_status: 'SEEKING', interest_domain: '', technology_ids: [], sort: 'latest', page: 1 });

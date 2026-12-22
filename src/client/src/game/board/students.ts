@@ -10,7 +10,7 @@ import { browse, SIX } from "./browse";
 import { activity, CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, nameplate, placeOf, stateRow, tagBox, techNames, techOptions, works, type Letter } from "./parts";
 import { allChoices, optionsOf } from "./picker";
 
-const TITLE = "팀원 찾기";
+const TITLE = "교육생 목록 게시판";
 const TECH = "사용 기술";
 const NAME = 105;
 

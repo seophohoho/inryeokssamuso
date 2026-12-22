@@ -6,7 +6,7 @@ import { Window } from '../window/window.js';
 
 const HOME = { recruitment_board: postList, contest_board: contestList, student_board: studentList };
 
-export const FACILITIES = { recruitment_board: '팀원 모집', contest_board: '공모전 게시판', student_board: '팀원 찾기' };
+export const FACILITIES = { recruitment_board: '팀원 모집 게시판', contest_board: '공모전 게시판', student_board: '교육생 목록 게시판' };
 
 export class Board extends Window {
   constructor() {
