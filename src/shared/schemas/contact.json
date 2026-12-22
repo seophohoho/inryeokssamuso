@@ -4,10 +4,11 @@
     "contact_result": {
       "type": "object",
       "properties": {
-        "notification_status": { "type": "string", "const": "SENT" }
+        "notification_status": { "type": "string", "const": "SENT" },
+        "receipt_status": { "type": "string", "enum": ["SENT", "FAILED"] }
       },
-      "required": ["notification_status"],
-      "examples": [{ "notification_status": "SENT" }]
+      "required": ["notification_status", "receipt_status"],
+      "examples": [{ "notification_status": "SENT", "receipt_status": "SENT" }]
     }
   }
 }

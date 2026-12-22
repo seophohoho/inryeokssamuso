@@ -25,6 +25,8 @@ class NotificationLog(UUIDModel, CreatedModel):
     attempt_count = models.SmallIntegerField()
     error_message = models.TextField(null=True, blank=True)
     sent_at = models.DateTimeField(null=True, blank=True)
+    receipt_status = models.CharField(max_length=20, choices=Status.choices, null=True, blank=True)
+    receipt_error_message = models.TextField(null=True, blank=True)
 
     class Meta:
         db_table = "notification_logs"

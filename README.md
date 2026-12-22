@@ -837,7 +837,7 @@ flowchart LR
 <summary>연락 <code>POST /api/v1/recruitment-posts/{post_id}/contacts</code></summary>
 
 ```json
-{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"notification_status": "SENT", "receipt_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 </details>
