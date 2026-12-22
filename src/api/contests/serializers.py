@@ -1,6 +1,7 @@
 from rest_framework import serializers
 
 from contests.models import Contest
+from technologies import selectors as technology_selectors
 
 ELIGIBILITY_CHOICES = ("누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타")
 FIELD_CHOICES = ("웹", "모바일", "AI/데이터", "게임", "기타")
@@ -45,11 +46,6 @@ class ContestQuerySerializer(serializers.Serializer):
         return ids
 
 
-class TechnologySerializer(serializers.Serializer):
-    id = serializers.UUIDField()
-    name = serializers.CharField()
-
-
 class ContestDetailSerializer(serializers.ModelSerializer):
     technologies = serializers.SerializerMethodField()
 
@@ -87,4 +83,4 @@ def _technologies(contest):
         (link.technology for link in contest.contest_technologies.all()),
         key=lambda technology: technology.name,
     )
-    return TechnologySerializer(items, many=True).data
+    return [technology_selectors.to_item(technology) for technology in items]

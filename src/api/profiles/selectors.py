@@ -1,6 +1,7 @@
 from django.utils import timezone
 
 from profiles.models import Profile, ProfileTechnology
+from technologies import selectors as technology_selectors
 
 
 def get_profile_by_user_id(user_id):
@@ -11,11 +12,19 @@ def get_project(profile, project_id):
     return profile.projects.filter(pk=project_id).first()
 
 
+def named_technologies():
+    return (
+        ProfileTechnology.objects.select_related("technology")
+        .prefetch_related("technology__aliases")
+        .order_by("technology__name")
+    )
+
+
 def get_profile_detail(user_id):
     profile = get_profile_by_user_id(user_id)
     if profile is None:
         return None
-    technologies = ProfileTechnology.objects.filter(profile=profile).select_related("technology").order_by("technology__name")
+    technologies = named_technologies().filter(profile=profile)
     projects = profile.projects.order_by("created_at")
     return {
         "user_id": str(profile.user_id),
@@ -26,7 +35,7 @@ def get_profile_detail(user_id):
         "class_no": profile.class_no,
         "desired_roles": profile.desired_roles,
         "interest_domains": profile.interest_domains,
-        "technologies": [{"id": str(item.technology_id), "name": item.technology.name} for item in technologies],
+        "technologies": [technology_selectors.to_item(item.technology) for item in technologies],
         "projects": [project_data(project) for project in projects],
         "updated_at": timezone.localtime(profile.updated_at).isoformat(),
     }

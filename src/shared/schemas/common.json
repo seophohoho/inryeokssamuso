@@ -70,10 +70,11 @@
       "type": "object",
       "properties": {
         "id": { "$ref": "#/$defs/uuid" },
-        "name": { "type": "string", "maxLength": 50 }
+        "name": { "type": "string", "maxLength": 50 },
+        "aliases": { "type": "array", "items": { "type": "string", "maxLength": 50 } }
       },
-      "required": ["id", "name"],
-      "examples": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django" }]
+      "required": ["id", "name", "aliases"],
+      "examples": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }]
     },
     "user_ref": {
       "type": "object",

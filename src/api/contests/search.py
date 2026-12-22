@@ -7,6 +7,7 @@ from datetime import datetime, timezone
 from django.utils import timezone as django_timezone
 
 from common.exceptions import ApiError
+from technologies import selectors as technology_selectors
 
 INDEX = "contests"
 TIMEOUT_SECONDS = 5
@@ -97,7 +98,7 @@ def _sort(sort, today):
 
 def to_item(source):
     item = {name: source.get(name) for name in LIST_FIELDS}
-    item["technologies"] = source.get("technologies") or []
+    item["technologies"] = technology_selectors.from_document(source.get("technologies"))
     item["eligibility"] = source.get("eligibility") or []
     item["field"] = source.get("field") or []
     item["source_published_at"] = _to_seoul(source.get("source_published_at"))
