@@ -4,6 +4,7 @@ import urllib.error
 import uuid
 from unittest import mock
 
+from django.db import OperationalError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
@@ -208,6 +209,26 @@ class PostContactTest(ContactCase):
         )
         self.assert_error(self.contact_post(), 409, "ALREADY_CONTACTED")
         self.assertEqual(self.send.call_count, 2)
+
+    def test_unrecorded_receipt_does_not_undo_the_contact(self):
+        save = NotificationLog.save
+
+        def lose_receipt(log, *args, **kwargs):
+            if "receipt_status" in (kwargs.get("update_fields") or []):
+                raise OperationalError("connection lost")
+            return save(log, *args, **kwargs)
+
+        with (
+            mock.patch.object(NotificationLog, "save", lose_receipt),
+            self.assertLogs("notifications.services", "ERROR"),
+        ):
+            response = self.contact_post()
+        self.assertEqual(
+            (response.status_code, response.data["data"]),
+            (201, {"notification_status": "SENT", "receipt_status": "SENT"}),
+        )
+        log = NotificationLog.objects.get()
+        self.assertEqual((log.status, log.receipt_status), ("SENT", None))
 
     def test_one_message_for_each_post(self):
         self.contact_post()

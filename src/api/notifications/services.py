@@ -1,4 +1,6 @@
-from django.db import IntegrityError, transaction
+import logging
+
+from django.db import DatabaseError, IntegrityError, transaction
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
@@ -8,6 +10,8 @@ from notifications.models import NotificationLog
 from profiles import selectors as profile_selectors
 from profiles.models import Profile
 from recruitment.models import RecruitmentPost
+
+logger = logging.getLogger(__name__)
 
 Kind = NotificationLog.Kind
 Status = NotificationLog.Status
@@ -93,5 +97,8 @@ def deliver_receipt(log, text):
         log.receipt_error_message = f"{type(error).__name__}: {error}"
     else:
         log.receipt_status = Status.SENT
-    log.save(update_fields=["receipt_status", "receipt_error_message"])
+    try:
+        log.save(update_fields=["receipt_status", "receipt_error_message"])
+    except DatabaseError:
+        logger.exception("확인 메시지의 결과를 기록하지 못했습니다.")
     return log.receipt_status
