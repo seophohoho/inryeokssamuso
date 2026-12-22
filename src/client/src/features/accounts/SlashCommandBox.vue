@@ -47,7 +47,7 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutsidePoint
     </div>
 
     <div class="lp-slash-guide" @keydown.esc="closeGuide">
-      <span class="lp-slash-text">SSAFY Mattermost 아무 채팅창에 입력해 주세요</span>
+      <span class="lp-slash-text">SSAFY Mattermost 16기 공지 팀에서 입력해 주세요</span>
       <span ref="help" class="lp-help">
         <button
           type="button"

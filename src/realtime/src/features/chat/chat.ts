@@ -2,6 +2,7 @@ import type { Room } from "@colyseus/core";
 import type { ChatCreateResult, ChatSend } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
+import { recordError } from "../../shared/errorLog.js";
 import { tell, type Member } from "../world/member.js";
 
 const lastSent = new Map<string, number>();
@@ -35,7 +36,7 @@ export class Chat {
         const saved = await callDjango<ChatCreateResult>("POST", "/chat-messages", { ...chat, sender_id: sender.user_id });
         this.room.broadcast("chat_message", { ...chat, id: saved.id, sender });
       } catch (error) {
-        console.error("채팅 저장 실패", sender.user_id, error);
+        recordError("채팅 저장 실패", error, sender.user_id);
         tell(member, "chat_failed", { client_message_id: id, code: "SAVE_FAILED" });
       }
     });

@@ -80,8 +80,8 @@ flowchart LR
     login --> lobby
 
     lobby --> activity[공모전 게시판]
-    lobby --> post[팀 모집글 게시판]
-    lobby --> search[교육생 게시판]
+    lobby --> post[팀원 모집 게시판]
+    lobby --> search[교육생 목록 게시판]
     lobby --> agent[안내원 AI Agent]
     activity --> post
 

@@ -3,7 +3,13 @@ from datetime import timedelta
 import pendulum
 from airflow.sdk import dag, get_current_context, task
 
-DEFAULT_ARGS = {"retries": 2, "retry_delay": timedelta(minutes=5)}
+from alerts import jobs
+
+DEFAULT_ARGS = {
+    "retries": 2,
+    "retry_delay": timedelta(minutes=5),
+    "on_failure_callback": jobs.record_error("GitHub 정보 수집"),
+}
 
 
 @dag(
@@ -11,6 +17,7 @@ DEFAULT_ARGS = {"retries": 2, "retry_delay": timedelta(minutes=5)}
     start_date=pendulum.datetime(2026, 12, 15, tz="Asia/Seoul"),
     catchup=False,
     max_active_runs=1,
+    on_failure_callback=jobs.send_alert("GitHub 정보 수집"),
     default_args=DEFAULT_ARGS,
 )
 def github_collection():

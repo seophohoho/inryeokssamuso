@@ -154,9 +154,9 @@ const NAMES: Record<string, string> = {
 };
 
 export const FACILITIES: Record<string, string> = {
-  recruitment_board: "팀원 모집",
+  recruitment_board: "팀원 모집 게시판",
   contest_board: "공모전 게시판",
-  student_board: "팀원 찾기",
+  student_board: "교육생 목록 게시판",
   reception: "안내원",
   wardrobe: "옷장",
   gacha: "가챠",

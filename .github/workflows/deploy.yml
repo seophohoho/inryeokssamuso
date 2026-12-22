@@ -91,6 +91,7 @@ jobs:
           cp scripts/deploy/*.sh "$DEPLOY_PATH/scripts/deploy/"
           cp -r infra/postgres/init "$DEPLOY_PATH/infra/postgres/"
           cp -r infra/elasticsearch/create-indices.sh infra/elasticsearch/indices "$DEPLOY_PATH/infra/elasticsearch/"
+          cp -r infra/monitoring "$DEPLOY_PATH/infra/"
       - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         env:
           TOKEN: ${{ github.token }}

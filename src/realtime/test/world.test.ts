@@ -1,9 +1,10 @@
 import assert from "node:assert/strict";
 import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
+import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -34,6 +35,21 @@ const studyCalls = (method: string) => calls.filter((call) => call.method === me
 test("채널 5개가 정원 50으로 열려 있다", async () => {
   const channels = await channelList();
   assert.deepEqual(channels.map((item) => [item.channel_no, item.user_count, item.capacity]), [1, 2, 3, 4, 5].map((no) => [no, 0, 50]));
+});
+
+test("채널별 접속자 수를 모니터링용 측정값으로 내보낸다", async () => {
+  await join({ channel: 2 });
+  const metrics = await startMetrics(0);
+  try {
+    const response = await fetch(`http://127.0.0.1:${(metrics.address() as AddressInfo).port}/metrics`);
+    const lines = (await response.text()).split("\n");
+    assert.match(response.headers.get("content-type")!, /^text\/plain; version=0\.0\.4/);
+    assert.ok(lines.includes('game_channel_users{channel="1"} 0'));
+    assert.ok(lines.includes('game_channel_users{channel="2"} 1'));
+    assert.ok(lines.includes('game_channel_capacity{channel="5"} 50'));
+  } finally {
+    metrics.close();
+  }
 });
 
 test("화면은 룸을 새로 만들 수 없다", async () => {

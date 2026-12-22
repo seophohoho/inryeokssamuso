@@ -278,6 +278,14 @@ export interface ContestDetail {
   prize: string | null;
   technologies: Technology[];
 }
+export interface ErrorLogLine {
+  occurred_at: Timestamp;
+  service: "API" | "REALTIME" | "PIPELINE";
+  user_id: Uuid | null;
+  message: string;
+  cause: string | null;
+  detail: string | null;
+}
 export interface GachaTicketGrant {
   kind: "DAILY" | "EVENT";
   name: string;

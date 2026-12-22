@@ -886,12 +886,15 @@
   outline-offset: 2px;
 }
 
-.landing-scroll-cue {
+.landing-hero-links {
   position: absolute;
   bottom: 12px;
-  left: 50%;
-  transform: translateX(-50%);
   z-index: 2;
+  display: flex;
+  gap: 12px;
+}
+
+.landing-hero-link {
   display: inline-flex;
   align-items: center;
   gap: 8px;
@@ -910,12 +913,12 @@
   transition: border-color 0.14s ease, color 0.14s ease;
 }
 
-.landing-scroll-cue:hover {
+.landing-hero-link:hover {
   border-color: var(--lp-accent);
   color: var(--lp-accent-link-hover);
 }
 
-.landing-scroll-cue:focus-visible {
+.landing-hero-link:focus-visible {
   outline: 2px solid var(--lp-focus);
   outline-offset: 2px;
 }
@@ -1222,7 +1225,7 @@
   .lp-card,
   .lp-input,
   .lp-link-btn,
-  .landing-scroll-cue,
+  .landing-hero-link,
   .time-switch-btn {
     transition: none;
   }

@@ -1,0 +1,13 @@
+apiVersion: 1
+
+templates:
+  - orgId: 1
+    name: telegram
+    template: |
+      {{ define "telegram.alerts" -}}
+      {{ range .Alerts -}}
+      {{ if eq .Status "resolved" }}🟢 해결{{ else }}🔴 문제{{ end }}: {{ .Labels.alertname }}{{ with .Labels.service }} ({{ . }}){{ end }}
+      {{ if ne .Status "resolved" }}{{ if .Annotations.grafana_state_reason }}값을 읽지 못했습니다. 모니터링 도구가 멈췄는지 확인하세요.{{ else }}{{ .Annotations.summary }}{{ end }}
+      시작 {{ (.StartsAt | tz "Asia/Seoul").Format "01/02 15:04" }}{{ else }}{{ (.StartsAt | tz "Asia/Seoul").Format "01/02 15:04" }} 시작, {{ (.EndsAt | tz "Asia/Seoul").Format "01/02 15:04" }} 해결{{ end }}
+      {{ end -}}
+      {{- end }}

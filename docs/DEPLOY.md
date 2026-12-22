@@ -31,6 +31,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 - `migrate`는 일회용 컨테이너다. 마이그레이션과 `collectstatic`을 실행하고 끝난다. `api`와 Airflow 컨테이너는 이것이 끝난 뒤에 뜬다.
 - Airflow는 구성 요소마다 컨테이너가 다르다(D400). `airflow`(api-server), `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`가 계속 떠 있고, `airflow-init`은 Airflow DB를 준비하고 끝난다. 하나가 죽으면 그 컨테이너만 다시 뜬다.
 - `certbot`은 12시간마다 갱신을 시도한다. `web`은 6시간마다 인증서를 다시 고르고 reload한다.
+- 모니터링은 컨테이너 8개다(D529, D545). `grafana`가 화면, `prometheus`가 수집과 저장, `node-exporter`가 서버 전체, `cadvisor`가 컨테이너마다, `blackbox`가 살아 있는지, `vector`가 API 응답 시간과 오류 수집, `loki`가 오류 보관을 맡는다. `grafana-db`는 그라파나가 쓸 읽기 전용 DB 계정을 만들고 끝난다. 나머지 서비스는 이 컨테이너들을 기다리지 않으므로 모니터링이 죽어도 사이트는 돈다. 배포할 때 모니터링을 띄우지 못하면 사이트를 다 띄운 뒤에 배포를 실패로 표시한다.
 - 컨테이너 로그는 컨테이너마다 200MB 파일 5개까지 남긴다(D480). Airflow 작업 로그 파일(`airflow-logs` 볼륨)은 이 제한에 들지 않는다.
 
 ## 도메인
@@ -70,6 +71,8 @@ sudo netfilter-persistent save
    - `IMAGE_REPO`: `ghcr.io/<계정>/<저장소>`. 모두 소문자로 적는다
    - `GUNICORN_WORKERS`
    - `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `AIRFLOW_FERNET_KEY`, `AIRFLOW_JWT_SECRET`
+   - `GRAFANA_DB_PASSWORD`. `openssl rand -hex 32`로 만든다. 비어 있으면 배포가 멈춘다
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. [ALERT_SETUP.md](ALERT_SETUP.md)대로 만든다. 비어 있으면 배포가 멈춘다
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`, `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND`
    - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
    - `LLM_API_KEY`. 비우면 AI 기능이 꺼진다. `LLM_BASE_URL`, `LLM_MODEL`은 기본값이 있다
@@ -82,7 +85,7 @@ sudo ./svc.sh install <러너 사용자>
 sudo ./svc.sh start
 ```
 
-7. SSAFY Mattermost에 슬래시 커맨드를 등록하고 발급된 토큰을 `MATTERMOST_SLASH_TOKEN`에 채운다. 절차와 콜백 주소는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다.
+7. SSAFY Mattermost에 슬래시 커맨드를 등록하고 발급된 토큰을 `MATTERMOST_SLASH_TOKEN`에 채운다. 팀마다 등록했으면 토큰을 쉼표로 잇는다. 절차와 콜백 주소는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다.
 
 ## 첫 배포
 
@@ -127,25 +130,73 @@ docker compose -f docker-compose.prod.yml exec -T airflow-scheduler airflow dags
 파일을 버킷에서 내려받고 서버의 배포 디렉터리에서 실행한다. 새 DB에 먼저 복원한 뒤 이름을 바꾸므로 복원이 실패해도 기존 DB는 남는다.
 
 ```
-APP="api realtime airflow airflow-scheduler airflow-dag-processor airflow-triggerer"
+APP="api realtime airflow airflow-scheduler airflow-dag-processor airflow-triggerer grafana"
 docker compose -f docker-compose.prod.yml stop $APP
 docker compose -f docker-compose.prod.yml exec -T postgres createdb -U app app_restore
-docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U app -d app_restore --no-owner --exit-on-error < 백업.dump
+docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U app -d app_restore --no-owner --no-privileges --exit-on-error < 백업.dump
 docker compose -f docker-compose.prod.yml exec -T postgres psql -U app -d postgres -c 'ALTER DATABASE app RENAME TO app_old' -c 'ALTER DATABASE app_restore RENAME TO app'
 docker compose -f docker-compose.prod.yml up -d
 ```
 
-확인이 끝나면 `app_old`를 지운다.
+마지막 `up -d`가 `grafana-db`를 다시 실행해 그라파나 계정의 읽기 권한을 새로 준다. 확인이 끝나면 `app_old`를 지운다.
 
 ## 관리 화면 접근 (SSH 터널)
 
 ```
-ssh -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 사용자@서버
+ssh -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 -L 3000:127.0.0.1:3000 사용자@서버
 ```
 
+- 모니터링: http://localhost:3000
 - Elasticsearch: http://localhost:9200
 - Airflow: http://localhost:8090
 - Postgres: localhost:15432
+
+## 모니터링
+
+SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530). 5초마다 새로 고친다.
+
+- 화면과 수집 설정은 `infra/monitoring`에 있다. 화면에서 고친 것은 저장되지 않는다. 파일을 고쳐 배포한다.
+- 상태 값은 30일 또는 10GB까지 남는다(D531). 활동 로그 통계는 최근 7일이다.
+- "API 응답 속도"는 nginx가 요청을 받은 때부터 응답을 다 보낸 때까지다(D532). 요청이 없던 시간은 비어 있다.
+- 맨 위 칸은 최근 5분의 p50(절반이 이 시간 안에 끝남)과 p95(100번 중 95번이 이 시간 안에 끝남)다. 평균이 아니다.
+- 배포하면 응답 속도 집계가 0부터 다시 시작한다. 이때 API마다 첫 요청 한 건은 세지 않는다. 요청 수와 오류율은 첫 요청부터 센다.
+- "API 오류율"과 "분당 요청 수"는 `/api/` 요청만 센다. 게임 이동과 그림 파일은 "네트워크 트래픽 추이"에만 들어간다.
+- "서버 디스크"는 Docker가 데이터를 두는 디스크의 사용률이다.
+- 아래쪽 통계 세 칸만 오류면 `docker compose -f docker-compose.prod.yml logs grafana-db`를 본다. `activity_events` 테이블이 없으면 실패한다.
+
+### 텔레그램 알림
+
+| 알림 | 보내는 때 | 보내는 곳 |
+|---|---|---|
+| 서비스 멈춤 | API나 게임 서버가 2분 넘게 응답하지 않을 때 | 그라파나 |
+| Airflow 멈춤 | scheduler나 dag-processor가 5분 넘게 멈춰 있을 때 | 그라파나 |
+| API 오류율 높음 | 최근 5분의 5xx 비율이 5%를 넘은 채 1분이 지났을 때 | 그라파나 |
+| 서버 디스크 부족 | 90%를 넘은 채 5분이 지났을 때 | 그라파나 |
+| 예약 작업 실패 | 재시도까지 모두 실패할 때마다 | Airflow |
+
+- 그라파나 알림은 문제가 시작될 때 한 번, 풀릴 때 한 번 온다. 풀리지 않은 채로 그라파나가 다시 시작되면(배포 포함) 한 번 더 온다.
+- "값을 읽지 못했습니다"는 서비스가 아니라 모니터링 도구가 멈췄다는 뜻일 수 있다.
+- 예약 작업은 실패할 때마다 온다. Elasticsearch가 멈추면 1분마다 도는 색인 작업 셋이 모두 실패해 한 시간에 60개쯤 온다.
+- 메모리 부족 등으로 예약 작업의 프로세스가 강제 종료돼도 알림이 온다(D553). 이때는 오류 기록에 원인이 없으니 `docker compose -f docker-compose.prod.yml logs airflow-scheduler`와 `free -h`를 본다.
+- 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
+- 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
+
+봇 만들기, `.env` 채우기, UptimeRobot 등록은 [ALERT_SETUP.md](ALERT_SETUP.md)를 따라 한다.
+
+### 오류 기록
+
+모니터링 화면의 "오류 수 추이"와 "오류 기록"에서 본다(D545). API, 게임 서버, 예약 작업의 오류가 최신순으로 쌓이고 30일 뒤에 지워진다.
+
+- 한 줄은 `[난 곳] 원인 | 하던 일 | 회원 번호`다. 누르면 오류가 난 줄(스택 트레이스)까지 펼쳐진다.
+- 맨 위의 "오류 검색"에 회원 번호(`users.id`)나 주소, 오류 이름을 넣으면 그것만 남는다. 대문자와 소문자를 구별한다.
+- 검색어 같은 주소 뒤의 값과 요청 본문은 남기지 않는다. 다만 오류 문구 자체에 값이 들어 있을 수 있으니 밖에 그대로 붙이지 않는다.
+- 4xx와 등록하지 않은 도메인으로 온 요청은 남기지 않는다. `web` 로그에서 주소와 상태만 본다.
+- 예약 작업은 재시도까지 실패한 것만 나온다. 자세한 과정은 Airflow 화면에서 본다.
+- 목록이 비었는데 오류율이 높으면 수집이 멈춘 것이다. `docker compose -f docker-compose.prod.yml logs vector loki`를 본다. 그동안의 오류는 컨테이너 로그에 회원 번호 없이 남는다.
+
+```
+docker compose -f docker-compose.prod.yml logs --since 1h --no-log-prefix api | grep -A 60 ' ERROR '
+```
 
 ## ES 인덱스 만들기
 
@@ -183,7 +234,7 @@ sh scripts/deploy/deploy.sh <이전 태그>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) APP_VERSION=0.1.1 sh scripts/deploy/build-images.sh push
 ```
 
-`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`, `infra/elasticsearch`가 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
+`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`, `infra/elasticsearch`, `infra/monitoring`이 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
 
 ## 쿠키
 
@@ -196,7 +247,7 @@ IMAGE_REPO=local/insa IMAGE_TAG=local sh scripts/deploy/build-images.sh
 docker compose --env-file 임시.env -p insaprod -f docker-compose.prod.yml up -d
 ```
 
-`임시.env`에 `DOMAIN=localhost`, `HTTP_PUBLISH_PORT=8080`, `HTTPS_PUBLISH_PORT=8443`과 비밀값 6개를 임의로 채운다. 실제 `.env`는 건드리지 않는다. 확인이 끝나면 `docker compose -p insaprod -f docker-compose.prod.yml down -v`로 이 프로젝트의 볼륨까지 정리한다.
+`임시.env`에 `DOMAIN=localhost`, `HTTP_PUBLISH_PORT=8080`, `HTTPS_PUBLISH_PORT=8443`과 비밀값 7개를 임의로 채운다. 실제 `.env`는 건드리지 않는다. 확인이 끝나면 `docker compose -p insaprod -f docker-compose.prod.yml down -v`로 이 프로젝트의 볼륨까지 정리한다.
 
 ## 확인된 것과 아닌 것
 
@@ -228,7 +279,18 @@ docker compose --env-file 임시.env -p insaprod -f docker-compose.prod.yml up -
 - 워크플로 문법(actionlint), compose 설정, 이미지 5개 빌드.
 - 백업 DAG 실행(가짜 S3 서버)과 올린 파일의 복원. PostgreSQL 17에서 46개 테이블의 행 수가 같음.
 
+2026-12-22 로컬에서 운영 모드로 확인한 것(D529~D535):
+
+- 화면의 접속자, 조회 수, 검색어 숫자가 넣은 데이터와 같음.
+- API 요청 443건을 보내는 동안 로그 파일을 두 번 바꿔도 443건이 모두 집계됨.
+- API와 게임 서버를 내리면 "멈춤"으로 바뀜.
+- Docker 28과 29에서 컨테이너별 값이 나옴.
+- 그라파나 DB 계정은 허용한 열만 읽고, 쓰기와 다른 표 읽기는 거부됨.
+- 위 복원 절차를 그대로 실행한 뒤 통계가 다시 나옴.
+
 확인하지 못한 것:
+
+- Oracle 서버에서의 모니터링 메모리와 디스크 사용량. 로컬에서는 모니터링 전체가 약 460MB를 썼다.
 
 - GitHub Actions의 검사·배포 실제 실행, GHCR push, 서버 러너 배포.
 - OCI Object Storage 업로드, 정책, 수명 주기 규칙.
