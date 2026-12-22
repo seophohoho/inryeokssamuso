@@ -7,10 +7,11 @@ from contests import search as contest_search
 from contests.models import Contest
 from profiles import affiliations, choices, student_search
 from recommendations import services as recommendation_services
-from recommendations.serializers import RecommendationInputSerializer
+from recommendations.serializers import MAX_SIZE as RECOMMENDATION_LIMIT, RecommendationInputSerializer
 from technologies.models import Technology, TechnologyAlias
 
 MAX_RESULTS = 8
+DEFAULT_SIZE = 3
 EVIDENCE_LABELS = {"PROFILE_PROJECT": "프로젝트", "GITHUB_REPOSITORY": "GitHub 저장소", "PROFILE": "소개"}
 ELIGIBILITY_FIELDS = ("누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타")
 
@@ -43,7 +44,7 @@ def _size():
         "type": "integer",
         "minimum": 1,
         "maximum": MAX_RESULTS,
-        "description": f"가져올 개수. 사용자가 말한 인원을 그대로 넣는다. 말하지 않았으면 5. 최대 {MAX_RESULTS}",
+        "description": f"가져올 개수. 사용자가 말한 인원을 그대로 넣는다. 말하지 않았으면 3. 최대 {MAX_RESULTS}",
     }
 
 
@@ -60,6 +61,11 @@ def definitions():
                 "include_similar": {
                     "type": "boolean",
                     "description": "정확히 맞는 사람이 모자랄 때 비슷한 사람으로 채울지. 사용자가 원할 때만 true",
+                },
+                "exclude_nicknames": {
+                    "type": "array",
+                    "items": {"type": "string"},
+                    "description": "결과에서 뺄 닉네임 목록. 이미 소개한 사람 말고 다른 사람을 원할 때 앞서 소개한 닉네임을 모두 넣는다",
                 },
                 "size": _size(),
             },
@@ -139,7 +145,7 @@ def _size_of(arguments):
     value = arguments.get("size")
     if isinstance(value, int) and 1 <= value <= MAX_RESULTS:
         return value
-    return 5
+    return DEFAULT_SIZE
 
 
 def _student_line(item, score=None):
@@ -179,18 +185,19 @@ def recommend_teammates(user, arguments):
     if not roles and not technologies:
         return {"error": "역할이나 기술 중 하나는 필요합니다.", "unknown_technologies": unknown}, None
     size = _size_of(arguments)
+    excluded = {str(name).strip().casefold() for name in arguments.get("exclude_nicknames") or [] if str(name).strip()}
     include_similar = bool(arguments.get("include_similar"))
     serializer = RecommendationInputSerializer(
         data={
             "kind": "TEAMMATE",
             "conditions": {"roles": roles, "technology_ids": [str(technology.pk) for technology in technologies]},
             "include_similar": include_similar,
-            "size": size,
+            "size": min(size + len(excluded), RECOMMENDATION_LIMIT),
         }
     )
     serializer.is_valid(raise_exception=True)
     data = recommendation_services.create_recommendation(user, serializer.validated_data)
-    items = data["items"]
+    items = [item for item in data["items"] if item["student"]["nickname"].casefold() not in excluded][:size]
     exact = [item for item in items if item["match_type"] == "EXACT"]
     result = {
         "requested_size": size,

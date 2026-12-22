@@ -109,7 +109,7 @@ def stream_reply(user, conversation):
             yield event("delta", {"text": chunk})
         yield event("done", {"message_id": str(message_id)})
     except Exception:
-        logger.exception("agent reply failed")
+        logger.exception("agent reply failed", extra={"user_id": user.pk})
         AgentMessage.objects.create(
             id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=FAILURE_NOTICE
         )
