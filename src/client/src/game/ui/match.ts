@@ -1,4 +1,6 @@
+export const plain = (words: string) => words.toLowerCase().replace(/[ \t.\-_']/g, "");
+
 export function matches(word: string, names: readonly string[]) {
-  const wanted = word.trim().toLowerCase();
-  return names.some((name) => name.toLowerCase().includes(wanted));
+  const wanted = plain(word);
+  return names.some((name) => plain(name).includes(wanted));
 }

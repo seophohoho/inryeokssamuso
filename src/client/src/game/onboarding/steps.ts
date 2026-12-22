@@ -11,6 +11,7 @@ import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
+import { plain } from "../ui/match";
 import type { Option } from "../ui/popup";
 import { Skin } from "../ui/skin";
 import { BLUE, TRACK, SIZE, SOFT, ceil3 } from "../ui/theme";
@@ -219,7 +220,7 @@ export class Onboarding implements App {
     if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
     const found = findTechnologies(technologies, this.word);
     if (!found.length) return void flow.text("찾는 기술이 없습니다.", { align: "center" });
-    const searching = Boolean(this.word.trim());
+    const searching = Boolean(plain(this.word));
     for (const [title, items] of groupTechnologies(found)) {
       flow.text(title, { bold: true }, BETWEEN);
       const cloud = title === CLOUD && !searching ? visibleCloudItems(items, this.picked, this.cloudExpanded) : null;
