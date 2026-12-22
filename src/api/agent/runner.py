@@ -103,10 +103,10 @@ def stream_reply(user, conversation):
                 )
         if not text:
             raise ApiError("AI_UNAVAILABLE", STREAM_ERROR["message"], 503)
-        for chunk in _chunks(text):
-            yield event("delta", {"text": chunk})
         AgentMessage.objects.create(id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=text)
         conversation.save(update_fields=["title"])
+        for chunk in _chunks(text):
+            yield event("delta", {"text": chunk})
         yield event("done", {"message_id": str(message_id)})
     except Exception:
         logger.exception("agent reply failed")

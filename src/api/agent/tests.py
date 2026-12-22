@@ -159,6 +159,17 @@ class AgentApiTest(TestCase):
         self.assertNotIn("recommendation_id", events[2][1])
         self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["students"][0]["nickname"], "qa_0096")
 
+    def test_reply_is_saved_even_when_the_client_leaves_mid_stream(self):
+        conversation = self.conversation()
+        AgentMessage.objects.create(conversation=conversation, role="USER", content="안녕")
+        with mock.patch.object(llm, "complete", return_value=text_reply("안녕하세요. 무엇을 찾아 드릴까요?")):
+            stream = runner.stream_reply(self.user, conversation)
+            while "event: delta" not in next(stream):
+                pass
+            stream.close()
+        saved = AgentMessage.objects.get(conversation=conversation, role="ASSISTANT")
+        self.assertEqual(saved.content, "안녕하세요. 무엇을 찾아 드릴까요?")
+
     def test_tool_error_is_given_to_the_model_instead_of_breaking_the_stream(self):
         conversation = self.conversation()
         replies = iter([tool_reply("search_contests", {}), text_reply("검색이 잠시 안 됩니다.")])
