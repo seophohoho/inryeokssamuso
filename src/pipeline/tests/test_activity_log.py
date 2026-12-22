@@ -137,3 +137,18 @@ class LoadTest(unittest.TestCase):
 
         self.assertEqual({"files": 0, "read": 0, "saved": 0, "broken": 0}, result)
         insert_events.assert_not_called()
+
+    def test_purge_deletes_files_that_could_not_be_loaded_for_seven_days(self):
+        expired = self.write("20261222T0059.jsonl", json.dumps({"id": "a"}))
+        kept = self.write("20261222T0100.jsonl", self.line("b"))
+
+        with (
+            mock.patch.object(activity_log.activity_repository, "delete_events_before", return_value=3) as delete_events,
+            self.assertLogs("collectors.activity_log", "WARNING"),
+        ):
+            result = activity_log.purge(self.conn, self.folder, START + timedelta(days=7))
+
+        self.assertEqual({"files": 1, "rows": 3}, result)
+        self.assertEqual(START, delete_events.call_args.args[1])
+        self.assertFalse(expired.exists())
+        self.assertTrue(kept.exists())

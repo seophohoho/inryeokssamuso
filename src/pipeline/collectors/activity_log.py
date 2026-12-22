@@ -30,9 +30,15 @@ def load(conn, folder=None, now=None):
     return {"files": len(paths), "read": len(events), "saved": saved_count, "broken": broken_count}
 
 
-def purge(conn, now=None):
+def purge(conn, folder=None, now=None):
+    moment = (now or datetime.now(UTC)) - RETENTION
+    expired = [path for path in Path(folder or os.environ["ACTIVITY_LOG_DIR"]).glob("*.jsonl") if _opened_at(path) < moment]
+    for path in expired:
+        path.unlink(missing_ok=True)
+    if expired:
+        logger.warning("옮기지 못한 채 보관 기간이 지난 활동 로그 파일 %d개를 지웠습니다.", len(expired))
     with conn, conn.cursor() as cur:
-        return activity_repository.delete_events_before(cur, (now or datetime.now(UTC)) - RETENTION)
+        return {"files": len(expired), "rows": activity_repository.delete_events_before(cur, moment)}
 
 
 def closed_files(folder, now):
