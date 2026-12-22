@@ -352,6 +352,26 @@ class AgentToolTest(TestCase):
         self.assertEqual(result["candidates"][0]["score"], 0.81)
         self.assertEqual(result["candidates"][0]["evidence"], [{"from": "프로젝트", "text": "게임 백엔드: Spring API"}])
 
+    def test_teammate_exclusion_drops_shown_people_and_keeps_the_requested_size(self):
+        user = make_user("t6")
+
+        def person(rank, nickname):
+            student = {"nickname": nickname, "participation_status": "SEEKING", "desired_roles": [], "technologies": []}
+            return {"rank": rank, "match_type": "EXACT", "reason": "이유", "score": 0.8, "evidence": [], "student": student}
+
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": [person(1, "a"), person(2, "B"), person(3, "c"), person(4, "d")]}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            result, _ = tools.run(user, "recommend_teammates", json.dumps({"roles": ["백엔드"], "size": 2, "exclude_nicknames": ["A", " b "]}))
+        self.assertEqual(create.call_args.args[1]["size"], 4)
+        self.assertEqual([item["nickname"] for item in result["candidates"]], ["c", "d"])
+
+    def test_size_defaults_to_three(self):
+        user = make_user("t7")
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": []}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            tools.run(user, "recommend_teammates", json.dumps({"roles": ["백엔드"]}))
+        self.assertEqual(create.call_args.args[1]["size"], 3)
+
     def test_contest_recommendation_uses_the_profile_based_recommendation(self):
         user = make_user("t5")
         contest = {"id": uuid.uuid4(), "source_title": "AI 대회", "kind": "CONTEST", "organizer": "주최", "apply_ends_on": "2027-01-07", "summary": "요약"}
