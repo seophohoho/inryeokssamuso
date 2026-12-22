@@ -12,8 +12,11 @@ grep -v '^IMAGE_TAG=' .env > "$tmp" || true
 printf 'IMAGE_TAG=%s\n' "$tag" >> "$tmp"
 mv "$tmp" .env
 
-docker compose -f docker-compose.prod.yml pull
-docker compose -f docker-compose.prod.yml up -d --remove-orphans
+monitoring="prometheus node-exporter cadvisor blackbox vector grafana-db grafana"
+services="$(docker compose -f docker-compose.prod.yml config --services | grep -vxE "$(echo "$monitoring" | tr ' ' '|')")"
+
+docker compose -f docker-compose.prod.yml pull $services
+docker compose -f docker-compose.prod.yml up -d --remove-orphans $services
 
 indices=ready
 {
@@ -23,10 +26,19 @@ indices=ready
 
 docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags reserialize
 docker compose -f docker-compose.prod.yml exec -T airflow-dag-processor airflow dags unpause --treat-dag-id-as-regex --yes '.*'
-docker compose -f docker-compose.prod.yml restart prometheus blackbox vector grafana || echo "모니터링을 다시 시작하지 못했습니다" >&2
+
+monitored=ready
+{
+  docker compose -f docker-compose.prod.yml pull $monitoring &&
+    docker compose -f docker-compose.prod.yml up -d --no-deps $monitoring &&
+    docker compose -f docker-compose.prod.yml restart prometheus blackbox vector grafana
+} || monitored=failed
 docker image prune -f
 
 if [ "$indices" = failed ]; then
   echo "검색 색인을 준비하지 못했습니다. 새 컨테이너는 떠 있습니다" >&2
-  exit 1
 fi
+if [ "$monitored" = failed ]; then
+  echo "모니터링을 띄우지 못했습니다. 사이트는 떠 있습니다" >&2
+fi
+[ "$indices" = ready ] && [ "$monitored" = ready ]

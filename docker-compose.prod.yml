@@ -78,6 +78,7 @@ x-airflow: &airflow
 services:
   postgres:
     image: postgres:17
+    init: true
     logging: *logging
     restart: unless-stopped
     environment: *postgres-env
