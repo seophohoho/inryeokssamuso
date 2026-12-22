@@ -12,7 +12,8 @@ sources:
     include:
       - /var/log/errors/*.jsonl
     max_line_bytes: 1048576
-    remove_after_secs: 86400
+    oldest_first: true
+    remove_after_secs: 604800
 
   api_requests_zero:
     type: static_metrics
@@ -130,5 +131,7 @@ sinks:
     labels:
       service: "{{ service }}"
     remove_label_fields: true
+    request:
+      concurrency: none
     acknowledgements:
       enabled: true

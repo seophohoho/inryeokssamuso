@@ -16,20 +16,27 @@ class ErrorFileHandler(logging.Handler):
         try:
             occurred_at = datetime.fromtimestamp(record.created, UTC)
             line = json.dumps(self._line(record, occurred_at), ensure_ascii=False) + "\n"
-            _append(Path(settings.ERROR_LOG_DIR) / occurred_at.strftime(FILE_NAME_FORMAT), line.encode())
+            _append(Path(settings.ERROR_LOG_DIR) / occurred_at.strftime(FILE_NAME_FORMAT), line.encode(errors="replace"))
         except Exception:
             self.handleError(record)
 
     def _line(self, record, occurred_at):
         error = record.exc_info[1] if record.exc_info else None
+        origin = _origin(error)
         return {
             "occurred_at": occurred_at.isoformat(),
             "service": "API",
             "user_id": _user_id(record),
             "message": record.getMessage(),
-            "cause": f"{type(error).__name__}: {error}" if error else None,
+            "cause": f"{type(origin).__name__}: {origin}" if origin else None,
             "detail": logging.Formatter().formatException(record.exc_info) if error else None,
         }
+
+
+def _origin(error):
+    while error and error.__cause__:
+        error = error.__cause__
+    return error
 
 
 def _user_id(record):

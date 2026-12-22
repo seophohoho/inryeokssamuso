@@ -15,17 +15,18 @@ def write(message, error):
     if not folder:
         return
     now = datetime.now(UTC)
-    line = {
-        "occurred_at": now.isoformat(),
-        "service": "PIPELINE",
-        "user_id": None,
-        "message": message,
-        "cause": f"{type(error).__name__}: {error}" if error else None,
-        "detail": "".join(traceback.format_exception(error)) if isinstance(error, BaseException) else None,
-    }
     try:
-        _append(Path(folder) / now.strftime(FILE_NAME_FORMAT), (json.dumps(line, ensure_ascii=False) + "\n").encode())
-    except OSError:
+        line = {
+            "occurred_at": now.isoformat(),
+            "service": "PIPELINE",
+            "user_id": None,
+            "message": message,
+            "cause": f"{type(error).__name__}: {error}" if error else None,
+            "detail": "".join(traceback.format_exception(error)) if isinstance(error, BaseException) else None,
+        }
+        data = (json.dumps(line, ensure_ascii=False) + "\n").encode(errors="replace")
+        _append(Path(folder) / now.strftime(FILE_NAME_FORMAT), data)
+    except Exception:
         logger.exception("오류 기록을 파일에 적지 못했습니다.")
 
 

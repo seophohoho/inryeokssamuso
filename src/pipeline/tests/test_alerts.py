@@ -89,6 +89,27 @@ class ErrorLogTest(unittest.TestCase):
         self.assertIn("test_alerts.py", line["detail"])
         self.assertNotIn("ValueError", send.call_args.args[0])
 
+    @mock.patch("alerts.jobs.telegram.send")
+    def test_an_error_that_cannot_be_recorded_still_alerts(self, send):
+        class Unprintable(Exception):
+            def __str__(self):
+                raise RuntimeError("읽을 수 없음")
+
+        context = {"ti": SimpleNamespace(dag_id="contest_rss_collection", task_id="collect"), "exception": Unprintable()}
+        with (
+            mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}),
+            self.assertLogs("alerts.error_log", "ERROR"),
+        ):
+            jobs.on_failure("공모전 수집")(context)
+
+        send.assert_called_once()
+
+    def test_broken_characters_do_not_lose_the_error(self):
+        with mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}):
+            error_log.write("실패", ValueError("깨진 제목 \ud83d"))
+
+        self.assertEqual("ValueError: 깨진 제목 ?", self.lines()[0]["cause"])
+
     def test_a_job_killed_without_an_exception_is_still_recorded(self):
         with mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}):
             error_log.write("실패", None)
