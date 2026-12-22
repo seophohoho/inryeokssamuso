@@ -9,7 +9,9 @@ INTERNAL_API_KEY = os.environ["INTERNAL_API_KEY"]
 REALTIME_TICKET_SECRET = os.environ["REALTIME_TICKET_SECRET"]
 DEBUG = os.environ.get("DJANGO_DEBUG") == "true"
 MATTERMOST_WEBHOOK_URL = os.environ.get("MATTERMOST_WEBHOOK_URL", "")
-MATTERMOST_SLASH_TOKEN = os.environ.get("MATTERMOST_SLASH_TOKEN", "")
+MATTERMOST_SLASH_TOKENS = [
+    token.strip() for token in os.environ.get("MATTERMOST_SLASH_TOKEN", "").split(",") if token.strip()
+]
 MATTERMOST_SLASH_COMMAND = os.environ.get("MATTERMOST_SLASH_COMMAND", "/인력싸무소")
 GITHUB_TOKEN = os.environ.get("GITHUB_TOKEN", "")
 GITHUB_OAUTH_CLIENT_ID = os.environ.get("GITHUB_OAUTH_CLIENT_ID", "")

@@ -50,10 +50,10 @@ def slash_command_name():
 
 
 def verify_slash_token(token):
-    expected = settings.MATTERMOST_SLASH_TOKEN
-    if not expected:
+    allowed = settings.MATTERMOST_SLASH_TOKENS
+    if not allowed:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost 인증 설정이 준비되지 않았습니다.", 503)
-    if not same_hash(expected, token or ""):
+    if not any([same_hash(expected, token or "") for expected in allowed]):
         raise ApiError("FORBIDDEN", "유효하지 않은 Mattermost 요청입니다.", 403)
 
 
@@ -75,7 +75,7 @@ def _generate_unique_code(now):
 
 
 def _issue_code(purpose):
-    if not settings.MATTERMOST_SLASH_TOKEN:
+    if not settings.MATTERMOST_SLASH_TOKENS:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost 인증 설정이 준비되지 않았습니다.", 503)
     now = timezone.now()
     code, code_hash = _generate_unique_code(now)

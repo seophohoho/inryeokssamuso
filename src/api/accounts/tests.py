@@ -15,6 +15,7 @@ MM_USER_ID = "mmuser1234567890abcdef1234"
 CODE = "123456"
 TOKEN = "test-verification-token-1234567890"
 SLASH_TOKEN = "slash-secret-token-value"
+OTHER_SLASH_TOKEN = "other-team-token-value"
 
 
 class RejoinTest(TestCase):
@@ -90,7 +91,7 @@ class NicknameAvailabilityTest(APITestCase):
         self.assertEqual(self.client.get(self.path, {"nickname": "park"}).status_code, 401)
 
 
-@override_settings(MATTERMOST_SLASH_TOKEN=SLASH_TOKEN, MATTERMOST_SLASH_COMMAND="/인력싸무소")
+@override_settings(MATTERMOST_SLASH_TOKENS=[SLASH_TOKEN, OTHER_SLASH_TOKEN], MATTERMOST_SLASH_COMMAND="/인력싸무소")
 class SlashAuthFlowTest(APITestCase):
     def post_json(self, path, data=None):
         return self.client.post(path, data or {}, format="json")
@@ -102,7 +103,7 @@ class SlashAuthFlowTest(APITestCase):
             content_type="application/x-www-form-urlencoded",
         )
 
-    @override_settings(MATTERMOST_SLASH_TOKEN="")
+    @override_settings(MATTERMOST_SLASH_TOKENS=[])
     def test_unconfigured_slash_token_returns_503(self):
         res = self.post_json("/api/v1/auth/signup-codes")
         self.assertEqual(res.status_code, 503)
@@ -112,8 +113,23 @@ class SlashAuthFlowTest(APITestCase):
         self.assertEqual(slash.status_code, 503)
 
     def test_slash_rejects_wrong_token(self):
-        res = self.post_slash({"token": "wrong", "user_id": MM_USER_ID, "user_name": USERNAME, "text": "123456"})
-        self.assertEqual(res.status_code, 403)
+        for token in ("wrong", "", f"{SLASH_TOKEN},{OTHER_SLASH_TOKEN}"):
+            with self.subTest(token=token):
+                res = self.post_slash({"token": token, "user_id": MM_USER_ID, "user_name": USERNAME, "text": "123456"})
+                self.assertEqual(res.status_code, 403)
+
+    def test_slash_accepts_every_registered_token(self):
+        for index, token in enumerate((SLASH_TOKEN, OTHER_SLASH_TOKEN)):
+            with self.subTest(token=token):
+                issued = self.post_json("/api/v1/auth/signup-codes").data["data"]
+                res = self.post_slash(
+                    {"token": token, "user_id": f"mmid{index}", "user_name": f"user{index}", "text": issued["code"]}
+                )
+                self.assertEqual(res.status_code, 200)
+                status = self.post_json(
+                    "/api/v1/auth/verification-status", {"verification_token": issued["verification_token"]}
+                )
+                self.assertEqual(status.data["data"]["status"], "VERIFIED")
 
     def test_signup_reverse_flow_end_to_end(self):
         issued_res = self.post_json("/api/v1/auth/signup-codes")
