@@ -3,7 +3,11 @@ map $http_upgrade $connection_upgrade {
     "" close;
 }
 
-log_format api_timing escape=json '{"path":"$uri","status":"$status","seconds":"$request_time"}';
+map $uri $timing_path {
+    "~^(?<head>.{1,200})" $head;
+}
+
+log_format api_timing escape=json '{"id":"$request_id","path":"$timing_path","status":"$status","seconds":"$request_time"}';
 
 server {
     listen 80;
