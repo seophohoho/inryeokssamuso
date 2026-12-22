@@ -11,6 +11,7 @@ export type Password = string;
 export type CampusCode = "DAEJEON";
 export type Cohort = 16 | 17;
 export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
+export type GuideKey = "MOVE" | "BOARD" | "STUDY";
 export type DateString = string;
 export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
@@ -182,6 +183,7 @@ export interface Character {
   avatar_key: string;
   skin_color: string;
   outfit: Outfit;
+  pending_guides: GuideKey[];
   updated_at: Timestamp;
 }
 export interface Choices {
@@ -212,6 +214,7 @@ export interface CursorMeta {
 export interface Technology {
   id: Uuid;
   name: string;
+  aliases: string[];
 }
 export interface UserRef {
   user_id: Uuid;

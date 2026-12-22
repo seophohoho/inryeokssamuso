@@ -241,7 +241,7 @@ def student_document():
     return students.build_document(
         (
             "u1", "api_kim", "소개", "SEEKING", "DAEJEON", 16, 2, ["백엔드"], ["교육"], MOMENT, MOMENT,
-            [{"id": "t1", "name": "Django"}],
+            [{"id": "t1", "name": "Django", "aliases": ["장고"]}],
             [
                 {
                     "id": "p1", "title": "도서 추천", "description": "설명", "role": "백엔드",
@@ -257,7 +257,7 @@ def post_document(withdrawn=False):
     return recruitment_posts.build_document(
         (
             "r1", "제목", "설명", "OPEN", ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
-            MOMENT, MOMENT, "HACKATHON", "https://example.com/c1", None, [{"id": "t1", "name": "Vue"}],
+            MOMENT, MOMENT, "HACKATHON", "https://example.com/c1", None, [{"id": "t1", "name": "Vue", "aliases": ["뷰"]}],
         )
     )
 
@@ -295,9 +295,11 @@ class DocumentTest(unittest.TestCase):
         student = mapping("students")
         self.assertEqual(set(student_document()) | EMBEDDING_FIELDS, set(student))
         self.assertEqual(set(student_document()["projects"][0]), set(student["projects"]["properties"]))
+        self.assertEqual(set(student_document()["technologies"][0]), set(student["technologies"]["properties"]))
         post = mapping("recruitment_posts")
         self.assertEqual(set(post_document()) | EMBEDDING_FIELDS, set(post))
         self.assertEqual(set(post_document()["author"]), set(post["author"]["properties"]))
+        self.assertEqual(set(post_document()["technologies"][0]), set(post["technologies"]["properties"]))
 
     @unittest.skipUnless(INDICES_DIR.is_dir(), "색인 정의 파일이 없는 환경")
     def test_vector_dimensions_match_the_model(self):

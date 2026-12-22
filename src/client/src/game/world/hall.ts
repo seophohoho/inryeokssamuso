@@ -240,6 +240,10 @@ export class HallScene extends Phaser.Scene {
     this.held.clear();
   }
 
+  get roomKey() {
+    return this.trip.room;
+  }
+
   get roomName() {
     return this.room.name;
   }

@@ -1,5 +1,5 @@
 from indexers.embedding import MAX_CHARS
-from indexers.repository import to_iso, to_millis
+from indexers.repository import ALIASES, to_iso, to_millis
 from indexers.sync import IndexSpec
 from indexers.sync import sync as sync_index
 
@@ -13,7 +13,7 @@ DOCUMENT_QUERY = (
     "p.contest_id::text, c.source_title, p.created_at, p.updated_at, "
     "p.kind, c.source_url, p.external_url, "
     "COALESCE(("
-    "SELECT json_agg(json_build_object('id', t.id, 'name', t.name) ORDER BY t.name) "
+    "SELECT json_agg(json_build_object('id', t.id, 'name', t.name, 'aliases', " + ALIASES + ") ORDER BY t.name) "
     "FROM recruitment_post_technologies rt "
     "JOIN technologies t ON t.id = rt.technology_id "
     "WHERE rt.post_id = p.id"

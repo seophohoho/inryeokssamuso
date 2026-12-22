@@ -151,6 +151,7 @@ class ContestListApiTest(APITestCase):
         self.assertEqual(item["apply_starts_on"], "2026-12-20")
         self.assertEqual(item["apply_ends_on"], "2027-01-10")
         self.assertEqual([t["name"] for t in item["technologies"]], ["Python", "Vue"])
+        self.assertEqual([t["aliases"] for t in item["technologies"]], [["Python3", "파이썬"], ["Vue.js", "Vue3", "뷰"]])
         self.assertEqual(item["eligibility"], ["대학생"])
         self.assertEqual(item["field"], ["AI/데이터"])
         self.assertEqual(item["region"], "서울")
@@ -254,7 +255,7 @@ class ContestListApiTest(APITestCase):
     def test_list_query_count_does_not_grow_with_rows(self):
         for index in range(5):
             make_contest(f"공모전 {index}", technologies=[self.python, self.vue])
-        with self.assertNumQueries(3):
+        with self.assertNumQueries(4):
             self.client.get("/api/v1/contests")
 
     def test_invalid_queries_return_validation_error(self):
@@ -319,6 +320,7 @@ class ContestDetailApiTest(APITestCase):
         self.assertIsNone(data["region"])
         self.assertIsNone(data["prize"])
         self.assertEqual([t["name"] for t in data["technologies"]], ["Python", "Vue"])
+        self.assertEqual([t["aliases"] for t in data["technologies"]], [["Python3", "파이썬"], ["Vue.js", "Vue3", "뷰"]])
 
     def test_detail_shows_unclassified_contest(self):
         response = self.client.get(f"/api/v1/contests/{self.unclassified.id}")

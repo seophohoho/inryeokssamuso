@@ -148,7 +148,9 @@ ssh -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 �
 
 ## ES 인덱스 만들기
 
-배포 직후 한 번 실행한다. 이미 있으면 건너뛴다.
+첫 배포 직후 한 번 실행한다. 배포는 이 스크립트를 부르지 않는다.
+
+인덱스 정의(`infra/elasticsearch/indices/`)에 필드가 늘었으면 `dev → main` PR을 merge하기 **전에** `dev`에서 다시 실행한다. 이미 있는 인덱스에는 없던 필드만 더하고 문서는 건드리지 않는다. 빠뜨리면 바뀐 문서의 색인이 실패한다.
 
 ```
 ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh

@@ -1,5 +1,9 @@
 import * as Phaser from "phaser";
-import { createConversation, sendMessage } from "../data/agent";
+import { ApiRequestError } from "@/shared/api/request";
+import { describeError } from "@/shared/api/errors";
+import type { TeammateItem } from "@shared/types/contracts";
+import { createConversation, latestConversation, loadMessages, recommendedStudents, sendMessage } from "../data/agent";
+import { contactStudent } from "../data/server";
 import { PX } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
@@ -39,11 +43,14 @@ const TOOLS = [
 
 const searching = (tool: string) => `${TOOLS.find(([key]) => tool.includes(key))?.[1] ?? "자료"} 찾는 중입니다.`;
 
+type Mail = "sending" | "sent";
+
 interface Line {
   mine: boolean;
   words: string;
   status?: string;
   note?: string;
+  cards?: TeammateItem[];
 }
 
 export class Reception implements App {
@@ -55,10 +62,42 @@ export class Reception implements App {
   private conversation: string | null = null;
   private pending: AbortController | null = null;
   private tall = 0;
+  private mails = new Map<string, Mail>();
 
   open(shell: WindowScene) {
     this.shell = shell;
     shell.show({ title: TITLE, calm: CALM, fixed: (box) => this.desk(box), body: (flow) => this.draw(flow) });
+    void this.restore();
+  }
+
+  private async restore() {
+    const abort = new AbortController();
+    this.hold(abort);
+    try {
+      const id = await latestConversation(abort.signal);
+      if (!id) return;
+      const rows = await loadMessages(id, abort.signal);
+      const lines: Line[] = [];
+      let asked: string | null = null;
+      for (const row of rows) {
+        if (row.role === "USER") lines.push({ mine: true, words: row.content });
+        else if (row.role === "TOOL") {
+          const found = (row.tool_payload as { recommendation_id?: string } | null)?.recommendation_id;
+          if (found) asked = found;
+        } else {
+          const line: Line = { mine: false, words: row.content };
+          if (asked) line.cards = await recommendedStudents(asked, abort.signal).catch(() => []);
+          asked = null;
+          lines.push(line);
+        }
+      }
+      if (abort.signal.aborted) return;
+      this.conversation = id;
+      this.lines = lines;
+    } catch {
+      if (abort.signal.aborted) return;
+    }
+    this.hold(null);
   }
 
   shut() {
@@ -104,7 +143,7 @@ export class Reception implements App {
     SUGGESTIONS.forEach(({ icon, words, paint }, i) => flow.middle(new Button(scene, words, () => void this.ask(words), { icon, paint }), i ? BETWEEN : 0));
   }
 
-  private bubble(flow: Flow, { mine, words, status, note }: Line, gap: number) {
+  private bubble(flow: Flow, { mine, words, status, note, cards }: Line, gap: number) {
     const { scene } = flow;
     if (mine) {
       const said = text(scene, words, { width: MINE - INSIDE * 2 });
@@ -114,10 +153,44 @@ export class Reception implements App {
     }
     const { box } = paper(scene, "card", THEIRS, INSIDE, (inner) => {
       if (words) inner.text(words);
+      cards?.forEach((card) => this.card(inner, card, words ? SPACE * 2 : 0));
       if (status) inner.text(status, { size: SIZE.small, color: SOFT }, words ? SPACE : 0);
       if (note) inner.text(note, { size: SIZE.small, color: SOFT }, SPACE);
     });
     flow.put(box, gap);
+  }
+
+  private card(inner: Flow, { student }: TeammateItem, gap: number) {
+    const { scene } = inner;
+    const mail = this.mails.get(student.user_id);
+    const busy = student.participation_status !== "SEEKING";
+    const roles = student.desired_roles.join(", ") || "-";
+    const skills = student.technologies.map((tech) => tech.name).join(", ") || "-";
+    const sheet = paper(scene, busy ? "card_old" : "card", inner.width, INSIDE, (card) => {
+      card.text(student.nickname, { bold: true });
+      card.text(`희망 직무  ${roles}`, { size: SIZE.small, color: SOFT }, 6);
+      card.text(`기술  ${skills}`, { size: SIZE.small, color: SOFT }, 3);
+      const label = mail === "sending" ? "보내는 중입니다" : mail === "sent" ? "보냈습니다" : "MatterMost 보내기";
+      card.put(new Button(scene, label, () => void this.mail(student.user_id), { look: "main", off: busy || mail !== undefined }), 12);
+    });
+    inner.put(sheet.box, gap);
+  }
+
+  private async mail(id: string) {
+    this.mails.set(id, "sending");
+    this.shell.redraw();
+    try {
+      await contactStudent(id);
+      this.mails.set(id, "sent");
+      this.shell.say("Mattermost로 보냈습니다. 답장을 기다려 주세요.");
+    } catch (error) {
+      if (error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED") this.mails.set(id, "sent");
+      else {
+        this.mails.delete(id);
+        this.shell.say(describeError(error).message);
+      }
+    }
+    this.shell.redraw();
   }
 
   private restart() {
@@ -156,6 +229,14 @@ export class Reception implements App {
           tool: (name) => {
             reply.status = searching(name);
             this.shell.redraw();
+          },
+          recommended: (id) => {
+            void recommendedStudents(id, abort.signal)
+              .then((items) => {
+                reply.cards = items;
+                this.shell.redraw();
+              })
+              .catch(() => undefined);
           },
         },
         abort.signal,

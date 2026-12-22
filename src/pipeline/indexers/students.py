@@ -1,5 +1,5 @@
 from indexers.embedding import MAX_CHARS
-from indexers.repository import to_iso, to_millis
+from indexers.repository import ALIASES, to_iso, to_millis
 from indexers.sync import IndexSpec
 from indexers.sync import sync as sync_index
 
@@ -15,7 +15,7 @@ DOCUMENT_QUERY = (
     "p.campus, p.cohort, p.class_no, p.desired_roles, p.interest_domains, "
     "p.created_at, p.updated_at, "
     "COALESCE(("
-    "SELECT json_agg(json_build_object('id', t.id, 'name', t.name) ORDER BY t.name) "
+    "SELECT json_agg(json_build_object('id', t.id, 'name', t.name, 'aliases', " + ALIASES + ") ORDER BY t.name) "
     "FROM profile_technologies pt "
     "JOIN technologies t ON t.id = pt.technology_id "
     "WHERE pt.profile_id = p.id"

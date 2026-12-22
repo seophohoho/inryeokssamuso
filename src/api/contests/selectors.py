@@ -2,12 +2,13 @@ from django.db.models import Case, F, IntegerField, Prefetch, Q, Value, When
 from django.utils import timezone
 
 from contests.models import Contest, ContestTechnology
+from technologies import selectors as technology_selectors
 
 SEARCH_FIELDS = ("source_title", "summary", "source_description", "field_raw", "prize")
 
 
 def _base_queryset():
-    return Contest.objects.prefetch_related("contest_technologies__technology")
+    return Contest.objects.prefetch_related("contest_technologies__technology__aliases")
 
 
 def search_contests(
@@ -49,7 +50,7 @@ def search_contests(
         contests = contests.filter(matched)
     total = contests.count()
     start = (page - 1) * size
-    named_links = ContestTechnology.objects.select_related("technology")
+    named_links = ContestTechnology.objects.select_related("technology").prefetch_related("technology__aliases")
     found = _order(contests, sort, today).prefetch_related(
         Prefetch("contest_technologies", queryset=named_links)
     )[start : start + size]
@@ -85,7 +86,7 @@ def _summary(contest):
         "organizer": contest.organizer,
         "apply_starts_on": contest.apply_starts_on.isoformat() if contest.apply_starts_on else None,
         "apply_ends_on": contest.apply_ends_on.isoformat() if contest.apply_ends_on else None,
-        "technologies": [{"id": str(link.technology_id), "name": link.technology.name} for link in links],
+        "technologies": [technology_selectors.to_item(link.technology) for link in links],
         "eligibility": contest.eligibility or [],
         "field": contest.field or [],
         "region": contest.region,

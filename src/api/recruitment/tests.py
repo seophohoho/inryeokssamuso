@@ -12,7 +12,7 @@ from contests.models import Contest, ContestRawItem
 from profiles.models import Profile
 from recruitment import selectors, services
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
-from technologies.models import Technology
+from technologies.models import Technology, TechnologyAlias
 
 PATH = "/api/v1/recruitment-posts"
 CHOICE_PATH = "/api/v1/choices"
@@ -158,6 +158,7 @@ class PostListApiTest(ApiCase):
         post = make_post(self.author, kind="PROJECT", description="보이면 안 되는 필드", roles=["프론트엔드"])
         for technology in (self.vue, self.django):
             RecruitmentPostTechnology.objects.create(post=post, technology=technology)
+        TechnologyAlias.objects.create(technology=self.django, alias="테스트 장고")
         written = datetime(2026, 12, 15, 5, 30, tzinfo=datetime_timezone.utc)
         RecruitmentPost.objects.filter(pk=post.pk).update(created_at=written)
         response = self.get()
@@ -174,8 +175,8 @@ class PostListApiTest(ApiCase):
                     "status": "OPEN",
                     "roles": ["프론트엔드"],
                     "technologies": [
-                        {"id": str(self.django.pk), "name": "Test Django"},
-                        {"id": str(self.vue.pk), "name": "Test Vue"},
+                        {"id": str(self.django.pk), "name": "Test Django", "aliases": ["테스트 장고"]},
+                        {"id": str(self.vue.pk), "name": "Test Vue", "aliases": []},
                     ],
                     "author": {"user_id": str(self.author.pk), "nickname": "author"},
                     "contest_id": None,
@@ -334,7 +335,7 @@ class PostListApiTest(ApiCase):
             post = make_post(self.author, kind="CONTEST", title=title, description="교육 서비스", contest=contest)
             RecruitmentPostTechnology.objects.create(post=post, technology=self.django)
         for params in [{}, {"keyword": "교육 서비스", "technology_ids": str(self.django.pk)}]:
-            with self.subTest(params=params), self.assertNumQueries(3):
+            with self.subTest(params=params), self.assertNumQueries(4):
                 self.assertEqual(len(self.titles(params)), 3)
 
     def test_invalid_queries(self):

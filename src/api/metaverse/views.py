@@ -39,6 +39,14 @@ class MyCharacterView(APIView):
         return success(character_data(character))
 
 
+class MyPendingGuideView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def delete(self, request, guide_key):
+        services.finish_guide(request.user.pk, guide_key)
+        return success(None)
+
+
 class MyOnboardingCompletionView(APIView):
     permission_classes = [IsAuthenticated]
 
