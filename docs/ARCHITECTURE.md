@@ -74,9 +74,12 @@ flowchart LR
     Nginx["Nginx<br/>80, 443"]
     Certbot["certbot<br/>12시간마다 갱신"]
     Stack["api, realtime, airflow<br/>elasticsearch, postgres"]
+    Monitor["grafana, prometheus, loki<br/>수집기 4개"]
   end
 
   Admin["팀원"]
+  Telegram["텔레그램<br/>운영자 알림"]
+  Uptime["UptimeRobot<br/>5분마다 사이트 확인"]
 
   Dev -->|"PR"| GitHub
   GitHub -->|"Actions 미러링"| GitLab
@@ -89,9 +92,15 @@ flowchart LR
   Certbot --> Nginx
   Nginx --> Stack
   Admin -->|"SSH 터널<br/>ES, Airflow 화면"| Stack
+  Admin -->|"SSH 터널<br/>모니터링 화면"| Monitor
+  Monitor -->|"5초마다 수집<br/>활동 로그와 오류 기록 읽기"| Stack
+  Monitor -->|"응답 시간 로그"| Nginx
+  Monitor -->|"멈춤, 오류율, 디스크"| Telegram
+  Stack -->|"예약 작업 실패"| Telegram
+  Uptime --> Nginx
 ```
 
-- 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
+- 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow, 그라파나는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
 - GitHub에서 `dev → main` PR을 merge하면 자동 배포한다(D470).
 - 이전 버전으로 돌릴 때는 이미지 태그를 되돌린다.
 
@@ -102,6 +111,8 @@ flowchart LR
 | PostgreSQL | 원본, 이력. 삭제는 soft delete. 통계 테이블은 아직 비어 있다 | 임베딩 벡터 |
 | Elasticsearch | 검색용 복사본, 임베딩 벡터 | 원본. 지워져도 PG에서 다시 만든다. 벡터만 예외라 [SEARCH.md](SEARCH.md)의 절차를 따라야 한다 |
 | 실시간 서버 메모리 | 룸 상태(접속자 위치 등) | 저장할 것. 위치는 10초마다 api로 보낸다(D31, D35) |
+| 프로필 사진 파일(볼륨 `profile-photos`) | 256×256 WebP. 탈퇴하면 바로 지운다(D578, D584) | 원본 사진. DB 백업에 들지 않는다 |
+| 오류 기록 파일(볼륨 `error-log`) | 로키로 보내기 전의 오류. 마지막으로 적힌 뒤 7일이 지나면 지운다(D547) | 활동 기록 |
 | 활동 로그 파일(볼륨 `activity-log`) | 아직 PG로 옮기지 않은 행동 기록. 최대 30분쯤 머문다(D512) | 옮긴 기록. 원본을 남기지 않는다 |
 | 브라우저 쿠키 | 인증 토큰 두 개(HttpOnly, D33) | |
 

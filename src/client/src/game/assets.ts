@@ -6,7 +6,7 @@ import { appVersion } from "./version";
 
 const FONTS = ["Galmuri9", "Galmuri11", "Galmuri11-Bold"] as const;
 
-export const ATLASES = ["hall", "ui", "shelf", "shelf_hair", "shelf_vehicle"] as const;
+export const ATLASES = ["hall", "ui", "shelf", "shelf_hair", "shelf_vehicle", "gacha_show"] as const;
 
 const gameUrl = (path: string) => `${import.meta.env.BASE_URL}game/${path}`;
 

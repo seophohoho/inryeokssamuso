@@ -1,6 +1,6 @@
 from django.conf import settings
 from django.db import models
-from django.db.models import Q
+from django.db.models import F, Q
 from django.db.models.functions import Now
 
 from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
@@ -81,12 +81,70 @@ class DrinkOrder(UUIDModel, CreatedModel):
         db_table = "drink_orders"
 
 
+class GachaGrade(models.TextChoices):
+    COMMON = "COMMON"
+    RARE = "RARE"
+    EPIC = "EPIC"
+    LEGENDARY = "LEGENDARY"
+
+
+class GachaTicketGrant(UUIDModel, CreatedModel):
+    class Kind(models.TextChoices):
+        DAILY = "DAILY"
+        EVENT = "EVENT"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="gacha_ticket_grants")
+    kind = models.CharField(max_length=20, choices=Kind.choices)
+    grant_key = models.CharField(max_length=50)
+    ticket_count = models.SmallIntegerField()
+    remaining = models.SmallIntegerField()
+
+    class Meta:
+        db_table = "gacha_ticket_grants"
+        constraints = [
+            models.UniqueConstraint(fields=["user", "kind", "grant_key"], name="gacha_ticket_grants_key_uniq"),
+            models.CheckConstraint(
+                condition=Q(remaining__gte=0) & Q(remaining__lte=F("ticket_count")),
+                name="gacha_ticket_grants_remaining_check",
+            ),
+        ]
+
+
+class GachaPull(UUIDModel, CreatedModel):
+    class PaidWith(models.TextChoices):
+        POINT = "POINT"
+        TICKET = "TICKET"
+
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="gacha_pulls")
+    draw_count = models.SmallIntegerField()
+    paid_with = models.CharField(max_length=20, choices=PaidWith.choices)
+
+    class Meta:
+        db_table = "gacha_pulls"
+
+
+class GachaDraw(UUIDModel):
+    pull = models.ForeignKey(GachaPull, models.PROTECT, related_name="draws")
+    position = models.SmallIntegerField()
+    grade = models.CharField(max_length=20, choices=GachaGrade.choices)
+    item_key = models.CharField(max_length=80)
+    is_duplicate = models.BooleanField()
+
+    class Meta:
+        db_table = "gacha_draws"
+        constraints = [
+            models.UniqueConstraint(fields=["pull", "position"], name="gacha_draws_position_uniq"),
+        ]
+
+
 class PointTransaction(UUIDModel, CreatedModel):
     class Kind(models.TextChoices):
         STUDY = "STUDY"
         PURCHASE = "PURCHASE"
         ORDER = "ORDER"
         GRANT = "GRANT"
+        GACHA = "GACHA"
+        PRIZE = "PRIZE"
 
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="point_transactions")
     kind = models.CharField(max_length=20, choices=Kind.choices)
@@ -96,6 +154,7 @@ class PointTransaction(UUIDModel, CreatedModel):
     )
     item_key = models.CharField(max_length=80, null=True, blank=True)
     drink_order = models.OneToOneField(DrinkOrder, models.PROTECT, null=True, blank=True, related_name="point_transaction")
+    gacha_pull = models.OneToOneField(GachaPull, models.PROTECT, null=True, blank=True, related_name="point_transaction")
 
     class Meta:
         db_table = "point_transactions"

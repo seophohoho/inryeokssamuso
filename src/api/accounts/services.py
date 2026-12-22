@@ -21,6 +21,7 @@ from accounts.tokens import (
 )
 from common.exceptions import ApiError
 from github_data import services as github_services
+from profiles import photos
 from profiles import services as profile_services
 from recruitment.models import RecruitmentPost
 
@@ -50,10 +51,11 @@ def slash_command_name():
 
 
 def verify_slash_token(token):
-    expected = settings.MATTERMOST_SLASH_TOKEN
-    if not expected:
+    allowed = settings.MATTERMOST_SLASH_TOKENS
+    if not allowed:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost 인증 설정이 준비되지 않았습니다.", 503)
-    if not same_hash(expected, token or ""):
+    given = token if isinstance(token, str) else ""
+    if not any([same_hash(expected, given) for expected in allowed]):
         raise ApiError("FORBIDDEN", "유효하지 않은 Mattermost 요청입니다.", 403)
 
 
@@ -75,7 +77,7 @@ def _generate_unique_code(now):
 
 
 def _issue_code(purpose):
-    if not settings.MATTERMOST_SLASH_TOKEN:
+    if not settings.MATTERMOST_SLASH_TOKENS:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost 인증 설정이 준비되지 않았습니다.", 503)
     now = timezone.now()
     code, code_hash = _generate_unique_code(now)
@@ -215,14 +217,14 @@ def _revoke_all_tokens(user_id, now):
     RefreshToken.objects.filter(user_id=user_id, revoked_at__isnull=True).update(revoked_at=now)
 
 
-def sign_up(*, verification_token, login_id, password, affiliation):
+def sign_up(*, verification_token, login_id, password, affiliation, photo=None):
     verification = _check_verified_token(MattermostVerification.Purpose.SIGNUP, verification_token)
     now = timezone.now()
     username = verification.mattermost_username
     mm_user_id = verification.mattermost_user_id
     nickname = username[:NICKNAME_MAX_LENGTH]
     try:
-        with transaction.atomic():
+        with photos.stored(photo) as photo_key, transaction.atomic():
             _consume_code(verification, now)
             previous = selectors.get_user_by_mattermost_including_deleted(mm_user_id, username)
             if previous is not None and previous.deleted_at is None:
@@ -249,7 +251,7 @@ def sign_up(*, verification_token, login_id, password, affiliation):
             user.save()
             if previous is not None:
                 RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
-            profile_services.create_for_signup(user, affiliation)
+            profile_services.create_for_signup(user, affiliation, photo_key)
             session = _issue_session(user)
     except IntegrityError as error:
         raise _conflict_from_integrity_error(error) from error
@@ -371,6 +373,7 @@ def withdraw(user, password):
         raise ApiError("INVALID_CREDENTIALS", "비밀번호가 맞지 않습니다.", 400)
     now = timezone.now()
     with transaction.atomic():
+        profile_services.remove_photo(user.pk)
         github_services.unlink(user)
         user.delete()
         _revoke_all_tokens(user.pk, now)

@@ -1,11 +1,16 @@
 from django.utils import timezone
 
+from profiles import photos
 from profiles.models import Profile, ProfileTechnology
 from technologies import selectors as technology_selectors
 
 
 def get_profile_by_user_id(user_id):
     return Profile.objects.filter(user_id=user_id).first()
+
+
+def exists_photo(photo_key):
+    return Profile.objects.filter(photo_key=photo_key, user__deleted_at__isnull=True).exists()
 
 
 def get_project(profile, project_id):
@@ -28,6 +33,7 @@ def get_profile_detail(user_id):
     projects = profile.projects.order_by("created_at")
     return {
         "user_id": str(profile.user_id),
+        "photo_url": photos.url_of(profile.photo_key),
         "introduction": profile.introduction,
         "participation_status": profile.participation_status,
         "campus": profile.campus,

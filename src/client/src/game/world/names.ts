@@ -79,6 +79,8 @@ const NAMES: Record<string, string> = {
   cafe_cashier: "카페 점원",
   cafe_barista: "바리스타",
   water_purifier: "정수기",
+  gacha_machine: "뽑기기계",
+  gacha_machine_back: "뽑기기계",
   potted_plant: "화분",
   chest: "보물 상자",
   barrel: "술통",
@@ -152,11 +154,12 @@ const NAMES: Record<string, string> = {
 };
 
 export const FACILITIES: Record<string, string> = {
-  recruitment_board: "팀원 모집",
+  recruitment_board: "팀원 모집 게시판",
   contest_board: "공모전 게시판",
-  student_board: "팀원 찾기",
+  student_board: "교육생 목록 게시판",
   reception: "안내원",
   wardrobe: "옷장",
+  gacha: "뽑기기계",
 };
 
 export const nameOf = (key: string) => NAMES[key] ?? NAMES[key.replace(/_[cr]$/, "")] ?? key;

@@ -13,6 +13,7 @@ from metaverse.serializers import (
     ChatMessageCreateSerializer,
     ChatMessageQuerySerializer,
     DrinkOrderSerializer,
+    GachaPullSerializer,
     ItemPurchaseSerializer,
     OnboardingCompletionSerializer,
     PositionsSaveSerializer,
@@ -20,6 +21,7 @@ from metaverse.serializers import (
     StudyStartSerializer,
     character_data,
     chat_message_data,
+    gacha_pull_data,
 )
 
 
@@ -76,6 +78,24 @@ class MyDrinkOrdersView(APIView):
         serializer = DrinkOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return success(services.order_drink(request.user.pk, serializer.validated_data["drink_key"]), status=201)
+
+
+class MyGachaView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return success(selectors.get_my_gacha(request.user.pk))
+
+
+class MyGachaPullsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def post(self, request):
+        serializer = GachaPullSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        data = serializer.validated_data
+        result = services.pull_gacha(request.user.pk, data["id"], data["draw_count"], data["paid_with"])
+        return success(gacha_pull_data(result), status=201)
 
 
 class RealtimeTicketView(APIView):

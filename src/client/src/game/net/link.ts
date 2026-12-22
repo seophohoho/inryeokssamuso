@@ -1,7 +1,7 @@
 import { Callbacks, Client, type Room } from "@colyseus/sdk";
 import * as Phaser from "phaser";
 import { realtime } from "../realtime";
-import type { Player, Seat, TimeSyncResult } from "@shared/types/contracts";
+import type { GachaTicketGrant, Player, Seat, TimeSyncResult } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import { issueTicket } from "../data/server";
@@ -62,6 +62,7 @@ export class Link {
   private turn = 0;
   private offset = 0;
   private timer = 0;
+  private readonly gifts: GachaTicketGrant[] = [];
 
   constructor(private readonly userId: string) {}
 
@@ -146,7 +147,7 @@ export class Link {
   }
 
   private async join(turn: number) {
-    const [{ ticket }, channels] = await Promise.all([issueTicket(), fetchChannels()]);
+    const [ticket, channels] = await Promise.all([this.admit(), fetchChannels()]);
     const found = channels.find((item) => item.channel_no === this.channel);
     if (!found) throw new Error("channel");
     if (turn !== this.turn) return;
@@ -170,6 +171,13 @@ export class Link {
     this.watch(room);
     this.set("joined");
     this.events.emit("entered");
+    if (this.gifts.length) this.events.emit("gifted", this.gifts.splice(0));
+  }
+
+  private async admit() {
+    const { ticket, gacha_tickets } = await issueTicket();
+    this.gifts.push(...gacha_tickets);
+    return ticket;
   }
 
   private relay(room: Live) {

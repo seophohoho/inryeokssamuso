@@ -11,7 +11,7 @@
 - 필드 이름은 `snake_case`다.
 - ID는 UUID 문자열이다.
 - 시각은 시간대를 포함한 ISO 8601(`2026-12-15T14:30:00+09:00`), 날짜는 `YYYY-MM-DD`다.
-- 요청과 응답 본문은 JSON이다. Agent 메시지 응답만 스트리밍이다.
+- 요청과 응답 본문은 JSON이다. Agent 메시지 응답은 스트리밍, 프로필 사진 응답은 그림 파일이다.
 
 ### 응답 봉투
 
@@ -122,6 +122,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | GET | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/profile` | PG, GitHub |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
+| M02 | GET | `/api/v1/profile-photos/{photo_key}` | PG, 파일 |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
 | M02, S02 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
@@ -160,6 +161,8 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
+| 가챠 | GET | `/api/v1/me/gacha` | PG |
+| 가챠 | POST | `/api/v1/me/gacha/pulls` | PG |
 | S01, S03 | POST | `/api/v1/realtime/tickets` | PG |
 | S03 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S06 | GET | `/api/v1/chat-messages` | PG |
@@ -225,7 +228,7 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 
 ### `POST /api/v1/auth/mattermost/slash`
 
-Mattermost 슬래시 커맨드 콜백이다. `application/x-www-form-urlencoded` 본문으로 `token`, `user_id`, `user_name`, `text`를 받는다. `token`이 `MATTERMOST_SLASH_TOKEN`과 일치하지 않으면 `403`, 설정이 비어 있으면 `503`이다.
+Mattermost 슬래시 커맨드 콜백이다. `application/x-www-form-urlencoded` 본문으로 `token`, `user_id`, `user_name`, `text`를 받는다. `token`이 `MATTERMOST_SLASH_TOKEN`에 쉼표로 적은 토큰 중 어느 것과도 일치하지 않으면 `403`, 설정이 비어 있으면 `503`이다.
 
 인증이 통과하면 해당 코드의 `mattermost_user_id`, `mattermost_username`, `verified_at`을 채우고 유효 시간을 인증 시점부터 최소 10분으로 늘린다. 응답은 Mattermost 형식의 JSON(`ephemeral`)으로 내려 본인에게만 보인다.
 
@@ -248,6 +251,8 @@ Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만�
 닉네임은 받지 않는다. 처음 닉네임은 인증된 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
+
+`photo`는 선택이다. 규칙은 [프로필 사진](#프로필-사진)과 같다. 읽을 수 없는 사진이면 `400 VALIDATION_ERROR`이고 가입하지 않는다. 인증은 쓰지 않은 상태로 남아 다시 시도할 수 있다.
 
 가입할 때 프로필도 같이 만든다. `participation_status`는 `SEEKING`으로 시작한다. 되살린 계정은 프로필의 세 값을 이번 입력으로 바꾼다.
 
@@ -383,7 +388,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 ### `DELETE /api/v1/me`
 
-탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다.
+탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다. 프로필 사진은 바로 지운다(D584).
 
 탈퇴자는 모든 응답에서 `nickname`이 `탈퇴한 사용자`, `mattermost_username`이 `null`이다. 검색 색인의 작성자 표시도 바뀌도록 그 사람 모집글의 `updated_at`을 갱신한다.
 
@@ -407,11 +412,26 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 `participation_status`: `SEEKING`(팀 구하는 중), `IN_TEAM`(팀 있음), `NOT_SEEKING`(구하지 않음)
 
+### 프로필 사진
+
+- 보낼 때는 `photo`에 그림 파일을 base64로 담는다. `data:` 머리말은 붙이지 않는다. 화면이 가운데를 256×256으로 잘라 보낸다.
+- JPG, PNG, WebP만 받는다. base64 699,052자(512KB), 가로세로 1024px까지다. 넘거나 읽을 수 없으면 `400 VALIDATION_ERROR`의 `fields.photo`에 이유가 온다.
+- 서버는 256×256 WebP로 새로 저장한다. 원본과 촬영 정보는 남기지 않는다.
+- 받을 때는 `photo_url`이다. 사진이 없으면 `null`이다. 사진을 바꾸면 주소도 바뀐다.
+- 안내원 대화와 추천이 주는 교육생에는 `photo_url`이 없다(D585).
+
+### `GET /api/v1/profile-photos/{photo_key}`
+
+사진 파일(`image/webp`)을 준다. 봉투가 없다. 로그인이 필요하다. 브라우저는 하루 동안 저장해 둔다.
+
+오류: `404 NOT_FOUND`(없음, 바뀐 사진, 탈퇴)
+
 ### `GET /api/v1/me/profile`
 
 ```json
 {"data": {
   "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f",
+  "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
   "campus": "DAEJEON",
@@ -440,6 +460,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 - `desired_roles`, `interest_domains`는 각각 10개, 하나에 50자까지다.
 - `desired_roles`, `interest_domains`, `technology_ids`에서 겹치는 값은 하나만 남긴다.
 - 내용이 같아도 저장하면 `updated_at`이 바뀐다.
+- `photo`는 선택이다. **빼면 지금 사진을 그대로 둔다.** `null`이면 지운다.
 - `github`, `github_consent`는 선택이다. 프로필 수정 화면이 GitHub 연동을 함께 저장할 때 보낸다(D409). 프로필과 한 트랜잭션이다.
   - `github`를 보내지 않으면 연동을 건드리지 않는다(D412).
   - `"disconnect"`면 연동을 해제한다(D411). 연동이 없으면 아무 일도 없다. GitHub의 앱 승인도 취소한다.
@@ -460,7 +481,7 @@ GitHub 연동을 함께 저장할 때
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
 ```json
-{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "photo_url": null, "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류
@@ -667,7 +688,7 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 - `campus`, `cohort`, `class_no`는 적지 않은 교육생이면 `null`이다.
 
 ```json
-{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -680,6 +701,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {
   "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f",
   "nickname": "api_kim",
+  "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "mattermost_username": "kim_backend",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
@@ -745,18 +767,20 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전)
+오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전), `409 CONTEST_CLOSED`(접수가 마감된 공모전)
 
 ```json
-{"data": null, "error": {"code": "NOT_FOUND", "message": "공모전이 없습니다."}, "meta": {}}
+{"data": null, "error": {"code": "CONTEST_CLOSED", "message": "접수가 마감된 공모전으로는 모집글을 쓸 수 없습니다."}, "meta": {}}
 ```
+
+`apply_ends_on`이 오늘(한국 시각)보다 앞이면 마감이다. 마감일 당일까지는 쓸 수 있다. `apply_ends_on`이 `null`이면 마감으로 보지 않는다. `external_url`로 적은 대회는 마감일을 알 수 없어 검사하지 않는다.
 
 ### `GET /api/v1/recruitment-posts/{post_id}`
 
-`contest`는 수집된 대회를 골랐으면 `{"id", "source_title", "source_url"}`이다. `external_url`은 작성자가 직접 적은 대회 주소다. 서비스가 확인한 주소가 아니다.
+`contest`는 수집된 대회를 골랐으면 `{"id", "source_title", "source_url", "apply_ends_on"}`이다. `apply_ends_on`은 접수 마감일이고 모르면 `null`이다. `external_url`은 작성자가 직접 적은 대회 주소다. 서비스가 확인한 주소가 아니다.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon", "apply_ends_on": "2027-01-10"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`
@@ -767,7 +791,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PUT /api/v1/recruitment-posts/{post_id}`
 
-작성자만. `kind`와 `contest_id`의 규칙은 작성과 같다.
+작성자만. `kind`와 `contest_id`의 규칙은 작성과 같다. 글에 이어진 공모전이 마감됐으면 다른 공모전으로 바꾸는 것까지 포함해 아무것도 고칠 수 없다.
 
 ```json
 {"kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null, "external_url": null}
@@ -779,7 +803,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`
+오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONTEST_CLOSED`(이어진 공모전이나 새로 고른 공모전이 마감됨)
 
 ```json
 {"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 수정할 수 있습니다."}, "meta": {}}
@@ -787,7 +811,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PATCH /api/v1/recruitment-posts/{post_id}`
 
-작성자만. 마감하거나 다시 연다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다.
+작성자만. 마감하거나 다시 연다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다. 글에 이어진 공모전이 마감됐으면 마감은 되지만 다시 열 수 없다.
 
 ```json
 {"status": "CLOSED"}
@@ -799,7 +823,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "status": "CLOSED", "closed_at": "2026-12-15T18:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`
+오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONTEST_CLOSED`(이어진 공모전이 마감된 글을 다시 열 때)
 
 ```json
 {"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 마감할 수 있습니다."}, "meta": {}}
@@ -842,11 +866,13 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 - DM은 웹훅으로 나간다. 받은 사람은 문구에 적힌 아이디로 따로 메시지를 보내 답한다.
 - 같은 모집글로는 한 번만 보낼 수 있다. 실패한 것은 세지 않는다.
 - DM이 실패하면 요청도 실패하고 `notification_logs`에 `FAILED`로 남는다.
+- 상대에게 보낸 뒤 보낸 사람에게도 확인 DM을 보낸다. 결과는 `receipt_status`(`SENT`, `FAILED`)에 담는다. 확인 DM만 실패하면 요청은 성공이고 화면이 따로 알린다. 다시 보내지 않는다.
+- 두 통을 차례로 보내므로 최대 10초쯤 걸린다.
 
 응답 `201`
 
 ```json
-{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"notification_status": "SENT", "receipt_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 | 코드 | 상태 | 언제 |
@@ -1255,14 +1281,46 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 서버는 같은 주문이 두 번 온 것을 가려내지 않는다. 요청마다 주문 하나를 만든다. 화면은 아직 이 API를 부르지 않는다. 주문 화면은 기획이 정해진 뒤에 붙인다.
 
+### `GET /api/v1/me/gacha`
+
+남은 티켓 수(`tickets`)와, 다음 한 장이 꽝일 확률(%)이다. `duplicate_percent`는 등급별 확률과 이미 가진 상품으로 서버가 계산하고 소수 첫째 자리까지 답한다. 캐릭터가 없으면 `null`이다. 등급별 확률과 뽑는 값은 `config/gacha.json`을, 상품의 등급은 `config/items.json`을 화면이 직접 읽는다.
+
+```json
+{"data": {"tickets": 201, "duplicate_percent": 12.5}, "error": null, "meta": {}}
+```
+
+### `POST /api/v1/me/gacha/pulls`
+
+상품을 뽑는다. 결과는 서버가 정한다. 등급을 먼저 뽑고, 그 등급에서 내 캐릭터가 쓸 수 있는 상품 하나를 같은 확률로 고른다. 티켓은 한 장에 1장이고, 포인트 값은 서버가 `config/gacha.json`의 `draw_price`에서 읽는다.
+
+```json
+{"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draw_count": 1, "paid_with": "TICKET"}
+```
+
+- `id`: 화면이 누를 때마다 만드는 UUID
+- `draw_count`: `1` 또는 `10`
+- `paid_with`: `TICKET` 또는 `POINT`. 티켓이 모자라도 포인트로 채우지 않는다
+
+응답 `201`. `draws`는 뽑은 순서다. `is_duplicate`가 `true`면 이미 가진 상품이라 꽝이다. 아니면 상품이 `GET /api/v1/me/items`의 `item_keys`에 들어간다. `points`는 남은 포인트, `tickets`는 남은 티켓 수고, `duplicate_percent`는 이번에 얻은 상품까지 넣어 다시 계산한 값이다.
+
+```json
+{"data": {"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draws": [{"item_key": "top/male_hoodie", "grade": "COMMON", "is_duplicate": false}], "points": 0, "tickets": 200, "duplicate_percent": 12.5}, "error": null, "meta": {}}
+```
+
+같은 `id`를 다시 보내면 티켓이나 포인트를 더 빼지 않고 처음 뽑은 `draws`를 돌려준다. 응답을 받지 못했으면 같은 본문으로 다시 보낸다. 한 장이라도 저장하지 못하면 모두 취소한다.
+
+오류: `400 VALIDATION_ERROR`, `409 NOT_ENOUGH_POINTS`, `409 NOT_ENOUGH_TICKETS`, `409 PULL_ID_TAKEN`(다른 사용자의 번호이거나, 장수나 `paid_with`가 처음과 다름), `409 CHARACTER_REQUIRED`
+
 ### `POST /api/v1/realtime/tickets`
 
 본문 없음. 입장권은 60초 동안 유효하다.
 
+입장권을 내주면서 가챠 티켓도 준다. 오늘의 티켓과 이벤트(`config/gacha.json`의 `events`) 티켓 중 아직 받지 않은 것이다. `gacha_tickets`는 이번에 준 것이고, 없으면 빈 배열이다. 주지 못해도 입장권은 내주고, 다음에 다시 준다.
+
 응답 `201`
 
 ```json
-{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60}, "error": null, "meta": {}}
+{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200}]}, "error": null, "meta": {}}
 ```
 
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
@@ -1438,6 +1496,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 |---|---|---|---|
 | Mattermost | 사용자 확인, 가입·재설정 코드 DM | 5초 | `503` |
 | Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
+| Mattermost | 보낸 사람에게 보내는 확인 DM | 5초 | 요청은 성공, `receipt_status`가 `FAILED`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
 | AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
 

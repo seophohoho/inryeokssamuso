@@ -1,6 +1,6 @@
 import urllib.error
 import uuid
-from datetime import datetime, timedelta
+from datetime import date, datetime, timedelta
 from datetime import timezone as datetime_timezone
 from unittest import mock
 
@@ -30,11 +30,19 @@ def make_user(name):
     )
 
 
-def make_contest(title="교육 데이터 해커톤"):
+def make_contest(title="교육 데이터 해커톤", **values):
     raw = ContestRawItem.objects.create(
         provider="test", external_key=str(uuid.uuid4()), payload={}, collected_at=timezone.now()
     )
-    return Contest.objects.create(raw_item=raw, source_title=title, source_url="https://example.com")
+    return Contest.objects.create(raw_item=raw, source_title=title, source_url="https://example.com", **values)
+
+
+def day_from_today(days):
+    return timezone.localdate() + timedelta(days=days)
+
+
+def close_contest(contest):
+    Contest.all_objects.filter(pk=contest.pk).update(apply_ends_on=day_from_today(-1))
 
 
 def make_post(author, **changes):
@@ -373,7 +381,12 @@ class CreateTest(ApiCase):
         self.assertEqual([item["name"] for item in data["technologies"]], ["Test Django", "Test Vue"])
         self.assertEqual(
             data["contest"],
-            {"id": str(contest.pk), "source_title": "교육 데이터 해커톤", "source_url": "https://example.com"},
+            {
+                "id": str(contest.pk),
+                "source_title": "교육 데이터 해커톤",
+                "source_url": "https://example.com",
+                "apply_ends_on": None,
+            },
         )
         self.assertIsNone(data["closed_at"])
         self.assertTrue(data["created_at"].endswith("+09:00"))
@@ -396,6 +409,27 @@ class CreateTest(ApiCase):
         deleted.delete()
         for contest_id in [uuid.uuid4(), deleted.pk]:
             self.assert_error(self.create(kind="CONTEST", contest_id=str(contest_id)), 404, "NOT_FOUND")
+
+    def test_closed_contest_is_refused(self):
+        closed = make_contest(apply_ends_on=day_from_today(-1))
+        for kind in ("CONTEST", "HACKATHON"):
+            self.assert_error(self.create(kind=kind, contest_id=str(closed.pk)), 409, "CONTEST_CLOSED")
+        self.assertFalse(RecruitmentPost.objects.exists())
+
+    def test_contest_is_open_through_its_last_day_or_without_one(self):
+        for ends_on in (day_from_today(0), day_from_today(1), None):
+            contest = make_contest(apply_ends_on=ends_on)
+            response = self.create(kind="CONTEST", contest_id=str(contest.pk))
+            self.assertEqual(response.status_code, 201, response.data)
+            self.assertEqual(response.data["data"]["contest"]["apply_ends_on"], ends_on and ends_on.isoformat())
+
+    def test_last_day_ends_at_midnight_in_seoul(self):
+        contest = make_contest(apply_ends_on=date(2026, 12, 23))
+        for minute, status in [(59, 201), (60, 409)]:
+            now = datetime(2026, 12, 23, 14, tzinfo=datetime_timezone.utc) + timedelta(minutes=minute)
+            with mock.patch("django.utils.timezone.now", return_value=now):
+                response = self.create(kind="CONTEST", contest_id=str(contest.pk))
+            self.assertEqual(response.status_code, status, response.data)
 
     def test_kind_decides_whether_a_contest_is_needed(self):
         contest = str(make_contest().pk)
@@ -523,6 +557,23 @@ class UpdateTest(ApiCase):
         self.assertIsNone(self.put(contest_id=None).data["data"]["contest"])
         self.assert_error(self.put(**linked), 404, "NOT_FOUND")
 
+    def test_post_is_frozen_after_its_contest_closes(self):
+        contest = make_contest()
+        linked = {"kind": "CONTEST", "contest_id": str(contest.pk)}
+        self.put(**linked, title="마감 전")
+        close_contest(contest)
+        for changes in (linked, {}, {"kind": "CONTEST", "contest_id": str(make_contest().pk)}):
+            self.assert_error(self.put(**changes, title="마감 뒤"), 409, "CONTEST_CLOSED")
+        contest.delete()
+        self.assert_error(self.put(**linked, title="마감 뒤"), 409, "CONTEST_CLOSED")
+        self.assert_error(self.put(self.client_of(self.other), **linked), 403, "FORBIDDEN")
+        self.assertEqual(RecruitmentPost.objects.get(pk=self.post.pk).title, "마감 전")
+
+    def test_closed_contest_cannot_be_picked_on_update(self):
+        closed = make_contest(apply_ends_on=day_from_today(-1))
+        self.assert_error(self.put(kind="CONTEST", contest_id=str(closed.pk)), 409, "CONTEST_CLOSED")
+        self.assertIsNone(RecruitmentPost.objects.get(pk=self.post.pk).contest_id)
+
     def test_kind_and_contest_must_agree_on_update(self):
         contest = str(make_contest().pk)
         self.assert_error(self.put(kind="CONTEST"), 400, "VALIDATION_ERROR", ["contest_id"])
@@ -560,6 +611,14 @@ class StatusTest(ApiCase):
         self.assertEqual((closed["id"], closed["status"]), (str(self.post.pk), "CLOSED"))
         self.assertIsNotNone(closed["closed_at"])
         self.assertEqual(self.patch("OPEN").data["data"], {"id": str(self.post.pk), "status": "OPEN", "closed_at": None})
+
+    def test_post_can_close_but_not_reopen_after_its_contest_closes(self):
+        contest = make_contest(apply_ends_on=day_from_today(-1))
+        RecruitmentPost.objects.filter(pk=self.post.pk).update(kind="CONTEST", contest=contest)
+        self.assertEqual(self.patch("OPEN").status_code, 200)
+        self.assertEqual(self.patch("CLOSED").data["data"]["status"], "CLOSED")
+        self.assert_error(self.patch("OPEN"), 409, "CONTEST_CLOSED")
+        self.assertEqual(RecruitmentPost.objects.get(pk=self.post.pk).status, "CLOSED")
 
     def test_closing_twice_changes_nothing(self):
         first = self.patch("CLOSED").data["data"]

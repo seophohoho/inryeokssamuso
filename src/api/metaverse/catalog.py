@@ -36,6 +36,16 @@ def points():
 
 
 @cache
+def gacha():
+    return _read("gacha.json")
+
+
+@cache
+def gacha_pool(avatar_key, grade):
+    return [key for key, item in items().items() if item["grade"] == grade and avatar_key in item["avatar_keys"]]
+
+
+@cache
 def drinks():
     return {drink["drink_key"]: drink for drink in _read("drinks.json")["drinks"]}
 

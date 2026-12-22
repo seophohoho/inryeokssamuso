@@ -21,6 +21,16 @@
       "enum": [1, 2, 3, 4, 5, 6],
       "examples": [2]
     },
+    "photo_url": {
+      "type": ["string", "null"],
+      "examples": ["/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", null]
+    },
+    "photo_input": {
+      "type": ["string", "null"],
+      "contentEncoding": "base64",
+      "maxLength": 699052,
+      "examples": ["UklGRiIAAABXRUJQVlA4IBYAAAAwAQCdASoBAAEADsD+JaQAA3AAAAAA", null]
+    },
     "project": {
       "type": "object",
       "properties": {
@@ -56,6 +66,7 @@
       "type": "object",
       "properties": {
         "user_id": { "$ref": "common.json#/$defs/uuid" },
+        "photo_url": { "$ref": "#/$defs/photo_url" },
         "introduction": { "type": ["string", "null"] },
         "participation_status": { "$ref": "#/$defs/participation_status" },
         "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
@@ -67,9 +78,9 @@
         "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
         "updated_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["user_id", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "updated_at"],
+      "required": ["user_id", "photo_url", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "updated_at"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00" }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00" }
       ]
     },
     "profile_input": {
@@ -84,7 +95,8 @@
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technology_ids": { "type": "array", "items": { "$ref": "common.json#/$defs/uuid" } },
         "github": { "type": "string", "enum": ["connect", "disconnect"] },
-        "github_consent": { "type": "boolean" }
+        "github_consent": { "type": "boolean" },
+        "photo": { "$ref": "#/$defs/photo_input" }
       },
       "required": ["introduction", "participation_status", "desired_roles", "interest_domains", "technology_ids"],
       "examples": [
@@ -225,6 +237,7 @@
       "properties": {
         "user_id": { "$ref": "common.json#/$defs/uuid" },
         "nickname": { "type": "string" },
+        "photo_url": { "$ref": "#/$defs/photo_url" },
         "participation_status": { "$ref": "#/$defs/participation_status" },
         "campus": { "anyOf": [{ "$ref": "#/$defs/campus_code" }, { "type": "null" }] },
         "cohort": { "anyOf": [{ "$ref": "#/$defs/cohort" }, { "type": "null" }] },
@@ -235,7 +248,7 @@
       },
       "required": ["user_id", "nickname", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }] }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }] }
       ]
     },
     "student_detail": {
@@ -243,6 +256,7 @@
       "properties": {
         "user_id": { "$ref": "common.json#/$defs/uuid" },
         "nickname": { "type": "string" },
+        "photo_url": { "$ref": "#/$defs/photo_url" },
         "mattermost_username": { "type": ["string", "null"] },
         "introduction": { "type": ["string", "null"] },
         "participation_status": { "$ref": "#/$defs/participation_status" },
@@ -255,9 +269,9 @@
         "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
         "github": { "anyOf": [{ "$ref": "#/$defs/github_summary" }, { "type": "null" }] }
       },
-      "required": ["user_id", "nickname", "mattermost_username", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "github"],
+      "required": ["user_id", "nickname", "photo_url", "mattermost_username", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "github"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "mattermost_username": "kim_backend", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [], "projects": [], "github": null }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "mattermost_username": "kim_backend", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [], "projects": [], "github": null }
       ]
     }
   }

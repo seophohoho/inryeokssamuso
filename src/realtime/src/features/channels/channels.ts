@@ -7,9 +7,9 @@ export async function openChannels() {
   }
 }
 
-export const channels = createEndpoint("/channels", { method: "GET" }, async () => {
+export async function listChannels() {
   const rooms = await matchMaker.query({ name: realtimeConfig.room_name });
-  const items = rooms
+  return rooms
     .map((room) => ({
       channel_no: room.metadata.channel_no as number,
       room_id: room.roomId,
@@ -17,5 +17,8 @@ export const channels = createEndpoint("/channels", { method: "GET" }, async () 
       capacity: room.maxClients,
     }))
     .sort((a, b) => a.channel_no - b.channel_no);
-  return { data: { items }, error: null, meta: {} };
+}
+
+export const channels = createEndpoint("/channels", { method: "GET" }, async () => {
+  return { data: { items: await listChannels() }, error: null, meta: {} };
 });

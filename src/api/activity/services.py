@@ -46,7 +46,7 @@ def _append(user_id, kind, mode, target_id=None, keyword=None, result_count=None
     try:
         _write(Path(settings.ACTIVITY_LOG_DIR) / now.strftime(FILE_NAME_FORMAT), line.encode())
     except OSError:
-        logger.exception("활동 로그를 파일에 적지 못했습니다.")
+        logger.exception("활동 로그를 파일에 적지 못했습니다.", extra={"user_id": user_id})
 
 
 def _write(path, data):

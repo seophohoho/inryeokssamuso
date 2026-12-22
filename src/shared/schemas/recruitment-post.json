@@ -50,9 +50,10 @@
               "properties": {
                 "id": { "$ref": "common.json#/$defs/uuid" },
                 "source_title": { "type": "string" },
-                "source_url": { "type": "string" }
+                "source_url": { "type": "string" },
+                "apply_ends_on": { "anyOf": [{ "$ref": "common.json#/$defs/date" }, { "type": "null" }] }
               },
-              "required": ["id", "source_title", "source_url"]
+              "required": ["id", "source_title", "source_url", "apply_ends_on"]
             },
             { "type": "null" }
           ]

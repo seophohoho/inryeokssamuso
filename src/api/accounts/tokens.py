@@ -64,4 +64,4 @@ def hash_verification_token(raw):
 
 
 def same_hash(left, right):
-    return hmac.compare_digest(left, right)
+    return hmac.compare_digest(left.encode(), right.encode())

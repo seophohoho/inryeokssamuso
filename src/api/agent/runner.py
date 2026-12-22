@@ -95,21 +95,21 @@ def stream_reply(user, conversation):
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):
                     done["recommendation_id"] = shown["recommendation_id"]
-                if shown and shown.get("students"):
-                    done["students"] = shown["students"]
+                if shown and shown.get("cards"):
+                    done["students"] = shown["cards"]
                 yield event("tool_result", done)
                 messages.append(
                     {"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False, default=str)}
                 )
         if not text:
             raise ApiError("AI_UNAVAILABLE", STREAM_ERROR["message"], 503)
-        for chunk in _chunks(text):
-            yield event("delta", {"text": chunk})
         AgentMessage.objects.create(id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=text)
         conversation.save(update_fields=["title"])
+        for chunk in _chunks(text):
+            yield event("delta", {"text": chunk})
         yield event("done", {"message_id": str(message_id)})
     except Exception:
-        logger.exception("agent reply failed")
+        logger.exception("agent reply failed", extra={"user_id": user.pk})
         AgentMessage.objects.create(
             id=message_id, conversation=conversation, role=AgentMessage.Role.ASSISTANT, content=FAILURE_NOTICE
         )

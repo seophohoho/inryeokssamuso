@@ -2,7 +2,8 @@ import * as Phaser from "phaser";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import type { StudentSummary } from "@shared/types/contracts";
-import { createConversation, latestConversation, loadMessages, recommendedStudents, sendMessage } from "../data/agent";
+import { createConversation, latestConversation, loadMessages, sendMessage } from "../data/agent";
+import { contactWords } from "../data/contact";
 import { contactStudent } from "../data/server";
 import { PX } from "../size";
 import { Button } from "../ui/button";
@@ -82,9 +83,8 @@ export class Reception implements App {
       for (const row of rows) {
         if (row.role === "USER") lines.push({ mine: true, words: row.content });
         else if (row.role === "TOOL") {
-          const payload = row.tool_payload as { recommendation_id?: string; students?: StudentSummary[] } | null;
-          if (payload?.recommendation_id) shown.push(...(await recommendedStudents(payload.recommendation_id, abort.signal).catch(() => [])));
-          if (payload?.students?.length) shown.push(...payload.students);
+          const payload = row.tool_payload as { cards?: StudentSummary[] } | null;
+          if (payload?.cards?.length) shown.push(...payload.cards);
         } else {
           const line: Line = { mine: false, words: row.content };
           if (shown.length) line.cards = shown;
@@ -181,9 +181,9 @@ export class Reception implements App {
     this.mails.set(id, "sending");
     this.shell.redraw();
     try {
-      await contactStudent(id);
+      const result = await contactStudent(id);
       this.mails.set(id, "sent");
-      this.shell.say("Mattermost로 보냈습니다. 답장을 기다려 주세요.");
+      this.shell.say(contactWords(result));
     } catch (error) {
       if (error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED") this.mails.set(id, "sent");
       else {
@@ -230,14 +230,6 @@ export class Reception implements App {
           tool: (name) => {
             reply.status = searching(name);
             this.shell.redraw();
-          },
-          recommended: (id) => {
-            void recommendedStudents(id, abort.signal)
-              .then((items) => {
-                reply.cards = [...(reply.cards ?? []), ...items];
-                this.shell.redraw();
-              })
-              .catch(() => undefined);
           },
           found: (students) => {
             reply.cards = [...(reply.cards ?? []), ...students];

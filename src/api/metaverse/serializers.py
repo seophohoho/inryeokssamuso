@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from accounts.models import NICKNAME_MAX_LENGTH
 from metaverse import catalog
-from metaverse.models import Direction
+from metaverse.models import Direction, GachaPull
 from profiles.serializers import OnboardingSerializer
 from recruitment.selectors import WITHDRAWN_NICKNAME
 
@@ -41,6 +41,12 @@ class ItemPurchaseSerializer(serializers.Serializer):
 
 class DrinkOrderSerializer(serializers.Serializer):
     drink_key = serializers.CharField(max_length=50)
+
+
+class GachaPullSerializer(serializers.Serializer):
+    id = serializers.UUIDField()
+    draw_count = serializers.ChoiceField(choices=[1, 10])
+    paid_with = serializers.ChoiceField(choices=GachaPull.PaidWith.values)
 
 
 class StudyEndSerializer(serializers.Serializer):
@@ -85,6 +91,19 @@ def chat_message_data(message):
         "channel_no": message.channel_no,
         "content": message.content,
         "sent_at": timezone.localtime(message.sent_at).isoformat(),
+    }
+
+
+def gacha_pull_data(result):
+    return {
+        "id": str(result["pull"].pk),
+        "draws": [
+            {"item_key": draw.item_key, "grade": draw.grade, "is_duplicate": draw.is_duplicate}
+            for draw in result["draws"]
+        ],
+        "points": result["points"],
+        "tickets": result["tickets"],
+        "duplicate_percent": result["duplicate_percent"],
     }
 
 

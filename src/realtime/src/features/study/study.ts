@@ -2,6 +2,7 @@ import { touches } from "../../../../shared/logic/room.js";
 import type { StudyEndResult, StudySession } from "../../../../shared/types/contracts.js";
 import { seatsConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
+import { recordError } from "../../shared/errorLog.js";
 import { halfOf, halt } from "../movement/movement.js";
 import { maps } from "../world/maps.js";
 import { tell, type Member } from "../world/member.js";
@@ -45,7 +46,7 @@ export class Seating {
         return id;
       },
       (error) => {
-        console.error("공부 시작 실패", userId, error);
+        recordError("공부 시작 실패", error, userId);
         if (member.sitting === sitting) {
           member.sitting = null;
           this.held.delete(key);
@@ -71,7 +72,7 @@ export class Seating {
       const result = await callDjango<StudyEndResult>("PATCH", `/study-sessions/${id}`, { status: "ENDED" });
       tell(member, "study_ended", result);
     } catch (error) {
-      console.error("공부 끝 저장 실패", member.userId, id, error);
+      recordError(`공부 끝 저장 실패 (${id})`, error, member.userId);
       tell(member, "study_end_failed", { id });
     }
   }

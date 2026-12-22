@@ -3,7 +3,7 @@ import re
 from rest_framework import serializers
 
 from accounts.models import NICKNAME_MAX_LENGTH
-from profiles.serializers import AffiliationSerializer
+from profiles.serializers import AffiliationSerializer, PhotoField
 
 USERNAME_PATTERN = re.compile(r"^[a-z0-9._-]{1,64}$")
 
@@ -43,6 +43,7 @@ class AccountCreateSerializer(AffiliationSerializer):
     login_id = serializers.RegexField(r"^[A-Za-z0-9_]{4,50}$")
     password = serializers.CharField(min_length=8, max_length=128, trim_whitespace=False)
     privacy_consent = serializers.BooleanField()
+    photo = PhotoField(allow_null=True, required=False)
 
     def validate_privacy_consent(self, value):
         if value is not True:

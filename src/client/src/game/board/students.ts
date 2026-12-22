@@ -1,8 +1,9 @@
-import type { ParticipationStatus, StudentSummary } from "@shared/types/contracts";
+import type { ParticipationStatus, StudentSummary, Technology } from "@shared/types/contracts";
 import type { StudentSearch } from "../data/server";
 import { paper, text } from "../ui/flow";
 import { Select, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
+import { Portrait } from "../ui/portrait";
 import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
@@ -10,9 +11,11 @@ import { browse, SIX } from "./browse";
 import { activity, CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, nameplate, placeOf, stateRow, tagBox, techNames, techOptions, works, type Letter } from "./parts";
 import { allChoices, optionsOf } from "./picker";
 
-const TITLE = "팀원 찾기";
+const TITLE = "교육생 목록 게시판";
 const TECH = "사용 기술";
+const TECHS_SHOWN = 8;
 const NAME = 105;
+const FACE = 66;
 
 const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
@@ -30,6 +33,11 @@ const anyStudent = (): StudentSearch => ({
   size: SIX,
 });
 const listed = (names: string[]) => names.join(", ") || "-";
+const briefly = (technologies: Technology[], wanted: string[]) => {
+  const isWanted = ({ id }: Technology) => wanted.includes(id);
+  const names = techNames([...technologies.filter(isWanted), ...technologies.filter((one) => !isWanted(one))]);
+  return names.length > TECHS_SHOWN ? [...names.slice(0, TECHS_SHOWN), "..."] : names;
+};
 
 export const studentList: Draw = async (board) => {
   const search = board.remember("students", anyStudent);
@@ -59,6 +67,7 @@ export const studentList: Draw = async (board) => {
     none: "조건에 맞는 교육생이 없습니다.",
     card: (scene, student) => ({
       title: student.nickname,
+      face: new Portrait(scene, student.nickname, student.photo_url, FACE),
       old: false,
       open: () => void board.go(studentDetail(student.user_id)),
       fill: (flow) => {
@@ -66,7 +75,7 @@ export const studentList: Draw = async (board) => {
         flow.pair("소속", placeOf(student), { ...look, gap: 9 });
         flow.pair("희망 직무", listed(student.desired_roles), { ...look, gap: 3 });
         flow.pair("관심 분야", listed(student.interest_domains), { ...look, gap: 3 });
-        if (student.technologies.length) flow.pair(TECH, tagBox(scene, flow.width - NAME, techNames(student.technologies)), { ...look, gap: 6, line: TAG_TALL });
+        if (student.technologies.length) flow.pair(TECH, tagBox(scene, flow.width - NAME, briefly(student.technologies, search.technology_ids)), { ...look, gap: 6, line: TAG_TALL });
       },
     }),
   });
@@ -86,7 +95,7 @@ export const studentDetail =
       body: (flow) => {
         const { scene } = flow;
         const sheet = paper(scene, busy ? "card_old" : "card", WIDE, 36, (inner) => {
-          nameplate(inner, student.nickname, student.github?.login ?? null);
+          nameplate(inner, student.nickname, student.photo_url, student.github?.login ?? null);
           stateRow(inner, JOINING[student.participation_status], null, busy, 12);
           inner.text(student.introduction ?? "소개가 없습니다.", {}, 30);
           inner.y += 30;

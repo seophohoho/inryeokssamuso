@@ -20,7 +20,7 @@ cp .env.example .env
 | `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `POSTGRES_PASSWORD`, `AIRFLOW_JWT_SECRET` | 키마다 `openssl rand -hex 32` |
 | `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
 | `MATTERMOST_WEBHOOK_URL` | Mattermost에서 만든 수신 웹훅 주소. 팀 연락 DM에 쓴다. 없으면 연락 발송이 503이다 |
-| `MATTERMOST_SLASH_TOKEN` | Mattermost 슬래시 커맨드 등록 시 발급되는 토큰. 없으면 가입·재설정 코드 발급과 콜백이 503이다. 설정 절차는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다 |
+| `MATTERMOST_SLASH_TOKEN` | Mattermost 슬래시 커맨드 등록 시 발급되는 토큰. 여러 개면 쉼표로 잇는다. 없으면 가입·재설정 코드 발급과 콜백이 503이다. 설정 절차는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다 |
 | `MATTERMOST_SLASH_COMMAND` | 화면에 안내할 슬래시 커맨드 이름. 비우면 `/인력싸무소`를 쓴다 |
 | `GITHUB_TOKEN` | GitHub에서 만든 개인 토큰(PAT). 권한(scope)은 하나도 고르지 않는다. 없으면 GitHub 수집이 실패한다 |
 | `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | GitHub의 Settings → Developer settings → OAuth Apps에서 만든 앱의 값. 없으면 GitHub 인증이 503이다 |
@@ -261,6 +261,12 @@ docker compose exec airflow airflow dags unpause <dag_id>
 - api가 `ACTIVITY_LOG_DIR`에 1분마다 새 파일(`20261222T0530.jsonl`, UTC)로 적고, `activity_log_load` DAG가 30분마다 테이블로 옮긴 뒤 파일을 지운다. 옮기지 못한 파일도 7일이 지나면 지운다. 한 줄의 형식은 `src/shared/schemas/activity-log.json`이다.
 - 값이 비어 있으면 적지 않는다. 테스트는 이 상태로 돈다.
 - 이 폴더는 api와 Airflow가 함께 쓰는 볼륨 `activity-log`다. 처음 받으면 `docker compose up -d --build`로 이미지를 다시 만든다.
+
+### 프로필 사진
+
+- 파일은 api와 Nginx가 함께 쓰는 볼륨 `profile-photos`에 있다. 처음 받으면 `docker compose up -d --build`로 이미지를 다시 만든다.
+- 사진을 쓰고 지우는 일은 `profiles.photos`로만 한다. 트랜잭션보다 먼저 쓰고, 실패하면 지운다(D583).
+- 테스트는 `PROFILE_PHOTO_DIR`을 임시 폴더로 바꿔 돌린다.
 
 ### 검색 (Elasticsearch)
 

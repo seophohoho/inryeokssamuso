@@ -1,10 +1,9 @@
-import type { AgentDelta, AgentMessage, AgentStreamError, AgentToolCall, AgentToolResult, Conversation, Recommendation, StudentSummary } from "@shared/types/contracts";
+import type { AgentDelta, AgentMessage, AgentStreamError, AgentToolCall, AgentToolResult, Conversation, StudentSummary } from "@shared/types/contracts";
 import { jsonBody, request, stream } from "@/shared/api/request";
 
 export interface Listener {
   text(words: string): void;
   tool(name: string): void;
-  recommended(id: string): void;
   found(students: StudentSummary[]): void;
 }
 
@@ -25,19 +24,13 @@ export async function loadMessages(conversation: string, signal: AbortSignal) {
   return [...data.items].reverse();
 }
 
-export async function recommendedStudents(id: string, signal: AbortSignal): Promise<StudentSummary[]> {
-  const { data } = await request<Recommendation>(`/api/v1/recommendations/${id}`, { headers, signal });
-  return data.kind === "TEAMMATE" ? data.items.map((item) => item.student) : [];
-}
-
 export async function sendMessage(conversation: string, content: string, listener: Listener, signal: AbortSignal) {
   let finished = false;
   await stream(`/api/v1/agent/conversations/${conversation}/messages`, { ...jsonBody({ content }), headers, signal }, (name, data) => {
     if (name === "delta") listener.text((data as AgentDelta).text);
     else if (name === "tool_call") listener.tool((data as AgentToolCall).tool_name);
     else if (name === "tool_result") {
-      const { recommendation_id, students } = data as AgentToolResult;
-      if (recommendation_id) listener.recommended(recommendation_id);
+      const { students } = data as AgentToolResult;
       if (students?.length) listener.found(students);
     }
     else if (name === "done") finished = true;
