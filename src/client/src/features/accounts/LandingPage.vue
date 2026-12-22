@@ -62,7 +62,7 @@ const STORIES: readonly StoryChapter[] = [
     body: "직무, 캠퍼스, 기술로 원하는 동료를 찾아보세요. 마음에 드는 SSAFY생에게 바로 팀 합류를 제안해요!",
     image: "/landing/shot_board.png",
     alt: "직무와 기술 조건으로 팀원을 검색하는 게시판 화면",
-    caption: "팀원 찾기와 합류 제안",
+    caption: "교육생 목록 게시판과 합류 제안",
     reverse: true,
   },
   {

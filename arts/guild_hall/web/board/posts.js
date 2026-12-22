@@ -3,7 +3,7 @@ import { studentDetail } from './students.js';
 import { api, TECHNOLOGIES } from './sample.js';
 import { button, callName, choices, day, h, icon, isMe, row, seal, seats, tag, tagBox, tags } from './ui.js';
 
-const TITLE = '팀원 모집';
+const TITLE = '팀원 모집 게시판';
 const STATUS = { OPEN: '모집 중', CLOSED: '마감' };
 const ANSWER = { PENDING: '대기 중', ACCEPTED: '수락함', REJECTED: '거절함' };
 

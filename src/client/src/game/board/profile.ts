@@ -50,7 +50,7 @@ function mine(flow: Flow, board: Board, me: Me, profile: Profile, state: { armed
   const seeking = profile.participation_status === "SEEKING";
   const turn = (on: boolean) => void board.act(() => board.guild.setSeeking(on), on ? "이제 팀 제안을 받습니다." : "이제 팀 제안을 받지 않습니다.");
   flow.put(new Toggle(scene, "팀 제안 받기", seeking, turn), 9);
-  flow.text(seeking ? "팀원 찾기 게시판에 보이고 Mattermost로 연락을 받습니다." : "팀원 찾기 게시판에 보이지 않고 연락도 받지 않습니다.", { size: SIZE.small, color: SOFT });
+  flow.text(seeking ? "교육생 목록 게시판에 보이고 Mattermost로 연락을 받습니다." : "교육생 목록 게시판에 보이지 않고 연락도 받지 않습니다.", { size: SIZE.small, color: SOFT });
   flow.text(profile.introduction ?? "소개가 없습니다.", {}, 24);
   flow.y += 24;
   flow.pair("소속", placeOf(profile), { label: LABEL });
