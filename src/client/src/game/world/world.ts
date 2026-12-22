@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import type { Character, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
@@ -9,7 +9,7 @@ import { itemKey } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, completeOnboarding, fetchCharacter, fetchItems, saveCharacter } from "../data/server";
+import { buyItem, completeOnboarding, fetchCharacter, fetchItems, finishGuide, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
@@ -28,6 +28,8 @@ export class World {
   points = 0;
   running = false;
   isLoaded = false;
+  readonly guides = new Set<GuideKey>();
+  private readonly finished = new Set<GuideKey>();
   private readonly owned = new Set<string>();
 
   constructor(
@@ -53,6 +55,7 @@ export class World {
     this.look ??= lookOf(closet, null);
     const [character, items] = await Promise.all([fetchCharacter(), fetchItems()]);
     this.keep(items);
+    if (character) this.remind(character);
     const look = lookOf(closet, character);
     if (sameLook(look, this.look)) return;
     this.look = look;
@@ -76,11 +79,22 @@ export class World {
   }
 
   async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
-    await completeOnboarding({ answers, character: { ...outfitOf(look), nickname } });
+    const character = await completeOnboarding({ answers, character: { ...outfitOf(look), nickname } });
     if (nickname) this.me.nickname = nickname;
+    this.remind(character);
     this.isLoaded = false;
     this.dress(look);
     await fetchItems().then((items) => this.keep(items), () => {});
+  }
+
+  async finishGuide(key: GuideKey) {
+    if (!this.guides.delete(key)) return;
+    this.finished.add(key);
+    await finishGuide(key).catch(() => {});
+  }
+
+  private remind({ pending_guides }: Character) {
+    for (const key of pending_guides) if (!this.finished.has(key)) this.guides.add(key);
   }
 
   private keep({ points, item_keys }: MyItems) {

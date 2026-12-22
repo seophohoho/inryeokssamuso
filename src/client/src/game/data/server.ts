@@ -9,6 +9,7 @@ import type {
   GithubAuthorization,
   GithubLink,
   GithubOauthStart,
+  GuideKey,
   ItemPurchaseResult,
   MyItems,
   NicknameAvailability,
@@ -119,6 +120,7 @@ export const startGithubAuthorization = async () => (await write<GithubOauthStar
 export const fetchGithubAuthorization = () => readOrNull<GithubAuthorization>("/me/github/authorization");
 export const fetchCharacter = () => readOrNull<Character>("/me/character");
 export const saveCharacter = (value: CharacterSave) => write<Character>("PUT", "/me/character", value);
+export const finishGuide = (key: GuideKey) => write("DELETE", `/me/pending-guides/${key}`);
 export const checkNickname = async (nickname: string) =>
   (await read<NicknameAvailability>(`/me/nickname-availability?${new URLSearchParams({ nickname })}`)).data.available;
 export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
