@@ -102,7 +102,7 @@
 
 ## 직접 확인한 것 (ES 9.6.0, nori 플러그인 9.6.0)
 
-- 세 인덱스를 `create-indices.sh`로 만들었다. 두 번째 실행은 모두 건너뛴다.
+- 세 인덱스를 `create-indices.sh`로 만들었다. 다시 실행하면 이미 있는 인덱스에는 정의에 새로 생긴 필드만 더한다. 문서는 그대로다.
 - API.md의 검색 조건이 모두 동작했다.
   - keyword(여러 필드), 필터(여러 개 동시), 정렬(`latest`, `deadline`), `open_only`
   - kNN과 필터를 함께 쓰는 검색
@@ -129,18 +129,11 @@
 
 3~4 사이에는 그 인덱스가 없다. 검색 API는 `503 SEARCH_UNAVAILABLE`이다. 별칭을 쓰지 않기로 해서 생기는 비용이다.
 
-필드를 더하기만 할 때는 지우지 않는다. 이미 있는 인덱스에 새 필드만 더한다: `curl -X PUT $ES/<이름>/_mapping -H 'Content-Type: application/json' -d '{"properties": {"<필드>": {…}}}'`. 더하지 않으면 `dynamic: strict`라서 그 필드가 든 문서의 색인이 실패한다.
+필드를 더하기만 할 때는 지우지 않는다. 정의 파일에 필드를 넣고 `create-indices.sh`를 실행한다. 타입이 바뀐 필드가 있으면 스크립트가 오류를 내고 멈춘다. 더하지 않으면 `dynamic: strict`라서 그 필드가 든 문서의 색인이 실패한다.
 
 ### 기술 별칭(`technologies.aliases`)
 
-2026-12-22 이전에 만든 색인 세 개에는 이 필드가 없다. 새 파이프라인을 배포하기 전에 아래를 먼저 실행한다. 옛 파이프라인은 이 필드가 있어도 그대로 돈다.
-
-```sh
-for name in students recruitment_posts contests; do
-  curl -X PUT "$ELASTICSEARCH_URL/$name/_mapping" -H 'Content-Type: application/json' \
-    -d '{"properties": {"technologies": {"properties": {"aliases": {"type": "keyword"}}}}}'
-done
-```
+2026-12-22 이전에 만든 색인 세 개에는 이 필드가 없다. 새 파이프라인을 배포하기 전에 `create-indices.sh`를 실행한다. 옛 파이프라인은 이 필드가 있어도 그대로 돈다.
 
 - 별칭은 문서를 색인할 때 함께 복사한다(D519). 별칭만 바뀌면 문서의 버전(`updated_at`)이 그대로라 다시 색인하지 않는다.
 - 별칭 없이 색인된 문서는 API가 빈 배열로 채워 낸다. 대상이 수정되어 다시 색인되면 별칭이 들어간다.
