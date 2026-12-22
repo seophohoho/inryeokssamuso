@@ -156,6 +156,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M14 | POST | `/api/v1/agent/conversations/{conversation_id}/messages` | PG, ES, AI |
 | S02 | GET | `/api/v1/me/character` | PG |
 | S02 | PUT | `/api/v1/me/character` | PG |
+| S02 | DELETE | `/api/v1/me/pending-guides/{guide_key}` | PG |
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
@@ -1161,7 +1162,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "pending_guides": ["BOARD", "STUDY"], "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 - `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
@@ -1170,6 +1171,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 - `vehicle`은 타고 있는 탈것이다. 응답에는 항상 들어 있다. `null`은 타지 않은 것이다.
 - `vehicle_color`는 탈것에 칠한 색이다(`#rrggbb`, 소문자). 응답에는 항상 들어 있다. `null`은 원래 색이다. 탈것을 바꾸거나 내려도 그대로 남는다.
 - `skin_color`는 피부색이다. `#`과 소문자 16진수 여섯 자리(`#rrggbb`)다. 비울 수 없다. 몸 그림에 그려진 색은 `#dea57c`다.
+- `pending_guides`는 아직 닫지 않은 튜토리얼이다. `MOVE`(움직이기), `BOARD`(게시판), `STUDY`(공부 모드) 중 남은 것만 들어 있다. 캐릭터를 처음 만들 때 셋이 모두 들어간다. 튜토리얼이 생기기 전에 만든 캐릭터는 빈 목록이다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
 
@@ -1200,6 +1202,14 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ```json
 {"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "가지고 있지 않은 옷이 있습니다."}, "meta": {}}
 ```
+
+### `DELETE /api/v1/me/pending-guides/{guide_key}`
+
+사용자가 튜토리얼을 닫으면 남은 목록에서 뺀다. 이미 빠진 것을 다시 보내도 `200`이다.
+
+응답 `200`: `data`는 `null`이다.
+
+오류: `400 UNKNOWN_GUIDE`(없는 이름), `404 NOT_FOUND`(캐릭터가 없음)
 
 ### `GET /api/v1/me/items`
 

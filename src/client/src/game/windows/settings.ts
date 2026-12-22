@@ -6,6 +6,7 @@ import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
 import { ACTIONS, BODY_KEYS, canBind, isPanelKey, MENU_KEYS, PANEL_KEYS, plain, type Action } from "../world/keys";
 import { OPTIONS, type OptionKey, type Options } from "../world/options";
 import type { World } from "../world/world";
+import { GUIDE_KEYS, GUIDES, openGuide } from "./guide";
 
 const SPACE = 36;
 const COLUMNS = 3;
@@ -165,6 +166,11 @@ export class Settings implements App {
     const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("디스플레이", { size: SIZE.body, bold: true });
       this.option(inner, "bodies");
+      inner.text("튜토리얼 다시 보기", { size: SIZE.small, color: SOFT, bold: true }, 27);
+      inner.row(
+        GUIDE_KEYS.map((key) => new Button(inner.scene, GUIDES[key].title, () => openGuide(inner.scene, this.world, key))),
+        { gap: 9 },
+      );
     });
     flow.put(sheet.box);
   }

@@ -112,6 +112,7 @@ class LoginRequiredTest(APITestCase):
         for method, path in [
             ("get", "/api/v1/me/character"),
             ("put", "/api/v1/me/character"),
+            ("delete", "/api/v1/me/pending-guides/MOVE"),
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
             ("post", "/api/v1/me/drink-orders"),
@@ -422,6 +423,55 @@ class OnboardingCompletionTest(ApiCase):
         self.assert_nothing_saved()
 
 
+class PendingGuideTest(ApiCase):
+    path = "/api/v1/me/pending-guides/"
+
+    def make_character(self, user, **values):
+        return Character.objects.create(user=user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT, **values)
+
+    def pending(self):
+        return self.client.get("/api/v1/me/character").data["data"]["pending_guides"]
+
+    def test_first_character_has_every_guide_left(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, "새 이름")
+        self.assertEqual(self.pending(), ["MOVE", "BOARD", "STUDY"])
+
+    def test_character_made_before_guides_has_none_left(self):
+        self.make_character(self.user)
+        self.assertEqual(self.pending(), [])
+
+    def test_a_closed_guide_is_taken_off_and_others_stay(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, "새 이름")
+        self.assertEqual(self.client.delete(self.path + "BOARD").status_code, 200)
+        self.assertEqual(self.pending(), ["MOVE", "STUDY"])
+
+    def test_closing_twice_changes_nothing(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, "새 이름")
+        for _ in range(2):
+            self.assertEqual(self.client.delete(self.path + "MOVE").status_code, 200)
+        self.assertEqual(self.pending(), ["BOARD", "STUDY"])
+
+    def test_changing_clothes_does_not_bring_guides_back(self):
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, "새 이름")
+        services.finish_guide(self.user.pk, "MOVE")
+        services.save_character(self.user.pk, "base", "#3a2b1c", OUTFIT)
+        self.assertEqual(self.pending(), ["BOARD", "STUDY"])
+
+    def test_other_users_guides_stay(self):
+        other = self.make_character(make_user("other"), pending_guides=["MOVE"])
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, "새 이름")
+        self.client.delete(self.path + "MOVE")
+        other.refresh_from_db()
+        self.assertEqual(other.pending_guides, ["MOVE"])
+
+    def test_unknown_guide_is_refused(self):
+        self.make_character(self.user)
+        self.assert_error(self.client.delete(self.path + "FLY"), 400, "UNKNOWN_GUIDE")
+
+    def test_needs_a_character(self):
+        self.assert_error(self.client.delete(self.path + "MOVE"), 404, "NOT_FOUND")
+
+
 class ShopTest(ApiCase):
     path = "/api/v1/me/items"
 
@@ -593,6 +643,13 @@ class RaceTest(TransactionTestCase):
         results = self.race(*[lambda: services.save_character(user.pk, "base", SKIN, OUTFIT, "새 이름")] * 4)
         self.assertEqual(results, ["NICKNAME_LOCKED"] * 3 + ["OK"])
         self.assertEqual(selectors.get_point_balance(user.pk), 60)
+
+    def test_guides_closed_at_once_are_all_taken_off(self):
+        user = make_user()
+        services.save_character(user.pk, "base", SKIN, OUTFIT, "새 이름")
+        results = self.race(*[lambda key=key: services.finish_guide(user.pk, key) for key in ("MOVE", "BOARD", "STUDY")])
+        self.assertEqual(results, ["OK"] * 3)
+        self.assertEqual(Character.objects.get(user=user).pending_guides, [])
 
     def test_one_nickname_goes_to_one_user(self):
         users = [make_user("first"), make_user("second")]

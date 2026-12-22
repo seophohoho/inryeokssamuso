@@ -15,6 +15,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
+import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
 import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
@@ -131,6 +132,7 @@ export class HudScene extends Phaser.Scene {
     this.status.show(this.hall.roomName, this.world.points);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
+    this.guide();
   }
 
   covers(pointer: Phaser.Input.Pointer) {
@@ -157,6 +159,15 @@ export class HudScene extends Phaser.Scene {
     this.hall.rest();
     this.hush();
     this.window.start(this, app);
+  }
+
+  private guide() {
+    const { guides } = this.world;
+    if (!guides.size || this.isBusy) return;
+    const key = guideIn(this.hall.roomKey, guides);
+    if (!key) return;
+    this.hall.rest();
+    openGuide(this, this.world, key);
   }
 
   private talk(title: string, words: string) {

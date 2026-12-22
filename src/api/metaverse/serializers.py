@@ -93,5 +93,6 @@ def character_data(character):
         "avatar_key": character.avatar_key,
         "skin_color": character.skin_color,
         "outfit": catalog.full_outfit(character.outfit),
+        "pending_guides": character.pending_guides,
         "updated_at": timezone.localtime(character.updated_at).isoformat(),
     }

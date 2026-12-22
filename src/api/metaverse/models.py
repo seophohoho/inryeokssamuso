@@ -17,11 +17,18 @@ class Direction(models.TextChoices):
     NW = "NW"
 
 
+class Guide(models.TextChoices):
+    MOVE = "MOVE"
+    BOARD = "BOARD"
+    STUDY = "STUDY"
+
+
 class Character(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
     avatar_key = models.CharField(max_length=50)
     skin_color = models.CharField(max_length=7)
     outfit = models.JSONField(db_default={})
+    pending_guides = models.JSONField(db_default=[])
 
     class Meta:
         db_table = "characters"
