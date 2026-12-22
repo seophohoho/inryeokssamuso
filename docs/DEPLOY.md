@@ -72,7 +72,7 @@ sudo netfilter-persistent save
    - `GUNICORN_WORKERS`
    - `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `AIRFLOW_FERNET_KEY`, `AIRFLOW_JWT_SECRET`
    - `GRAFANA_DB_PASSWORD`. `openssl rand -hex 32`로 만든다. 비어 있으면 배포가 멈춘다
-   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. "텔레그램 알림"대로 만든다. 비어 있으면 배포가 멈춘다
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. [ALERT_SETUP.md](ALERT_SETUP.md)대로 만든다. 비어 있으면 배포가 멈춘다
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`, `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND`
    - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
    - `LLM_API_KEY`. 비우면 AI 기능이 꺼진다. `LLM_BASE_URL`, `LLM_MODEL`은 기본값이 있다
@@ -180,15 +180,7 @@ SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530
 - 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
 - 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
 
-봇 만들기:
-
-1. 텔레그램에서 `@BotFather`에게 `/newbot`을 보내고, 받은 토큰을 서버 `.env`의 `TELEGRAM_BOT_TOKEN`에 넣는다.
-2. 만든 봇에게 아무 말이나 보낸다. 먼저 말을 걸지 않으면 봇이 메시지를 보낼 수 없다.
-3. 서버에서 아래를 실행해 나온 숫자를 `TELEGRAM_CHAT_ID`에 넣는다.
-
-```
-curl -s "https://api.telegram.org/bot토큰/getUpdates" | grep -o '"chat":{"id":-\?[0-9]*'
-```
+봇 만들기, `.env` 채우기, UptimeRobot 등록은 [ALERT_SETUP.md](ALERT_SETUP.md)를 따라 한다.
 
 ## ES 인덱스 만들기
 
