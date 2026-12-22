@@ -76,6 +76,7 @@ x-airflow: &airflow
 services:
   postgres:
     image: postgres:17
+    init: true
     logging: *logging
     restart: unless-stopped
     environment: *postgres-env
@@ -217,6 +218,7 @@ services:
       - static-data:/srv/static:ro
       - certbot-webroot:/var/www/certbot:ro
       - letsencrypt:/etc/letsencrypt:ro
+      - api-timing:/var/log/api-timing
     depends_on:
       - api
       - realtime
@@ -233,6 +235,122 @@ services:
       - certbot-webroot:/var/www/certbot
       - letsencrypt:/etc/letsencrypt
 
+  prometheus:
+    image: prom/prometheus:v3.17.0
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 1g
+    command:
+      - --config.file=/etc/prometheus/prometheus.yml
+      - --storage.tsdb.path=/prometheus
+      - --storage.tsdb.retention.time=30d
+      - --storage.tsdb.retention.size=10GB
+    volumes:
+      - ./infra/monitoring/prometheus:/etc/prometheus:ro
+      - prometheus-data:/prometheus
+
+  node-exporter:
+    image: prom/node-exporter:v1.13.1
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 64m
+    command:
+      - --path.procfs=/host/proc
+      - --collector.disable-defaults
+      - --collector.cpu
+      - --collector.meminfo
+      - --collector.filesystem
+      - --collector.filesystem.mount-points-include=^/$$
+      - --collector.filesystem.fs-types-exclude=^$$
+      - --collector.netdev
+      - --no-collector.netdev.netlink
+      - --collector.netdev.device-exclude=^(lo|docker.*|br-.*|veth.*)$$
+    volumes:
+      - /proc/stat:/host/proc/stat:ro
+      - /proc/meminfo:/host/proc/meminfo:ro
+      - /proc/1/net/dev:/host/proc/net/dev:ro
+      - /proc/1/mountinfo:/host/proc/1/mountinfo:ro
+
+  cadvisor:
+    image: ghcr.io/google/cadvisor:v0.61.1
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 256m
+    command:
+      - --docker_only=true
+      - --enable_metrics=cpu,memory
+      - --housekeeping_interval=5s
+      - --allow_dynamic_housekeeping=false
+      - --store_container_labels=false
+      - --whitelisted_container_labels=com.docker.compose.service
+    volumes:
+      - /var/run/docker.sock:/var/run/docker.sock:ro
+      - /var/lib/docker/image:/var/lib/docker/image:ro
+      - /run/containerd:/run/containerd:ro
+      - /sys:/sys:ro
+
+  blackbox:
+    image: prom/blackbox-exporter:v0.30.0
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 64m
+    command: ["--config.file=/etc/blackbox/blackbox.yml"]
+    volumes:
+      - ./infra/monitoring/blackbox:/etc/blackbox:ro
+
+  vector:
+    image: timberio/vector:0.64.0-alpine
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 256m
+    command: ["--config", "/etc/vector/vector.yaml"]
+    volumes:
+      - ./infra/monitoring/vector:/etc/vector:ro
+      - api-timing:/var/log/api-timing:ro
+
+  grafana-db:
+    image: postgres:17
+    logging: *logging
+    restart: "no"
+    environment:
+      PGHOST: postgres
+      PGDATABASE: ${POSTGRES_DB:-app}
+      PGUSER: ${POSTGRES_USER:-app}
+      PGPASSWORD: ${POSTGRES_PASSWORD}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD:?.env에 GRAFANA_DB_PASSWORD를 채워야 합니다}
+    command: ["psql", "-v", "ON_ERROR_STOP=1", "-f", "/sql/grafana-reader.sql"]
+    volumes:
+      - ./infra/monitoring/postgres:/sql:ro
+    depends_on:
+      migrate:
+        condition: service_completed_successfully
+
+  grafana:
+    image: grafana/grafana:13.4.0
+    logging: *logging
+    restart: unless-stopped
+    mem_limit: 512m
+    environment:
+      GF_AUTH_ANONYMOUS_ENABLED: "true"
+      GF_AUTH_ANONYMOUS_ORG_ROLE: Viewer
+      GF_AUTH_DISABLE_LOGIN_FORM: "true"
+      GF_AUTH_BASIC_ENABLED: "false"
+      GF_SECURITY_DISABLE_INITIAL_ADMIN_CREATION: "true"
+      GF_ANALYTICS_REPORTING_ENABLED: "false"
+      GF_ANALYTICS_CHECK_FOR_UPDATES: "false"
+      GF_ANALYTICS_CHECK_FOR_PLUGIN_UPDATES: "false"
+      GF_PLUGINS_PREINSTALL_DISABLED: "true"
+      GF_NEWS_NEWS_FEED_ENABLED: "false"
+      GF_USERS_DEFAULT_LANGUAGE: ko-KR
+      GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/dashboards/service.json
+      POSTGRES_DB: ${POSTGRES_DB:-app}
+      GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+    ports:
+      - "127.0.0.1:${GRAFANA_PUBLISH_PORT:-3000}:3000"
+    volumes:
+      - ./infra/monitoring/grafana/provisioning:/etc/grafana/provisioning:ro
+      - ./infra/monitoring/grafana/dashboards:/etc/dashboards:ro
+
 volumes:
   postgres-data:
   elasticsearch-data:
@@ -241,3 +359,5 @@ volumes:
   activity-log:
   certbot-webroot:
   letsencrypt:
+  api-timing:
+  prometheus-data:

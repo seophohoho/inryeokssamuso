@@ -74,6 +74,7 @@ flowchart LR
     Nginx["Nginx<br/>80, 443"]
     Certbot["certbot<br/>12시간마다 갱신"]
     Stack["api, realtime, airflow<br/>elasticsearch, postgres"]
+    Monitor["grafana, prometheus<br/>수집기 4개"]
   end
 
   Admin["팀원"]
@@ -89,9 +90,12 @@ flowchart LR
   Certbot --> Nginx
   Nginx --> Stack
   Admin -->|"SSH 터널<br/>ES, Airflow 화면"| Stack
+  Admin -->|"SSH 터널<br/>모니터링 화면"| Monitor
+  Monitor -->|"5초마다 수집<br/>활동 로그 읽기"| Stack
+  Monitor -->|"응답 시간 로그"| Nginx
 ```
 
-- 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
+- 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow, 그라파나는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.
 - GitHub에서 `dev → main` PR을 merge하면 자동 배포한다(D470).
 - 이전 버전으로 돌릴 때는 이미지 태그를 되돌린다.
 
