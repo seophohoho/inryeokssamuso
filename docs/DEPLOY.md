@@ -85,7 +85,7 @@ sudo ./svc.sh install <러너 사용자>
 sudo ./svc.sh start
 ```
 
-7. SSAFY Mattermost에 슬래시 커맨드를 등록하고 발급된 토큰을 `MATTERMOST_SLASH_TOKEN`에 채운다. 절차와 콜백 주소는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다.
+7. SSAFY Mattermost에 슬래시 커맨드를 등록하고 발급된 토큰을 `MATTERMOST_SLASH_TOKEN`에 채운다. 팀마다 등록했으면 토큰을 쉼표로 잇는다. 절차와 콜백 주소는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다.
 
 ## 첫 배포
 
