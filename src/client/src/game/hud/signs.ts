@@ -19,7 +19,7 @@ interface Slot {
   tag: Phaser.GameObjects.Container;
 }
 
-interface Rect {
+export interface Rect {
   x: number;
   y: number;
   wide: number;
@@ -30,11 +30,11 @@ const PLAIN = 39;
 const ROW = 27;
 const SPACE = 6;
 const LIFT = 9;
-const GAP = 3;
+export const GAP = 3;
 const EDGE = 12;
 const BAR = 102;
 
-const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.wide + GAP && b.x < a.x + a.wide + GAP && a.y < b.y + b.tall + GAP && b.y < a.y + a.tall + GAP;
+export const overlaps = (a: Rect, b: Rect) => a.x < b.x + b.wide + GAP && b.x < a.x + a.wide + GAP && a.y < b.y + b.tall + GAP && b.y < a.y + a.tall + GAP;
 
 export class Signs {
   private readonly box: Phaser.GameObjects.Container;
@@ -75,6 +75,7 @@ export class Signs {
       placed.push(rect);
       slot.tag.setPosition(rect.x, rect.y);
     }
+    return placed;
   }
 
   private draw(tag: Phaser.GameObjects.Container, title: string, letter: string | null, click: boolean) {

@@ -165,6 +165,7 @@ export class Settings implements App {
   private display(flow: Flow) {
     const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("디스플레이", { size: SIZE.body, bold: true });
+      this.option(inner, "beacons");
       this.option(inner, "bodies");
       inner.text("튜토리얼 다시 보기", { size: SIZE.small, color: SOFT, bold: true }, 27);
       inner.row(
