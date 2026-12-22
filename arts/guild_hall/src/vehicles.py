@@ -31,6 +31,13 @@ MATS = {
     "leather": ("T4", "T3", "T2"),
     "tan": ("P3", "P2", "P1"),
     "glass": ("L2", "L1", "B2"),
+    "wood": ("W5", "W4", "W3"),
+    "bay": ("W4", "W3", "W2"),
+    "white": ("L3", "L2", "L1"),
+    "cream": ("E3", "E2", "E1"),
+    "violet": ("U2", "U2", "U1"),
+    "gold": ("F3", "G3", "G2"),
+    "red": ("R3", "R2", "R1"),
 }
 
 
@@ -67,9 +74,9 @@ def cell(at, lo, hi):
 
 
 class Box:
-    def __init__(self, u, v, z, tones, faces, near, tilt=0):
-        self.u, self.v, self.z, self.tones, self.faces, self.near, self.tilt = u, v, z, tones, faces, near, tilt
-        self.corners = [(a, b, c) for a in u for b in v for c in z]
+    def __init__(self, u, v, z, tones, faces, near, tilt=0, lean=0):
+        self.u, self.v, self.z, self.tones, self.faces, self.near, self.tilt, self.lean = u, v, z, tones, faces, near, tilt, lean
+        self.corners = [(a + lean * (z[1] - c), b, c) for a in u for b in v for c in z]
 
     def under(self, car, u):
         level = self.z[1] + self.tilt * (u - self.u[self.tilt > 0])
@@ -79,21 +86,22 @@ class Box:
         return (-INF, level / lean) if lean > 0 else (level / lean, INF)
 
     def hit(self, car, u, v):
-        ends = [span(*self.u, u, car.du), span(*self.v, v, car.dv), self.z] + ([self.under(car, u)] if self.tilt else [])
+        du, u = car.du + self.lean, u - self.lean * self.z[1]
+        ends = [span(*self.u, u, du), span(*self.v, v, car.dv), self.z] + ([self.under(car, u)] if self.tilt else [])
         if None in ends:
             return None
         t = min(end[1] for end in ends)
         if max(end[0] for end in ends) >= t:
             return None
         face = [end[1] for end in ends].index(t)
-        i, j, k = cell(u + car.du * t, *self.u), cell(v + car.dv * t, *self.v), cell(t, *self.z)
+        i, j, k = cell(u + du * t, *self.u), cell(v + car.dv * t, *self.v), cell(t, *self.z)
         top, side, front, rear = self.faces
         if face == 2 or (face == 3 and abs(self.tilt) < STEEP):
             shade, detail, at = 0, top, (i, j)
         elif face == 3:
             shade, detail, at = car.shade(-car.dv if self.tilt > 0 else car.dv), rear if self.tilt > 0 else front, (j, k)
         elif face == 0:
-            shade, detail, at = car.shade(car.dv if car.du > 0 else -car.dv), front if car.du > 0 else rear, (j, k)
+            shade, detail, at = car.shade(car.dv if du > 0 else -car.dv), front if du > 0 else rear, (j, k)
         else:
             shade, detail, at = car.shade(-car.du if car.dv > 0 else car.du), side, (i, k)
         got = detail(*at) if detail else None
@@ -165,8 +173,8 @@ class Car:
     def tone(self, got, shade):
         return self.mats[got][shade] if got in self.mats else got
 
-    def box(self, u, v, z, mat="paint", top=None, side=None, front=None, rear=None, near=None, tilt=0):
-        self.parts.append(Box(u, v, z, self.mats[mat], (top, side, front, rear), self.nearer(sum(u) / 2, sum(v) / 2, near), tilt))
+    def box(self, u, v, z, mat="paint", top=None, side=None, front=None, rear=None, near=None, tilt=0, sway=0):
+        self.parts.append(Box(u, v, z, self.mats[mat], (top, side, front, rear), self.nearer(sum(u) / 2, sum(v) / 2, near), tilt, sway / (z[1] - z[0])))
 
     def wheel(self, at, half, r, rim="S4", wide=2):
         for side in (1, -1):
@@ -795,28 +803,216 @@ def motorcycle(car):
     car.single(15, 4.5, "S4", 3)
 
 
+def toy_horse(car):
+    def face(i, k):
+        return "OUT" if (i, k) == (3, 2) else None
+
+    car.box((-8, 8), (-2.5, 2.5), (2.5, 4), "wood", near=False)
+    for at in (-6, 3.5):
+        car.box((at, at + 2.5), (-2.5, 2.5), (4, 8), near=False)
+    car.box((-7.5, 6.5), (-2.5, 2.5), (8, 12.5), near=False)
+    car.box((-4, 2), (-3, 3), (12.5, 13.5), "red", near=False)
+    car.box((6, 9.5), (-2, 2), (11, 19), sway=-3)
+    car.box((5, 6), (-1, 1), (12, 20.5), "tan", sway=-3)
+    car.box((6.5, 12.5), (-2, 2), (17.5, 21.5), side=face)
+    car.box((12.5, 14), (-1.5, 1.5), (17.5, 20))
+    for v in ((-2, -1), (1, 2)):
+        car.box((7, 8.5), v, (21.5, 23))
+    car.box((8.5, 10), (-4.5, 4.5), (19, 20.5), "wood")
+    car.box((-9.5, -7.5), (-1, 1), (5, 11.5), "tan", sway=-1.5)
+    car.wheel(5, 4.5, 2.5, "F3", 1.5)
+    car.wheel(-5, 4.5, 2.5, "F3", 1.5)
+
+
+def bicycle(car):
+    def weave(a, k):
+        return "P1" if (a + k) % 2 else None
+
+    car.box((-4, 1.5), (-2, 2), (12.5, 14), "black", near=False)
+    car.box((-2.5, -0.5), (-1.25, 1.25), (5, 12.5), near=False, sway=3.5)
+    car.box((-3, 8.5), (-1.25, 1.25), (10, 12.5), near=False)
+    car.box((7.5, 9.5), (-1.25, 1.25), (5, 12), sway=-5.5)
+    car.box((-7, 3), (-1, 1), (4, 5.5), "steel", near=False)
+    car.box((-2.5, -0.5), (-1, 1), (5, 11), "steel", near=False, sway=-4.5)
+    car.box((-10.5, -3.5), (-1.25, 1.25), (10, 11))
+    car.box((10, 16.5), (-1.25, 1.25), (10, 11))
+    car.box((9, 10.5), (-1, 1), (5, 15), "steel", sway=2.5)
+    car.box((8.5, 10), (-1, 1), (15, 19), "steel")
+    car.box((10.5, 14.5), (-3, 3), (13.5, 17.5), "tan", top=lambda i, j: "T2" if 0 < i < 3 and 0 < j < 5 else None, side=weave, front=weave, rear=weave)
+    bar(car, (8.5, 10), (19, 20.5), 5)
+    car.single(-7, 5, "L3", 2.5)
+    car.single(13, 5, "L3", 2.5)
+
+
+def superbike(car):
+    def cowl(i, k):
+        return "black" if 3 <= i < 7 and 1 <= k < 4 else None
+
+    def lens(j, k):
+        return "F4" if 2 <= k < 4 and j != 2 else None
+
+    car.box((-5, 2), (-2.5, 2.5), (10, 11.5), "black", near=False)
+    car.box((-12, -5), (-2, 2), (10.5, 14.5), rear=lambda j, k: "F1" if k >= 2 else None, tilt=-0.4)
+    car.box((-3, 10.5), (-2.5, 2.5), (3.5, 9.5), side=cowl, near=False)
+    car.box((2, 9), (-2.5, 2.5), (9.5, 14.5), near=False, tilt=0.35)
+    car.box((9, 15), (-2.5, 2.5), (8, 16), front=lens, tilt=-0.9)
+    car.box((9, 12), (-2, 2), (16, 19), "glass", tilt=-1)
+    car.box((-11, -1), (2.5, 4), (5, 7), "steel", rear=lambda j, k: "black")
+    for v in ((-3.5, -2.5), (2.5, 3.5)):
+        car.box((13.5, 15), v, (4.5, 10), "gold")
+    car.box((11.5, 18.5), (-1.5, 1.5), (9.3, 10.3))
+    bar(car, (7.5, 9), (16, 17.5), 5)
+    car.single(-7.5, 4.5, "F3", 4)
+    car.single(15, 4.5, "F3", 3)
+
+
+GAIT = ((1, 3.5), (-1, -3), (1, -3.5), (-1, 3))
+
+
+def legs(car, front, hind, half, tall, mat, hoof, thick=2.5):
+    def foot(a, k):
+        return hoof if k < 2 else None
+
+    for at, pair in ((front, GAIT[:2]), (hind, GAIT[2:])):
+        for side, sway in pair:
+            v = tuple(sorted((side * half, side * (half - 2))))
+            car.box((at, at + thick), v, (0, tall + 1), mat, side=foot, front=foot, rear=foot, sway=sway * car.phase)
+
+
+def steed(car, coat, hair, tack, hoof="black", horn=False, wings=False, blaze=None):
+    def face(i, k):
+        return "OUT" if (i, k) == (4, 2) else None
+
+    def nose(j, k):
+        return "OUT" if k == 1 and j in (0, 3) else blaze if j in (1, 2) else None
+
+    legs(car, 4.5, -12, 3.5, 8, coat, hoof, 3)
+    car.box((-13, 8), (-3.5, 3.5), (8, 15), coat, near=False)
+    car.box((-13.5, -9), (-3, 3), (10, 15.5), coat, near=False)
+    car.box((8, 13), (-2.5, 2.5), (11, 22), coat, sway=-5)
+    car.box((6.5, 8), (-1.25, 1.25), (14, 23.5), hair, sway=-5)
+    car.box((9.5, 15.5), (-2.5, 2.5), (20, 24.5), coat, side=face, front=lambda j, k: blaze if j in (2, 3) else None, top=lambda i, j: blaze if i > 2 and j in (2, 3) else None)
+    car.box((15.5, 18.5), (-2, 2), (18.5, 22.5), coat, front=nose, top=lambda i, j: blaze if j in (1, 2) else None)
+    for v in ((-2.5, -1), (1, 2.5)):
+        car.box((10, 11.5), v, (24.5, 26.5), coat)
+    car.box((11.5, 14), (-1, 1), (24.5, 25.5), hair)
+    car.box((-15.5, -13), (-1.5, 1.5), (4, 14.5), hair, sway=-1.5 - 2 * car.phase)
+    car.box((-4.5, 3.5), (-4, 4), (15, 16), tack, near=False)
+    car.box((-4.5, -3), (-3, 3), (16, 17.5), tack, near=False)
+    for v in ((-4, -3.5), (3.5, 4)):
+        car.box((-3, 2), v, (11, 15), tack, near=False)
+    if horn:
+        car.box((12, 14), (-1, 1), (24.5, 27.5), "gold", sway=-1)
+    if wings:
+        def feather(i, j):
+            return "L2" if i % 3 == 2 else None
+
+        for side in (-1, 1):
+            for n, (lo, hi) in enumerate(((3.5, 6.5), (6.5, 9), (9, 11))):
+                low = 14 + n * (-1 if car.phase else 1.5)
+                car.box((-8 - 2 * n, 3 - 2 * n), tuple(sorted((side * lo, side * hi))), (low, low + 1.5), "white", top=feather, rear=lambda j, k: "L2")
+
+
+def horse(car):
+    steed(car, "bay", "black", "leather", blaze="L3")
+
+
+def unicorn(car):
+    steed(car, "white", "violet", "violet", "gold", horn=True)
+
+
+def pegasus(car):
+    steed(car, "cream", "gold", "glass", "gold", wings=True)
+
+
+def camel(car):
+    def face(i, k):
+        return "OUT" if (i, k) == (4, 2) else None
+
+    def fringe(i, k):
+        return "F3" if k == 0 else None
+
+    def tuft(i, j):
+        return "leather"
+
+    legs(car, 4, -11, 3.5, 10, "tan", "leather", 3)
+    car.box((-12, 8), (-3.5, 3.5), (10, 16), "tan", near=False)
+    car.box((-10.5, -4.5), (-3, 3), (16, 20.5), "tan")
+    car.box((-9.5, -5.5), (-2, 2), (20.5, 22), "tan", top=tuft)
+    car.box((3.5, 8.5), (-3, 3), (16, 20), "tan")
+    car.box((4.5, 7.5), (-2, 2), (20, 21.5), "tan", top=tuft)
+    car.box((-4.5, 3.5), (-4, 4), (16, 17), "red", near=False)
+    for v in ((-4, -3.5), (3.5, 4)):
+        car.box((-4.5, 3.5), v, (11.5, 16), "red", side=fringe, near=False)
+    car.box((8, 11), (-2, 2), (10.5, 15), "tan")
+    car.box((10, 13.5), (-2, 2), (12, 24), "tan", sway=-3)
+    car.box((10, 16), (-2, 2), (22, 25.5), "tan", side=face)
+    car.box((16, 18.5), (-1.75, 1.75), (21.5, 24), "tan", front=lambda j, k: "OUT" if k == 1 and j in (0, 2) else None)
+    for v in ((-2, -1), (1, 2)):
+        car.box((10.5, 12), v, (25.5, 27), "tan")
+    car.box((-13.5, -12), (-1, 1), (8, 15), "leather", sway=-1 - 1.5 * car.phase)
+
+
+def sled(car):
+    def glide(i, k):
+        return "S4" if (i + 2 * car.phase) % 4 < 2 else "S2"
+
+    def trim(i, k):
+        return "F3" if k == 0 else None
+
+    def twinkle(j):
+        return "F4" if (j + car.phase) % 2 else "F3"
+
+    for v in ((-8, -6), (6, 8)):
+        car.box((-13, 13), v, (0, 2), "steel", top=glide, side=glide)
+        car.box((13, 15), v, (0, 5), "steel")
+        car.box((14.5, 16.5), v, (5, 9), "steel")
+        car.box((12.5, 15.5), v, (9, 11), "gold")
+        for at in (-9, 5):
+            car.box((at, at + 2), v, (2, 4), "dark")
+        car.box((-12, -2), v, (4, 11), side=trim, tilt=-0.4)
+        car.box((-2, 10), v, (4, 9.5), side=trim, tilt=0.3)
+    car.box((-11, 10), (-6, 6), (4, 5), "dark", near=False)
+    car.box((10, 12), (-8, 8), (4, 10.5), front=lambda j, k: twinkle(j) if k == 5 else None, rear=lambda j, k: "dark")
+    car.box((-14, -12), (-8, 8), (4, 15), rear=lambda j, k: twinkle(j) if k == 9 or (k == 5 and 6 <= j < 10) else None, front=lambda j, k: "dark")
+    car.box((-15, -12.5), (-6, 6), (15, 16.5), "gold")
+    car.box((-11.5, -6.5), (-4, 4), (5, 11), "tan", top=lambda i, j: "P1" if (i + j) % 3 == 0 else None)
+    car.box((-10.5, -7.5), (-2, 2), (11, 12.5), "red", top=lambda i, j: "F3" if j in (1, 2) else None)
+    seat(car, (-5, 1), (-5, 5), 5, 12, "red", head=False)
+
+
 KINDS = {
     "kickboard": (kickboard, 4),
+    "toy_horse": (toy_horse, 6),
     "kart": (kart, -2),
+    "bicycle": (bicycle, 7),
     "scooter": (scooter, 4),
     "mini": (mini, -3),
+    "sled": (sled, 0),
     "buggy": (buggy, 1),
+    "camel": (camel, 10),
     "roadster": (roadster, -3),
     "jeep": (jeep, 2),
+    "horse": (horse, 9),
     "tailfin": (tailfin, -3),
     "motorcycle": (motorcycle, 4),
     "muscle": (muscle, -3),
     "classic": (classic, -1),
     "suv": (suv, 1),
     "cabrio": (cabrio, -3),
+    "superbike": (superbike, 4),
     "formula": (formula, -3),
+    "unicorn": (unicorn, 9),
     "supercar": (supercar, -3),
     "spider": (spider, -3),
+    "pegasus": (pegasus, 9),
     "speedster": (speedster, -3),
 }
-SLIM = {"kickboard": (11, 4, 0), "scooter": (14, 4.5, 4), "motorcycle": (15.5, 4.5, 4)}
+SLIM = {"kickboard": (11, 4, 0), "toy_horse": (10, 4.5, 0), "bicycle": (14, 4, 3), "scooter": (14, 4.5, 4), "camel": (12, 5, 0), "horse": (12, 5, 0),
+        "motorcycle": (15.5, 4.5, 4), "superbike": (15.5, 4.5, 4), "unicorn": (12, 5, 0), "pegasus": (12, 5, 0)}
 POSES = {"kickboard": "grip"}
-QUIET = ("kickboard",)
+QUIET = ("kickboard", "toy_horse", "bicycle", "sled", "camel", "horse", "unicorn", "pegasus")
+ANIMALS = ("camel", "horse", "unicorn", "pegasus")
 
 
 def frames(kind, facing, paint=PAINT):

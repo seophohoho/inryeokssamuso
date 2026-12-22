@@ -1183,7 +1183,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 - `skin_color`는 필수다. 없거나 `null`이거나 형식이 다르면 `400 VALIDATION_ERROR`다. 서버는 형식만 보고 어떤 색인지는 가리지 않는다.
 - `outfit.laptop`은 빼도 된다. 빼면 기본 노트북(`basic`)으로 저장한다. `null`은 보낼 수 없다. 노트북도 옷과 같이 가진 것만 쓸 수 있다. 기본 노트북은 시작 아이템이라 캐릭터를 처음 만들 때 받는다.
-- `outfit.vehicle`은 빼도 된다. 빼거나 `null`을 보내면 탈것에서 내린다. 탈것도 가진 것만 탈 수 있다. 시작 아이템인 탈것은 없다. 저장하면 탄 상태가 되고, 타고 내리는 API는 따로 없다. 탄 동안의 속도는 `config/realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 있고, 충돌 크기는 `ride_half_px`다. `ride_slim_vehicles`에 든 좁은 탈것(전동 킥보드, 스쿠터, 오토바이)은 충돌 크기만 걷는 사람과 같다.
+- `outfit.vehicle`은 빼도 된다. 빼거나 `null`을 보내면 탈것에서 내린다. 탈것도 가진 것만 탈 수 있다. 시작 아이템인 탈것은 없다. 저장하면 탄 상태가 되고, 타고 내리는 API는 따로 없다. 탄 동안의 속도는 `config/realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 있고, 충돌 크기는 `ride_half_px`다. `ride_slim_vehicles`에 든 좁은 탈것(전동 킥보드, 장난감 말, 자전거, 스쿠터, 낙타, 말, 오토바이, 슈퍼바이크, 유니콘, 페가수스)은 충돌 크기만 걷는 사람과 같다.
 - `outfit.vehicle_color`는 빼도 된다. 빼거나 `null`을 보내면 원래 색이 된다. 형식이 틀리면 `400 VALIDATION_ERROR`다. 색은 상품이 아니어서 가진 것인지 검사하지 않는다.
 - `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
