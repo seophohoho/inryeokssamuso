@@ -17,7 +17,7 @@ const tip = useId();
         d="M4 0h5v1H4zM2 1h9v1H2zM1 2h11v1H1zM1 3h2v1H1zM4 3h5v1H4zM10 3h2v1H10zM0 4h3v1H0zM5 4h3v1H5zM10 4h3v1H10zM0 5h2v1H0zM11 5h2v1H11zM0 6h2v1H0zM11 6h2v1H11zM0 7h2v1H0zM11 7h2v1H11zM0 8h3v1H0zM10 8h3v1H10zM1 9h3v1H1zM9 9h3v1H9zM1 10h2v1H1zM4 10h1v1H4zM8 10h4v1H8zM2 11h2v1H2zM8 11h3v1H8zM4 12h1v1H4zM8 12h1v1H8z"
       />
     </svg>
-    <span>레포지토리</span>
+    <span>GitHub</span>
     <span :id="tip" class="tip" role="tooltip">버그 제보, 아이디어 제안, 기여 모두 환영합니다</span>
   </a>
 </template>
