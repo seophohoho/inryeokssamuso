@@ -4,6 +4,7 @@ import type { Link } from "@/game/net/link";
 import { appVersion } from "@/game/version";
 import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
 import { useCityTime } from "@/features/accounts/cityTime";
+import RepositoryLink from "@/features/github/RepositoryLink.vue";
 import ChannelPanel from "./ChannelPanel.vue";
 import { splashes } from "./splashes";
 
@@ -58,6 +59,7 @@ function logout() {
         로그아웃
       </button>
     </div>
+    <RepositoryLink class="repository" />
   </main>
 </template>
 
@@ -172,7 +174,7 @@ img {
   filter: drop-shadow(0 5px 0 rgb(14 22 52 / 24%));
 }
 
-button {
+button, .repository {
   --face: #f4f7ff;
   --top: white;
   --base: #97a6c9;
@@ -204,6 +206,17 @@ button {
   text-shadow: 0 3px #183999;
 }
 
+.repository {
+  grid-row: 5;
+  align-self: end;
+  margin-bottom: 24px;
+  gap: 10px;
+  height: 52px;
+  padding-inline: 12px;
+  font-size: 20px;
+  text-decoration: none;
+}
+
 button svg {
   width: 22px;
   height: 22px;
@@ -215,21 +228,21 @@ button svg {
   filter: drop-shadow(0 3px #183999);
 }
 
-button:is(:hover, :focus-visible):enabled {
+button:is(:hover, :focus-visible):enabled, .repository:is(:hover, :focus-visible) {
   transform: translateY(-3px);
   filter: brightness(1.1);
 }
 
-button:focus-visible {
+button:focus-visible, .repository:focus-visible {
   outline: 4px solid #ffdc63;
   outline-offset: -4px;
 }
 
-button:active:enabled {
+button:active:enabled, .repository:active {
   transform: translateY(3px);
 }
 
-.picking .actions {
+.picking :is(.actions, .repository) {
   visibility: hidden;
 }
 
@@ -262,13 +275,18 @@ button:active:enabled {
 
 @media (max-height: 560px) {
   .game-menu {
-    --bottom: 16px;
+    --bottom: 60px;
     padding-top: 16px;
   }
 
   button, .play {
     height: 48px;
     font-size: 20px;
+  }
+
+  .repository {
+    height: 40px;
+    margin-bottom: 12px;
   }
 }
 </style>

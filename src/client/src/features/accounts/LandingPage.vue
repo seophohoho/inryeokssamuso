@@ -1,6 +1,7 @@
 <script setup lang="ts">
 import { nextTick, onBeforeUnmount, onMounted, ref, useTemplateRef, watch } from "vue";
 import { useRoute } from "vue-router";
+import RepositoryLink from "@/features/github/RepositoryLink.vue";
 import LoginForm from "./LoginForm.vue";
 import PasswordResetForm from "./PasswordResetForm.vue";
 import PixelCityCanvas from "./PixelCityCanvas.vue";
@@ -288,22 +289,25 @@ function scrollToAuth(targetMode: AuthMode) {
         </Transition>
       </main>
 
-      <a href="#about" class="landing-scroll-cue" aria-label="기능 둘러보기로 이동">
-        <span>둘러보기</span>
-        <svg
-          width="14"
-          height="10"
-          viewBox="0 0 7 5"
-          shape-rendering="crispEdges"
-          class="landing-scroll-arrow"
-          aria-hidden="true"
-        >
-          <rect x="0" y="0" width="7" height="1" fill="currentColor" />
-          <rect x="1" y="1" width="5" height="1" fill="currentColor" />
-          <rect x="2" y="2" width="3" height="1" fill="currentColor" />
-          <rect x="3" y="3" width="1" height="1" fill="currentColor" />
-        </svg>
-      </a>
+      <div class="landing-hero-links">
+        <a href="#about" class="landing-hero-link" aria-label="기능 둘러보기로 이동">
+          <span>둘러보기</span>
+          <svg
+            width="14"
+            height="10"
+            viewBox="0 0 7 5"
+            shape-rendering="crispEdges"
+            class="landing-scroll-arrow"
+            aria-hidden="true"
+          >
+            <rect x="0" y="0" width="7" height="1" fill="currentColor" />
+            <rect x="1" y="1" width="5" height="1" fill="currentColor" />
+            <rect x="2" y="2" width="3" height="1" fill="currentColor" />
+            <rect x="3" y="3" width="1" height="1" fill="currentColor" />
+          </svg>
+        </a>
+        <RepositoryLink class="landing-hero-link" />
+      </div>
     </section>
 
     <div ref="contentRef" class="landing-content" :class="{ 'reveal-ready': revealReady }">
