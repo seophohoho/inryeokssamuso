@@ -42,7 +42,6 @@ class MessageTest(SimpleTestCase):
         self.assert_message(
             messages.post_receipt("l`ee\n# hi", "lee_mm", "제목`\n@all"),
             "`l'ee # hi`(@lee_mm)님에게 `제목' @all` 모집글로 연락을 보냈습니다.",
-            "답장은 상대가 Mattermost로 직접 보냅니다.",
         )
 
     def test_student_message_says_who_sent_it(self):
@@ -56,7 +55,6 @@ class MessageTest(SimpleTestCase):
         self.assert_message(
             messages.student_receipt("lee", "lee_mm"),
             "`lee`(@lee_mm)님에게 연락을 보냈습니다.",
-            "답장은 상대가 Mattermost로 직접 보냅니다.",
         )
 
 

@@ -1,6 +1,5 @@
 HEADING = "## 인력싸무소\n인력싸무소에서 연락드립니다."
 ASK_REPLY = "관심이 있으면 답장해 주세요."
-WAIT_REPLY = "답장은 상대가 Mattermost로 직접 보냅니다."
 
 
 def post_contact(nickname, username, title):
@@ -14,15 +13,15 @@ def student_contact(nickname, username):
 
 
 def post_receipt(nickname, username, title):
-    return _message(f"{_person(nickname, username)}님에게 {_code(title)} 모집글로 연락을 보냈습니다.", WAIT_REPLY)
+    return _message(f"{_person(nickname, username)}님에게 {_code(title)} 모집글로 연락을 보냈습니다.")
 
 
 def student_receipt(nickname, username):
-    return _message(f"{_person(nickname, username)}님에게 연락을 보냈습니다.", WAIT_REPLY)
+    return _message(f"{_person(nickname, username)}님에게 연락을 보냈습니다.")
 
 
-def _message(news, reply):
-    return f"{HEADING}\n\n{news}\n{reply}"
+def _message(*lines):
+    return "\n".join([HEADING, "", *lines])
 
 
 def _person(nickname, username):
