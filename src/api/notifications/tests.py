@@ -30,28 +30,33 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
+    def assert_message(self, text, *lines):
+        self.assertEqual(text, "\n".join(["## 인력싸무소", "인력싸무소에서 연락드립니다.", "", *lines]))
+
     def test_names_cannot_leave_their_code_marks(self):
-        self.assertEqual(
-            messages.post_contact("k`im", "kim_mm", "제목`\n@all"),
-            "[인력싸무소] `k'im` 님이 `제목' @all` 모집글을 보고 함께 팀을 하고 싶어 합니다. "
-            "관심이 있으면 @kim_mm 에게 답장해 주세요.",
+        self.assert_message(
+            messages.post_contact("k`im\n# hi", "kim_mm", "제목`\n@all"),
+            "`k'im # hi`(@kim_mm)님이 `제목' @all` 모집글을 보고 함께 팀을 하고 싶어 합니다.",
+            "관심이 있으면 답장해 주세요.",
         )
-        self.assertEqual(
-            messages.post_receipt("l`ee", "lee_mm", "제목`\n@all"),
-            "[인력싸무소] `l'ee` 님에게 `제목' @all` 모집글로 연락을 보냈습니다. "
-            "답장은 @lee_mm 님이 Mattermost로 직접 보냅니다.",
+        self.assert_message(
+            messages.post_receipt("l`ee\n# hi", "lee_mm", "제목`\n@all"),
+            "`l'ee # hi`(@lee_mm)님에게 `제목' @all` 모집글로 연락을 보냈습니다.",
+            "답장은 상대가 Mattermost로 직접 보냅니다.",
         )
 
-    def test_student_message_says_who_to_answer(self):
-        self.assertEqual(
+    def test_student_message_says_who_sent_it(self):
+        self.assert_message(
             messages.student_contact("kim", "kim_mm"),
-            "[인력싸무소] `kim` 님이 함께 팀을 하고 싶어 합니다. 관심이 있으면 @kim_mm 에게 답장해 주세요.",
+            "`kim`(@kim_mm)님이 함께 팀을 하고 싶어 합니다.",
+            "관심이 있으면 답장해 주세요.",
         )
 
-    def test_student_receipt_says_who_will_answer(self):
-        self.assertEqual(
+    def test_student_receipt_says_who_got_it(self):
+        self.assert_message(
             messages.student_receipt("lee", "lee_mm"),
-            "[인력싸무소] `lee` 님에게 연락을 보냈습니다. 답장은 @lee_mm 님이 Mattermost로 직접 보냅니다.",
+            "`lee`(@lee_mm)님에게 연락을 보냈습니다.",
+            "답장은 상대가 Mattermost로 직접 보냅니다.",
         )
 
 
@@ -175,7 +180,7 @@ class PostContactTest(ContactCase):
         )
         username, text = self.send.call_args_list[0].args
         self.assertEqual(username, "receiver")
-        for part in ("`sender`", "`교육 서비스`", "@sender "):
+        for part in ("`sender`", "`교육 서비스`", "(@sender)"):
             self.assertIn(part, text)
         log = NotificationLog.objects.get()
         self.assertEqual(
@@ -186,7 +191,7 @@ class PostContactTest(ContactCase):
     def test_sender_gets_a_receipt_after_the_author(self):
         self.contact_post()
         self.assertEqual([call.args[0] for call in self.send.call_args_list], ["receiver", "sender"])
-        for part in ("`receiver`", "`교육 서비스`", "@receiver "):
+        for part in ("`receiver`", "`교육 서비스`", "(@receiver)"):
             self.assertIn(part, self.send.call_args.args[1])
         log = NotificationLog.objects.get()
         self.assertEqual((log.receipt_status, log.receipt_error_message), ("SENT", None))
@@ -248,8 +253,8 @@ class StudentContactTest(ContactCase):
         self.assertEqual(self.contact_student().status_code, 201)
         contact, receipt = self.send.call_args_list[-2:]
         self.assertEqual((contact.args[0], receipt.args[0]), ("receiver", "sender"))
-        self.assertIn("@sender ", contact.args[1])
-        self.assertIn("@receiver ", receipt.args[1])
+        self.assertIn("(@sender)", contact.args[1])
+        self.assertIn("(@receiver)", receipt.args[1])
         self.assertIsNone(NotificationLog.objects.latest("created_at").recruitment_post)
         self.assert_error(self.contact_student(), 409, "ALREADY_CONTACTED")
         self.assertEqual(self.contact_student(user=make_user("other")).status_code, 201)
