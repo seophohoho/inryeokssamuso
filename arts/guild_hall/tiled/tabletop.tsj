@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "tabletop",
  "columns": 0,
- "tilecount": 201,
+ "tilecount": 204,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 172,
@@ -7220,6 +7220,108 @@
      "name": "outline",
      "type": "string",
      "value": "laptop_baekbook_red_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 217,
+   "type": "item_succulent",
+   "image": "../out/props/item_succulent.png",
+   "imagewidth": 12,
+   "imageheight": 16,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": ""
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_succulent_outline"
+    }
+   ]
+  },
+  {
+   "id": 218,
+   "type": "item_magazines",
+   "image": "../out/props/item_magazines_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_magazines_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 219,
+   "type": "item_magazines",
+   "image": "../out/props/item_magazines_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "item_magazines_r_outline"
     }
    ]
   }

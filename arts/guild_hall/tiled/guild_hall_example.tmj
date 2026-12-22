@@ -175,7 +175,7 @@
                         {
                          "name":"to",
                          "type":"string",
-                         "value":"카페"
+                         "value":"\uce74\ud398"
                         }],
                  "rotation":0,
                  "type":"",
@@ -194,7 +194,7 @@
                         {
                          "name":"to",
                          "type":"string",
-                         "value":"열람실"
+                         "value":"\uc5f4\ub78c\uc2e4"
                         }],
                  "rotation":0,
                  "type":"",
@@ -215,7 +215,7 @@
          "name":"furniture",
          "objects":[
                 {
-                 "gid":214,
+                 "gid":228,
                  "height":148,
                  "id":2,
                  "name":"display_red_r",
@@ -234,7 +234,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":210,
+                 "gid":224,
                  "height":72,
                  "id":3,
                  "name":"reception_wing_left",
@@ -247,17 +247,17 @@
                  "y":64
                 }, 
                 {
-                 "gid":212,
+                 "gid":226,
                  "height":72,
                  "id":4,
                  "name":"receptionist",
                  "opacity":1,
                  "properties":[
-                         {
-                          "name":"facility",
-                          "type":"string",
-                          "value":"reception"
-                         }],
+                        {
+                         "name":"facility",
+                         "type":"string",
+                         "value":"reception"
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,
@@ -266,7 +266,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":211,
+                 "gid":225,
                  "height":72,
                  "id":5,
                  "name":"reception_wing_right",
@@ -279,7 +279,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":209,
+                 "gid":223,
                  "height":120,
                  "id":6,
                  "name":"reception_desk_r",
@@ -292,7 +292,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":216,
+                 "gid":230,
                  "height":148,
                  "id":7,
                  "name":"display_blue_r",
@@ -311,7 +311,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":235,
+                 "gid":249,
                  "height":120,
                  "id":15,
                  "name":"",
@@ -324,7 +324,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":235,
+                 "gid":249,
                  "height":120,
                  "id":16,
                  "name":"",
@@ -337,7 +337,7 @@
                  "y":32
                 }, 
                 {
-                 "gid":219,
+                 "gid":233,
                  "height":160,
                  "id":24,
                  "name":"",
@@ -350,7 +350,7 @@
                  "y":288
                 }, 
                 {
-                 "gid":241,
+                 "gid":255,
                  "height":176,
                  "id":32,
                  "name":"",
@@ -363,7 +363,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":246,
+                 "gid":260,
                  "height":110,
                  "id":33,
                  "name":"",
@@ -376,7 +376,7 @@
                  "y":128
                 }, 
                 {
-                 "gid":242,
+                 "gid":256,
                  "height":72,
                  "id":35,
                  "name":"",
@@ -389,7 +389,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":244,
+                 "gid":258,
                  "height":72,
                  "id":36,
                  "name":"",
@@ -402,7 +402,7 @@
                  "y":64
                 }, 
                 {
-                 "gid":245,
+                 "gid":259,
                  "height":110,
                  "id":37,
                  "name":"",
@@ -415,7 +415,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":217,
+                 "gid":231,
                  "height":158,
                  "id":39,
                  "name":"",
@@ -428,7 +428,7 @@
                  "y":384
                 }, 
                 {
-                 "gid":238,
+                 "gid":252,
                  "height":108,
                  "id":40,
                  "name":"",
@@ -441,7 +441,7 @@
                  "y":512
                 }, 
                 {
-                 "gid":232,
+                 "gid":246,
                  "height":132,
                  "id":42,
                  "name":"",
@@ -454,7 +454,7 @@
                  "y":96
                 }, 
                 {
-                 "gid":238,
+                 "gid":252,
                  "height":108,
                  "id":45,
                  "name":"",
@@ -467,7 +467,7 @@
                  "y":416
                 }, 
                 {
-                 "gid":234,
+                 "gid":248,
                  "height":84,
                  "id":46,
                  "name":"",
@@ -478,6 +478,372 @@
                  "width":64,
                  "x":224,
                  "y":96
+                },
+            
+                {
+                 "gid":251,
+                 "height":120,
+                 "id":68,
+                 "name":"globe_lamp",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":32,
+                 "y":192
+                }, 
+                {
+                 "gid":332,
+                 "height":88,
+                 "id":79,
+                 "name":"brochure_stand_r",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":576,
+                 "y":32
+                }, 
+                {
+                 "gid":242,
+                 "height":80,
+                 "id":134,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":128,
+                 "y":224
+                }, 
+                {
+                 "gid":333,
+                 "height":104,
+                 "id":135,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":128,
+                 "y":288
+                }, 
+                {
+                 "gid":323,
+                 "height":128,
+                 "id":156,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":576,
+                 "y":512
+                }, 
+                {
+                 "gid":323,
+                 "height":128,
+                 "id":157,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":544,
+                 "y":512
+                }, 
+                {
+                 "gid":323,
+                 "height":128,
+                 "id":158,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":512
+                }, 
+                {
+                 "gid":323,
+                 "height":128,
+                 "id":159,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":480,
+                 "y":512
+                }, 
+                {
+                 "gid":336,
+                 "height":96,
+                 "id":160,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":480,
+                 "y":448
+                }, 
+                {
+                 "gid":251,
+                 "height":120,
+                 "id":162,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":480,
+                 "y":384
+                }, 
+                {
+                 "gid":336,
+                 "height":96,
+                 "id":163,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":480,
+                 "y":352
+                }, 
+                {
+                 "gid":251,
+                 "height":120,
+                 "id":164,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":480,
+                 "y":288
+                }, 
+                {
+                 "gid":336,
+                 "height":96,
+                 "id":165,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":480,
+                 "y":256
+                }, 
+                {
+                 "gid":338,
+                 "height":72,
+                 "id":166,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":448
+                }, 
+                {
+                 "gid":338,
+                 "height":72,
+                 "id":167,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":352
+                }, 
+                {
+                 "gid":338,
+                 "height":72,
+                 "id":168,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":256
+                }, 
+                {
+                 "gid":264,
+                 "height":64,
+                 "id":169,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":224
+                }, 
+                {
+                 "gid":264,
+                 "height":64,
+                 "id":170,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":320
+                }, 
+                {
+                 "gid":264,
+                 "height":64,
+                 "id":171,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":416
+                },
+            
+                {
+                 "gid":266,
+                 "height":64,
+                 "id":172,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":384
+                }, 
+                {
+                 "gid":266,
+                 "height":64,
+                 "id":173,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":512,
+                 "y":288
+                }, 
+                {
+                 "gid":265,
+                 "height":64,
+                 "id":175,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":544,
+                 "y":448
+                }, 
+                {
+                 "gid":265,
+                 "height":64,
+                 "id":176,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":544,
+                 "y":352
+                }, 
+                {
+                 "gid":265,
+                 "height":64,
+                 "id":177,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":544,
+                 "y":256
+                }, 
+                {
+                 "gid":335,
+                 "height":81,
+                 "id":178,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":96,
+                 "y":320
+                }, 
+                {
+                 "gid":335,
+                 "height":81,
+                 "id":179,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":128,
+                 "y":320
+                }, 
+                {
+                 "gid":331,
+                 "height":88,
+                 "id":183,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":32,
+                 "y":320
+                }, 
+                {
+                 "gid":331,
+                 "height":88,
+                 "id":184,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":32,
+                 "y":160
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -491,7 +857,7 @@
          "name":"tabletop",
          "objects":[
                 {
-                 "gid":289,
+                 "gid":357,
                  "height":21,
                  "id":17,
                  "name":"item_books_blue_r",
@@ -504,7 +870,7 @@
                  "y":52.5
                 }, 
                 {
-                 "gid":294,
+                 "gid":362,
                  "height":26,
                  "id":18,
                  "name":"item_lamp",
@@ -517,7 +883,7 @@
                  "y":47
                 }, 
                 {
-                 "gid":277,
+                 "gid":345,
                  "height":18,
                  "id":19,
                  "name":"item_pen_cup",
@@ -530,7 +896,7 @@
                  "y":47.5
                 }, 
                 {
-                 "gid":283,
+                 "gid":351,
                  "height":31,
                  "id":20,
                  "name":"item_laptop_r",
@@ -543,7 +909,7 @@
                  "y":58.5
                 }, 
                 {
-                 "gid":278,
+                 "gid":346,
                  "height":12,
                  "id":21,
                  "name":"item_bell",
@@ -556,7 +922,7 @@
                  "y":55.5
                 }, 
                 {
-                 "gid":281,
+                 "gid":349,
                  "height":16,
                  "id":22,
                  "name":"item_paper_r",
@@ -569,7 +935,7 @@
                  "y":56.5
                 }, 
                 {
-                 "gid":296,
+                 "gid":364,
                  "height":27,
                  "id":23,
                  "name":"item_vase",
@@ -582,7 +948,7 @@
                  "y":47
                 }, 
                 {
-                 "gid":308,
+                 "gid":376,
                  "height":51,
                  "id":47,
                  "name":"",
@@ -593,6 +959,69 @@
                  "width":80,
                  "x":32,
                  "y":256
+                }, 
+                {
+                 "height":0,
+                 "id":109,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":690.25,
+                 "y":492.75
+                }, 
+                {
+                 "height":0,
+                 "id":110,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":0,
+                 "x":695,
+                 "y":543
+                }, 
+                {
+                 "gid":409,
+                 "height":21,
+                 "id":180,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":14,
+                 "x":486.333333333333,
+                 "y":326.333333333333
+                }, 
+                {
+                 "gid":409,
+                 "height":21,
+                 "id":181,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":14,
+                 "x":486.666666666667,
+                 "y":423.333333333333
+                }, 
+                {
+                 "gid":409,
+                 "height":21,
+                 "id":182,
+                 "name":"",
+                 "opacity":1,
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":14,
+                 "x":485.833333333333,
+                 "y":230.166666666667
                 }],
          "opacity":1,
          "type":"objectgroup",
@@ -634,7 +1063,7 @@
          "name":"lights",
          "objects":[
                 {
-                 "gid":339,
+                 "gid":559,
                  "height":128,
                  "id":12,
                  "name":"glow_lantern",
@@ -653,13 +1082,13 @@
          "y":0
         }],
  "nextlayerid":10,
- "nextobjectid":62,
+ "nextobjectid":185,
  "orientation":"isometric",
  "properties":[
         {
          "name":"name",
          "type":"string",
-         "value":"로비"
+         "value":"\ub85c\ube44"
         }],
  "renderorder":"right-down",
  "tiledversion":"1.12.2",
@@ -678,15 +1107,15 @@
          "source":"wall_objects.tsj"
         }, 
         {
-         "firstgid":179,
+         "firstgid":193,
          "source":"furniture.tsj"
         }, 
         {
-         "firstgid":271,
+         "firstgid":339,
          "source":"tabletop.tsj"
         }, 
         {
-         "firstgid":339,
+         "firstgid":559,
          "source":"lights.tsj"
         }],
  "tilewidth":64,

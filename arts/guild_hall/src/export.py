@@ -160,9 +160,17 @@ def link(rooms, pieces, half):
             thing["trip"] = {"room": target, **spot}
 
 
+def seat_ids(number, count):
+    return [str(number)] if count == 1 else ["%d-%d" % (number, k + 1) for k in range(count)]
+
+
+def seat_order(seat):
+    return tuple(int(part) for part in seat.split("-"))
+
+
 def export_rooms(manifest):
     pictures, pieces, rooms = {}, {}, {}
-    seats = {p["name"]: p["seat"] for p in manifest["props"] if "seat" in p}
+    seats = {p["name"]: p["seats"] for p in manifest["props"] if "seats" in p}
     for room in ROOMS:
         tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
         cell = tmj["tileheight"]
@@ -191,7 +199,7 @@ def export_rooms(manifest):
                     if thing["piece"] in seats:
                         if number is None:
                             raise SystemExit("%s: %s must be an object, not a tile" % (room, thing["piece"]))
-                        thing["seat_id"] = str(number)
+                        thing["seat_ids"] = seat_ids(number, len(seats[thing["piece"]]))
                     for key in ("facility", "to"):
                         if props.get(key):
                             thing[key] = props[key]
@@ -200,14 +208,14 @@ def export_rooms(manifest):
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
         rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
-    pieces = {key: {**piece, **({"seat": seats[key]} if key in seats else {})} for key, piece in pieces.items() if key in used}
+    pieces = {key: {**piece, **({"seats": seats[key]} if key in seats else {})} for key, piece in pieces.items() if key in used}
     keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
-    keep |= {key for piece in pieces.values() if "seat" in piece for frames in piece["seat"]["laptop"]["kinds"].values() for stage in ("opening", "typing") for key in frames[stage]}
+    keep |= {key for piece in pieces.values() for seat in piece.get("seats", []) for frames in seat["laptop"]["kinds"].values() for stage in ("opening", "typing") for key in frames[stage]}
     half = manifest["characters"][0]["body_half"]
     link(rooms, pieces, half)
     dump("rooms", {"half": half, "pieces": pieces, "rooms": rooms}, ROOMS_FILE)
-    listed = [{"map_key": key, "seat_ids": sorted((thing["seat_id"] for layer in room["layers"] for thing in layer["things"] if "seat_id" in thing), key=int)}
+    listed = [{"map_key": key, "seat_ids": sorted((seat for layer in room["layers"] for thing in layer["things"] for seat in thing.get("seat_ids", [])), key=seat_order)}
               for key, room in rooms.items()]
     SEATS.write_text(json.dumps({"maps": listed}, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
     return pack("hall", {key: img for key, img in pictures.items() if key in keep})

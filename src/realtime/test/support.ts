@@ -132,7 +132,7 @@ export async function join({ userId = randomUUID() as string, channel = 1, posit
 
 export function beside(seatId: string, mapKey = "reading_room"): Spot {
   const room = buildRoom(rooms, mapKey);
-  const chair = room.layers.flatMap(({ things }) => things).find((thing) => thing.seat?.id === seatId)!;
+  const chair = room.layers.flatMap(({ things }) => things).find((thing) => thing.seats.some((seat) => seat.id === seatId))!;
   const [x0, y0, x1, y1] = chair.boxes[0]!;
   const near = chair.piece.near ?? 0;
   const reach = rooms.half + near;
