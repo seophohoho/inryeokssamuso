@@ -4,6 +4,7 @@ import urllib.error
 import uuid
 from unittest import mock
 
+from django.db import OperationalError
 from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
@@ -30,16 +31,32 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
+    def assert_message(self, text, *lines):
+        heading = ["## [ 📮 인력싸무소 ]", "#### 인력싸무소에서 연락드립니다. 👋", ""]
+        self.assertEqual(text.split("\n"), [*heading, *lines])
+
     def test_names_cannot_leave_their_code_marks(self):
-        self.assertEqual(
-            messages.post_contact("k`im", "kim_mm", "제목`\n@all"),
-            "[인력싸무소] `k'im` 님이 `제목' @all` 모집글을 보고 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
+        self.assert_message(
+            messages.post_contact("k`im\n# hi", "kim_mm", "제목`\n@all"),
+            "🙌 `k'im # hi`(@kim_mm)님이 `제목' @all` 모집글을 보고 **함께 팀을 하고 싶어 합니다.**",
+            "💌 관심이 있으면 답장해 주세요.",
+        )
+        self.assert_message(
+            messages.post_receipt("l`ee\n# hi", "lee_mm", "제목`\n@all"),
+            "✅ `l'ee # hi`(@lee_mm)님에게 `제목' @all` 모집글로 **연락을 보냈습니다.**",
         )
 
-    def test_student_message_says_who_to_answer(self):
-        self.assertEqual(
+    def test_student_message_says_who_sent_it(self):
+        self.assert_message(
             messages.student_contact("kim", "kim_mm"),
-            "[인력싸무소] `kim` 님이 함께할 팀원을 찾다가 연락을 원합니다. @kim_mm 에게 메시지를 보내 주세요.",
+            "🙌 `kim`(@kim_mm)님이 **함께 팀을 하고 싶어 합니다.**",
+            "💌 관심이 있으면 답장해 주세요.",
+        )
+
+    def test_student_receipt_says_who_got_it(self):
+        self.assert_message(
+            messages.student_receipt("lee", "lee_mm"),
+            "✅ `lee`(@lee_mm)님에게 **연락을 보냈습니다.**",
         )
 
 
@@ -131,6 +148,13 @@ class ContactCase(APITestCase):
         defaults = {"author": self.receiver, "kind": "OTHER", "title": "교육 서비스", "description": "", "status": "OPEN"}
         return RecruitmentPost.objects.create(**{**defaults, **values})
 
+    def fail_receipts(self):
+        def send(username, text):
+            if username == "sender":
+                raise mattermost.MattermostUnavailable("timed out")
+
+        self.send.side_effect = send
+
     def contact(self, path, user=None):
         client = APIClient()
         client.force_authenticate(user=user or self.sender)
@@ -150,10 +174,13 @@ class ContactCase(APITestCase):
 class PostContactTest(ContactCase):
     def test_author_gets_a_message_that_says_who_to_answer(self):
         response = self.contact_post()
-        self.assertEqual((response.status_code, response.data["data"]), (201, {"notification_status": "SENT"}))
-        username, text = self.send.call_args.args
+        self.assertEqual(
+            (response.status_code, response.data["data"]),
+            (201, {"notification_status": "SENT", "receipt_status": "SENT"}),
+        )
+        username, text = self.send.call_args_list[0].args
         self.assertEqual(username, "receiver")
-        for part in ("`sender`", "`교육 서비스`", "@sender "):
+        for part in ("`sender`", "`교육 서비스`", "(@sender)"):
             self.assertIn(part, text)
         log = NotificationLog.objects.get()
         self.assertEqual(
@@ -161,17 +188,62 @@ class PostContactTest(ContactCase):
             ("CONTACT", "SENT", self.sender, self.receiver, self.post),
         )
 
+    def test_sender_gets_a_receipt_after_the_author(self):
+        self.contact_post()
+        self.assertEqual([call.args[0] for call in self.send.call_args_list], ["receiver", "sender"])
+        for part in ("`receiver`", "`교육 서비스`", "(@receiver)"):
+            self.assertIn(part, self.send.call_args.args[1])
+        log = NotificationLog.objects.get()
+        self.assertEqual((log.receipt_status, log.receipt_error_message), ("SENT", None))
+
+    def test_failed_receipt_does_not_undo_the_contact(self):
+        self.fail_receipts()
+        response = self.contact_post()
+        self.assertEqual(
+            (response.status_code, response.data["data"]),
+            (201, {"notification_status": "SENT", "receipt_status": "FAILED"}),
+        )
+        log = NotificationLog.objects.get()
+        self.assertEqual(
+            (log.status, log.error_message, log.receipt_status, log.receipt_error_message),
+            ("SENT", None, "FAILED", "MattermostUnavailable: timed out"),
+        )
+        self.assert_error(self.contact_post(), 409, "ALREADY_CONTACTED")
+        self.assertEqual(self.send.call_count, 2)
+
+    def test_unrecorded_receipt_does_not_undo_the_contact(self):
+        save = NotificationLog.save
+
+        def lose_receipt(log, *args, **kwargs):
+            if "receipt_status" in (kwargs.get("update_fields") or []):
+                raise OperationalError("connection lost")
+            return save(log, *args, **kwargs)
+
+        with (
+            mock.patch.object(NotificationLog, "save", lose_receipt),
+            self.assertLogs("notifications.services", "ERROR"),
+        ):
+            response = self.contact_post()
+        self.assertEqual(
+            (response.status_code, response.data["data"]),
+            (201, {"notification_status": "SENT", "receipt_status": "SENT"}),
+        )
+        log = NotificationLog.objects.get()
+        self.assertEqual((log.status, log.receipt_status), ("SENT", None))
+
     def test_one_message_for_each_post(self):
         self.contact_post()
         self.assert_error(self.contact_post(), 409, "ALREADY_CONTACTED")
         self.assertEqual(self.contact_post(self.make_post(title="다른 글")).status_code, 201)
         self.assertEqual(self.contact_post(user=make_user("other")).status_code, 201)
-        self.assertEqual(self.send.call_count, 3)
+        self.assertEqual(self.send.call_count, 6)
 
     def test_failed_message_is_recorded_and_can_be_sent_again(self):
         self.send.side_effect = mattermost.MattermostUnavailable("timed out")
         self.assert_error(self.contact_post(), 503, "MATTERMOST_UNAVAILABLE")
-        self.assertEqual(NotificationLog.objects.get().status, "FAILED")
+        self.send.assert_called_once()
+        log = NotificationLog.objects.get()
+        self.assertEqual((log.status, log.receipt_status), ("FAILED", None))
         self.send.side_effect = None
         self.assertEqual(self.contact_post().status_code, 201)
 
@@ -199,7 +271,10 @@ class StudentContactTest(ContactCase):
     def test_student_gets_one_message_apart_from_posts(self):
         self.contact_post()
         self.assertEqual(self.contact_student().status_code, 201)
-        self.assertIn("@sender ", self.send.call_args.args[1])
+        contact, receipt = self.send.call_args_list[-2:]
+        self.assertEqual((contact.args[0], receipt.args[0]), ("receiver", "sender"))
+        self.assertIn("(@sender)", contact.args[1])
+        self.assertIn("(@receiver)", receipt.args[1])
         self.assertIsNone(NotificationLog.objects.latest("created_at").recruitment_post)
         self.assert_error(self.contact_student(), 409, "ALREADY_CONTACTED")
         self.assertEqual(self.contact_student(user=make_user("other")).status_code, 201)

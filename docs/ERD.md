@@ -238,6 +238,8 @@ erDiagram
 | attempt_count | smallint | | | |
 | error_message | text | | O | |
 | sent_at | timestamptz | | O | |
+| receipt_status | varchar(20) | | O | 보낸 사람에게 보낸 확인 DM의 결과. `SENT`, `FAILED`. 보내지 않았거나 결과를 적지 못했으면 비운다 |
+| receipt_error_message | text | | O | 확인 DM이 실패한 이유 |
 | created_at | timestamptz | | | |
 
 부분 유니크: `kind = 'CONTACT'`이고 `status`가 `FAILED`가 아닌 행만.

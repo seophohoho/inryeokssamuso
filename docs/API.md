@@ -846,11 +846,13 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 - DM은 웹훅으로 나간다. 받은 사람은 문구에 적힌 아이디로 따로 메시지를 보내 답한다.
 - 같은 모집글로는 한 번만 보낼 수 있다. 실패한 것은 세지 않는다.
 - DM이 실패하면 요청도 실패하고 `notification_logs`에 `FAILED`로 남는다.
+- 상대에게 보낸 뒤 보낸 사람에게도 확인 DM을 보낸다. 결과는 `receipt_status`(`SENT`, `FAILED`)에 담는다. 확인 DM만 실패하면 요청은 성공이고 화면이 따로 알린다. 다시 보내지 않는다.
+- 두 통을 차례로 보내므로 최대 10초쯤 걸린다.
 
 응답 `201`
 
 ```json
-{"data": {"notification_status": "SENT"}, "error": null, "meta": {}}
+{"data": {"notification_status": "SENT", "receipt_status": "SENT"}, "error": null, "meta": {}}
 ```
 
 | 코드 | 상태 | 언제 |
@@ -1474,6 +1476,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 |---|---|---|---|
 | Mattermost | 사용자 확인, 가입·재설정 코드 DM | 5초 | `503` |
 | Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
+| Mattermost | 보낸 사람에게 보내는 확인 DM | 5초 | 요청은 성공, `receipt_status`가 `FAILED`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
 | AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
 
