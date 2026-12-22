@@ -44,6 +44,10 @@ export function dyeShelf({ textures }: Phaser.Scene, slot: keyof typeof DYED, co
   canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
+export function picturesOf(slot: Slot, body: string, name: string | null) {
+  return [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
+}
+
 export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large }: Goods) {
   const { box, scene } = flow;
   const { box: size, picture: side, columns } = large ? LARGE : SMALL;
@@ -53,8 +57,7 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     const { x, y } = spot(i);
     const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
-    const pictures = [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
-    for (const [atlas, frame] of pictures) {
+    for (const [atlas, frame] of picturesOf(slot, body, name)) {
       const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
       box.add(picture.setScale(side / picture.width));
     }

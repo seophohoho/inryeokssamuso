@@ -146,7 +146,7 @@ export class Link {
   }
 
   private async join(turn: number) {
-    const [{ ticket }, channels] = await Promise.all([issueTicket(), fetchChannels()]);
+    const [{ ticket, gacha_tickets }, channels] = await Promise.all([issueTicket(), fetchChannels()]);
     const found = channels.find((item) => item.channel_no === this.channel);
     if (!found) throw new Error("channel");
     if (turn !== this.turn) return;
@@ -170,6 +170,7 @@ export class Link {
     this.watch(room);
     this.set("joined");
     this.events.emit("entered");
+    if (gacha_tickets.length) this.events.emit("gifted", gacha_tickets);
   }
 
   private relay(room: Live) {

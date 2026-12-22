@@ -1,3 +1,5 @@
+import logging
+import secrets
 import time
 import uuid
 
@@ -15,13 +17,19 @@ from metaverse.models import (
     CharacterPosition,
     ChatMessage,
     DrinkOrder,
+    GachaDraw,
+    GachaPull,
+    GachaTicketGrant,
     Guide,
     PointTransaction,
     StudySession,
 )
 from profiles import services as profile_services
 
+logger = logging.getLogger(__name__)
+
 TICKET_SECONDS = 60
+DICE = secrets.SystemRandom()
 POSITION_FIELDS = ("map_key", "x", "y", "direction", "updated_at")
 
 
@@ -144,6 +152,114 @@ def order_drink(user_id, drink_key):
         }
 
 
+def grant_gacha_tickets(user_id):
+    kinds = GachaTicketGrant.Kind
+    due = [(kinds.DAILY, timezone.localdate().isoformat(), "오늘의 티켓", catalog.gacha()["daily_ticket_count"])]
+    due += [
+        (kinds.EVENT, event["event_key"], event["name"], event["ticket_count"])
+        for event in catalog.gacha()["events"]
+    ]
+    with transaction.atomic():
+        User.objects.select_for_update(no_key=True).get(pk=user_id)
+        grants = GachaTicketGrant.objects.filter(user_id=user_id, grant_key__in=[key for _, key, _, _ in due])
+        given = set(grants.values_list("kind", "grant_key"))
+        fresh = [each for each in due if each[:2] not in given]
+        GachaTicketGrant.objects.bulk_create(
+            GachaTicketGrant(user_id=user_id, kind=kind, grant_key=key, ticket_count=count, remaining=count)
+            for kind, key, _, count in fresh
+        )
+    return [{"kind": str(kind), "name": name, "ticket_count": count} for kind, _, name, count in fresh]
+
+
+def _grant_on_entry(user_id):
+    try:
+        return grant_gacha_tickets(user_id)
+    except Exception:
+        logger.exception("gacha tickets were not granted to %s", user_id)
+        return []
+
+
+def pull_gacha(user_id, pull_id, draw_count, paid_with):
+    try:
+        with transaction.atomic():
+            User.objects.select_for_update(no_key=True).get(pk=user_id)
+            pull = GachaPull.objects.filter(pk=pull_id).first()
+            if pull is None:
+                pull = _new_pull(user_id, pull_id, draw_count, paid_with)
+            elif (pull.user_id, pull.draw_count, pull.paid_with) != (user_id, draw_count, paid_with):
+                raise ApiError("PULL_ID_TAKEN", "쓸 수 없는 뽑기 번호입니다.", 409)
+            return {
+                "pull": pull,
+                "draws": list(pull.draws.order_by("position")),
+                "points": selectors.get_point_balance(user_id),
+                **selectors.get_my_gacha(user_id),
+            }
+    except IntegrityError as error:
+        raise ApiError("PULL_ID_TAKEN", "쓸 수 없는 뽑기 번호입니다.", 409) from error
+
+
+def _new_pull(user_id, pull_id, draw_count, paid_with):
+    character = selectors.get_character(user_id)
+    if character is None:
+        raise ApiError("CHARACTER_REQUIRED", "캐릭터를 먼저 만들어 주세요.", 409)
+    pull = GachaPull(pk=pull_id, user_id=user_id, draw_count=draw_count, paid_with=paid_with)
+    if paid_with == GachaPull.PaidWith.TICKET:
+        _spend_tickets(user_id, draw_count)
+        pull.save(force_insert=True)
+    else:
+        _pay_points(pull)
+    _draw_items(pull, character.avatar_key)
+    return pull
+
+
+def _spend_tickets(user_id, count):
+    if selectors.get_ticket_count(user_id) < count:
+        raise ApiError("NOT_ENOUGH_TICKETS", "티켓이 모자랍니다.", 409)
+    for grant in selectors.get_open_ticket_grants(user_id):
+        used = min(grant.remaining, count)
+        grant.remaining -= used
+        grant.save(update_fields=["remaining"])
+        count -= used
+        if not count:
+            return
+
+
+def _pay_points(pull):
+    price = catalog.gacha()["draw_price"] * pull.draw_count
+    if selectors.get_point_balance(pull.user_id) < price:
+        raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
+    pull.save(force_insert=True)
+    PointTransaction.objects.create(
+        user_id=pull.user_id, kind=PointTransaction.Kind.GACHA, amount=-price, gacha_pull=pull
+    )
+
+
+def _draw_items(pull, avatar_key):
+    owned = set(selectors.get_owned_item_keys(pull.user_id))
+    draws, prizes = [], []
+    for position in range(pull.draw_count):
+        grade, item_key = _roll(avatar_key)
+        is_duplicate = item_key in owned
+        draws.append(
+            GachaDraw(pull=pull, position=position, grade=grade, item_key=item_key, is_duplicate=is_duplicate)
+        )
+        if not is_duplicate:
+            owned.add(item_key)
+            prizes.append(
+                PointTransaction(
+                    user_id=pull.user_id, kind=PointTransaction.Kind.PRIZE, amount=0, item_key=item_key
+                )
+            )
+    GachaDraw.objects.bulk_create(draws)
+    PointTransaction.objects.bulk_create(prizes)
+
+
+def _roll(avatar_key):
+    grades = catalog.gacha()["grades"]
+    grade = DICE.choices([each["grade"] for each in grades], weights=[each["percent"] for each in grades])[0]
+    return grade, DICE.choice(catalog.gacha_pool(avatar_key, grade))
+
+
 def start_study(user_id):
     now = timezone.now()
     try:
@@ -204,7 +320,7 @@ def issue_ticket(user):
         "exp": now + TICKET_SECONDS,
     }
     ticket = jwt.encode(claims, settings.REALTIME_TICKET_SECRET, algorithm="HS256")
-    return {"ticket": ticket, "expires_in": TICKET_SECONDS}
+    return {"ticket": ticket, "expires_in": TICKET_SECONDS, "gacha_tickets": _grant_on_entry(user.pk)}
 
 
 def _require_user(user_id):

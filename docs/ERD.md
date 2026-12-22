@@ -257,6 +257,10 @@ erDiagram
     study_sessions |o--o| point_transactions : "적립"
     users ||--o{ drink_orders : "음료 주문"
     drink_orders |o--o| point_transactions : "결제"
+    users ||--o{ gacha_ticket_grants : "가챠 티켓"
+    users ||--o{ gacha_pulls : "가챠 뽑기"
+    gacha_pulls ||--|{ gacha_draws : "나온 상품"
+    gacha_pulls |o--o| point_transactions : "결제"
     characters {
         uuid id PK
         uuid user_id FK, UK
@@ -278,10 +282,23 @@ erDiagram
         uuid user_id FK
         uuid study_session_id FK, UK
         uuid drink_order_id FK, UK
+        uuid gacha_pull_id FK, UK
     }
     drink_orders {
         uuid id PK
         uuid user_id FK
+    }
+    gacha_ticket_grants {
+        uuid id PK
+        uuid user_id FK
+    }
+    gacha_pulls {
+        uuid id PK
+        uuid user_id FK
+    }
+    gacha_draws {
+        uuid id PK
+        uuid pull_id FK
     }
 ```
 
@@ -337,11 +354,12 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
-| kind | varchar(20) | | | `STUDY`, `PURCHASE`, `ORDER`, `GRANT` |
-| amount | integer | | | 적립은 양수, 구매와 음료 주문은 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0 |
+| kind | varchar(20) | | | `STUDY`, `PURCHASE`, `ORDER`, `GRANT`, `GACHA`, `PRIZE` |
+| amount | integer | | | 적립은 양수, 구매와 음료 주문, 가챠(`GACHA`)는 음수. 지급(`GRANT`)은 포인트면 양수, 상품이면 0. 뽑은 상품(`PRIZE`)은 0 |
 | study_session_id | uuid | FK, UK | O | 적립의 근거 |
-| item_key | varchar(80) | | O | 사거나 받은 상품. `config/items.json`의 키 |
+| item_key | varchar(80) | | O | 사거나 받거나 뽑은 상품. `config/items.json`의 키 |
 | drink_order_id | uuid | FK, UK | O | 음료 주문(`ORDER`)의 근거 |
+| gacha_pull_id | uuid | FK, UK | O | 가챠(`GACHA`)의 근거 |
 | created_at | timestamptz | | | |
 
 - 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.
@@ -356,6 +374,50 @@ erDiagram
 | user_id | uuid | FK | | users |
 | drink_key | varchar(50) | | | 주문한 음료의 설정 키 |
 | created_at | timestamptz | | | |
+
+#### gacha_ticket_grants
+
+받은 가챠 티켓 한 묶음이 1행이다. 이벤트로 200장을 받아도 1행이다.
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| kind | varchar(20) | | | `DAILY`(매일 주는 티켓), `EVENT`(이벤트) |
+| grant_key | varchar(50) | | | `DAILY`는 받은 날(한국 시간), `EVENT`는 `config/gacha.json`의 `event_key` |
+| ticket_count | smallint | | | 받은 장수 |
+| remaining | smallint | | | 남은 장수. 0 이상, `ticket_count` 이하(CHECK) |
+| created_at | timestamptz | | | |
+
+- `(user_id, kind, grant_key)`는 UNIQUE다. 같은 티켓을 두 번 받지 않는다.
+- 먼저 받은 묶음부터 쓴다. 기한은 없다.
+
+#### gacha_pulls
+
+뽑기 버튼을 누른 한 번이 1행이다. 10장 뽑기도 1행이다.
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| id | uuid | PK | | 화면이 만든 값이다 |
+| user_id | uuid | FK | | users |
+| draw_count | smallint | | | 뽑은 장수. 1 또는 10 |
+| paid_with | varchar(20) | | | 낸 것. `TICKET`, `POINT` |
+| created_at | timestamptz | | | |
+
+- `POINT`면 낸 포인트가 `point_transactions`에 `GACHA` 행으로 있다. `TICKET`이면 `gacha_ticket_grants`의 `remaining`이 줄어 있다.
+
+#### gacha_draws
+
+나온 상품 1장이 1행이다.
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| pull_id | uuid | FK | | gacha_pulls |
+| position | smallint | | | 뽑은 순서. 0부터 |
+| grade | varchar(20) | | | 나온 등급. `COMMON`, `RARE`, `EPIC`, `LEGENDARY` |
+| item_key | varchar(80) | | | 나온 상품. `config/items.json`의 키 |
+| is_duplicate | boolean | | | 이미 가진 상품이라 꽝인지 |
+
+- `(pull_id, position)`은 UNIQUE다.
 
 ### A-4. AI 추천·Agent
 
@@ -757,6 +819,7 @@ erDiagram
 | 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
 | 공부 모드 | study_sessions, point_transactions |
 | 카페 음료 주문 | drink_orders, point_transactions |
+| 가챠 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters. 확률과 뽑는 값, 상품 등급은 정적 설정 |
 | S03 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
 | S04 시설 상호작용 | 시설 목록은 정적 설정 |
 | S05 사용자 상호작용 | profiles, notification_logs, activity_events |

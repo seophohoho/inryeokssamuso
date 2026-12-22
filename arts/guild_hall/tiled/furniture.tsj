@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "furniture",
  "columns": 0,
- "tilecount": 145,
+ "tilecount": 149,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 704,
@@ -5628,6 +5628,105 @@
       "type": "",
       "x": 32.0,
       "y": 88.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 57,
+   "type": "gacha_machine",
+   "image": "../out/props/gacha_machine_r.png",
+   "imagewidth": 64,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gacha_machine_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 48.0,
       "width": 0,
       "height": 0,
       "rotation": 0,
@@ -14392,6 +14491,303 @@
       "type": "",
       "x": 32.0,
       "y": 40.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 146,
+   "type": "gacha_machine",
+   "image": "../out/props/gacha_machine_c.png",
+   "imagewidth": 64,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gacha_machine_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 48.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 147,
+   "type": "gacha_machine_back",
+   "image": "../out/props/gacha_machine_back_c.png",
+   "imagewidth": 64,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gacha_machine_back_c_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 48.0,
+      "width": 0,
+      "height": 0,
+      "rotation": 0,
+      "visible": true,
+      "polygon": [
+       {
+        "x": 0.0,
+        "y": 0.0
+       },
+       {
+        "x": 32.0,
+        "y": 16.0
+       },
+       {
+        "x": 0.0,
+        "y": 32.0
+       },
+       {
+        "x": -32.0,
+        "y": 16.0
+       }
+      ]
+     }
+    ]
+   }
+  },
+  {
+   "id": 148,
+   "type": "gacha_machine_back",
+   "image": "../out/props/gacha_machine_back_r.png",
+   "imagewidth": 64,
+   "imageheight": 80,
+   "properties": [
+    {
+     "name": "body_h",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_w",
+     "type": "int",
+     "value": 32
+    },
+    {
+     "name": "body_x",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "body_y",
+     "type": "int",
+     "value": -32
+    },
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 1
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": true
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "near",
+     "type": "int",
+     "value": 16
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "gacha_machine_back_r_outline"
+    }
+   ],
+   "objectgroup": {
+    "type": "objectgroup",
+    "name": "",
+    "draworder": "index",
+    "x": 0,
+    "y": 0,
+    "opacity": 1,
+    "visible": true,
+    "objects": [
+     {
+      "id": 1,
+      "name": "body",
+      "type": "",
+      "x": 32.0,
+      "y": 48.0,
       "width": 0,
       "height": 0,
       "rotation": 0,

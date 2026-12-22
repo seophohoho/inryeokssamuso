@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ChatFailed, ChatMessage, SeatFailed } from "@shared/types/contracts";
+import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
 import type { Link, LinkState } from "../net/link";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
@@ -15,6 +15,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
+import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
 import { Settings } from "../windows/settings";
@@ -108,6 +109,7 @@ export class HudScene extends Phaser.Scene {
     const heard = {
       state: (state: LinkState) => this.block(state),
       entered: () => this.arrive(),
+      gifted: (grants: GachaTicketGrant[]) => this.hall.events.once(Phaser.Scenes.Events.CREATE, () => this.thank(grants)),
       resumed: () => {
         this.curtain.hide();
         this.chat.enter(link.channel);
@@ -142,6 +144,7 @@ export class HudScene extends Phaser.Scene {
   use(facility: string | null, title: string) {
     if (facility === "wardrobe") this.show(new Wardrobe(this.world));
     else if (facility === "reception") this.show(new Reception());
+    else if (facility === "gacha") this.show(new Gacha(this.world));
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
@@ -184,6 +187,13 @@ export class HudScene extends Phaser.Scene {
     box.setPosition(TALK.x, HEIGHT - EDGE - box.height);
     this.talking = new Phaser.GameObjects.Container(this, 0, 0, [cover, box]);
     this.frame.add(this.talking);
+  }
+
+  private thank(grants: GachaTicketGrant[]) {
+    const events = grants.filter(({ kind }) => kind === "EVENT");
+    const total = events.reduce((sum, { ticket_count }) => sum + ticket_count, 0);
+    for (const { kind, name, ticket_count } of grants) if (kind === "DAILY") this.say(`${name} ${ticket_count}장을 받았습니다.`);
+    if (total) this.talk(events.map(({ name }) => name).join(", "), `가챠 티켓 ${total}장을 받았습니다. 가챠 기계에서 쓸 수 있습니다.`);
   }
 
   private hush() {

@@ -79,6 +79,8 @@ const NAMES: Record<string, string> = {
   cafe_cashier: "카페 점원",
   cafe_barista: "바리스타",
   water_purifier: "정수기",
+  gacha_machine: "가챠 기계",
+  gacha_machine_back: "가챠 기계",
   potted_plant: "화분",
   chest: "보물 상자",
   barrel: "술통",
@@ -157,6 +159,7 @@ export const FACILITIES: Record<string, string> = {
   student_board: "팀원 찾기",
   reception: "안내원",
   wardrobe: "옷장",
+  gacha: "가챠",
 };
 
 export const nameOf = (key: string) => NAMES[key] ?? NAMES[key.replace(/_[cr]$/, "")] ?? key;

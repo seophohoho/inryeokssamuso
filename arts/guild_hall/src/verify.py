@@ -58,6 +58,7 @@ SEATED = ("SW", "NW", "NE", "SE")
 KEEPERS = ("innkeeper", "receptionist", "cafe_cashier", "cafe_barista", "cafe_barista_2", "cafe_barista_3", "cafe_barista_4")
 FIRES = {n: [n] + ["%s_%d" % (n, k) for k in range(2, 7)] for n in ("item_fire", "hearth_fire_c", "hearth_fire_r")}
 REQUIRED_PROPS.update({n: (0, 0) for names in FIRES.values() for n in names})
+REQUIRED_PROPS.update({"gacha_machine%s_%s" % (turn, f): (1, 1) for turn in ("", "_back") for f in "cr"})
 NAMES = {v: k for k, v in PALETTE.items()}
 results = []
 
@@ -490,14 +491,15 @@ def check_tiled(m):
     for n, box in room.things:
         met.setdefault(n, []).append(any(touches(*q, box) for q in steps))
     must = ("wall_grand_board_r", "display_red_r", "display_blue_r", "reception_desk_r")
-    check("a player can walk in and bump into every board and piece of furniture", [n for n in must if not all(met.get(n, []))])
+    machines = [n for n in met if n.startswith("gacha_machine")] or ["gacha_machine"]
+    check("a player can walk in and bump into every board and piece of furniture", [n for n in (*must, *machines) if not all(met.get(n, [False]))])
     near = {p["name"]: p["near"] for p in m["props"]}
     keepers = [box for n, box in room.things if n == "receptionist"]
     counter = [box for n, box in room.things if n == "reception_desk_r"]
     silent = [q for q in steps if any(touches(*q, box) for box in counter) and not any(touches(*q, box, near["receptionist"]) for box in keepers)]
     check("the receptionist lights up wherever a player bumps into the desk", silent)
     used = sorted(q["value"] for layer in example.values() for o in layer.get("objects", []) for q in o.get("properties", []) if q["name"] == "facility")
-    needed = {"contest_board", "recruitment_board", "student_board", "reception"}
+    needed = {"contest_board", "recruitment_board", "student_board", "reception", "gacha"}
     check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and needed <= set(used) <= needed | {"wardrobe"} else used or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
     check_travel(m, maps, sets)

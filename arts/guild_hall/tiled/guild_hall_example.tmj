@@ -215,6 +215,25 @@
          "name":"furniture",
          "objects":[
                 {
+                 "gid":250,
+                 "height":80,
+                 "id":62,
+                 "name":"",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"facility",
+                         "type":"string",
+                         "value":"gacha"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":64,
+                 "x":128,
+                 "y":128
+                }, 
+                {
                  "gid":228,
                  "height":148,
                  "id":2,
