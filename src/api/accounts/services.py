@@ -53,7 +53,8 @@ def verify_slash_token(token):
     allowed = settings.MATTERMOST_SLASH_TOKENS
     if not allowed:
         raise ApiError("MATTERMOST_UNAVAILABLE", "Mattermost 인증 설정이 준비되지 않았습니다.", 503)
-    if not any([same_hash(expected, token or "") for expected in allowed]):
+    given = token if isinstance(token, str) else ""
+    if not any([same_hash(expected, given) for expected in allowed]):
         raise ApiError("FORBIDDEN", "유효하지 않은 Mattermost 요청입니다.", 403)
 
 

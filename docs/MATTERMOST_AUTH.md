@@ -26,7 +26,7 @@ MATTERMOST_SLASH_TOKEN=<Mattermost가 발급한 토큰>
 MATTERMOST_SLASH_COMMAND=/인력싸무소
 ```
 
-   팀이 여러 개면 토큰을 쉼표로 이어 적는다. 하나라도 맞으면 통과한다. Command Trigger Word는 모든 팀에서 같게 한다.
+   팀이 여러 개면 토큰을 쉼표로 이어 적는다. 하나라도 맞으면 통과한다. Command Trigger Word는 모든 팀에서 같게 한다. 같은 SSAFY Mattermost 서버에서 나온 토큰만 넣는다. 다른 서버의 토큰을 넣으면 아이디가 같은 남이 비밀번호를 바꿀 수 있다.
 
 ```env
 MATTERMOST_SLASH_TOKEN=<16기 공지 토큰>,<17기 공지 토큰>

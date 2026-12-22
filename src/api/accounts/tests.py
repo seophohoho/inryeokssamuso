@@ -113,9 +113,18 @@ class SlashAuthFlowTest(APITestCase):
         self.assertEqual(slash.status_code, 503)
 
     def test_slash_rejects_wrong_token(self):
-        for token in ("wrong", "", f"{SLASH_TOKEN},{OTHER_SLASH_TOKEN}"):
+        for token in ("wrong", "", "가나다", f"{SLASH_TOKEN},{OTHER_SLASH_TOKEN}"):
             with self.subTest(token=token):
                 res = self.post_slash({"token": token, "user_id": MM_USER_ID, "user_name": USERNAME, "text": "123456"})
+                self.assertEqual(res.status_code, 403)
+
+    def test_slash_rejects_token_that_is_not_text(self):
+        for token in (123, True, [SLASH_TOKEN], None):
+            with self.subTest(token=token):
+                res = self.post_json(
+                    "/api/v1/auth/mattermost/slash",
+                    {"token": token, "user_id": MM_USER_ID, "user_name": USERNAME, "text": "123456"},
+                )
                 self.assertEqual(res.status_code, 403)
 
     def test_slash_accepts_every_registered_token(self):
