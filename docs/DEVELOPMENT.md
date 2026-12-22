@@ -34,19 +34,12 @@ docker compose up -d --build
 docker compose ps
 ```
 
-관리자 계정:
-
-```sh
-docker compose exec api python manage.py createsuperuser
-```
-
 ## 접속 주소
 
 | 대상 | 주소 |
 |---|---|
 | 화면 | `http://localhost:8000/` |
 | API | `http://localhost:8000/api/v1/` |
-| 관리자 화면 | `http://localhost:8000/admin/` |
 | 실시간 서버 | `http://localhost:8000/realtime/` |
 | Airflow | `http://localhost:8090/` |
 | PostgreSQL | `127.0.0.1:15432` |
@@ -182,7 +175,7 @@ cp ../final-pjt/.env .env
 
 - 묶음 이름은 폴더 이름을 따른다. 폴더 이름이 같은 worktree가 있으면 `COMPOSE_PROJECT_NAME`을 다르게 넣는다.
 - 안 쓰는 묶음은 `docker compose stop`으로 멈춘다. `down -v`는 그 worktree의 데이터를 지운다.
-- 데이터가 비어 있으므로 관리자 계정과 시험 데이터를 다시 만든다.
+- 데이터가 비어 있으므로 시험 데이터를 다시 만든다.
 
 ## 끝난 worktree 정리하기
 

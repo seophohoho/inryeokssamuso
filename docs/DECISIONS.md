@@ -798,3 +798,11 @@ GitHub 아이디를 글자로만 받아 주인 확인이 없었다(D408). 남의
 | D505 | 화면 버전 주입 | `build-images.sh`가 `web` 이미지 빌드 인자(`APP_VERSION`)로 버전을 넘기고 `infra/nginx/Dockerfile`이 `VITE_APP_VERSION`으로 주입한다. `GameMenu.vue`는 값이 비어 있을 때만 `package.json` 버전으로 대체한다 | 로컬 개발은 기존처럼 `package.json`을 보고, 운영은 배포 태그와 정확히 같은 버전이 타이틀에 뜬다. API만 바뀐 배포에서도 버전 문구가 갱신된다 | 버전이 바뀌면 클라이언트 번들을 다시 빌드한다. Docker 이미지 태그(`IMAGE_TAG`)는 롤백 규칙(D472)을 위해 커밋 앞 7자리를 유지한다 |
 | D506 | 릴리스와 GitLab 태그 복제 | `deploy`가 성공한 뒤에만 `release` 작업이 Git 태그와 GitHub Release를 만든다. 이어서 `mirror-to-gitlab`을 `workflow_call`로 호출해 태그까지 SSAFY GitLab에 복제한다 | 실패한 배포에는 태그와 릴리스가 남지 않는다. `GITHUB_TOKEN`으로 만든 태그가 미러 워크플로를 자동 트리거하지 않는 제약을 우회한다 | 배포 직후 미러 작업이 한 번 더 돈다 |
 | D507 | 패치노트 자동 요약 | `release` 작업에 `models: read` 권한을 부여해 GitHub Models API로 직전 태그 이후 커밋 이력을 한국어 패치노트로 요약한다. 호출에 실패하면 GitHub 기본 `--generate-notes`로 대체한다 | 별도 API 키나 Secrets 없이 읽기 쉬운 한국어 패치노트가 자동으로 올라간다. AI 호출 장애가 나도 릴리스 생성은 멈추지 않는다 | GitHub Models 무료 한도나 정책이 바뀌면 기본 변경 내역으로 대체된다 |
+
+## 50단계: 관리자 화면 제거 (2026-12-22)
+
+배포 사이트에서 Django 관리자 로그인 화면이 누구에게나 열려 있던 문제(#16)를 막는다. 1단계 가정의 "관리자 화면은 `is_staff` 사용자가 모든 권한을 가진다"를 대신한다.
+
+| # | 항목 | 결정 | 얻는 것 | 감수한 것 |
+|---|---|---|---|---|
+| D508 | 관리자 화면 | Django에서 `/admin/` 경로를 없앤다. 운영과 로컬 모두 404다. 관리자 앱(`django.contrib.admin`)과 nginx 설정은 그대로 둔다 | 비밀번호를 대입해 볼 로그인 화면이 없다. nginx 설정이 바뀌거나 빠져도 열리지 않는다 | 로컬에서도 관리자 화면을 쓰지 못한다. 데이터를 손으로 고치려면 마이그레이션이나 SQL을 쓴다. 관리자 화면의 CSS 파일은 `/static/admin/`에 남는다 |
