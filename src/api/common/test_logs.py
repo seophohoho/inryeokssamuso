@@ -40,7 +40,10 @@ class UnavailableView(APIView):
     authentication_classes = [SignedIn]
 
     def get(self, request):
-        raise ApiError("AI_UNAVAILABLE", "잠시 뒤 다시 시도해 주세요.", 503)
+        try:
+            raise ConnectionRefusedError("연결 거부")
+        except ConnectionRefusedError as error:
+            raise ApiError("AI_UNAVAILABLE", "잠시 뒤 다시 시도해 주세요.", 503) from error
 
 
 urlpatterns = [
@@ -91,11 +94,13 @@ class ErrorLogTest(ErrorFolder):
         self.assertEqual(("agent reply failed", USER_ID), (second["message"], second["user_id"]))
         self.assertEqual((None, None), (second["cause"], second["detail"]))
 
-    def test_handled_server_error_is_recorded(self):
+    def test_handled_server_error_records_the_original_cause_once(self):
         self.assertEqual(503, self.client.get("/unavailable").status_code)
 
         (line,) = self.lines()
         self.assertEqual(("Service Unavailable: /unavailable", USER_ID), (line["message"], line["user_id"]))
+        self.assertEqual("ConnectionRefusedError: 연결 거부", line["cause"])
+        self.assertIn("ApiError", line["detail"])
 
     def test_wrong_address_unknown_host_and_warnings_are_not_recorded(self):
         self.assertEqual(404, self.client.get("/nowhere").status_code)

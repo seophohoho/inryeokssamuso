@@ -58,8 +58,8 @@ transforms:
       request = object!(parse_json!(string!(.message)))
       status = string!(request.status)
       route = replace(string!(request.path), r'[0-9a-fA-F]{8}(-[0-9a-fA-F]{4}){3}-[0-9a-fA-F]{12}', ":id")
-      if includes(["400", "404", "405", "499"], status) {
-        route = "(찾을 수 없음·취소)"
+      if starts_with(status, "4") {
+        route = "(4xx 요청)"
       }
       . = {
         "seconds": to_float!(request.seconds),

@@ -31,7 +31,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 - `migrate`는 일회용 컨테이너다. 마이그레이션과 `collectstatic`을 실행하고 끝난다. `api`와 Airflow 컨테이너는 이것이 끝난 뒤에 뜬다.
 - Airflow는 구성 요소마다 컨테이너가 다르다(D400). `airflow`(api-server), `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`가 계속 떠 있고, `airflow-init`은 Airflow DB를 준비하고 끝난다. 하나가 죽으면 그 컨테이너만 다시 뜬다.
 - `certbot`은 12시간마다 갱신을 시도한다. `web`은 6시간마다 인증서를 다시 고르고 reload한다.
-- 모니터링은 컨테이너 8개다(D529, D545). `grafana`가 화면, `prometheus`가 수집과 저장, `node-exporter`가 서버 전체, `cadvisor`가 컨테이너마다, `blackbox`가 살아 있는지, `vector`가 API 응답 시간과 오류 수집, `loki`가 오류 보관을 맡는다. `grafana-db`는 그라파나가 쓸 읽기 전용 DB 계정을 만들고 끝난다. 나머지 서비스는 이 컨테이너들을 기다리지 않으므로 모니터링이 죽어도 사이트는 돈다.
+- 모니터링은 컨테이너 8개다(D529, D545). `grafana`가 화면, `prometheus`가 수집과 저장, `node-exporter`가 서버 전체, `cadvisor`가 컨테이너마다, `blackbox`가 살아 있는지, `vector`가 API 응답 시간과 오류 수집, `loki`가 오류 보관을 맡는다. `grafana-db`는 그라파나가 쓸 읽기 전용 DB 계정을 만들고 끝난다. 나머지 서비스는 이 컨테이너들을 기다리지 않으므로 모니터링이 죽어도 사이트는 돈다. 배포할 때 모니터링을 띄우지 못하면 사이트를 다 띄운 뒤에 배포를 실패로 표시한다.
 - 컨테이너 로그는 컨테이너마다 200MB 파일 5개까지 남긴다(D480). Airflow 작업 로그 파일(`airflow-logs` 볼륨)은 이 제한에 들지 않는다.
 
 ## 도메인
@@ -177,6 +177,7 @@ SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530
 - 그라파나 알림은 문제가 시작될 때 한 번, 풀릴 때 한 번 온다. 풀리지 않은 채로 그라파나가 다시 시작되면(배포 포함) 한 번 더 온다.
 - "값을 읽지 못했습니다"는 서비스가 아니라 모니터링 도구가 멈췄다는 뜻일 수 있다.
 - 예약 작업은 실패할 때마다 온다. Elasticsearch가 멈추면 1분마다 도는 색인 작업 셋이 모두 실패해 한 시간에 60개쯤 온다.
+- 메모리 부족 등으로 예약 작업의 프로세스가 강제 종료되면 알림이 오지 않는다. Airflow 화면에는 실패로 남는다.
 - 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
 - 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
 
