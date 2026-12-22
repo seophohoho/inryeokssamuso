@@ -86,10 +86,11 @@ jobs:
       - uses: actions/checkout@v7
       - run: |
           : "${DEPLOY_PATH:?저장소 변수 DEPLOY_PATH가 필요합니다}"
-          mkdir -p "$DEPLOY_PATH/scripts/deploy" "$DEPLOY_PATH/infra/postgres"
+          mkdir -p "$DEPLOY_PATH/scripts/deploy" "$DEPLOY_PATH/infra/postgres" "$DEPLOY_PATH/infra/elasticsearch"
           cp docker-compose.prod.yml "$DEPLOY_PATH/"
           cp scripts/deploy/*.sh "$DEPLOY_PATH/scripts/deploy/"
           cp -r infra/postgres/init "$DEPLOY_PATH/infra/postgres/"
+          cp -r infra/elasticsearch/create-indices.sh infra/elasticsearch/indices "$DEPLOY_PATH/infra/elasticsearch/"
       - run: echo "$TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
         env:
           TOKEN: ${{ github.token }}
