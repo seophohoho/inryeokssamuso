@@ -14,6 +14,7 @@ export interface Beacon {
 
 interface Slot {
   tag: Phaser.GameObjects.Container;
+  skin: Skin;
   arrow: Arrow;
   at: Spot;
 }
@@ -37,7 +38,7 @@ function atEdge(target: Rect, wide: number, tall: number): Rect {
   const x = to.x - MIDDLE.x;
   const y = to.y - MIDDLE.y;
   const part = Math.min((MIDDLE.x - EDGE - wide / 2) / Math.abs(x), (MIDDLE.y - EDGE - tall / 2) / Math.abs(y));
-  return { x: MIDDLE.x + x * part - wide / 2, y: MIDDLE.y + y * part - tall / 2, wide, tall };
+  return { x: Math.round(MIDDLE.x + x * part - wide / 2), y: Math.round(MIDDLE.y + y * part - tall / 2), wide, tall };
 }
 
 export class Beacons {
@@ -52,7 +53,8 @@ export class Beacons {
     frame.add(this.box);
   }
 
-  show(beacons: Beacon[], taken: Rect[]) {
+  show(beacons: Beacon[], taken: Rect[], dragging: boolean) {
+    for (const { skin } of this.slots.values()) skin.input!.enabled = !dragging;
     const hidden = beacons.filter(({ target }) => isHidden(centerOf(target)));
     const titles = new Set(hidden.map(({ title }) => title));
     for (const [title, { tag }] of this.slots) if (!titles.has(title)) tag.setVisible(false);
@@ -103,7 +105,7 @@ export class Beacons {
     const tag = new Phaser.GameObjects.Container(scene, 0, 0, [skin, arrow, name.setPosition(x, top), note.setPosition(x, top + name.height)]);
     tag.setSize(wide, TALL).setVisible(false);
     this.box.add(tag);
-    const slot = { tag, arrow, at: { x: 0, y: 0 } };
+    const slot = { tag, skin, arrow, at: { x: 0, y: 0 } };
     this.slots.set(title, slot);
     return slot;
   }

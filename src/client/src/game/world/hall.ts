@@ -739,6 +739,7 @@ export class HallScene extends Phaser.Scene {
     this.hud.label(
       shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), under: unit.foot && this.view.toScreen(unit.foot), keyed: unit === keyed, click: !unit.seat })),
       this.beacons(keyed),
+      this.dragging,
     );
   }
 
