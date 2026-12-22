@@ -31,31 +31,33 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
-    def assert_message(self, text, *lines):
-        self.assertEqual(text, "\n".join(["## 인력싸무소", "인력싸무소에서 연락드립니다.", "", *lines]))
+    def assert_message(self, text, *parts):
+        heading, *rest = text.split(f"\n\n{messages.CUT_LINE}\n\n")
+        self.assertEqual(heading, "## [ 📮 인력싸무소 ]\n인력싸무소에서 연락드립니다. 👋")
+        self.assertEqual(rest, list(parts))
 
     def test_names_cannot_leave_their_code_marks(self):
         self.assert_message(
             messages.post_contact("k`im\n# hi", "kim_mm", "제목`\n@all"),
-            "`k'im # hi`(@kim_mm)님이 `제목' @all` 모집글을 보고 함께 팀을 하고 싶어 합니다.",
-            "관심이 있으면 답장해 주세요.",
+            "🙌 `k'im # hi`(@kim_mm)님이 `제목' @all` 모집글을 보고 **함께 팀을 하고 싶어 합니다.**",
+            "💌 관심이 있으면 답장해 주세요.",
         )
         self.assert_message(
             messages.post_receipt("l`ee\n# hi", "lee_mm", "제목`\n@all"),
-            "`l'ee # hi`(@lee_mm)님에게 `제목' @all` 모집글로 연락을 보냈습니다.",
+            "✅ `l'ee # hi`(@lee_mm)님에게 `제목' @all` 모집글로 **연락을 보냈습니다.**",
         )
 
     def test_student_message_says_who_sent_it(self):
         self.assert_message(
             messages.student_contact("kim", "kim_mm"),
-            "`kim`(@kim_mm)님이 함께 팀을 하고 싶어 합니다.",
-            "관심이 있으면 답장해 주세요.",
+            "🙌 `kim`(@kim_mm)님이 **함께 팀을 하고 싶어 합니다.**",
+            "💌 관심이 있으면 답장해 주세요.",
         )
 
     def test_student_receipt_says_who_got_it(self):
         self.assert_message(
             messages.student_receipt("lee", "lee_mm"),
-            "`lee`(@lee_mm)님에게 연락을 보냈습니다.",
+            "✅ `lee`(@lee_mm)님에게 **연락을 보냈습니다.**",
         )
 
 
