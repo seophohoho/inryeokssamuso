@@ -20,8 +20,9 @@ import { Reception } from "../windows/reception";
 import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
 import { Wardrobe } from "../windows/wardrobe";
+import { Beacons, type Beacon } from "./beacons";
 import { centered, openChannels } from "./channels";
-import { Chat } from "./chat";
+import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
@@ -32,6 +33,8 @@ const BUTTON = 60;
 const ICON = 2;
 const SPACE = 12;
 const CAP = 18;
+const MENU_LEFT = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
+const MENU_AREA = { x: MENU_LEFT, y: HEIGHT - EDGE - BUTTON - CAP, wide: WIDTH - EDGE - MENU_LEFT, tall: BUTTON + CAP };
 const TALK = { x: 618, w: 762 };
 
 const TOAST = 4000;
@@ -50,6 +53,7 @@ const SEAT_FAILS: Record<string, string> = {
 export class HudScene extends Phaser.Scene {
   private frame!: Phaser.GameObjects.Container;
   private signs!: Signs;
+  private beacons!: Beacons;
   private talking: Phaser.GameObjects.Container | null = null;
   private overhead!: Overhead;
   private others!: Phaser.GameObjects.Container;
@@ -85,6 +89,7 @@ export class HudScene extends Phaser.Scene {
     this.frame = this.add.container().setVisible(false);
     const { me, link, events } = this.world;
     this.signs = new Signs(this, this.frame);
+    this.beacons = new Beacons(this, this.frame);
     this.others = new Phaser.GameObjects.Container(this);
     this.frame.add(this.others);
     this.overhead = new Overhead(this, this.frame, me.nickname, () => this.hall.since, true);
@@ -150,8 +155,9 @@ export class HudScene extends Phaser.Scene {
     return new Overhead(this, this.others, name, since);
   }
 
-  label(signs: Sign[]) {
-    this.signs.show(signs, this.world.keys.name("use"));
+  label(signs: Sign[], beacons: Beacon[]) {
+    const placed = this.signs.show(signs, this.world.keys.name("use"));
+    this.beacons.show(beacons, [this.status.area, CHAT_AREA, MENU_AREA, ...placed]);
   }
 
   private show(app: App) {
@@ -296,7 +302,6 @@ export class HudScene extends Phaser.Scene {
   }
 
   private menu() {
-    const left = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
     let chatting = false;
     MENU_KEYS.forEach((action, i) => {
       const done = () => {
@@ -305,7 +310,7 @@ export class HudScene extends Phaser.Scene {
       const button = new Button(this, "", done, { icon: `menu_${action}`, scale: ICON, width: BUTTON, height: BUTTON });
       if (action === "chat") button.skin.on("pointerdown", () => (chatting = this.chat.isOpen));
       this.buttons.set(action, button);
-      this.frame.add(button.setPosition(left + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
+      this.frame.add(button.setPosition(MENU_LEFT + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
       hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, CAP + SPACE);
     });
     this.caps = new Phaser.GameObjects.Container(this);

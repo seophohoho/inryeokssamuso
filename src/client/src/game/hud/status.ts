@@ -24,6 +24,11 @@ export class Status {
     frame.add(this.box);
   }
 
+  get area() {
+    const { x, y, width, height } = this.box;
+    return { x, y, wide: width, tall: height };
+  }
+
   show(place: string, points: number) {
     const key = `${place}\n${points}`;
     if (key === this.shown) return;
@@ -48,6 +53,6 @@ export class Status {
       unit.setPosition(right - unit.width, middle(unit, TOP, ROW - 6) + 1),
       amount.setPosition(right - unit.width - 6 - amount.width, middle(amount, TOP, ROW - 6)),
     ]);
-    this.box.setPosition(WIDTH - EDGE - wide, EDGE);
+    this.box.setPosition(WIDTH - EDGE - wide, EDGE).setSize(wide, TOP + ROW);
   }
 }

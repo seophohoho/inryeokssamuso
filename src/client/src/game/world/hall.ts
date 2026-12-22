@@ -11,7 +11,7 @@ import { sortByFloor } from "./depth";
 import { REVERSE, STEER, behind, veer } from "./drive";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
-import { FACILITIES, nameOf } from "./names";
+import { BEACONS, FACILITIES, nameOf } from "./names";
 import { Remote } from "./remote";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, project, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
@@ -43,6 +43,9 @@ interface Unit {
   top: Spot;
   foot: Spot | null;
   seat: boolean;
+  beacon: boolean;
+  from: Spot;
+  to: Spot;
 }
 
 export interface Thing extends Usable, Member {
@@ -463,7 +466,7 @@ export class HallScene extends Phaser.Scene {
     const trip = { room: mapKey, x: player.x, y: player.y, facing: player.direction };
     this.leaving = true;
     this.unbind();
-    this.hud.label([]);
+    this.hud.label([], []);
     const camera = this.cameras.main;
     camera.once(Phaser.Cameras.Scene2D.Events.FADE_OUT_COMPLETE, () => this.scene.restart({ trip, zoom: this.view.scale }));
     camera.fadeOut(FADE, ...DARK);
@@ -527,14 +530,18 @@ export class HallScene extends Phaser.Scene {
       for (let y = image.y + crown; y < image.y + image.height; y++) if (this.isSolid(image, middle, y)) return y;
       return image.y + crown;
     });
+    const bottom = Math.max(...things.map(({ image }) => image.y + image.height));
     const centre = (left + right) / 2;
     const under = things.some(({ entry }) => signsUnder(entry));
     const unit: Unit = {
       title: this.titleOf(things.find(({ facility, to }) => facility || to) ?? things[0]),
       things,
       top: { x: centre, y: Math.min(...tops) },
-      foot: under ? { x: centre, y: Math.max(...things.map(({ image }) => image.y + image.height)) } : null,
+      foot: under ? { x: centre, y: bottom } : null,
       seat: things.some(({ seats }) => seats.length > 0),
+      beacon: things.some(({ facility }) => facility !== null && BEACONS.has(facility)),
+      from: { x: left, y: Math.min(...things.map(({ image }) => image.y)) },
+      to: { x: right, y: bottom },
     };
     for (const thing of things) thing.unit = unit;
     return unit;
@@ -729,7 +736,21 @@ export class HallScene extends Phaser.Scene {
     this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seats.length ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
-    this.hud.label(shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), under: unit.foot && this.view.toScreen(unit.foot), keyed: unit === keyed, click: !unit.seat })));
+    this.hud.label(
+      shown.map((unit) => ({ title: unit.title, at: this.view.toScreen(unit.top), under: unit.foot && this.view.toScreen(unit.foot), keyed: unit === keyed, click: !unit.seat })),
+      this.beacons(keyed),
+    );
+  }
+
+  private beacons(keyed: Unit | null) {
+    if (this.world.options.beacons === "off") return [];
+    return this.units
+      .filter((unit) => unit.beacon && unit !== keyed)
+      .map(({ title, from, to }) => {
+        const { x, y } = this.view.toScreen(from);
+        const end = this.view.toScreen(to);
+        return { title, target: { x, y, wide: end.x - x, tall: end.y - y } };
+      });
   }
 
   private point(cursor: string) {

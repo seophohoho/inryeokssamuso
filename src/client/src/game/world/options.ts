@@ -1,6 +1,10 @@
 const KEY = "guild_hall.options";
 
 export const OPTIONS = {
+  beacons: {
+    title: "화면 밖 게시판·안내원 표시",
+    choices: [["on", "보기"], ["off", "숨기기"]],
+  },
   bodies: {
     title: "충돌 영역",
     choices: [["off", "숨기기"], ["on", "보기"]],
