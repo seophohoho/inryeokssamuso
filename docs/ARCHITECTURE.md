@@ -78,6 +78,8 @@ flowchart LR
   end
 
   Admin["팀원"]
+  Telegram["텔레그램<br/>운영자 알림"]
+  Uptime["UptimeRobot<br/>5분마다 사이트 확인"]
 
   Dev -->|"PR"| GitHub
   GitHub -->|"Actions 미러링"| GitLab
@@ -93,6 +95,9 @@ flowchart LR
   Admin -->|"SSH 터널<br/>모니터링 화면"| Monitor
   Monitor -->|"5초마다 수집<br/>활동 로그 읽기"| Stack
   Monitor -->|"응답 시간 로그"| Nginx
+  Monitor -->|"멈춤, 오류율, 디스크"| Telegram
+  Stack -->|"예약 작업 실패"| Telegram
+  Uptime --> Nginx
 ```
 
 - 밖으로 여는 포트는 Nginx의 80, 443뿐이다. PostgreSQL, Elasticsearch, Airflow, 그라파나는 서버 안에서만 열고 팀원은 SSH 터널로 들어간다.

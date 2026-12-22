@@ -72,6 +72,7 @@ sudo netfilter-persistent save
    - `GUNICORN_WORKERS`
    - `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `AIRFLOW_FERNET_KEY`, `AIRFLOW_JWT_SECRET`
    - `GRAFANA_DB_PASSWORD`. `openssl rand -hex 32`로 만든다. 비어 있으면 배포가 멈춘다
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. "텔레그램 알림"대로 만든다. 비어 있으면 배포가 멈춘다
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`, `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND`
    - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
    - `LLM_API_KEY`. 비우면 AI 기능이 꺼진다. `LLM_BASE_URL`, `LLM_MODEL`은 기본값이 있다
@@ -162,6 +163,32 @@ SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530
 - "API 오류율"과 "분당 요청 수"는 `/api/` 요청만 센다. 게임 이동과 그림 파일은 "네트워크 트래픽 추이"에만 들어간다.
 - "서버 디스크"는 Docker가 데이터를 두는 디스크의 사용률이다.
 - 아래쪽 통계 세 칸만 오류면 `docker compose -f docker-compose.prod.yml logs grafana-db`를 본다. `activity_events` 테이블이 없으면 실패한다.
+
+### 텔레그램 알림
+
+| 알림 | 보내는 때 | 보내는 곳 |
+|---|---|---|
+| 서비스 멈춤 | API나 게임 서버가 2분 넘게 응답하지 않을 때 | 그라파나 |
+| Airflow 멈춤 | scheduler나 dag-processor가 5분 넘게 멈춰 있을 때 | 그라파나 |
+| API 오류율 높음 | 최근 5분의 5xx 비율이 5%를 넘은 채 1분이 지났을 때 | 그라파나 |
+| 서버 디스크 부족 | 90%를 넘은 채 5분이 지났을 때 | 그라파나 |
+| 예약 작업 실패 | 재시도까지 모두 실패할 때마다 | Airflow |
+
+- 그라파나 알림은 문제가 시작될 때 한 번, 풀릴 때 한 번 온다. 풀리지 않은 채로 그라파나가 다시 시작되면(배포 포함) 한 번 더 온다.
+- "값을 읽지 못했습니다"는 서비스가 아니라 모니터링 도구가 멈췄다는 뜻일 수 있다.
+- 예약 작업은 실패할 때마다 온다. Elasticsearch가 멈추면 1분마다 도는 색인 작업 셋이 모두 실패해 한 시간에 60개쯤 온다.
+- 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
+- 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
+
+봇 만들기:
+
+1. 텔레그램에서 `@BotFather`에게 `/newbot`을 보내고, 받은 토큰을 서버 `.env`의 `TELEGRAM_BOT_TOKEN`에 넣는다.
+2. 만든 봇에게 아무 말이나 보낸다. 먼저 말을 걸지 않으면 봇이 메시지를 보낼 수 없다.
+3. 서버에서 아래를 실행해 나온 숫자를 `TELEGRAM_CHAT_ID`에 넣는다.
+
+```
+curl -s "https://api.telegram.org/bot토큰/getUpdates" | grep -o '"chat":{"id":-\?[0-9]*'
+```
 
 ## ES 인덱스 만들기
 

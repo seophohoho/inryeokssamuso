@@ -1,0 +1,61 @@
+import json
+import unittest
+import urllib.error
+from datetime import UTC, datetime
+from types import SimpleNamespace
+from unittest import mock
+
+from alerts import jobs, telegram
+
+ENV = {"TELEGRAM_BOT_TOKEN": "123:secret", "TELEGRAM_CHAT_ID": "42"}
+
+
+class TelegramTest(unittest.TestCase):
+    @mock.patch.dict("os.environ", ENV)
+    @mock.patch("alerts.telegram.urllib.request.urlopen")
+    def test_sends_the_text_to_the_chat(self, urlopen):
+        self.assertTrue(telegram.send("안녕"))
+
+        request = urlopen.call_args.args[0]
+        self.assertEqual("https://api.telegram.org/bot123:secret/sendMessage", request.full_url)
+        self.assertEqual({"chat_id": "42", "text": "안녕"}, json.loads(request.data))
+
+    @mock.patch("alerts.telegram.urllib.request.urlopen")
+    def test_does_nothing_without_settings(self, urlopen):
+        for missing in ENV:
+            with self.subTest(missing), mock.patch.dict("os.environ", {**ENV, missing: ""}):
+                self.assertFalse(telegram.send("안녕"))
+
+        urlopen.assert_not_called()
+
+    @mock.patch.dict("os.environ", ENV)
+    def test_a_failed_send_is_logged_without_the_token(self):
+        url = telegram.API_URL.format(ENV["TELEGRAM_BOT_TOKEN"])
+        errors = [urllib.error.HTTPError(url, 401, "no", {}, None), TimeoutError(url), ValueError(url)]
+        for error in errors:
+            with (
+                self.subTest(type(error).__name__),
+                mock.patch("alerts.telegram.urllib.request.urlopen", side_effect=error),
+                self.assertLogs("alerts.telegram", "WARNING") as logs,
+            ):
+                self.assertFalse(telegram.send("안녕"))
+            self.assertNotIn("secret", "".join(logs.output))
+
+
+class JobFailureTest(unittest.TestCase):
+    def test_message_names_the_job_and_uses_seoul_time(self):
+        text = jobs.failure_message("DB 백업", "database_backup", "backup", datetime(2026, 12, 22, 15, 5, tzinfo=UTC))
+
+        self.assertIn("예약 작업 실패: DB 백업", text)
+        self.assertIn("database_backup.backup", text)
+        self.assertIn("12/23 00:05", text)
+
+    @mock.patch("alerts.jobs.telegram.send")
+    def test_every_failure_sends_one_message(self, send):
+        notify = jobs.on_failure("DB 백업")
+        context = {"ti": SimpleNamespace(dag_id="database_backup", task_id="backup")}
+
+        notify(context)
+        notify(context)
+
+        self.assertEqual(2, send.call_count)

@@ -3,7 +3,13 @@ from datetime import timedelta
 import pendulum
 from airflow.sdk import dag, task
 
-DEFAULT_ARGS = {"retries": 2, "retry_delay": timedelta(minutes=1)}
+from alerts import jobs
+
+DEFAULT_ARGS = {
+    "retries": 2,
+    "retry_delay": timedelta(minutes=1),
+    "on_failure_callback": jobs.on_failure("모집글 검색 색인"),
+}
 
 
 @dag(

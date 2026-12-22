@@ -64,6 +64,8 @@ x-airflow: &airflow
     PYTHONDONTWRITEBYTECODE: "1"
     ACTIVITY_LOG_DIR: /app/activity-log
     GITHUB_TOKEN: ${GITHUB_TOKEN:-}
+    TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN:?.env에 TELEGRAM_BOT_TOKEN을 채워야 합니다}
+    TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID:?.env에 TELEGRAM_CHAT_ID를 채워야 합니다}
   volumes:
     - airflow-logs:/opt/airflow/logs
     - activity-log:/app/activity-log
@@ -344,6 +346,8 @@ services:
       GF_DASHBOARDS_DEFAULT_HOME_DASHBOARD_PATH: /etc/dashboards/service.json
       POSTGRES_DB: ${POSTGRES_DB:-app}
       GRAFANA_DB_PASSWORD: ${GRAFANA_DB_PASSWORD}
+      TELEGRAM_BOT_TOKEN: ${TELEGRAM_BOT_TOKEN}
+      TELEGRAM_CHAT_ID: ${TELEGRAM_CHAT_ID}
     ports:
       - "127.0.0.1:${GRAFANA_PUBLISH_PORT:-3000}:3000"
     volumes:
