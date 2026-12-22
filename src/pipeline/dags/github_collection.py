@@ -8,7 +8,7 @@ from alerts import jobs
 DEFAULT_ARGS = {
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
-    "on_failure_callback": jobs.on_failure("GitHub 정보 수집"),
+    "on_failure_callback": jobs.record_error("GitHub 정보 수집"),
 }
 
 
@@ -17,6 +17,7 @@ DEFAULT_ARGS = {
     start_date=pendulum.datetime(2026, 12, 15, tz="Asia/Seoul"),
     catchup=False,
     max_active_runs=1,
+    on_failure_callback=jobs.send_alert("GitHub 정보 수집"),
     default_args=DEFAULT_ARGS,
 )
 def github_collection():

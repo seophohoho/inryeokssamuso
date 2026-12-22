@@ -177,7 +177,7 @@ SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530
 - 그라파나 알림은 문제가 시작될 때 한 번, 풀릴 때 한 번 온다. 풀리지 않은 채로 그라파나가 다시 시작되면(배포 포함) 한 번 더 온다.
 - "값을 읽지 못했습니다"는 서비스가 아니라 모니터링 도구가 멈췄다는 뜻일 수 있다.
 - 예약 작업은 실패할 때마다 온다. Elasticsearch가 멈추면 1분마다 도는 색인 작업 셋이 모두 실패해 한 시간에 60개쯤 온다.
-- 메모리 부족 등으로 예약 작업의 프로세스가 강제 종료되면 알림이 오지 않는다. Airflow 화면에는 실패로 남는다.
+- 메모리 부족 등으로 예약 작업의 프로세스가 강제 종료돼도 알림이 온다(D553). 이때는 오류 기록에 원인이 없으니 `docker compose -f docker-compose.prod.yml logs airflow-scheduler`와 `free -h`를 본다.
 - 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
 - 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
 

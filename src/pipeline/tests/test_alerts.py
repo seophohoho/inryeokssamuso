@@ -1,4 +1,5 @@
 import json
+import re
 import tempfile
 import unittest
 import urllib.error
@@ -41,7 +42,7 @@ class TelegramTest(unittest.TestCase):
             self.assertTrue(telegram.send("안녕"))
 
         self.assertEqual(3, urlopen.call_count)
-        self.assertEqual([0, 5, 30], [call.args[0] for call in sleep.call_args_list])
+        self.assertEqual([0, 3, 10], [call.args[0] for call in sleep.call_args_list])
 
     @mock.patch.dict("os.environ", ENV)
     @mock.patch("alerts.telegram.time.sleep")
@@ -79,14 +80,37 @@ class JobFailureTest(unittest.TestCase):
         self.assertIn("12/23 00:05", text)
 
     @mock.patch("alerts.jobs.telegram.send")
-    def test_every_failure_sends_one_message(self, send):
-        notify = jobs.on_failure("DB 백업")
-        context = {"ti": SimpleNamespace(dag_id="database_backup", task_id="backup")}
+    def test_every_failed_run_sends_one_message(self, send):
+        alert = jobs.send_alert("DB 백업")
+        context = {"dag": SimpleNamespace(dag_id="database_backup"), "ti": SimpleNamespace(task_id="backup")}
 
-        notify(context)
-        notify(context)
+        alert(context)
+        alert(context)
 
         self.assertEqual(2, send.call_count)
+        self.assertIn("database_backup.backup", send.call_args.args[0])
+
+    @mock.patch("alerts.jobs.telegram.send")
+    def test_a_run_without_a_known_task_still_alerts(self, send):
+        jobs.send_alert("DB 백업")({"dag": SimpleNamespace(dag_id="database_backup"), "reason": "timed_out"})
+
+        self.assertIn("작업 database_backup\n", send.call_args.args[0])
+
+    def test_several_slow_alerts_end_before_airflow_stops_them(self):
+        longest = sum(telegram.WAITS_BEFORE_TRY) + telegram.TIMEOUT_SECONDS * len(telegram.WAITS_BEFORE_TRY)
+
+        self.assertLess(longest * 4, 180)
+
+    def test_every_scheduled_job_records_and_alerts_under_the_same_name(self):
+        for file in sorted((Path(__file__).parents[1] / "dags").glob("*.py")):
+            source = file.read_text()
+            if "schedule=None" in source:
+                continue
+            with self.subTest(file.name):
+                recorded = re.findall(r'"on_failure_callback": jobs\.record_error\("(.+)"\)', source)
+                alerted = re.findall(r'    on_failure_callback=jobs\.send_alert\("(.+)"\)', source)
+                self.assertEqual(1, len(recorded))
+                self.assertEqual(recorded, alerted)
 
 
 class ErrorLogTest(unittest.TestCase):
@@ -98,25 +122,22 @@ class ErrorLogTest(unittest.TestCase):
     def lines(self):
         return [json.loads(line) for file in self.folder.iterdir() for line in file.read_text().splitlines()]
 
-    @mock.patch("alerts.jobs.telegram.send")
-    def test_a_failed_job_leaves_its_cause(self, send):
+    def test_a_failed_job_leaves_its_cause(self):
         try:
             raise ValueError("원인")
         except ValueError as error:
             context = {"ti": SimpleNamespace(dag_id="database_backup", task_id="backup"), "exception": error}
 
         with mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}):
-            jobs.on_failure("DB 백업")(context)
+            jobs.record_error("DB 백업")(context)
 
         (line,) = self.lines()
         self.assertEqual("PIPELINE", line["service"])
         self.assertEqual("예약 작업 실패: DB 백업 (database_backup.backup)", line["message"])
         self.assertEqual("ValueError: 원인", line["cause"])
         self.assertIn("test_alerts.py", line["detail"])
-        self.assertNotIn("ValueError", send.call_args.args[0])
 
-    @mock.patch("alerts.jobs.telegram.send")
-    def test_an_error_that_cannot_be_recorded_still_alerts(self, send):
+    def test_an_error_that_cannot_be_read_does_not_break_the_job(self):
         class Unprintable(Exception):
             def __str__(self):
                 raise RuntimeError("읽을 수 없음")
@@ -126,9 +147,7 @@ class ErrorLogTest(unittest.TestCase):
             mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}),
             self.assertLogs("alerts.error_log", "ERROR"),
         ):
-            jobs.on_failure("공모전 수집")(context)
-
-        send.assert_called_once()
+            jobs.record_error("공모전 수집")(context)
 
     def test_broken_characters_do_not_lose_the_error(self):
         with mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder)}):
@@ -143,13 +162,10 @@ class ErrorLogTest(unittest.TestCase):
         (line,) = self.lines()
         self.assertEqual((None, None), (line["cause"], line["detail"]))
 
-    @mock.patch("alerts.jobs.telegram.send")
-    def test_an_unwritable_folder_does_not_stop_the_alert(self, send):
+    def test_an_unwritable_folder_does_not_break_the_job(self):
         context = {"ti": SimpleNamespace(dag_id="database_backup", task_id="backup")}
         with (
             mock.patch.dict("os.environ", {"ERROR_LOG_DIR": str(self.folder / "missing")}),
             self.assertLogs("alerts.error_log", "ERROR"),
         ):
-            jobs.on_failure("DB 백업")(context)
-
-        send.assert_called_once()
+            jobs.record_error("DB 백업")(context)

@@ -9,8 +9,8 @@ from http.client import HTTPException
 logger = logging.getLogger(__name__)
 
 API_URL = "https://api.telegram.org/bot{}/sendMessage"
-TIMEOUT_SECONDS = 10
-WAITS_BEFORE_TRY = (0, 5, 30)
+TIMEOUT_SECONDS = 8
+WAITS_BEFORE_TRY = (0, 3, 10)
 
 
 def send(text):
