@@ -16,6 +16,8 @@ from accounts.serializers import (
     VerificationStatusRequestSerializer,
     WithdrawalSerializer,
 )
+from activity import services as activity_services
+from activity.client_mode import client_mode
 from common.exceptions import ApiError
 from common.responses import failure, success
 
@@ -88,6 +90,7 @@ class SessionView(PublicView):
         serializer = SessionCreateSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         user, session = services.log_in(**serializer.validated_data)
+        activity_services.record_login(user.pk, client_mode(request))
         return set_auth_cookies(success(_user_summary(user)), session)
 
 

@@ -21,6 +21,7 @@ x-api: &api
     INTERNAL_API_KEY: ${INTERNAL_API_KEY:?.env에 INTERNAL_API_KEY를 채워야 합니다}
     REALTIME_TICKET_SECRET: ${REALTIME_TICKET_SECRET:?.env에 REALTIME_TICKET_SECRET을 채워야 합니다}
     AIRFLOW_API_URL: http://airflow:8080
+    ACTIVITY_LOG_DIR: /app/activity-log
     MATTERMOST_WEBHOOK_URL: ${MATTERMOST_WEBHOOK_URL:-}
     MATTERMOST_SLASH_TOKEN: ${MATTERMOST_SLASH_TOKEN:-}
     MATTERMOST_SLASH_COMMAND: ${MATTERMOST_SLASH_COMMAND:-/인력싸무소}
@@ -36,6 +37,7 @@ x-api: &api
     - ./src/api:/app/api
     - ./src/shared:/app/shared:ro
     - ./tests:/app/tests:ro
+    - activity-log:/app/activity-log
 
 x-airflow: &airflow
   build:
@@ -61,10 +63,12 @@ x-airflow: &airflow
     BACKUP_S3_ACCESS_KEY: ${BACKUP_S3_ACCESS_KEY:-}
     BACKUP_S3_SECRET_KEY: ${BACKUP_S3_SECRET_KEY:-}
     PYTHONDONTWRITEBYTECODE: "1"
+    ACTIVITY_LOG_DIR: /app/activity-log
   volumes:
     - ./src/pipeline:/app/pipeline
     - ./src/shared:/app/shared:ro
     - airflow-logs:/opt/airflow/logs
+    - activity-log:/app/activity-log
   depends_on:
     airflow-init:
       condition: service_completed_successfully
@@ -219,3 +223,4 @@ volumes:
   postgres-data:
   elasticsearch-data:
   airflow-logs:
+  activity-log:

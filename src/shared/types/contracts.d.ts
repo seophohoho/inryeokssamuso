@@ -1,3 +1,5 @@
+export type ActivityKind =
+  "LOGIN" | "CONTEST_VIEW" | "POST_VIEW" | "STUDENT_VIEW" | "CONTEST_SEARCH" | "POST_SEARCH" | "STUDENT_SEARCH";
 export type Uuid = string;
 export type Timestamp = string;
 export type MattermostUsername = string;
@@ -43,6 +45,16 @@ export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
+export interface ActivityLogLine {
+  id: Uuid;
+  user_id: Uuid;
+  kind: ActivityKind;
+  mode: "WEB" | "METAVERSE";
+  occurred_at: Timestamp;
+  target_id: Uuid | null;
+  keyword: string | null;
+  result_count: number | null;
+}
 export interface ConversationCreate {
   title: string;
 }

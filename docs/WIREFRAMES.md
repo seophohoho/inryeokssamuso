@@ -61,7 +61,6 @@
 ```
 
 - 로그인 전에는 헤더 오른쪽에 `로그인` `가입`만 보인다.
-- `웹 | 메타버스`를 바꾸면 `POST /api/v1/events/mode-switches`를 부른다. 실패해도 화면 전환은 막지 않는다(D34).
 - 시작할 때 `GET /api/v1/me`로 로그인 여부와 `has_profile`, `has_character`를 본다. 프로필이 없으면 프로필 화면으로 안내한다.
 - 로그아웃: `DELETE /api/v1/auth/sessions/current`.
 

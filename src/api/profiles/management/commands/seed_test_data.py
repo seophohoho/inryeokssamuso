@@ -9,6 +9,7 @@ from django.db import models, transaction
 from django.utils import timezone
 
 from accounts.models import User
+from activity.models import ActivityEvent
 from contests.models import Contest
 from profiles import affiliations, choices, seed_data
 from profiles.models import Profile, ProfileProject, ProfileTechnology
@@ -70,6 +71,7 @@ class Command(BaseCommand):
         items = RecommendationItem.objects.filter(
             models.Q(request__in=requests) | models.Q(target_user__in=users) | models.Q(target_post__in=posts)
         )
+        hard_delete(ActivityEvent.objects.filter(user__in=users))
         hard_delete(items)
         hard_delete(requests)
         hard_delete(RecruitmentPostTechnology.objects.filter(post__in=posts))

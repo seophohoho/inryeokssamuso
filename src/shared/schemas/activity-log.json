@@ -1,0 +1,28 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "activity_kind": {
+      "type": "string",
+      "enum": ["LOGIN", "CONTEST_VIEW", "POST_VIEW", "STUDENT_VIEW", "CONTEST_SEARCH", "POST_SEARCH", "STUDENT_SEARCH"],
+      "examples": ["CONTEST_SEARCH"]
+    },
+    "activity_log_line": {
+      "type": "object",
+      "properties": {
+        "id": { "$ref": "common.json#/$defs/uuid" },
+        "user_id": { "$ref": "common.json#/$defs/uuid" },
+        "kind": { "$ref": "#/$defs/activity_kind" },
+        "mode": { "type": "string", "enum": ["WEB", "METAVERSE"] },
+        "occurred_at": { "$ref": "common.json#/$defs/timestamp" },
+        "target_id": { "anyOf": [{ "$ref": "common.json#/$defs/uuid" }, { "type": "null" }] },
+        "keyword": { "type": ["string", "null"], "maxLength": 100 },
+        "result_count": { "type": ["integer", "null"], "minimum": 0 }
+      },
+      "required": ["id", "user_id", "kind", "mode", "occurred_at", "target_id", "keyword", "result_count"],
+      "examples": [
+        { "id": "7c1d2e3f-4a5b-4c6d-8e7f-9a0b1c2d3e4f", "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "kind": "CONTEST_SEARCH", "mode": "METAVERSE", "occurred_at": "2026-12-22T05:30:12.345678+00:00", "target_id": null, "keyword": "블록체인", "result_count": 0 },
+        { "id": "8d2e3f4a-5b6c-4d7e-9f8a-0b1c2d3e4f5a", "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "kind": "CONTEST_VIEW", "mode": "METAVERSE", "occurred_at": "2026-12-22T05:30:20.123456+00:00", "target_id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "keyword": null, "result_count": null }
+      ]
+    }
+  }
+}

@@ -12,6 +12,7 @@ from technologies.models import Technology
 
 
 class FakeUser:
+    pk = uuid.UUID(int=1)
     is_authenticated = True
 
 
