@@ -1,3 +1,4 @@
+import street
 from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, LONG, NAVY, ORANGE, RED, STONE, WHITE, WINE,
                     bomber, cardigan, check, coat, fleece, football, halfzip, hoodie, hue, jacket, knit, knitvest, lapel, letters, polo, poster, puffer, raglan, rider, santa, shirt, stripe, sweat, tee, tie, tracktop, trench, trucker, varsity, windbreaker, ziphood)
 from wear import Garment
@@ -93,6 +94,8 @@ JACKET = {"grow": 1.0, "sleeve": LONG, "cuff": ((0, 1.0), (0.86, 0.8), (0.94, 0.
 RIDER = {"grow": 0.9, "sleeve": LONG, "cuff": ((0, 0.9), (0.94, 0.6)), "hem": (13.2, 0.7, 0.7)}
 JERSEY = {"grow": 0.8, "sleeve": 0.48, "cuff": ((0, 0.7), (0.48, 1.2)), "hem": (12, 0.9, 0.9)}
 SANTA = {"grow": 1.1, "sleeve": LONG, "cuff": ((0, 1.0), (0.76, 1.1), (0.8, 1.6), (0.94, 1.5)), "hem": (10.6, 1.5, 1.6), "extra": NECK}
+BAG = (((-1.3, 5.1, 18.4), (3.8, 1.6, 2.4), "bag"),)
+SCARF = tuple(((2.7, 5.0, z), (1.55, 1.1, 1.4), "scarf") for z in range(17, 27))
 
 GARMENTS = (
     Garment("male_tee", tee(WHITE), **TEE),
@@ -156,4 +159,14 @@ GARMENTS = (
     Garment("male_schoolvest", schoolvest, grow=0.8, sleeve=LONG, cuff=((0, 0.5), (0.7, 0.9), (0.94, 0.3)), hem=(12.8, 0.8, 0.8)),
     Garment("male_summer", summer, grow=0.7, sleeve=0.48, cuff=((0, 0.7), (0.48, 1.0)), hem=(12.8, 0.7, 0.7)),
     Garment("male_santa", santa(10.6, 15.2), **SANTA),
+    Garment("male_racing", street.racing, **{**BLOUSON, "extra": NECK}),
+    Garment("male_rugby", street.rugby, **SWEAT),
+    Garment("male_chore", street.chore, **JACKET),
+    Garment("male_jersey", street.jersey, **TEE),
+    Garment("male_nordic", street.nordic, **SWEAT),
+    Garment("male_sling", street.sling, **{**HOODIE, "extra": HOOD + BAG}),
+    Garment("male_camp", street.camp, **POLO),
+    Garment("male_gilet", street.gilet, **HOODIE),
+    Garment("male_baseball", street.baseball, **LAYER),
+    Garment("male_duffle", street.duffle, **{**TRENCH, "extra": NECK + SCARF}),
 )

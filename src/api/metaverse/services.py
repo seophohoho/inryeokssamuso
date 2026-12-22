@@ -10,7 +10,15 @@ from accounts import services as account_services
 from accounts.models import User
 from common.exceptions import ApiError
 from metaverse import catalog, selectors
-from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
+from metaverse.models import (
+    Character,
+    CharacterPosition,
+    ChatMessage,
+    DrinkOrder,
+    Guide,
+    PointTransaction,
+    StudySession,
+)
 from profiles import services as profile_services
 
 TICKET_SECONDS = 60
@@ -37,12 +45,25 @@ def save_character(user_id, avatar_key, skin_color, outfit, nickname=None):
             raise ApiError("AVATAR_LOCKED", "캐릭터는 아바타를 처음 만들 때만 고를 수 있습니다.", 409)
         missing = _missing_items(user_id, worn, is_first=saved is None)
         _apply_nickname(user, saved, nickname)
+        values = {"avatar_key": avatar_key, "skin_color": skin_color, "outfit": outfit}
         character, _ = Character.objects.update_or_create(
-            user_id=user_id, defaults={"avatar_key": avatar_key, "skin_color": skin_color, "outfit": outfit}
+            user_id=user_id, defaults=values, create_defaults={**values, "pending_guides": Guide.values}
         )
         if saved is None:
             _grant_starter(user_id, missing)
     return character
+
+
+def finish_guide(user_id, guide_key):
+    if guide_key not in Guide.values:
+        raise ApiError("UNKNOWN_GUIDE", "없는 가이드입니다.", 400)
+    with transaction.atomic():
+        character = Character.objects.select_for_update(no_key=True).filter(user_id=user_id).first()
+        if character is None:
+            raise ApiError("NOT_FOUND", "캐릭터가 없습니다.", 404)
+        if guide_key in character.pending_guides:
+            character.pending_guides = [key for key in character.pending_guides if key != guide_key]
+            character.save(update_fields=["pending_guides"])
 
 
 def _apply_nickname(user, saved, nickname):
@@ -66,7 +87,7 @@ def _worn_items(avatar_key, outfit):
 def _missing_items(user_id, worn, is_first):
     owned = set(selectors.get_owned_item_keys(user_id))
     missing = [item_key for item_key in worn if item_key not in owned]
-    if any(not is_first or not catalog.is_starter(item_key) for item_key in missing):
+    if any(not is_first or not catalog.is_given_at_start(item_key) for item_key in missing):
         raise ApiError("ITEM_NOT_OWNED", "가지고 있지 않은 옷이 있습니다.", 409)
     return missing
 

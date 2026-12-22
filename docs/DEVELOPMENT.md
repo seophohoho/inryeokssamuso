@@ -34,19 +34,12 @@ docker compose up -d --build
 docker compose ps
 ```
 
-관리자 계정:
-
-```sh
-docker compose exec api python manage.py createsuperuser
-```
-
 ## 접속 주소
 
 | 대상 | 주소 |
 |---|---|
 | 화면 | `http://localhost:8000/` |
 | API | `http://localhost:8000/api/v1/` |
-| 관리자 화면 | `http://localhost:8000/admin/` |
 | 실시간 서버 | `http://localhost:8000/realtime/` |
 | Airflow | `http://localhost:8090/` |
 | PostgreSQL | `127.0.0.1:15432` |
@@ -66,6 +59,7 @@ docker compose exec api python manage.py createsuperuser
 | `INTERNAL_API_KEY` | O | O | |
 | `REALTIME_TICKET_SECRET` | O | O | |
 | `AIRFLOW_API_URL` | O | | |
+| `ACTIVITY_LOG_DIR` | O | | O |
 | `MATTERMOST_WEBHOOK_URL` | O | | |
 | `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND` | O | | |
 | `GITHUB_TOKEN` | O | | O |
@@ -182,7 +176,7 @@ cp ../final-pjt/.env .env
 
 - 묶음 이름은 폴더 이름을 따른다. 폴더 이름이 같은 worktree가 있으면 `COMPOSE_PROJECT_NAME`을 다르게 넣는다.
 - 안 쓰는 묶음은 `docker compose stop`으로 멈춘다. `down -v`는 그 worktree의 데이터를 지운다.
-- 데이터가 비어 있으므로 관리자 계정과 시험 데이터를 다시 만든다.
+- 데이터가 비어 있으므로 시험 데이터를 다시 만든다.
 
 ## 끝난 worktree 정리하기
 
@@ -260,6 +254,13 @@ git branch -d <브랜치>
 ```sh
 docker compose exec airflow airflow dags unpause <dag_id>
 ```
+
+### 활동 로그
+
+- 기록은 `activity.services`의 `record_login`, `record_view`, `record_search`로만 한다. 뷰에서 부른다. Agent가 같은 조회 함수를 써도 기록하지 않기 위해서다.
+- api가 `ACTIVITY_LOG_DIR`에 1분마다 새 파일(`20261222T0530.jsonl`, UTC)로 적고, `activity_log_load` DAG가 30분마다 테이블로 옮긴 뒤 파일을 지운다. 옮기지 못한 파일도 7일이 지나면 지운다. 한 줄의 형식은 `src/shared/schemas/activity-log.json`이다.
+- 값이 비어 있으면 적지 않는다. 테스트는 이 상태로 돈다.
+- 이 폴더는 api와 Airflow가 함께 쓰는 볼륨 `activity-log`다. 처음 받으면 `docker compose up -d --build`로 이미지를 다시 만든다.
 
 ### 검색 (Elasticsearch)
 

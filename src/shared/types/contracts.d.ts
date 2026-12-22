@@ -1,3 +1,5 @@
+export type ActivityKind =
+  "LOGIN" | "CONTEST_VIEW" | "POST_VIEW" | "STUDENT_VIEW" | "CONTEST_SEARCH" | "POST_SEARCH" | "STUDENT_SEARCH";
 export type Uuid = string;
 export type Timestamp = string;
 export type MattermostUsername = string;
@@ -9,6 +11,7 @@ export type Password = string;
 export type CampusCode = "DAEJEON";
 export type Cohort = 16 | 17;
 export type ClassNo = 1 | 2 | 3 | 4 | 5 | 6;
+export type GuideKey = "MOVE" | "BOARD" | "STUDY";
 export type DateString = string;
 export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
 export type ContestKind = "CONTEST" | "HACKATHON" | "EVENT" | "OTHER";
@@ -43,6 +46,16 @@ export type PostKind = "CONTEST" | "HACKATHON" | "PROJECT" | "OTHER";
 export type PostStatus = "OPEN" | "CLOSED";
 export type Recommendation = TeammateRecommendation | TeamRecommendation | ContestRecommendation;
 
+export interface ActivityLogLine {
+  id: Uuid;
+  user_id: Uuid;
+  kind: ActivityKind;
+  mode: "WEB" | "METAVERSE";
+  occurred_at: Timestamp;
+  target_id: Uuid | null;
+  keyword: string | null;
+  result_count: number | null;
+}
 export interface ConversationCreate {
   title: string;
 }
@@ -170,6 +183,7 @@ export interface Character {
   avatar_key: string;
   skin_color: string;
   outfit: Outfit;
+  pending_guides: GuideKey[];
   updated_at: Timestamp;
 }
 export interface Choices {
@@ -200,6 +214,7 @@ export interface CursorMeta {
 export interface Technology {
   id: Uuid;
   name: string;
+  aliases: string[];
 }
 export interface UserRef {
   user_id: Uuid;

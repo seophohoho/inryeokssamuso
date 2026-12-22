@@ -159,8 +159,8 @@ class StudentListApiTest(APITestCase):
                     "desired_roles": ["백엔드"],
                     "interest_domains": [],
                     "technologies": [
-                        {"id": str(django.pk), "name": "Django"},
-                        {"id": str(vue.pk), "name": "Vue"},
+                        {"id": str(django.pk), "name": "Django", "aliases": ["장고"]},
+                        {"id": str(vue.pk), "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]},
                     ],
                 }
             ],
@@ -289,7 +289,7 @@ class StudentListApiTest(APITestCase):
             profile = make_user(name, introduction="추천 서비스").profile
             ProfileTechnology.objects.create(profile=profile, technology=django)
         for params in [{}, {"keyword": "추천 서비스", "technology_ids": str(django.pk)}]:
-            with self.subTest(params=params), self.assertNumQueries(3):
+            with self.subTest(params=params), self.assertNumQueries(4):
                 self.assertEqual(len(self.names(params)), 3)
 
     def test_invalid_parameters(self):
@@ -368,7 +368,7 @@ class StudentDetailApiTest(APITestCase):
                 "class_no": None,
                 "desired_roles": ["백엔드"],
                 "interest_domains": ["교육", "데이터"],
-                "technologies": [{"id": str(technology.pk), "name": "Django"}],
+                "technologies": [{"id": str(technology.pk), "name": "Django", "aliases": ["장고"]}],
                 "projects": [
                     {
                         "id": str(project.pk),

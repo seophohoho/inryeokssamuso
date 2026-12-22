@@ -7,7 +7,7 @@ import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
 import { browse, SIX } from "./browse";
-import { activity, CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, nameplate, placeOf, stateRow, tagBox, techNames, works, type Letter } from "./parts";
+import { activity, CAMPUSES, CLASSES, COHORTS, letterButton, nameOf, nameplate, placeOf, stateRow, tagBox, techNames, techOptions, works, type Letter } from "./parts";
 import { allChoices, optionsOf } from "./picker";
 
 const TITLE = "팀원 찾기";
@@ -43,7 +43,7 @@ export const studentList: Draw = async (board) => {
         const { place } = board.shell;
         const one = (key: "desired_role" | "campus" | "cohort" | "class_no" | "interest_domain", name: string, options: Option[]) =>
           new Select(scene, place, [["", `모든 ${name}`], ...options], search[key], (value) => set(key, value));
-        const rest = technologies.filter(({ id }) => !search.technology_ids.includes(id)).map(({ id, name }): Option => [id, name]);
+        const rest = techOptions(technologies.filter(({ id }) => !search.technology_ids.includes(id)));
         return [
           one("desired_role", "직무", optionsOf(roles)),
           one("campus", "캠퍼스", CAMPUSES),

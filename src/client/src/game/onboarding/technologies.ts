@@ -1,7 +1,11 @@
 import type { Technology } from "@shared/types/contracts";
+import { matches } from "../ui/match";
 
 export const CLOUD = "클라우드·인프라";
 const cloudHighlights = ["AWS", "GCP", "Azure", "Docker", "Docker Compose", "Kubernetes", "Terraform", "Nginx", "Linux", "Amazon EC2", "Amazon S3", "Amazon RDS", "AWS Lambda"];
+
+export const findTechnologies = (technologies: Technology[], word: string) =>
+  technologies.filter(({ name, aliases }) => matches(word, [name, ...aliases]));
 
 export function visibleCloudItems(items: Technology[], picked: string[], expanded: boolean) {
   const primary = items.filter(({ name }) => cloudHighlights.includes(name));

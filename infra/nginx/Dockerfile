@@ -6,6 +6,8 @@ COPY client/package.json client/pnpm-lock.yaml ./
 RUN pnpm install --frozen-lockfile
 COPY client/ .
 COPY shared/ /app/shared/
+ARG APP_VERSION=""
+ENV VITE_APP_VERSION=$APP_VERSION
 RUN pnpm build
 
 FROM nginx:1.30-alpine

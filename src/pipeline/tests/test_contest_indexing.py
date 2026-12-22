@@ -230,7 +230,7 @@ class RepositoryTest(unittest.TestCase):
             date(2026, 12, 14), None, moment, moment, moment,
             "https://www.gongmoaview.com/contests/1", ["대학생"], "기획/아이디어", ["AI/데이터"],
             "전국·온라인", "전국", "2026.12.01 ~ 2027.02.28", "상금 100만원",
-            [{"id": "t1", "name": "Python"}],
+            [{"id": "t1", "name": "Python", "aliases": ["파이썬"]}],
         )
         document = repository.build_document(row)
         self.assertEqual(document["apply_starts_on"], "2026-12-14")

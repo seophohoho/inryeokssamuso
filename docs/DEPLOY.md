@@ -8,14 +8,18 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 
 1. `dev`에 push하거나 `dev`·`main` 대상 PR을 열면 `ci` 워크플로가 검사한다. api 테스트, client 타입 검사, realtime 타입 검사와 테스트, pipeline 테스트다. 같은 브랜치에서 앞선 검사가 돌고 있으면 취소한다.
 2. GitHub에서 `dev → main` PR을 merge한다(D470).
-3. `deploy` 워크플로가 검사, 이미지 5개 빌드, GHCR에 올리기, 서버 배포를 차례로 한다. 앞 단계가 실패하면 배포하지 않는다(D481).
+3. `deploy` 워크플로가 검사, 버전 계산과 이미지 5개 빌드, GHCR에 올리기, 서버 배포, Git 태그와 GitHub Release 생성, GitLab 미러링을 차례로 한다. 앞 단계가 실패하면 배포와 릴리스 생성을 하지 않는다(D481, D504).
 
-- 이미지 태그는 `<서비스>-<커밋 앞 7자리>`다.
+- 이미지 태그는 `<서비스>-<커밋 앞 7자리>`다(D472).
+- 배포 버전은 최신 `vX.Y.Z` 태그를 기준으로 계산한다(없으면 `0.1.0` 기준). `dev → main` PR에 라벨이 없으면 patch를 올리고(`v0.1.0` → `v0.1.1`), `minor` 라벨이면 minor(`v0.2.0`), `major` 라벨이면 major(`v1.0.0`)를 올린다(D504).
+- 계산한 버전은 `web` 이미지 빌드 시 `APP_VERSION`(`VITE_APP_VERSION`)으로 주입되어 인게임 메인화면 타이틀 좌측 하단에 표시된다(D505).
+- 서버 배포가 성공하면 해당 커밋에 `vX.Y.Z` 태그와 GitHub Release를 만들고, 이어서 `mirror-to-gitlab`을 호출해 태그까지 GitLab에 복제한다(D506). 릴리스 본문은 직전 태그 이후 커밋 이력을 바탕으로 GitHub Models가 한국어 패치노트로 요약하고, 호출에 실패하면 GitHub 기본 변경 내역 생성(`--generate-notes`)으로 대체한다(D507).
 - 서버 배포는 서버에 설치한 러너(runner — 작업을 받아 실행하는 프로그램)가 한다. GitHub이 서버에 접속하지 않는다(D473).
 - 배포가 겹치면 앞의 것을 취소한다(D483). 컨테이너를 바꾸는 중에 끊길 수 있고, 뒤의 배포가 다시 맞춘다.
 - `main`의 최신 커밋이 아니면 배포하지 않는다. 지난 실행을 다시 돌려도 배포되지 않으므로 되돌릴 때는 [롤백](#롤백)을 쓴다.
 - 검사 결과는 GitHub의 PR과 Actions 화면에 보인다.
 - 배포는 컨테이너를 띄운 뒤 DAG를 다시 읽고 등록된 DAG를 모두 켠다(D399). 일부러 꺼 둔 DAG도 다시 켜진다.
+- 컨테이너를 띄운 직후 Elasticsearch를 최대 5분 기다렸다가 인덱스를 준비한다(D527). 실패해도 DAG 켜기까지 마친 뒤 배포를 실패로 끝내고 릴리스를 만들지 않는다. 새 컨테이너는 이미 떠 있으므로 게시판은 새 코드로 돈다.
 
 ## 구성
 
@@ -40,6 +44,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 3. Settings → Actions → General에서 "Require approval for all external contributors"를 고른다. 남의 PR이 우리 서버의 러너에서 실행되는 것을 막는 장치다. 내용을 읽지 않은 PR 워크플로는 승인하지 않는다. 같은 화면의 Workflow permissions는 읽기 전용으로 둔다.
 4. Settings → Secrets and variables → Actions → Variables에 `DEPLOY_PATH`(서버의 배포 디렉터리)를 넣는다.
 5. Settings → Rules → Rulesets에 `main` 규칙을 만든다. 삭제 금지, 강제 push 금지, PR 필수를 켠다.
+6. PR 라벨 `minor`와 `major`를 만들어 둔다. `dev → main` PR에 붙이면 다음 배포 버전의 minor 또는 major 자리가 올라간다.
 
 ## 서버 준비 (서버가 생긴 뒤)
 
@@ -82,8 +87,7 @@ sudo ./svc.sh start
 
 1. GitHub에서 `dev → main` PR을 merge하고 `deploy` 워크플로가 성공하는지 본다.
 2. [첫 인증서 발급](#첫-인증서-발급)
-3. [ES 인덱스 만들기](#es-인덱스-만들기)
-4. [DB 백업](#db-백업)을 한 번 손으로 실행하고 버킷에 파일이 생기는지 본다.
+3. [DB 백업](#db-백업)을 한 번 손으로 실행하고 버킷에 파일이 생기는지 본다.
 
 ## 첫 인증서 발급
 
@@ -144,7 +148,12 @@ ssh -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 �
 
 ## ES 인덱스 만들기
 
-배포 직후 한 번 실행한다. 이미 있으면 건너뛴다.
+배포할 때마다 `deploy.sh`가 `infra/elasticsearch/create-indices.sh`를 실행한다. 없는 인덱스는 만들고, 이미 있는 인덱스에는 없던 필드만 더한다. 문서는 건드리지 않는다.
+
+- 컨테이너가 뜬 뒤 인덱스가 준비될 때까지는 새 필드가 든 문서의 색인이 실패할 수 있다. 다음 1분 주기에 다시 옮긴다.
+- 필드의 타입이 바뀌었으면 배포가 실패한다. [SEARCH.md](SEARCH.md)의 "매핑을 바꿀 때"대로 인덱스를 옮긴다.
+
+배포 밖에서 손으로 실행할 때는 아래와 같다.
 
 ```
 ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh
@@ -170,10 +179,10 @@ sh scripts/deploy/deploy.sh <이전 태그>
 `write:packages` 권한의 토큰으로 `docker login ghcr.io`를 한 뒤 올린다. 서버가 x86_64라서 Apple Silicon Mac에서는 `DOCKER_DEFAULT_PLATFORM=linux/amd64`를 붙여 빌드한다.
 
 ```
-DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) sh scripts/deploy/build-images.sh push
+DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) APP_VERSION=0.1.1 sh scripts/deploy/build-images.sh push
 ```
 
-`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`이 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
+`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`, `infra/elasticsearch`가 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
 
 ## 쿠키
 

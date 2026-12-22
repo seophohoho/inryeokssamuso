@@ -1,6 +1,9 @@
 from django.utils import timezone
 from rest_framework.views import APIView
 
+from activity import services as activity_services
+from activity.client_mode import client_mode
+from activity.models import ActivityEvent
 from common.exceptions import ApiError
 from common.responses import success
 from recruitment import selectors, services
@@ -38,6 +41,9 @@ class PostListView(APIView):
     def get(self, request):
         params = _validated(PostQuerySerializer, request.query_params)
         items, total = selectors.search_posts(**params)
+        activity_services.record_search(
+            request.user.pk, ActivityEvent.Kind.POST_SEARCH, client_mode(request), params.get("keyword"), total
+        )
         return _page(items, total, params)
 
     def post(self, request):
@@ -47,7 +53,11 @@ class PostListView(APIView):
 
 class PostDetailView(APIView):
     def get(self, request, post_id):
-        return success(_detail(post_id))
+        detail = _detail(post_id)
+        activity_services.record_view(
+            request.user.pk, ActivityEvent.Kind.POST_VIEW, client_mode(request), post_id
+        )
+        return success(detail)
 
     def put(self, request, post_id):
         services.update_post(request.user.pk, post_id, _validated(PostInputSerializer, request.data))

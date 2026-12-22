@@ -6,3 +6,6 @@ COPY pipeline/requirements.txt /tmp/requirements.txt
 RUN pip install --no-cache-dir "apache-airflow==${AIRFLOW_VERSION}" -r /tmp/requirements.txt
 COPY pipeline/ /app/pipeline/
 COPY shared/ /app/shared/
+USER root
+RUN mkdir -m 775 /app/activity-log
+USER airflow

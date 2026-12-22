@@ -587,39 +587,8 @@ erDiagram
 
 ```mermaid
 erDiagram
-    users ||--o{ search_events : ""
-    users ||--o{ profile_view_events : ""
-    users ||--o{ post_view_events : ""
-    users ||--o{ contest_view_events : ""
-    users ||--o{ mode_switch_events : ""
-    users ||--o{ facility_interaction_events : ""
-    users ||--o{ profile_view_events : "조회 대상"
-    recruitment_posts ||--o{ post_view_events : ""
-    contests ||--o{ contest_view_events : ""
-    search_events {
-        uuid id PK
-        uuid user_id FK
-    }
-    profile_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid target_user_id FK
-    }
-    post_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid post_id FK
-    }
-    contest_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid contest_id FK
-    }
-    mode_switch_events {
-        uuid id PK
-        uuid user_id FK
-    }
-    facility_interaction_events {
+    users ||--o{ activity_events : ""
+    activity_events {
         uuid id PK
         uuid user_id FK
     }

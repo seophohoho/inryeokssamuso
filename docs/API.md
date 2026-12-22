@@ -71,7 +71,7 @@
 
 ### 화면 모드 헤더
 
-`X-Client-Mode: WEB` 또는 `METAVERSE`. 화면은 이 헤더를 보내지만 활동 로그 기록은 아직 구현하지 않았다. 없으면 `WEB`이다.
+`X-Client-Mode: WEB` 또는 `METAVERSE`. 활동 로그의 `mode`에 적는다. 없거나 모르는 값이면 `WEB`이다.
 
 ### 페이지 나누기
 
@@ -156,14 +156,13 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M14 | POST | `/api/v1/agent/conversations/{conversation_id}/messages` | PG, ES, AI |
 | S02 | GET | `/api/v1/me/character` | PG |
 | S02 | PUT | `/api/v1/me/character` | PG |
+| S02 | DELETE | `/api/v1/me/pending-guides/{guide_key}` | PG |
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
 | S01, S03 | POST | `/api/v1/realtime/tickets` | PG |
 | S03 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S06 | GET | `/api/v1/chat-messages` | PG |
-| - | POST | `/api/v1/events/mode-switches` | 미구현 |
-| S04 | POST | `/api/v1/events/facility-interactions` | 미구현 |
 | - | GET | `/api/v1/stats/technologies` | 미구현 |
 | - | GET | `/api/v1/stats/recruitment` | 미구현 |
 | 운영 | GET | `/api/v1/health` | PG |
@@ -420,7 +419,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
   "class_no": 2,
   "desired_roles": ["백엔드"],
   "interest_domains": ["교육", "데이터"],
-  "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}],
+  "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}],
   "projects": [{"id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "title": "도서 추천 서비스", "description": "추천 API를 만들었습니다.", "role": "백엔드", "url": "https://github.com/example/books", "started_on": "2026-09-01", "ended_on": "2026-10-20"}],
   "updated_at": "2026-12-15T14:30:00+09:00"
 }, "error": null, "meta": {}}
@@ -461,7 +460,7 @@ GitHub 연동을 함께 저장할 때
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
 ```json
-{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류
@@ -493,7 +492,7 @@ GitHub 연동을 함께 저장할 때
 응답 `200`
 
 ```json
-{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "IN_TEAM", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "projects": [], "updated_at": "2026-12-15T15:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "IN_TEAM", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T15:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`
@@ -608,16 +607,18 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 
 `?keyword=dj&page=1&size=20`. 이름과 별칭에서 찾는다. 사용자는 이 목록에서만 고른다.
 
-현재 구현은 `keyword`와 페이지를 받지 않는다. 이름순 전체 목록을 `data` 배열로 준다. 아래 형식과 다르다.
+현재 구현은 `keyword`와 페이지를 받지 않는다. 이름순 전체 목록을 `data` 배열로 준다. 아래 형식과 다르다. 이름과 별칭 검색은 화면이 받은 목록에서 한다(D517).
+
+`aliases`는 기술의 다른 이름이다. 기술이 담기는 모든 응답에 있고, 별칭이 없으면 빈 배열이다(D518).
 
 ```json
-{"data": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}], "error": null, "meta": {}}
+{"data": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "error": null, "meta": {}}
 ```
 
 계약 형식:
 
 ```json
-{"data": {"items": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -666,7 +667,7 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 - `campus`, `cohort`, `class_no`는 적지 않은 교육생이면 `null`이다.
 
 ```json
-{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -687,7 +688,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
   "class_no": 2,
   "desired_roles": ["백엔드"],
   "interest_domains": ["교육", "데이터"],
-  "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}],
+  "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}],
   "projects": [],
   "github": {"login": "example-kim", "last_synced_at": "2026-12-15T03:00:00+09:00", "total_contributions": 412, "contributions": [{"date": "2026-12-10", "count": 3}], "repositories": [{"name": "books", "description": "도서 추천", "primary_language": "Python", "topics": ["django"], "html_url": "https://github.com/example/books", "pushed_at": "2026-12-10T21:00:00+09:00"}]}
 }, "error": null, "meta": {}}
@@ -723,7 +724,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 - `latest`는 `created_at` 내림차순, `oldest`는 오름차순이다.
 
 ```json
-{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "contest_url": null, "external_url": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee"}, "contest_id": null, "contest_title": null, "contest_url": null, "external_url": null, "created_at": "2026-12-15T14:30:00+09:00"}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 `kind`는 `CONTEST`(공모전), `HACKATHON`(해커톤), `PROJECT`(프로젝트), `OTHER`(기타)다. `contest_url`은 그 대회의 원문 주소이고 대회가 없으면 `null`이다. `external_url`은 작성자가 직접 적은 대회 주소이고 없으면 `null`이다. 둘이 함께 오는 글은 없다. `contest_title`과 `contest_url`은 대회에서 바로 읽는다. 대회 제목이 바뀌면 목록도 바로 바뀐다. 탈퇴한 작성자의 `nickname`은 `탈퇴한 사용자`다.
@@ -741,7 +742,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 응답 `201`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전)
@@ -755,7 +756,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 `contest`는 수집된 대회를 골랐으면 `{"id", "source_title", "source_url"}`이다. `external_url`은 작성자가 직접 적은 대회 주소다. 서비스가 확인한 주소가 아니다.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`
@@ -775,7 +776,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 응답 `200`: 상세 조회와 같은 형식.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue"}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`
@@ -1000,7 +1001,7 @@ GitHub OAuth로 본인이 인증한 계정만 연동한다. 아이디를 직접 
 응답 `201`. 항목의 대상은 `kind`에 따라 `student`, `post`, `contest` 중 하나다.
 
 ```json
-{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "kind": "TEAMMATE", "items": [{"rank": 1, "match_type": "EXACT", "score": 0.87, "reason": "Django 저장소를 최근까지 운영했고 팀을 구하는 중입니다.", "evidence": [{"source_type": "GITHUB_REPOSITORY", "source_id": "f0e1d2c3-b4a5-4968-8776-655443322110", "excerpt": "books: 도서 추천"}], "student": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}}], "created_at": "2026-12-15T16:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `403 FORBIDDEN`(남의 모집글), `404 NOT_FOUND`(모집글 또는 내 프로필 없음), `503 AI_UNAVAILABLE`, `503 SEARCH_UNAVAILABLE`
@@ -1159,7 +1160,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ### `GET /api/v1/me/character`
 
 ```json
-{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"avatar_key": "base", "skin_color": "#dea57c", "outfit": {"hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null}, "pending_guides": ["BOARD", "STUDY"], "updated_at": "2026-12-17T13:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 - `outfit`의 값은 `config/items.json`의 `item_key`에서 `/` 뒤의 이름이다. 예: `top/male_tee` → `"top": "male_tee"`.
@@ -1168,6 +1169,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 - `vehicle`은 타고 있는 탈것이다. 응답에는 항상 들어 있다. `null`은 타지 않은 것이다.
 - `vehicle_color`는 탈것에 칠한 색이다(`#rrggbb`, 소문자). 응답에는 항상 들어 있다. `null`은 원래 색이다. 탈것을 바꾸거나 내려도 그대로 남는다.
 - `skin_color`는 피부색이다. `#`과 소문자 16진수 여섯 자리(`#rrggbb`)다. 비울 수 없다. 몸 그림에 그려진 색은 `#dea57c`다.
+- `pending_guides`는 아직 닫지 않은 튜토리얼이다. `MOVE`(움직이기), `BOARD`(게시판), `STUDY`(공부 모드) 중 남은 것만 들어 있다. 캐릭터를 처음 만들 때 셋이 모두 들어간다. 튜토리얼이 생기기 전에 만든 캐릭터는 빈 목록이다.
 
 오류: `404 NOT_FOUND`(아직 만들지 않음)
 
@@ -1183,12 +1185,12 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 - `skin_color`는 필수다. 없거나 `null`이거나 형식이 다르면 `400 VALIDATION_ERROR`다. 서버는 형식만 보고 어떤 색인지는 가리지 않는다.
 - `outfit.laptop`은 빼도 된다. 빼면 기본 노트북(`basic`)으로 저장한다. `null`은 보낼 수 없다. 노트북도 옷과 같이 가진 것만 쓸 수 있다. 기본 노트북은 시작 아이템이라 캐릭터를 처음 만들 때 받는다.
-- `outfit.vehicle`은 빼도 된다. 빼거나 `null`을 보내면 탈것에서 내린다. 탈것도 가진 것만 탈 수 있다. 시작 아이템인 탈것은 없다. 저장하면 탄 상태가 되고, 타고 내리는 API는 따로 없다. 탄 동안의 속도는 `config/realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 있고, 충돌 크기는 `ride_half_px`다. `ride_slim_vehicles`에 든 좁은 탈것(전동 킥보드, 스쿠터, 오토바이)은 충돌 크기만 걷는 사람과 같다.
+- `outfit.vehicle`은 빼도 된다. 빼거나 `null`을 보내면 탈것에서 내린다. 탈것도 가진 것만 탈 수 있다. 시작 아이템인 탈것은 없다. 저장하면 탄 상태가 되고, 타고 내리는 API는 따로 없다. 탄 동안의 속도는 `config/realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 있고, 충돌 크기는 `ride_half_px`다. `ride_slim_vehicles`에 든 좁은 탈것(전동 킥보드, 장난감 말, 자전거, 스쿠터, 낙타, 말, 오토바이, 슈퍼바이크, 유니콘, 페가수스)은 충돌 크기만 걷는 사람과 같다.
 - `outfit.vehicle_color`는 빼도 된다. 빼거나 `null`을 보내면 원래 색이 된다. 형식이 틀리면 `400 VALIDATION_ERROR`다. 색은 상품이 아니어서 가진 것인지 검사하지 않는다.
 - `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
 - 캐릭터가 있으면 `nickname`을 보낼 수 없다.
-- 캐릭터를 처음 만들 때는 `config/items.json`에서 `starter`가 `true`인 옷만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
+- 캐릭터를 처음 만들 때 머리, 윗옷, 아래옷은 그 캐릭터가 입을 수 있는 것 중 무엇이든 고른다. 다른 부위는 `config/items.json`에서 `starter`가 `true`인 것만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
 - 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.
@@ -1198,6 +1200,14 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 ```json
 {"data": null, "error": {"code": "ITEM_NOT_OWNED", "message": "가지고 있지 않은 옷이 있습니다."}, "meta": {}}
 ```
+
+### `DELETE /api/v1/me/pending-guides/{guide_key}`
+
+사용자가 튜토리얼을 닫으면 남은 목록에서 뺀다. 이미 빠진 것을 다시 보내도 `200`이다.
+
+응답 `200`: `data`는 `null`이다.
+
+오류: `400 UNKNOWN_GUIDE`(없는 이름), `404 NOT_FOUND`(캐릭터가 없음)
 
 ### `GET /api/v1/me/items`
 
@@ -1281,46 +1291,6 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"channel_no": ["이 필드는 필수 항목입니다."]}}, "meta": {}}
 ```
 
-### `POST /api/v1/events/mode-switches`
-
-> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
-
-```json
-{"from_mode": "WEB", "to_mode": "METAVERSE"}
-```
-
-응답 `201`
-
-```json
-{"data": {"id": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"to_mode": ["알 수 없는 값입니다."]}}, "meta": {}}
-```
-
-### `POST /api/v1/events/facility-interactions`
-
-> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
-
-```json
-{"facility_key": "recruitment_board"}
-```
-
-응답 `201`
-
-```json
-{"data": {"id": "1b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d4e"}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"facility_key": ["없는 시설입니다."]}}, "meta": {}}
-```
-
 ## 10. 통계·상태 확인
 
 통계는 `?from=2026-12-01&to=2026-12-15`로 기간을 정한다. 날짜는 한국 시간 기준이다. 결과가 없으면 빈 목록이다.
@@ -1332,7 +1302,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 `technology_id`로 한 기술만 볼 수 있다.
 
 ```json
-{"data": {"items": [{"stat_date": "2026-12-14", "technology": {"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django"}, "demand_post_count": 4, "supply_user_count": 11}]}, "error": null, "meta": {}}
+{"data": {"items": [{"stat_date": "2026-12-14", "technology": {"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}, "demand_post_count": 4, "supply_user_count": 11}]}, "error": null, "meta": {}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -1485,7 +1455,7 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 3. 바깥 호출 제한 시간은 위 표와 같다.
 4. 내 모집글·대화 목록은 offset, 채팅 기록과 Agent 메시지는 cursor다. `size`는 기본 20(cursor는 50), 최대 100이다.
 5. 탈퇴자는 `탈퇴한 사용자`로 표시한다. 비밀번호를 재설정하면 로그인 차단이 풀린다.
-6. 기술 목록 추가는 관리자만 한다.
+6. 기술 목록 추가는 데이터 마이그레이션으로만 한다(D192).
 7. Agent 스트리밍은 SSE 형식이다.
 8. 공모전 목록은 기본으로 개발 관련만 보여 준다.
 9. 가입하면 바로 로그인한다.
@@ -1508,6 +1478,5 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 운영 서버의 gunicorn 워커 종류와 수 | 배포 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
 | 맵·시설의 실제 구성 | 메타버스 화면 구현 |
-| 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |

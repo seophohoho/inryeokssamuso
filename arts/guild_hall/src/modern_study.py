@@ -66,9 +66,21 @@ def rest(facing, away):
     near = spot(facing, PAD[1] if facing == "r" else PAD[0], -PAD[2] if away else CELL + PAD[3])
     return {
         "body": [min(a[0], b[0]), min(a[1], b[1]), max(a[0], b[0]), max(a[1], b[1])],
-        "seat": {"x": at[0], "y": at[1], "facing": FACES[facing, away],
-                 "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "kinds": laptop_frames(away, facing)}},
+        "seats": [{"x": at[0], "y": at[1], "facing": FACES[facing, away],
+                   "laptop": {"x": near[0] - DESK_TOP, "y": near[1] - DESK_TOP, "kinds": laptop_frames(away, facing)}}],
     }
+
+
+def lounge(facing, cells, spots, hip, top, table, away=False):
+    wide, rise = CELL * cells, top - SEAT_TOP
+    place = (lambda l, d: (d - CELL, -l)) if facing == "c" else (lambda l, d: (l - wide, d - CELL))
+    lean = PAD[0] - CELL // 2 if facing == "c" else PAD[1] - CELL // 2
+    out = []
+    for l in spots:
+        at, near = place(l, CELL - hip if away else hip), place(l + lean, -PAD[2] if away else CELL + PAD[3])
+        out.append({"x": at[0] - rise, "y": at[1] - rise, "facing": FACES[facing, away],
+                    "laptop": {"x": near[0] - table, "y": near[1] - table, "kinds": laptop_frames(away, facing)}})
+    return {"seats": out}
 
 
 def chair(facing, away=False):

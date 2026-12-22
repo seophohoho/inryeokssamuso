@@ -13,12 +13,13 @@
 | `schemas/contact.json` | Mattermost로 연락한 결과 | api, client |
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
-| `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북, 타는 탈것 | api, client |
+| `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북, 타는 탈것, 남은 튜토리얼 | api, client |
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
 | `schemas/cafe.json` | 카페 음료 주문 | api |
 | `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
+| `schemas/activity-log.json` | 활동 로그 파일의 한 줄 | api, pipeline |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
 | `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
 | `schemas/realtime/channel-list.json` | 채널 목록 | client, realtime |
@@ -51,7 +52,7 @@
 - 탄 동안의 속도는 `realtime.json`의 `ride_speeds_px_per_s`에 탈것마다 하나씩 적는다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 모든 값은 뛰는 속도(`run_speed_px_per_s`)보다 커야 한다(실시간 테스트가 검사한다). 표에 없는 탈것은 걷는 속도로 본다. 그림을 내보낼 때 표가 탈것 그림 전부를 담는지 검사한다.
 - 탄 동안의 속도는 `logic/room.ts`의 `rideSpeed` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
 - 충돌 상자의 반 너비(`ride_half_px`)는 `realtime.json`에 하나 있다. 걷는 사람의 반 너비는 `rooms.json`의 `half`다.
-- `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
+- `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜, 장난감 말, 동물)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
 - 탄 사람의 충돌 크기는 `logic/room.ts`의 `bodyHalf` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
 - `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
@@ -59,6 +60,8 @@
 - `rooms.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다.
 - `seats.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다. `map_key`는 Tiled 맵 파일 이름이다.
 - 좌석 ID는 Tiled가 의자마다 매긴 번호를 글자로 적은 것이다. 맵 안에서만 겹치지 않는다. 의자를 옮겨도 그대로이고, 지웠다가 다시 놓으면 바뀐다.
+- 가구 하나가 좌석을 여러 개 가질 수 있다. `rooms.json`의 가구 그림(`pieces`)은 좌석 모양을 `seats` 배열에, 놓인 가구(`things`)는 좌석 ID를 `seat_ids` 배열에 같은 순서로 담는다. 의자는 하나, 소파는 둘이다.
+- 좌석이 하나인 가구의 ID는 Tiled 번호 그대로다(`"13"`). 여럿인 가구는 번호 뒤에 순번을 붙인다(`"62-1"`, `"62-2"`). 순번은 1부터다.
 - 좌표와 크기의 단위는 px이다. `x`, `y`는 왼쪽 위가 0이다. 캐릭터 좌표는 캐릭터의 가운데다.
 
 ## 공용 계산

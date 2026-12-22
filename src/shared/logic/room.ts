@@ -36,13 +36,13 @@ export interface Piece {
   crown: number;
   bodies: Box[];
   frames?: [string, number][];
-  seat?: Omit<Seat, "id">;
+  seats?: Omit<Seat, "id">[];
 }
 
 interface ThingData extends Spot {
   piece: string;
   flip?: boolean;
-  seat_id?: string;
+  seat_ids?: string[];
   facility?: string;
   to?: string;
   trip?: Trip;
@@ -71,7 +71,7 @@ export interface Placed extends Spot {
   to: string | null;
   trip: Trip | null;
   boxes: Box[];
-  seat: Seat | null;
+  seats: Seat[];
 }
 
 export interface Layer {
@@ -119,10 +119,11 @@ export function buildRoom(file: RoomsFile, name: string): Room {
   const layers = raw.map((layer) => ({
     name: layer.name,
     sorted: layer.sorted,
-    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null, trip = null, seat_id }): Placed => {
+    things: layer.things.map(({ piece: key, x, y, flip = false, facility = null, to = null, trip = null, seat_ids = [] }): Placed => {
       const piece = file.pieces[key];
       const boxes = piece.bodies.map(([a, b, c, d]): Box => (flip ? [x + b, y + a, x + d, y + c] : [x + a, y + b, x + c, y + d]));
-      return { key, piece, flip, x, y, facility, to, trip, boxes, seat: piece.seat && seat_id ? seatAt(piece.seat, seat_id, x, y, flip) : null };
+      const seats = seat_ids.flatMap((id, k) => (piece.seats?.[k] ? [seatAt(piece.seats[k], id, x, y, flip)] : []));
+      return { key, piece, flip, x, y, facility, to, trip, boxes, seats };
     }),
   }));
   return {

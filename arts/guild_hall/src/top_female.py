@@ -1,3 +1,4 @@
+import street
 from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, LONG, NAVY, PINK, RED, STONE, WHITE, WINE,
                     blouse, bomber, buttoned, cardigan, check, coat, fleece, football, halfzip, hoodie, hue, jacket, knit, knitvest, lapel, letters, polo, poster, puffer, raglan, rider, santa, shirt, stripe, sweat, tee, tie, tracktop, trench, trucker, tweed, varsity, windbreaker, ziphood)
 from wear import Garment
@@ -172,4 +173,14 @@ GARMENTS = (
     Garment("female_sailor", sailor, sleeve=0.48, cuff=((0, 0.6), (0.48, 0.9)), hem=(12.8, 0.8, 0.8), extra=RIBBON, shaped=False),
     Garment("female_schoolcardigan", schoolcardigan, grow=0.9, sleeve=LONG, cuff=((0, 0.8), (0.8, 1.2), (0.94, 0.7)), hem=(11.8, 1.0, 1.0), shaped=False),
     Garment("female_santa", santa(12.8, 16.2), **SANTA),
+    Garment("female_wrap", street.wrap, **SHRUG),
+    Garment("female_sprint", street.sprint, **{**ZIPPED, "hem": (15.4, 0.7, 0.7)}),
+    Garment("female_cherry", street.cherry, **TWEED),
+    Garment("female_cat", street.cat, **{**SWEAT, "hem": (11.8, 1.0, 1.0)}),
+    Garment("female_shearling", street.shearling, **{**TRUCKER, "hem": (14, 0.9, 0.9)}),
+    Garment("female_argyle", street.argyle, **PUFF),
+    Garment("female_bolero", street.bolero, **SHRUG),
+    Garment("female_anorak", street.anorak, **SHELL),
+    Garment("female_bib", street.bib, **POLO),
+    Garment("female_bowtie", street.bowtie, **{**PUFF, "extra": RIBBON}),
 )

@@ -8,6 +8,7 @@ on:
       - "**"
   delete:
   workflow_dispatch:
+  workflow_call:
 
 concurrency:
   group: mirror-to-gitlab

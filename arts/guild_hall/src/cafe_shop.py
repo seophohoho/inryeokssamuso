@@ -312,16 +312,16 @@ def tuft(p, l, d, z, seed, reach=14, spread=(35, 145), count=3):
         blade(p, x, y - 1 - int(h2(seed, k, 7) * 4), math.radians(turn), long, 5 + k % 2, LEAVES[(seed + k) % 2], z + 6 + k * 2 + seed % 5)
 
 
-def planter(facing):
+def planter(facing, slat=fluted, end=walnut, rim="W2", ink="OUT"):
     p = Prop(1, 2, 96, facing) if facing == "c" else Prop(2, 1, 96, facing)
     lit, flank = lit_face(p), lit_face(p, False)
-    soil = lambda l, b: "!W2" if min(l, b, 63 - l, 13 - b) < 1 else ("!W0" if h2(l, b, 5) < 0.75 else "!W1")
+    soil = lambda l, b: "!" + rim if min(l, b, 63 - l, 13 - b) < 1 else ("!W0" if h2(l, b, 5) < 0.75 else "!W1")
     for l in (3, 57):
         p.box(l, l + 4, 10, 22, 0, 3, None, "!S1", "!S0")
-    p.box(0, 64, 9, 23, 3, BED, soil, fluted(lit, BED - 3), walnut(flank, 91, True))
+    p.box(0, 64, 9, 23, 3, BED, soil, slat(lit, BED - 3), end(flank, 91, True))
     for k, l in enumerate(range(3, 63, 4)):
         tuft(p, l, 12 + k % 3 * 4, BED, k + 11, 11 + k % 3 * 2, (25, 155), 4)
-    return p.finish(outer=True, ink="OUT")
+    return p.finish(outer=True, ink=ink)
 
 
 def pot(p, tall, wide, shades, rim, taper=0.0):

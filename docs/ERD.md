@@ -293,6 +293,7 @@ erDiagram
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
 | skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
 | outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`). 기본값 `{}`. `laptop`이 없는 옛 행은 기본 노트북으로, `vehicle`이 없는 옛 행은 타지 않은 것으로, `vehicle_color`가 없는 옛 행은 원래 색으로 읽는다 |
+| pending_guides | jsonb | | | 아직 닫지 않은 튜토리얼 이름 목록. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`. 캐릭터를 처음 만들 때 셋을 모두 넣는다 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -444,73 +445,40 @@ erDiagram
 
 ### A-5. 활동 로그
 
-이벤트 종류마다 테이블을 둔다. **테이블만 만들었고 기록하는 코드와 API는 아직 없다.**
+운영자 통계에 쓰는 행동 기록이다. 모든 행동을 테이블 하나에 담는다(D509).
 
 ```mermaid
 erDiagram
-    users ||--o{ search_events : ""
-    users ||--o{ profile_view_events : ""
-    users ||--o{ post_view_events : ""
-    users ||--o{ contest_view_events : ""
-    users ||--o{ mode_switch_events : ""
-    users ||--o{ facility_interaction_events : ""
-    users ||--o{ profile_view_events : "조회 대상"
-    recruitment_posts ||--o{ post_view_events : ""
-    contests ||--o{ contest_view_events : ""
-    search_events {
-        uuid id PK
-        uuid user_id FK
-    }
-    profile_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid target_user_id FK
-    }
-    post_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid post_id FK
-    }
-    contest_view_events {
-        uuid id PK
-        uuid user_id FK
-        uuid contest_id FK
-    }
-    mode_switch_events {
-        uuid id PK
-        uuid user_id FK
-    }
-    facility_interaction_events {
+    users ||--o{ activity_events : ""
+    activity_events {
         uuid id PK
         uuid user_id FK
     }
 ```
 
-모든 이벤트 테이블의 공통 컬럼. `id`가 이벤트 ID다.
+**activity_events**
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
+| id | uuid | PK | | 이벤트 ID. Django가 파일에 적을 때 만든다 |
 | user_id | uuid | FK | | users |
+| kind | varchar(20) | | | 아래 표 |
+| mode | varchar(20) | | | `WEB`, `METAVERSE` |
 | occurred_at | timestamptz | | | 발생 시각 |
+| target_id | uuid | | O | 조회한 대상. 가리키는 테이블이 `kind`마다 달라 FK가 없다 |
+| keyword | varchar(100) | | O | 검색어 |
+| result_count | integer | | O | 검색 결과 수 |
 
-테이블별 추가 컬럼.
+| kind | 기록하는 때 | 채우는 컬럼 |
+|---|---|---|
+| `LOGIN` | 아이디와 비밀번호로 로그인했을 때. 가입 직후의 자동 로그인과 토큰 재발급은 적지 않는다 | |
+| `CONTEST_VIEW`, `POST_VIEW`, `STUDENT_VIEW` | 상세 조회가 성공했을 때 | target_id |
+| `CONTEST_SEARCH`, `POST_SEARCH`, `STUDENT_SEARCH` | 검색어가 있는 목록 조회가 성공했을 때. 검색어 없이 조건만 고른 것은 적지 않는다 | keyword, result_count |
 
-| 테이블 | 컬럼 | 타입 | 키 | NULL | 설명 |
-|---|---|---|---|---|---|
-| search_events | mode | varchar(20) | | | `WEB`, `METAVERSE` |
-| search_events | target_kind | varchar(20) | | | `STUDENT`, `POST`, `CONTEST` |
-| search_events | keyword | text | | O | 검색어 |
-| search_events | filters | jsonb | | | 적용한 필터 |
-| search_events | result_count | integer | | | |
-| profile_view_events | mode | varchar(20) | | | |
-| profile_view_events | target_user_id | uuid | FK | | users |
-| post_view_events | mode | varchar(20) | | | |
-| post_view_events | post_id | uuid | FK | | recruitment_posts |
-| contest_view_events | mode | varchar(20) | | | |
-| contest_view_events | contest_id | uuid | FK | | contests |
-| mode_switch_events | from_mode | varchar(20) | | | |
-| mode_switch_events | to_mode | varchar(20) | | | |
-| facility_interaction_events | facility_key | varchar(50) | | | 시설 이름 |
+- 인덱스: `(kind, occurred_at)`
+- 같은 사람이 같은 게시판에서 같은 검색어로 다시 찾으면, 남긴 검색부터 30초까지는 버린다(D513).
+- 7일이 지난 행은 지운다(D515).
+- 구매, 공부, 채팅, 연락, AI 추천, Agent 대화는 각자의 테이블이 원본이라 여기에 적지 않는다(D510).
 
 ## B. 외부 원천(raw)
 
@@ -790,8 +758,8 @@ erDiagram
 | 공부 모드 | study_sessions, point_transactions |
 | 카페 음료 주문 | drink_orders, point_transactions |
 | S03 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
-| S04 시설 상호작용 | 시설 목록은 정적 설정. facility_interaction_events 기록은 미구현 |
-| S05 사용자 상호작용 | profiles, notification_logs. profile_view_events 기록은 미구현 |
+| S04 시설 상호작용 | 시설 목록은 정적 설정 |
+| S05 사용자 상호작용 | profiles, notification_logs, activity_events |
 | S06 실시간 채팅 | chat_messages |
 | S07 팀 추천 | recommendation_requests, recommendation_items |
 | S08 공모전 추천 | recommendation_requests, recommendation_items |
@@ -806,5 +774,5 @@ erDiagram
 3. 사용자당 GitHub 계정은 1개다. OAuth로 인증한 계정의 공개 정보만 수집한다. 접근 토큰은 암호화해 저장한다(D456).
 4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
 5. 채팅은 같은 채널에만 보인다. 맵은 가리지 않는다. 1:1 대화는 없다.
-6. 활동 로그 종류는 검색, 프로필 조회, 모집글 조회, 공모전 조회, 모드 전환, 시설 상호작용이다.
+6. 활동 로그 종류는 로그인, 그리고 공모전·모집글·교육생의 조회와 검색이다.
 7. 일별 집계의 날짜는 한국 시간 기준이다.

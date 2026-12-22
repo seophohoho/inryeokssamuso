@@ -8,7 +8,7 @@ import type { Option } from "../ui/popup";
 import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
-import { activity, CAMPUSES, CLASSES, COHORTS, consentCard, entry, isCollecting, nameplate, placeOf, tagBox, techNames, warn, works } from "./parts";
+import { activity, CAMPUSES, CLASSES, COHORTS, consentCard, entry, isCollecting, nameplate, placeOf, tagBox, techNames, techOptions, warn, works } from "./parts";
 import { allChoices, optionsOf, Picker } from "./picker";
 
 const TITLE = "설정";
@@ -100,7 +100,7 @@ const profileForm =
     const pickers = [
       new Picker({ title: "희망 직무", known: optionsOf(roles), picked: draft.desired_roles, change: (picked) => choose("desired_roles", picked), free: true, most: MOST }),
       new Picker({ title: "관심 분야", known: optionsOf(domains), picked: draft.interest_domains, change: (picked) => choose("interest_domains", picked), free: true, most: MOST }),
-      new Picker({ title: "기술", known: technologies.map(({ id, name }): Option => [id, name]), picked: draft.technology_ids, change: (picked) => choose("technology_ids", picked) }),
+      new Picker({ title: "기술", known: techOptions(technologies), picked: draft.technology_ids, change: (picked) => choose("technology_ids", picked) }),
     ];
     const checkGithub = (): Wrong => (github.consent && !github.login ? { github: ["GitHub 인증을 해 주세요."] } : {});
     const submit = () => {

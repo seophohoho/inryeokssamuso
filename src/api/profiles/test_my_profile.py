@@ -122,7 +122,7 @@ class PutProfileTest(ApiCase):
         self.assertEqual((data["campus"], data["cohort"], data["class_no"]), ("DAEJEON", 17, 4))
         self.assertEqual(data["desired_roles"], ["백엔드"])
         self.assertEqual(data["interest_domains"], ["교육", "데이터"])
-        self.assertEqual(data["technologies"], [{"id": str(self.django.pk), "name": "테스트 Django"}])
+        self.assertEqual(data["technologies"], [{"id": str(self.django.pk), "name": "테스트 Django", "aliases": []}])
 
     def test_missing_affiliation_is_cleared(self):
         self.put()

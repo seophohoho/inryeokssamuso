@@ -286,6 +286,24 @@ test("같은 좌석에 동시에 앉으면 한 명만 앉는다", async () => {
   assert.equal(a.inbox.concat(b.inbox).filter((entry) => entry.type === "seat_failed").length, 1);
 });
 
+test("소파 하나에 두 명이 나란히 앉는다", async () => {
+  const hall = "guild_hall_example";
+  const sofa = buildRoom(rooms, hall).layers.flatMap(({ things }) => things).find(({ seats }) => seats.length === 2)!;
+  const [left, right] = sofa.seats.map(({ id }) => id);
+  const a = await join({ position: beside(left, hall) });
+  const b = await join({ position: beside(right, hall) });
+  const c = await join({ position: beside(left, hall) });
+  a.room.send("seat_take", { seat_id: left });
+  await until(() => c.map(hall).seats.get(left));
+  b.room.send("seat_take", { seat_id: right });
+  await until(() => c.map(hall).seats.get(right));
+  assert.equal(c.map(hall).seats.get(left).user_id, a.userId);
+  assert.equal(c.map(hall).seats.get(right).user_id, b.userId);
+  assert.equal(studyCalls("POST").length, 2);
+  c.room.send("seat_take", { seat_id: left });
+  assert.deepEqual(await c.got("seat_failed"), { seat_id: left, code: "SEAT_TAKEN" });
+});
+
 test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () => {
   slow.set("POST /study-sessions", 300);
   const a = await join({ position: beside("15") });
