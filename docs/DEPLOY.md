@@ -19,6 +19,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 - `main`의 최신 커밋이 아니면 배포하지 않는다. 지난 실행을 다시 돌려도 배포되지 않으므로 되돌릴 때는 [롤백](#롤백)을 쓴다.
 - 검사 결과는 GitHub의 PR과 Actions 화면에 보인다.
 - 배포는 컨테이너를 띄운 뒤 DAG를 다시 읽고 등록된 DAG를 모두 켠다(D399). 일부러 꺼 둔 DAG도 다시 켜진다.
+- 컨테이너를 띄운 직후 Elasticsearch를 최대 5분 기다렸다가 인덱스를 준비한다(D527). 실패해도 DAG 켜기까지 마친 뒤 배포를 실패로 끝내고 릴리스를 만들지 않는다. 새 컨테이너는 이미 떠 있으므로 게시판은 새 코드로 돈다.
 
 ## 구성
 
@@ -86,8 +87,7 @@ sudo ./svc.sh start
 
 1. GitHub에서 `dev → main` PR을 merge하고 `deploy` 워크플로가 성공하는지 본다.
 2. [첫 인증서 발급](#첫-인증서-발급)
-3. [ES 인덱스 만들기](#es-인덱스-만들기)
-4. [DB 백업](#db-백업)을 한 번 손으로 실행하고 버킷에 파일이 생기는지 본다.
+3. [DB 백업](#db-백업)을 한 번 손으로 실행하고 버킷에 파일이 생기는지 본다.
 
 ## 첫 인증서 발급
 
@@ -148,9 +148,12 @@ ssh -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 �
 
 ## ES 인덱스 만들기
 
-첫 배포 직후 한 번 실행한다. 배포는 이 스크립트를 부르지 않는다.
+배포할 때마다 `deploy.sh`가 `infra/elasticsearch/create-indices.sh`를 실행한다. 없는 인덱스는 만들고, 이미 있는 인덱스에는 없던 필드만 더한다. 문서는 건드리지 않는다.
 
-인덱스 정의(`infra/elasticsearch/indices/`)에 필드가 늘었으면 `dev → main` PR을 merge하기 **전에** `dev`에서 다시 실행한다. 이미 있는 인덱스에는 없던 필드만 더하고 문서는 건드리지 않는다. 빠뜨리면 바뀐 문서의 색인이 실패한다.
+- 컨테이너가 뜬 뒤 인덱스가 준비될 때까지는 새 필드가 든 문서의 색인이 실패할 수 있다. 다음 1분 주기에 다시 옮긴다.
+- 필드의 타입이 바뀌었으면 배포가 실패한다. [SEARCH.md](SEARCH.md)의 "매핑을 바꿀 때"대로 인덱스를 옮긴다.
+
+배포 밖에서 손으로 실행할 때는 아래와 같다.
 
 ```
 ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh
@@ -179,7 +182,7 @@ sh scripts/deploy/deploy.sh <이전 태그>
 DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) APP_VERSION=0.1.1 sh scripts/deploy/build-images.sh push
 ```
 
-`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`이 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
+`docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`, `infra/elasticsearch`가 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.
 
 ## 쿠키
 
