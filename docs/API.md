@@ -71,7 +71,7 @@
 
 ### 화면 모드 헤더
 
-`X-Client-Mode: WEB` 또는 `METAVERSE`. 화면은 이 헤더를 보내지만 활동 로그 기록은 아직 구현하지 않았다. 없으면 `WEB`이다.
+`X-Client-Mode: WEB` 또는 `METAVERSE`. 활동 로그의 `mode`에 적는다. 없거나 모르는 값이면 `WEB`이다.
 
 ### 페이지 나누기
 
@@ -163,8 +163,6 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | S01, S03 | POST | `/api/v1/realtime/tickets` | PG |
 | S03 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S06 | GET | `/api/v1/chat-messages` | PG |
-| - | POST | `/api/v1/events/mode-switches` | 미구현 |
-| S04 | POST | `/api/v1/events/facility-interactions` | 미구현 |
 | - | GET | `/api/v1/stats/technologies` | 미구현 |
 | - | GET | `/api/v1/stats/recruitment` | 미구현 |
 | 운영 | GET | `/api/v1/health` | PG |
@@ -1293,46 +1291,6 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 {"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"channel_no": ["이 필드는 필수 항목입니다."]}}, "meta": {}}
 ```
 
-### `POST /api/v1/events/mode-switches`
-
-> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
-
-```json
-{"from_mode": "WEB", "to_mode": "METAVERSE"}
-```
-
-응답 `201`
-
-```json
-{"data": {"id": "0a1b2c3d-4e5f-4a6b-8c7d-8e9f0a1b2c3d"}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"to_mode": ["알 수 없는 값입니다."]}}, "meta": {}}
-```
-
-### `POST /api/v1/events/facility-interactions`
-
-> **미구현:** 이 API는 아직 코드에 없다. 아래는 설계안이다.
-
-```json
-{"facility_key": "recruitment_board"}
-```
-
-응답 `201`
-
-```json
-{"data": {"id": "1b2c3d4e-5f6a-4b7c-9d8e-9f0a1b2c3d4e"}, "error": null, "meta": {}}
-```
-
-오류: `400 VALIDATION_ERROR`
-
-```json
-{"data": null, "error": {"code": "VALIDATION_ERROR", "message": "입력값을 확인해 주세요.", "fields": {"facility_key": ["없는 시설입니다."]}}, "meta": {}}
-```
-
 ## 10. 통계·상태 확인
 
 통계는 `?from=2026-12-01&to=2026-12-15`로 기간을 정한다. 날짜는 한국 시간 기준이다. 결과가 없으면 빈 목록이다.
@@ -1520,6 +1478,5 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 | 운영 서버의 gunicorn 워커 종류와 수 | 배포 |
 | 추천 개수의 상한과 기본값 | AI 구현 |
 | 맵·시설의 실제 구성 | 메타버스 화면 구현 |
-| 활동 로그를 언제 어떻게 저장할지 | 실시간 처리 작업 |
 | 수집·임베딩 주기 | 수집 작업 |
 | 데이터가 없는 날의 집계 | 집계 작업 |

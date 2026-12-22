@@ -19,6 +19,7 @@
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
 | `schemas/cafe.json` | 카페 음료 주문 | api |
 | `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
+| `schemas/activity-log.json` | 활동 로그 파일의 한 줄 | api, pipeline |
 | `schemas/static-config.json` | `config/*.json`의 형식 | api, client, realtime |
 | `schemas/realtime/ticket.json` | 입장권과 룸 접속 값 | api, client, realtime |
 | `schemas/realtime/channel-list.json` | 채널 목록 | client, realtime |

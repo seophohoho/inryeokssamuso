@@ -19,6 +19,7 @@ flowchart LR
   subgraph store["저장소"]
     PG[("PostgreSQL<br/>원본, 이력")]
     ES[("Elasticsearch<br/>검색, 벡터")]
+    Log[("활동 로그 파일<br/>공유 볼륨")]
   end
 
   subgraph ext["바깥"]
@@ -37,11 +38,13 @@ flowchart LR
   Api --> PG
   Api -->|"검색 조회"| ES
   Api -->|"DAG 실행 요청"| Airflow
+  Api -->|"한 줄씩 적기"| Log
   Api --> MM
   Api --> AI
 
   Airflow -->|"직접 쓰기"| PG
   Airflow -->|"색인"| ES
+  Airflow -->|"30분마다 옮기고 지움"| Log
   Airflow --> GH
   Airflow --> RSS
   Airflow --> AI
@@ -99,6 +102,7 @@ flowchart LR
 | PostgreSQL | 원본, 이력. 삭제는 soft delete. 통계 테이블은 아직 비어 있다 | 임베딩 벡터 |
 | Elasticsearch | 검색용 복사본, 임베딩 벡터 | 원본. 지워져도 PG에서 다시 만든다. 벡터만 예외라 [SEARCH.md](SEARCH.md)의 절차를 따라야 한다 |
 | 실시간 서버 메모리 | 룸 상태(접속자 위치 등) | 저장할 것. 위치는 10초마다 api로 보낸다(D31, D35) |
+| 활동 로그 파일(볼륨 `activity-log`) | 아직 PG로 옮기지 않은 행동 기록. 최대 30분쯤 머문다(D512) | 옮긴 기록. 원본을 남기지 않는다 |
 | 브라우저 쿠키 | 인증 토큰 두 개(HttpOnly, D33) | |
 
 벡터는 ES에만 있다. ES 볼륨을 잃으면 임베딩을 모두 다시 만들어야 한다.
@@ -110,5 +114,5 @@ flowchart LR
 | client | 화면, 게임 렌더링 | 데이터 저장 |
 | api | REST API, 인증, 영속 데이터, AI와 추천 | 실시간 상태 |
 | realtime | 서버 권위 게임 상태, 이동·채널 | DB 쓰기 |
-| airflow | 수집, 정제, 임베딩, 색인 (집계는 미구현) | 사용자 요청 처리 |
+| airflow | 수집, 정제, 임베딩, 색인, 활동 로그 적재 (집계는 미구현) | 사용자 요청 처리 |
 | shared | 서비스 사이 계약(JSON Schema) | 로직 |
