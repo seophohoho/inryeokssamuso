@@ -125,7 +125,12 @@ def _technologies(links):
 def _contest(contest):
     if contest is None:
         return None
-    return {"id": str(contest.pk), "source_title": contest.source_title, "source_url": contest.source_url}
+    return {
+        "id": str(contest.pk),
+        "source_title": contest.source_title,
+        "source_url": contest.source_url,
+        "apply_ends_on": contest.apply_ends_on.isoformat() if contest.apply_ends_on else None,
+    }
 
 
 def _author(user):

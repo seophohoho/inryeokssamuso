@@ -747,18 +747,20 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전)
+오류: `400 VALIDATION_ERROR`, `404 NOT_FOUND`(없는 공모전), `409 CONTEST_CLOSED`(접수가 마감된 공모전)
 
 ```json
-{"data": null, "error": {"code": "NOT_FOUND", "message": "공모전이 없습니다."}, "meta": {}}
+{"data": null, "error": {"code": "CONTEST_CLOSED", "message": "접수가 마감된 공모전으로는 모집글을 쓸 수 없습니다."}, "meta": {}}
 ```
+
+`apply_ends_on`이 오늘(한국 시각)보다 앞이면 마감이다. 마감일 당일까지는 쓸 수 있다. `apply_ends_on`이 `null`이면 마감으로 보지 않는다. `external_url`로 적은 대회는 마감일을 알 수 없어 검사하지 않는다.
 
 ### `GET /api/v1/recruitment-posts/{post_id}`
 
-`contest`는 수집된 대회를 골랐으면 `{"id", "source_title", "source_url"}`이다. `external_url`은 작성자가 직접 적은 대회 주소다. 서비스가 확인한 주소가 아니다.
+`contest`는 수집된 대회를 골랐으면 `{"id", "source_title", "source_url", "apply_ends_on"}`이다. `apply_ends_on`은 접수 마감일이고 모르면 `null`이다. `external_url`은 작성자가 직접 적은 대회 주소다. 서비스가 확인한 주소가 아니다.
 
 ```json
-{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
+{"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "HACKATHON", "title": "교육 데이터 서비스 프론트 구합니다", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": {"id": "5b6c7d8e-9f0a-4b1c-a2d3-e4f5a6b7c8d9", "source_title": "교육 데이터 해커톤", "source_url": "https://example.com/contests/edu-data-hackathon", "apply_ends_on": "2027-01-10"}, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T16:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류: `404 NOT_FOUND`
@@ -769,7 +771,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PUT /api/v1/recruitment-posts/{post_id}`
 
-작성자만. `kind`와 `contest_id`의 규칙은 작성과 같다.
+작성자만. `kind`와 `contest_id`의 규칙은 작성과 같다. 글에 이어진 공모전이 마감됐으면 다른 공모전으로 바꾸는 것까지 포함해 아무것도 고칠 수 없다.
 
 ```json
 {"kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "roles": ["프론트엔드"], "technology_ids": ["2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c"], "contest_id": null, "external_url": null}
@@ -781,7 +783,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "kind": "PROJECT", "title": "교육 데이터 서비스 프론트 2명", "description": "학습 기록을 분석하는 서비스를 만듭니다.", "status": "OPEN", "roles": ["프론트엔드"], "technologies": [{"id": "2e0f9a8b-7c6d-4e5f-8b2c-3d4e5f6a7b8c", "name": "Vue", "aliases": ["Vue.js", "Vue3", "뷰"]}], "author": {"user_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "nickname": "vue_lee", "mattermost_username": "lee_front"}, "contest": null, "external_url": null, "closed_at": null, "created_at": "2026-12-15T14:30:00+09:00", "updated_at": "2026-12-15T17:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`
+오류: `400 VALIDATION_ERROR`, `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONTEST_CLOSED`(이어진 공모전이나 새로 고른 공모전이 마감됨)
 
 ```json
 {"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 수정할 수 있습니다."}, "meta": {}}
@@ -789,7 +791,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 
 ### `PATCH /api/v1/recruitment-posts/{post_id}`
 
-작성자만. 마감하거나 다시 연다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다.
+작성자만. 마감하거나 다시 연다. 이미 같은 상태면 아무것도 바꾸지 않고 `200`을 준다. 글에 이어진 공모전이 마감됐으면 마감은 되지만 다시 열 수 없다.
 
 ```json
 {"status": "CLOSED"}
@@ -801,7 +803,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {"id": "c4b7e1a2-9d3f-4a6b-b8c5-2e1f0a9d8c7b", "status": "CLOSED", "closed_at": "2026-12-15T18:00:00+09:00"}, "error": null, "meta": {}}
 ```
 
-오류: `403 FORBIDDEN`, `404 NOT_FOUND`
+오류: `403 FORBIDDEN`, `404 NOT_FOUND`, `409 CONTEST_CLOSED`(이어진 공모전이 마감된 글을 다시 열 때)
 
 ```json
 {"data": null, "error": {"code": "FORBIDDEN", "message": "작성자만 마감할 수 있습니다."}, "meta": {}}

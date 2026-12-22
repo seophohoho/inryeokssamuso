@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
 import affiliations from "@shared/config/affiliations.json";
-import type { ContactResult, GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
+import type { ContactResult, ContestSummary, GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
@@ -14,6 +14,8 @@ import type { Board } from "./board";
 import { grass } from "./grass";
 
 export const day = (stamp: string | Date) => new Date(stamp).toLocaleDateString("sv-SE", { timeZone: "Asia/Seoul" });
+
+export const isOver = ({ apply_ends_on: to }: Pick<ContestSummary, "apply_ends_on">) => to !== null && to < day(new Date());
 
 export const tagBox = (scene: Phaser.Scene, width: number, names: string[], size: number = SIZE.body) =>
   group(scene, width, (flow) => {

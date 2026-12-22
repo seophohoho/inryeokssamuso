@@ -10,7 +10,7 @@ import { SIZE, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
 import { browse, SIX, type Card } from "./browse";
-import { day, entry, letterButton, openSite, stateRow, tagBox, warn, type Letter } from "./parts";
+import { day, entry, isOver, letterButton, openSite, stateRow, tagBox, warn, type Letter } from "./parts";
 import { allChoices, optionsOf, Picker } from "./picker";
 import { studentDetail } from "./students";
 
@@ -25,6 +25,7 @@ const TYPED = "직접 입력";
 const TYPED_NOTE = "작성자가 직접 적은 주소입니다. 서비스가 확인한 주소가 아닙니다.";
 const ROLES = "모집 직무";
 const NAME = 105;
+const CONTEST_OVER = "공모전 접수가 마감되어 글을 수정하거나 다시 모집할 수 없습니다.";
 
 export const anyPost = (): PostSearch => ({ keyword: "", role: "", status: "OPEN", contest: null, sort: "latest", page: 1, size: SIX });
 
@@ -34,6 +35,8 @@ const person = (scene: Phaser.Scene, board: Board, user: UserRef) =>
   board.guild.isMe(user) ? text(scene, callName(board, user), { bold: true }) : new Link(scene, user.nickname, () => void board.go(studentDetail(user.user_id)));
 
 const hasContest = (kind: PostKind | null) => kind === "CONTEST" || kind === "HACKATHON";
+
+const contestOver = ({ contest }: PostDetail) => contest !== null && isOver(contest);
 
 const site = (scene: Phaser.Scene, title: string, url: string | null, width: number, size: number = SIZE.body) =>
   url ? new Link(scene, title, () => openSite(url), { width, size }) : clip(text(scene, title, { size }), width);
@@ -55,7 +58,7 @@ const typedSiteNote = (scene: Phaser.Scene, url: string, width: number) =>
 const pickable = (board: Board) =>
   board.once("pickable", async () => {
     const { items } = await board.guild.findContests({ keyword: "", kind: "", dev_only: true, open_only: false, sort: "latest", page: 1, size: MOST_CONTESTS });
-    return items.map(({ id, source_title }): Option => [id, source_title]);
+    return items.filter((contest) => !isOver(contest)).map(({ id, source_title }): Option => [id, source_title]);
   });
 
 const postCard =
@@ -136,6 +139,7 @@ export const postDetail =
           const wide = inner.width - 144;
           inner.pair("대회", post.contest ? site(scene, post.contest.source_title, post.contest.source_url, wide) : post.external_url ? typedSiteNote(scene, post.external_url, wide) : "-");
           inner.pair(ROLES, post.roles.length ? tagBox(scene, wide, post.roles) : "-");
+          if (mine && contestOver(post)) inner.text(CONTEST_OVER, { size: SIZE.small, color: WINE }, 30);
           inner.row(mine ? controls(scene, board, post, state) : [letterButton(scene, board, letter)], { gap: 36, align: "center" });
         });
         flow.put(sheet.box);
@@ -145,14 +149,15 @@ export const postDetail =
 
 function controls(scene: Phaser.Scene, board: Board, post: PostDetail, state: { armed: boolean }) {
   const closing = post.status === "OPEN";
+  const over = contestOver(post);
   const remove = () => {
     if (state.armed) return void board.act(() => board.guild.removePost(post.id), "모집글을 떼어 냈습니다.", () => board.back());
     state.armed = true;
     board.redraw();
   };
   return [
-    new Button(scene, "수정", () => void board.go(postForm(post))),
-    new Button(scene, closing ? "마감" : "다시 모집", () => void board.act(() => board.guild.setPostStatus(post.id, closing ? "CLOSED" : "OPEN"), closing ? "모집을 마감했습니다." : "다시 모집합니다.")),
+    new Button(scene, "수정", () => void board.go(postForm(post)), { off: over }),
+    new Button(scene, closing ? "마감" : "다시 모집", () => void board.act(() => board.guild.setPostStatus(post.id, closing ? "CLOSED" : "OPEN"), closing ? "모집을 마감했습니다." : "다시 모집합니다."), { off: over && !closing }),
     new Button(scene, state.armed ? "한 번 더 누르면 삭제" : "삭제", remove, { look: state.armed ? "red" : "wood" }),
   ];
 }
