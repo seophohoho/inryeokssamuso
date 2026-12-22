@@ -147,6 +147,18 @@ class AgentApiTest(TestCase):
         self.assertFalse(conditions["include_similar"])
         self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["recommendation_id"], recommended["id"])
 
+    def test_student_lookup_reports_students_for_cards(self):
+        conversation = self.conversation()
+        student = {"user_id": uuid.uuid4(), "nickname": "qa_0096", "participation_status": "SEEKING", "campus": None, "cohort": None, "class_no": None, "desired_roles": ["백엔드"], "interest_domains": [], "technologies": []}
+        replies = iter([tool_reply("search_students", {"keyword": "qa_0096"}), text_reply("찾았습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("profiles.student_search.search_students", return_value=([student], 1)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "qa_0096이랑 팀 하고 싶어"}, format="json"))
+        self.assertEqual(events[2][1]["students"][0]["nickname"], "qa_0096")
+        self.assertEqual(events[2][1]["students"][0]["user_id"], str(student["user_id"]))
+        self.assertNotIn("recommendation_id", events[2][1])
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["students"][0]["nickname"], "qa_0096")
+
     def test_tool_error_is_given_to_the_model_instead_of_breaking_the_stream(self):
         conversation = self.conversation()
         replies = iter([tool_reply("search_contests", {}), text_reply("검색이 잠시 안 됩니다.")])
