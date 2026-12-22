@@ -47,3 +47,19 @@ scrape_configs:
         target_label: __param_target
       - target_label: __address__
         replacement: blackbox:9115
+
+  - job_name: airflow-health
+    scrape_interval: 15s
+    scrape_timeout: 10s
+    metrics_path: /probe
+    params:
+      module: [airflow]
+    static_configs:
+      - targets: ["http://airflow:8080/api/v2/monitor/health"]
+        labels:
+          service: Airflow
+    relabel_configs:
+      - source_labels: [__address__]
+        target_label: __param_target
+      - target_label: __address__
+        replacement: blackbox:9115

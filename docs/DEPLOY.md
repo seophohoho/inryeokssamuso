@@ -31,7 +31,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 - `migrate`는 일회용 컨테이너다. 마이그레이션과 `collectstatic`을 실행하고 끝난다. `api`와 Airflow 컨테이너는 이것이 끝난 뒤에 뜬다.
 - Airflow는 구성 요소마다 컨테이너가 다르다(D400). `airflow`(api-server), `airflow-scheduler`, `airflow-dag-processor`, `airflow-triggerer`가 계속 떠 있고, `airflow-init`은 Airflow DB를 준비하고 끝난다. 하나가 죽으면 그 컨테이너만 다시 뜬다.
 - `certbot`은 12시간마다 갱신을 시도한다. `web`은 6시간마다 인증서를 다시 고르고 reload한다.
-- 모니터링은 컨테이너 7개다(D529). `grafana`가 화면, `prometheus`가 수집과 저장, `node-exporter`가 서버 전체, `cadvisor`가 컨테이너마다, `blackbox`가 살아 있는지, `vector`가 API 응답 시간을 맡는다. `grafana-db`는 그라파나가 쓸 읽기 전용 DB 계정을 만들고 끝난다. 나머지 서비스는 이 컨테이너들을 기다리지 않으므로 모니터링이 죽어도 사이트는 돈다. 배포할 때 모니터링을 띄우지 못하면 사이트를 다 띄운 뒤에 배포를 실패로 표시한다.
+- 모니터링은 컨테이너 8개다(D529, D545). `grafana`가 화면, `prometheus`가 수집과 저장, `node-exporter`가 서버 전체, `cadvisor`가 컨테이너마다, `blackbox`가 살아 있는지, `vector`가 API 응답 시간과 오류 수집, `loki`가 오류 보관을 맡는다. `grafana-db`는 그라파나가 쓸 읽기 전용 DB 계정을 만들고 끝난다. 나머지 서비스는 이 컨테이너들을 기다리지 않으므로 모니터링이 죽어도 사이트는 돈다. 배포할 때 모니터링을 띄우지 못하면 사이트를 다 띄운 뒤에 배포를 실패로 표시한다.
 - 컨테이너 로그는 컨테이너마다 200MB 파일 5개까지 남긴다(D480). Airflow 작업 로그 파일(`airflow-logs` 볼륨)은 이 제한에 들지 않는다.
 
 ## 도메인
@@ -72,6 +72,7 @@ sudo netfilter-persistent save
    - `GUNICORN_WORKERS`
    - `POSTGRES_PASSWORD`, `DJANGO_SECRET_KEY`, `INTERNAL_API_KEY`, `REALTIME_TICKET_SECRET`, `AIRFLOW_FERNET_KEY`, `AIRFLOW_JWT_SECRET`
    - `GRAFANA_DB_PASSWORD`. `openssl rand -hex 32`로 만든다. 비어 있으면 배포가 멈춘다
+   - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. [ALERT_SETUP.md](ALERT_SETUP.md)대로 만든다. 비어 있으면 배포가 멈춘다
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`, `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND`
    - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
    - `LLM_API_KEY`. 비우면 AI 기능이 꺼진다. `LLM_BASE_URL`, `LLM_MODEL`은 기본값이 있다
@@ -163,19 +164,39 @@ SSH 터널을 연 뒤 http://localhost:3000 을 연다. 로그인은 없다(D530
 - "서버 디스크"는 Docker가 데이터를 두는 디스크의 사용률이다.
 - 아래쪽 통계 세 칸만 오류면 `docker compose -f docker-compose.prod.yml logs grafana-db`를 본다. `activity_events` 테이블이 없으면 실패한다.
 
-## 오류 원인 보기
+### 텔레그램 알림
 
-API가 5xx로 실패하면 시각, 회원 번호, 주소, 오류가 난 줄(스택 트레이스)이 `api` 컨테이너 로그에 남는다(D542). 서버에서 본다.
+| 알림 | 보내는 때 | 보내는 곳 |
+|---|---|---|
+| 서비스 멈춤 | API나 게임 서버가 2분 넘게 응답하지 않을 때 | 그라파나 |
+| Airflow 멈춤 | scheduler나 dag-processor가 5분 넘게 멈춰 있을 때 | 그라파나 |
+| API 오류율 높음 | 최근 5분의 5xx 비율이 5%를 넘은 채 1분이 지났을 때 | 그라파나 |
+| 서버 디스크 부족 | 90%를 넘은 채 5분이 지났을 때 | 그라파나 |
+| 예약 작업 실패 | 재시도까지 모두 실패할 때마다 | Airflow |
+
+- 그라파나 알림은 문제가 시작될 때 한 번, 풀릴 때 한 번 온다. 풀리지 않은 채로 그라파나가 다시 시작되면(배포 포함) 한 번 더 온다.
+- "값을 읽지 못했습니다"는 서비스가 아니라 모니터링 도구가 멈췄다는 뜻일 수 있다.
+- 예약 작업은 실패할 때마다 온다. Elasticsearch가 멈추면 1분마다 도는 색인 작업 셋이 모두 실패해 한 시간에 60개쯤 온다.
+- 메모리 부족 등으로 예약 작업의 프로세스가 강제 종료되면 알림이 오지 않는다. Airflow 화면에는 실패로 남는다.
+- 서버가 통째로 죽으면 어떤 알림도 오지 않는다. 바깥에서 확인하는 UptimeRobot에 `https://도메인/api/v1/health`를 등록한다.
+- 기준은 `infra/monitoring/grafana/provisioning/alerting/rules.yaml`에 있다. 로컬에서는 알림을 보내지 않는다.
+
+봇 만들기, `.env` 채우기, UptimeRobot 등록은 [ALERT_SETUP.md](ALERT_SETUP.md)를 따라 한다.
+
+### 오류 기록
+
+모니터링 화면의 "오류 수 추이"와 "오류 기록"에서 본다(D545). API, 게임 서버, 예약 작업의 오류가 최신순으로 쌓이고 30일 뒤에 지워진다.
+
+- 한 줄은 `[난 곳] 원인 | 하던 일 | 회원 번호`다. 누르면 오류가 난 줄(스택 트레이스)까지 펼쳐진다.
+- 맨 위의 "오류 검색"에 회원 번호(`users.id`)나 주소, 오류 이름을 넣으면 그것만 남는다. 대문자와 소문자를 구별한다.
+- 검색어 같은 주소 뒤의 값과 요청 본문은 남기지 않는다. 다만 오류 문구 자체에 값이 들어 있을 수 있으니 밖에 그대로 붙이지 않는다.
+- 4xx와 등록하지 않은 도메인으로 온 요청은 남기지 않는다. `web` 로그에서 주소와 상태만 본다.
+- 예약 작업은 재시도까지 실패한 것만 나온다. 자세한 과정은 Airflow 화면에서 본다.
+- 목록이 비었는데 오류율이 높으면 수집이 멈춘 것이다. `docker compose -f docker-compose.prod.yml logs vector loki`를 본다. 그동안의 오류는 컨테이너 로그에 회원 번호 없이 남는다.
 
 ```
-cd /srv/insa
 docker compose -f docker-compose.prod.yml logs --since 1h --no-log-prefix api | grep -A 60 ' ERROR '
 ```
-
-- `user=` 뒤가 회원 번호(`users.id`)다. `-`는 로그인하지 않았거나 알 수 없는 요청이다. 한 사람 것만 보려면 `grep -A 60 'user=회원번호'`로 바꾼다.
-- 검색어 같은 주소 뒤의 값과 요청 본문은 남기지 않는다. 다만 오류 문구 자체에 값이 들어 있을 수 있으니 밖에 그대로 붙이지 않는다.
-- **배포하면 컨테이너가 새로 만들어져 옛 기록이 사라진다.** 필요한 기록은 배포 전에 파일로 옮긴다.
-- 4xx와 등록하지 않은 도메인으로 온 요청은 남기지 않는다. `web` 로그에서 주소와 상태만 본다.
 
 ## ES 인덱스 만들기
 

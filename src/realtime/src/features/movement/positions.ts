@@ -1,5 +1,6 @@
 import type { Position, PositionRecord } from "../../../../shared/types/contracts.js";
 import { callDjango } from "../../shared/djangoClient.js";
+import { recordError } from "../../shared/errorLog.js";
 
 const KEEP_MS = 5 * 60 * 1000;
 const latest = new Map<string, PositionRecord>();
@@ -24,6 +25,6 @@ export async function savePositions(userIds: Iterable<string> = unsaved) {
     await callDjango("PUT", "/positions", { positions: records });
     for (const record of records) if (latest.get(record.user_id) === record) unsaved.delete(record.user_id);
   } catch (error) {
-    console.error("위치 저장 실패", records.length, error);
+    recordError(`위치 저장 실패 (${records.length}명)`, error);
   }
 }
