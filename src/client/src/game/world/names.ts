@@ -162,4 +162,6 @@ export const FACILITIES: Record<string, string> = {
   gacha: "뽑기기계",
 };
 
+export const BEACONS = new Set(["recruitment_board", "contest_board", "student_board", "reception"]);
+
 export const nameOf = (key: string) => NAMES[key] ?? NAMES[key.replace(/_[cr]$/, "")] ?? key;

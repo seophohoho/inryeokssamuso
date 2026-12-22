@@ -28,6 +28,8 @@ const KEPT = 100;
 const RECENT = 4;
 const ROLL = 9;
 
+export const CHAT_AREA = { x: X, y: BOTTOM - TALL, wide: W, tall: TALL };
+
 export interface ChatLine {
   who: string;
   words: string;
