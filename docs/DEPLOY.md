@@ -8,9 +8,12 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 
 1. `dev`에 push하거나 `dev`·`main` 대상 PR을 열면 `ci` 워크플로가 검사한다. api 테스트, client 타입 검사, realtime 타입 검사와 테스트, pipeline 테스트다. 같은 브랜치에서 앞선 검사가 돌고 있으면 취소한다.
 2. GitHub에서 `dev → main` PR을 merge한다(D470).
-3. `deploy` 워크플로가 검사, 이미지 5개 빌드, GHCR에 올리기, 서버 배포를 차례로 한다. 앞 단계가 실패하면 배포하지 않는다(D481).
+3. `deploy` 워크플로가 검사, 버전 계산과 이미지 5개 빌드, GHCR에 올리기, 서버 배포, Git 태그와 GitHub Release 생성, GitLab 미러링을 차례로 한다. 앞 단계가 실패하면 배포와 릴리스 생성을 하지 않는다(D481, D504).
 
-- 이미지 태그는 `<서비스>-<커밋 앞 7자리>`다.
+- 이미지 태그는 `<서비스>-<커밋 앞 7자리>`다(D472).
+- 배포 버전은 최신 `vX.Y.Z` 태그를 기준으로 계산한다(없으면 `0.1.0` 기준). `dev → main` PR에 라벨이 없으면 patch를 올리고(`v0.1.0` → `v0.1.1`), `minor` 라벨이면 minor(`v0.2.0`), `major` 라벨이면 major(`v1.0.0`)를 올린다(D504).
+- 계산한 버전은 `web` 이미지 빌드 시 `APP_VERSION`(`VITE_APP_VERSION`)으로 주입되어 인게임 메인화면 타이틀 좌측 하단에 표시된다(D505).
+- 서버 배포가 성공하면 해당 커밋에 `vX.Y.Z` 태그와 GitHub Release를 만들고, 이어서 `mirror-to-gitlab`을 호출해 태그까지 GitLab에 복제한다(D506). 릴리스 본문은 직전 태그 이후 커밋 이력을 바탕으로 GitHub Models가 한국어 패치노트로 요약하고, 호출에 실패하면 GitHub 기본 변경 내역 생성(`--generate-notes`)으로 대체한다(D507).
 - 서버 배포는 서버에 설치한 러너(runner — 작업을 받아 실행하는 프로그램)가 한다. GitHub이 서버에 접속하지 않는다(D473).
 - 배포가 겹치면 앞의 것을 취소한다(D483). 컨테이너를 바꾸는 중에 끊길 수 있고, 뒤의 배포가 다시 맞춘다.
 - `main`의 최신 커밋이 아니면 배포하지 않는다. 지난 실행을 다시 돌려도 배포되지 않으므로 되돌릴 때는 [롤백](#롤백)을 쓴다.
@@ -40,6 +43,7 @@ GitHub 공개 저장소(`seophohoho/inryeokssamuso`)가 원본이다. SSAFY GitL
 3. Settings → Actions → General에서 "Require approval for all external contributors"를 고른다. 남의 PR이 우리 서버의 러너에서 실행되는 것을 막는 장치다. 내용을 읽지 않은 PR 워크플로는 승인하지 않는다. 같은 화면의 Workflow permissions는 읽기 전용으로 둔다.
 4. Settings → Secrets and variables → Actions → Variables에 `DEPLOY_PATH`(서버의 배포 디렉터리)를 넣는다.
 5. Settings → Rules → Rulesets에 `main` 규칙을 만든다. 삭제 금지, 강제 push 금지, PR 필수를 켠다.
+6. PR 라벨 `minor`와 `major`를 만들어 둔다. `dev → main` PR에 붙이면 다음 배포 버전의 minor 또는 major 자리가 올라간다.
 
 ## 서버 준비 (서버가 생긴 뒤)
 
@@ -170,7 +174,7 @@ sh scripts/deploy/deploy.sh <이전 태그>
 `write:packages` 권한의 토큰으로 `docker login ghcr.io`를 한 뒤 올린다. 서버가 x86_64라서 Apple Silicon Mac에서는 `DOCKER_DEFAULT_PLATFORM=linux/amd64`를 붙여 빌드한다.
 
 ```
-DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) sh scripts/deploy/build-images.sh push
+DOCKER_DEFAULT_PLATFORM=linux/amd64 IMAGE_REPO=ghcr.io/계정/저장소 IMAGE_TAG=$(git rev-parse --short=7 HEAD) APP_VERSION=0.1.1 sh scripts/deploy/build-images.sh push
 ```
 
 `docker-compose.prod.yml`, `scripts/deploy`, `infra/postgres/init`이 바뀌었으면 서버의 배포 디렉터리에 복사하고, 서버에서 `sh scripts/deploy/deploy.sh <태그>`를 실행한다.

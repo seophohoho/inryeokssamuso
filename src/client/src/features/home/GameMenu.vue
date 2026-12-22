@@ -3,12 +3,13 @@ import { nextTick, ref, useTemplateRef } from "vue";
 import type { Link } from "@/game/net/link";
 import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
 import { useCityTime } from "@/features/accounts/cityTime";
-import { version } from "../../../package.json";
+import { version as packageVersion } from "../../../package.json";
 import ChannelPanel from "./ChannelPanel.vue";
 import { splashes } from "./splashes";
 
 defineProps<{ link: Link }>();
 const emit = defineEmits<{ logout: [] }>();
+const version = (import.meta.env.VITE_APP_VERSION?.trim() || packageVersion).replace(/^v/, "");
 const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.length)] : null;
 const time = useCityTime();
 const picking = ref(false);
