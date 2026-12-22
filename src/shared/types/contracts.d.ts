@@ -241,6 +241,7 @@ export interface UserContact {
 }
 export interface ContactResult {
   notification_status: "SENT";
+  receipt_status: "SENT" | "FAILED";
 }
 export interface ContestSummary {
   id: Uuid;

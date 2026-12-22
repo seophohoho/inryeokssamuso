@@ -10,7 +10,7 @@ class PostContactView(APIView):
 
     def post(self, request, post_id):
         log = services.contact_author(request.user, post_id)
-        return success({"notification_status": log.status}, status=201)
+        return _result(log)
 
 
 class StudentContactView(APIView):
@@ -18,4 +18,8 @@ class StudentContactView(APIView):
 
     def post(self, request, user_id):
         log = services.contact_student(request.user, user_id)
-        return success({"notification_status": log.status}, status=201)
+        return _result(log)
+
+
+def _result(log):
+    return success({"notification_status": log.status, "receipt_status": log.receipt_status}, status=201)

@@ -1,9 +1,10 @@
 import type * as Phaser from "phaser";
 import affiliations from "@shared/config/affiliations.json";
-import type { GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
+import type { ContactResult, GithubLink, GithubSummary, GithubSyncStatus, Profile, Project, Technology } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Button, Link } from "../ui/button";
 import { Field, type FieldLook } from "../ui/field";
+import { contactWords } from "../data/contact";
 import { CONSENT } from "../onboarding/script";
 import { group, paper, text, type Flow, type Node } from "../ui/flow";
 import { Tag, TAG_TALL } from "../ui/inputs";
@@ -61,7 +62,7 @@ export function entry(flow: Flow, title: string, look: Omit<FieldLook, "width">,
 
 export interface Letter {
   words: string;
-  send: () => Promise<unknown>;
+  send: () => Promise<ContactResult>;
   off: boolean;
   state: "fresh" | "sending" | "sent";
 }
@@ -73,15 +74,16 @@ export function letterButton(scene: Phaser.Scene, board: Board, letter: Letter) 
     board.redraw();
     const work = async () => {
       try {
-        await send();
+        const result = await send();
         letter.state = "sent";
+        return result;
       } catch (error) {
         const repeated = error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED";
         letter.state = repeated ? "sent" : "fresh";
         throw error;
       }
     };
-    void board.act(work, "Mattermost로 보냈습니다. 답장을 기다려 주세요.", async () => board.redraw());
+    void board.act(work, contactWords, async () => board.redraw());
   };
   return new Button(scene, { fresh: words, sending: "보내는 중입니다", sent: "보냈습니다" }[state], post, { look: "main", off: off || state !== "fresh" });
 }
