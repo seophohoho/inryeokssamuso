@@ -11,6 +11,7 @@ from recommendations.serializers import RecommendationInputSerializer
 from technologies.models import Technology, TechnologyAlias
 
 MAX_RESULTS = 8
+EVIDENCE_LABELS = {"PROFILE_PROJECT": "프로젝트", "GITHUB_REPOSITORY": "GitHub 저장소", "PROFILE": "소개"}
 ELIGIBILITY_FIELDS = ("누구나", "일반인", "대학생", "대학원생", "고등학생", "중학생", "청소년", "기타")
 
 
@@ -202,6 +203,10 @@ def recommend_teammates(user, arguments):
                 "rank": item["rank"],
                 "match_type": item["match_type"],
                 "reason": item["reason"],
+                "evidence": [
+                    {"from": EVIDENCE_LABELS.get(entry["source_type"], "프로필"), "text": entry["excerpt"]}
+                    for entry in item.get("evidence") or []
+                ],
                 **_student_line(item["student"], item.get("score")),
             }
             for item in items
