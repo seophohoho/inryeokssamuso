@@ -8,7 +8,7 @@ from alerts import jobs
 DEFAULT_ARGS = {
     "retries": 2,
     "retry_delay": timedelta(minutes=1),
-    "on_failure_callback": jobs.on_failure("공모전 검색 색인"),
+    "on_failure_callback": jobs.record_error("공모전 검색 색인"),
 }
 
 
@@ -17,6 +17,7 @@ DEFAULT_ARGS = {
     start_date=pendulum.datetime(2026, 12, 15, tz="Asia/Seoul"),
     catchup=False,
     max_active_runs=1,
+    on_failure_callback=jobs.send_alert("공모전 검색 색인"),
     default_args=DEFAULT_ARGS,
 )
 def contest_index_sync():

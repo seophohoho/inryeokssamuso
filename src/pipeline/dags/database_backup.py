@@ -8,7 +8,7 @@ from alerts import jobs
 DEFAULT_ARGS = {
     "retries": 2,
     "retry_delay": timedelta(minutes=5),
-    "on_failure_callback": jobs.on_failure("DB 백업"),
+    "on_failure_callback": jobs.record_error("DB 백업"),
 }
 
 
@@ -17,6 +17,7 @@ DEFAULT_ARGS = {
     start_date=pendulum.datetime(2026, 12, 21, tz="Asia/Seoul"),
     catchup=False,
     max_active_runs=1,
+    on_failure_callback=jobs.send_alert("DB 백업"),
     default_args=DEFAULT_ARGS,
 )
 def database_backup():
