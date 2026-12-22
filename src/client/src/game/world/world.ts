@@ -20,6 +20,8 @@ import { endStudy, watchStudy } from "./study";
 export type DrawCount = GachaPull["draw_count"];
 export type Payment = GachaPull["paid_with"];
 
+const REFUSED_PULLS = new Set(["VALIDATION_ERROR", "NOT_ENOUGH_POINTS", "NOT_ENOUGH_TICKETS", "PULL_ID_TAKEN", "CHARACTER_REQUIRED"]);
+
 export class World {
   readonly options = recallOptions();
   readonly keys = new Keys();
@@ -102,7 +104,7 @@ export class World {
       this.duplicatePercent = duplicate_percent;
       return draws;
     } catch (error) {
-      if (error instanceof ApiRequestError && error.status >= 400 && error.status < 500) this.pulls.delete(key);
+      if (error instanceof ApiRequestError && REFUSED_PULLS.has(error.body.code)) this.pulls.delete(key);
       throw error;
     }
   }
