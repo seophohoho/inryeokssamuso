@@ -33,18 +33,29 @@ def _technology_names(description):
     return {"type": "array", "items": {"type": "string"}, "description": description}
 
 
+def _page():
+    return {"type": "integer", "minimum": 1, "description": "결과 페이지. 다음 사람들을 보려면 1씩 올린다. 기본 1"}
+
+
 def _size():
-    return {"type": "integer", "minimum": 1, "maximum": MAX_RESULTS, "description": "가져올 개수. 기본 5"}
+    return {
+        "type": "integer",
+        "minimum": 1,
+        "maximum": MAX_RESULTS,
+        "description": f"가져올 개수. 사용자가 말한 인원을 그대로 넣는다. 말하지 않았으면 5. 최대 {MAX_RESULTS}",
+    }
 
 
 def definitions():
     return [
         _definition(
             "recommend_teammates",
-            "조건에 맞는 팀원 후보를 추천한다. 기본은 조건에 정확히 맞는 사람만 찾는다.",
+            "조건에 맞는 팀원 후보를 추천한다. 기본은 조건에 정확히 맞는 사람만 찾는다. 역할이 여러 개이고 역할마다 인원이 다르면 역할마다 따로 호출한다.",
             {
                 "roles": _roles("찾는 역할. 하나라도 희망하면 일치로 본다."),
-                "technology_names": _technology_names("반드시 갖춰야 하는 기술 이름 목록"),
+                "technology_names": _technology_names(
+                    "반드시 갖춰야 하는 기술 이름 목록. 사용자가 말한 언어, 프레임워크, 도구는 모두 여기에 넣는다. 예: 자바 -> Java"
+                ),
                 "include_similar": {
                     "type": "boolean",
                     "description": "정확히 맞는 사람이 모자랄 때 비슷한 사람으로 채울지. 사용자가 원할 때만 true",
@@ -64,17 +75,28 @@ def definitions():
             },
         ),
         _definition(
+            "recommend_contests",
+            "사용자 본인의 프로필(소개, 프로젝트, 보유 기술)에 맞는 공모전을 추천한다. 나한테 맞는 공모전을 물을 때 쓴다. 검색어나 종류로 찾을 때는 search_contests를 쓴다.",
+            {"size": _size()},
+        ),
+        _definition(
             "search_students",
-            "교육생을 조건으로 조회한다. 순위를 매기지 않고 조건에 맞는 사람을 보여 준다.",
+            "교육생을 조건으로 조회한다. 순위를 매기지 않고 조건에 맞는 사람을 보여 준다. 사용자가 말한 조건만 넣는다.",
             {
-                "keyword": {"type": "string", "description": "소개와 프로젝트에서 찾을 말"},
-                "technology_names": _technology_names("갖춰야 하는 기술 이름 목록"),
+                "keyword": {
+                    "type": "string",
+                    "description": "소개와 프로젝트에서 찾을 일반 단어. 기술 이름은 넣지 말고 technology_names에 넣는다",
+                },
+                "technology_names": _technology_names(
+                    "갖춰야 하는 기술 이름 목록. 사용자가 말한 언어, 프레임워크, 도구는 모두 여기에 넣는다. 예: 자바 -> Java"
+                ),
                 "desired_role": {"type": "string", "enum": choices.roles()},
                 "participation_status": {"type": "string", "enum": ["SEEKING", "IN_TEAM", "NOT_SEEKING"]},
                 "campus": {"type": "string", "enum": affiliations.campus_codes()},
                 "cohort": {"type": "integer", "enum": affiliations.cohorts()},
                 "class_no": {"type": "integer", "enum": affiliations.classes()},
                 "size": _size(),
+                "page": _page(),
             },
         ),
     ]
@@ -119,8 +141,8 @@ def _size_of(arguments):
     return 5
 
 
-def _student_line(item):
-    return {
+def _student_line(item, score=None):
+    line = {
         "nickname": item["nickname"],
         "participation_status": item["participation_status"],
         "campus": item.get("campus"),
@@ -129,6 +151,14 @@ def _student_line(item):
         "desired_roles": item["desired_roles"],
         "technologies": [technology["name"] for technology in item["technologies"]],
     }
+    if score is not None:
+        line["score"] = score
+    return line
+
+
+def _page_of(arguments):
+    value = arguments.get("page")
+    return value if isinstance(value, int) and value >= 1 else 1
 
 
 def _contest_line(item):
@@ -163,6 +193,7 @@ def recommend_teammates(user, arguments):
     exact = [item for item in items if item["match_type"] == "EXACT"]
     result = {
         "requested_size": size,
+        "max_size": MAX_RESULTS,
         "exact_count": len(exact),
         "similar_included": include_similar,
         "unknown_technologies": unknown,
@@ -171,8 +202,25 @@ def recommend_teammates(user, arguments):
                 "rank": item["rank"],
                 "match_type": item["match_type"],
                 "reason": item["reason"],
-                **_student_line(item["student"]),
+                **_student_line(item["student"], item.get("score")),
             }
+            for item in items
+        ],
+    }
+    return result, {"recommendation_id": data["id"], "items": items}
+
+
+def recommend_contests(user, arguments):
+    size = _size_of(arguments)
+    serializer = RecommendationInputSerializer(data={"kind": "CONTEST", "size": size})
+    serializer.is_valid(raise_exception=True)
+    data = recommendation_services.create_recommendation(user, serializer.validated_data)
+    items = data["items"]
+    result = {
+        "requested_size": size,
+        "max_size": MAX_RESULTS,
+        "contests": [
+            {"rank": item["rank"], "score": item.get("score"), "reason": item["reason"], **_contest_line(item["contest"])}
             for item in items
         ],
     }
@@ -191,20 +239,29 @@ def search_contests(user, arguments):
 
 def search_students(user, arguments):
     technologies, unknown = resolve_technologies(arguments.get("technology_names"))
-    params = {"viewer_id": user.pk, "size": _size_of(arguments)}
+    size = _size_of(arguments)
+    page = _page_of(arguments)
+    params = {"viewer_id": user.pk, "size": size, "page": page}
     for name in ("keyword", "desired_role", "participation_status", "campus", "cohort", "class_no"):
         if arguments.get(name) not in (None, ""):
             params[name] = arguments[name]
     if technologies:
         params["technology_ids"] = [technology.pk for technology in technologies]
     items, total = student_search.search_students(**params)
-    result = {"total": total, "unknown_technologies": unknown, "students": [_student_line(item) for item in items]}
+    result = {
+        "total": total,
+        "page": page,
+        "has_more": page * size < total,
+        "unknown_technologies": unknown,
+        "students": [_student_line(item) for item in items],
+    }
     return result, {"students": items}
 
 
 HANDLERS = {
     "recommend_teammates": recommend_teammates,
     "search_contests": search_contests,
+    "recommend_contests": recommend_contests,
     "search_students": search_students,
 }
 
