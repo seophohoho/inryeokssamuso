@@ -2,6 +2,7 @@
 import { reactive, ref, useTemplateRef } from "vue";
 import { describeError, emptyError } from "@/shared/api/errors";
 import { requestPasswordResetCode, resetPassword } from "./api";
+import SlashCommandBox from "./SlashCommandBox.vue";
 import { useCodeStep } from "./useCodeStep";
 
 const emit = defineEmits<{
@@ -100,27 +101,7 @@ async function submit() {
         </button>
       </div>
 
-      <div v-else class="lp-slash-box" role="status">
-        <div class="lp-row">
-          <code class="lp-slash-command">{{ step.slashText.value }}</code>
-          <button type="button" class="lp-btn-secondary" @click="step.copyCommand()">
-            {{ step.copied.value ? "복사됨" : "복사" }}
-          </button>
-        </div>
-        <div class="lp-slash-meta">
-          <span class="lp-hint">
-            SSAFY Mattermost 아무 채팅창에 입력해 주세요 · 남은 시간 {{ step.expiresLabel.value }}
-          </span>
-          <button
-            type="button"
-            class="lp-link-btn lp-link-btn-sm"
-            :disabled="step.resendRemaining.value > 0 || step.sending.value"
-            @click="issueCode"
-          >
-            {{ step.resendRemaining.value > 0 ? `새 코드 (${step.resendRemaining.value}초)` : "새 코드 발급" }}
-          </button>
-        </div>
-      </div>
+      <SlashCommandBox v-else :step="step" @reissue="issueCode" />
     </template>
 
     <template v-else>
