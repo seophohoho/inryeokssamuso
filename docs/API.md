@@ -1188,7 +1188,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 - `avatar_key`는 캐릭터를 처음 만들 때만 고른다. 캐릭터가 있으면 저장된 값과 같은 값을 보내야 한다.
 - `nickname`(1~30자)은 캐릭터를 처음 만들 때 필수다. 캐릭터와 한 트랜잭션으로 저장한다.
 - 캐릭터가 있으면 `nickname`을 보낼 수 없다.
-- 캐릭터를 처음 만들 때는 `config/items.json`에서 `starter`가 `true`인 옷만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
+- 캐릭터를 처음 만들 때 머리, 윗옷, 아래옷은 그 캐릭터가 입을 수 있는 것 중 무엇이든 고른다. 다른 부위는 `config/items.json`에서 `starter`가 `true`인 것만 입을 수 있다. 입은 옷과 시작 포인트(`config/points.json`의 `starter_points`)를 캐릭터와 한 트랜잭션으로 지급한다. 고르지 않은 옷은 상점에서 사야 한다.
 - 닉네임이 바뀌면 프로필과 내 모집글의 `updated_at`이 바뀐다. 검색에 새 이름을 반영하기 위해서다.
 
 응답 `200`: `GET /api/v1/me/character`와 같은 형식.

@@ -4,6 +4,7 @@ from functools import cache
 from django.conf import settings
 
 SLOTS = ("hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle")
+CHOSEN_AT_START = ("hair", "top", "bottom")
 
 
 def _read(name):
@@ -23,6 +24,10 @@ def items():
 
 def is_starter(item_key):
     return items()[item_key].get("starter", False)
+
+
+def is_given_at_start(item_key):
+    return is_starter(item_key) or items()[item_key]["slot"] in CHOSEN_AT_START
 
 
 @cache

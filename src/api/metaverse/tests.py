@@ -90,6 +90,11 @@ class CatalogTest(SimpleTestCase):
             }
             self.assertEqual(slots, {"hair", "top", "bottom", "shoes", "laptop"})
 
+    def test_clothes_of_one_slot_share_one_price(self):
+        for slot in ("hair", "hat", "glasses", "top", "bottom", "shoes"):
+            prices = {item["price"] for item in catalog.items().values() if item["slot"] == slot}
+            self.assertEqual(len(prices), 1, slot)
+
 
 class ApiCase(APITestCase):
     def setUp(self):
@@ -144,6 +149,7 @@ class CharacterTest(ApiCase):
 
     def test_saving_twice_keeps_one_row(self):
         self.put()
+        give_points(self.user, 1000)
         services.buy_item(self.user.pk, HAT)
         self.assertEqual(self.put(hat="cap").status_code, 200)
         self.assertEqual(Character.objects.count(), 1)
@@ -152,6 +158,7 @@ class CharacterTest(ApiCase):
     def test_avatar_is_chosen_only_once(self):
         self.assertEqual(self.put(avatar_key="base_female", **FEMALE_OUTFIT).status_code, 200)
         self.assert_error(self.put(), 409, "AVATAR_LOCKED")
+        give_points(self.user, 1000)
         services.buy_item(self.user.pk, HAT)
         self.assertEqual(self.put(avatar_key="base_female", **{**FEMALE_OUTFIT, "hat": "cap"}).status_code, 200)
         character = Character.objects.get()
@@ -159,8 +166,9 @@ class CharacterTest(ApiCase):
         self.assertEqual(character.outfit["hat"], "cap")
 
     def test_unbought_clothes_are_refused(self):
+        self.put()
         self.assert_error(self.put(top="male_hoodie"), 409, "ITEM_NOT_OWNED")
-        self.assertFalse(Character.objects.exists())
+        self.assertEqual(Character.objects.get().outfit["top"], "male_tee")
 
     def test_bought_clothes_are_accepted(self):
         give_points(self.user, 1000)
@@ -184,14 +192,23 @@ class CharacterTest(ApiCase):
     def test_unchosen_starter_clothes_must_be_bought(self):
         self.put()
         self.assert_error(self.put(top="male_graphic"), 409, "ITEM_NOT_OWNED")
+        give_points(self.user, 1000)
         services.buy_item(self.user.pk, OTHER_STARTER_TOP)
         self.assertEqual(self.put(top="male_graphic").status_code, 200)
 
-    def test_first_character_cannot_wear_clothes_outside_the_starter_set(self):
+    def test_first_character_can_wear_any_hair_top_and_bottom(self):
+        self.assertEqual(self.put(hair="male_spiky", top="male_hoodie", bottom="male_wide").status_code, 200)
+        items = selectors.get_my_items(self.user.pk)
+        self.assertEqual(items["points"], 60)
+        self.assertEqual(
+            set(items["item_keys"]),
+            {"hair/male_spiky", "top/male_hoodie", "bottom/male_wide", "shoes/male_sneakers", STARTER_LAPTOP},
+        )
+
+    def test_first_character_cannot_wear_other_slots_outside_the_starter_set(self):
         for changes in (
             {"hat": "cap"},
             {"glasses": "wire"},
-            {"hair": "male_spiky"},
             {"shoes": "male_hightops"},
             {"laptop": "baekbook"},
             {"vehicle": "kart"},
