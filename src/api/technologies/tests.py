@@ -1,8 +1,11 @@
 from importlib import import_module
 
 from django.apps import apps
-from django.test import TestCase
+from django.test import SimpleTestCase, TestCase
+from rest_framework.test import APIClient
 
+from accounts.models import User
+from technologies import selectors
 from technologies.models import Technology, TechnologyAlias
 
 migration = import_module("technologies.migrations.0002_fill_technologies")
@@ -71,3 +74,28 @@ class SeedAliasTest(TestCase):
         TechnologyAlias.objects.create(technology=other, alias="스프링")
         aliases.seed(apps, None)
         self.assertEqual(TechnologyAlias.objects.get(alias="스프링").technology, other)
+
+
+class ListApiTest(TestCase):
+    def test_every_technology_comes_with_its_aliases(self):
+        client = APIClient()
+        client.force_authenticate(user=User(nickname="viewer"))
+        response = client.get("/api/v1/technologies")
+        self.assertEqual(response.status_code, 200)
+        items = {item["name"]: item for item in response.data["data"]}
+        self.assertEqual(len(items), Technology.objects.count())
+        self.assertEqual(items["Kubernetes"]["aliases"], ["K8s", "쿠버네티스"])
+        self.assertEqual(items["JavaScript"]["aliases"], ["JS", "자바스크립트"])
+        self.assertEqual(items["Wireshark"]["aliases"], [])
+
+    def test_query_count_does_not_grow_with_rows(self):
+        with self.assertNumQueries(2):
+            selectors.list_technologies()
+
+
+class DocumentTest(SimpleTestCase):
+    def test_documents_indexed_before_aliases_get_an_empty_list(self):
+        old = {"id": "1", "name": "Vue"}
+        new = {"id": "2", "name": "Go", "aliases": ["Golang"]}
+        self.assertEqual(selectors.from_document([old, new]), [{**old, "aliases": []}, new])
+        self.assertEqual(selectors.from_document(None), [])

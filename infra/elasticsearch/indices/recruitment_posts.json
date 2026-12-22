@@ -27,7 +27,8 @@
       "technologies": {
         "properties": {
           "id": {"type": "keyword"},
-          "name": {"type": "keyword"}
+          "name": {"type": "keyword"},
+          "aliases": {"type": "keyword"}
         }
       },
       "author": {

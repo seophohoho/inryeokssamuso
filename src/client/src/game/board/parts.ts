@@ -32,6 +32,8 @@ export function stateRow(flow: Flow, words: string, more: string | null, old: bo
 
 export const techNames = (technologies: Technology[]) => technologies.map(({ name }) => name);
 
+export const techOptions = (technologies: Technology[]) => technologies.map(({ id, name, aliases }): Option => [id, name, aliases]);
+
 export const nameOf = (technologies: Technology[], id: string) => technologies.find((one) => one.id === id)?.name ?? "";
 
 export function openSite(url: string) {

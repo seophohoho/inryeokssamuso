@@ -1,4 +1,5 @@
 from common import search
+from technologies import selectors as technology_selectors
 
 INDEX = "students"
 KEYWORD_FIELDS = ["nickname^3", "projects.title^2", "introduction^2", "projects.description"]
@@ -13,7 +14,7 @@ LIST_FIELDS = [
     "interest_domains",
     "technologies",
 ]
-ARRAY_FIELDS = ("desired_roles", "interest_domains", "technologies")
+ARRAY_FIELDS = ("desired_roles", "interest_domains")
 
 
 def build_query(
@@ -80,6 +81,7 @@ def to_item(source):
     item = {name: source.get(name) for name in LIST_FIELDS}
     for name in ARRAY_FIELDS:
         item[name] = item[name] or []
+    item["technologies"] = technology_selectors.from_document(source.get("technologies"))
     return item
 
 

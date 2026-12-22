@@ -200,6 +200,7 @@ export interface CursorMeta {
 export interface Technology {
   id: Uuid;
   name: string;
+  aliases: string[];
 }
 export interface UserRef {
   user_id: Uuid;

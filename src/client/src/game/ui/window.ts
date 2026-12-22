@@ -132,11 +132,11 @@ export class WindowScene extends Phaser.Scene {
     this.scroll.scrollTo(at);
   }
 
-  redraw() {
+  redraw(at = Infinity) {
     this.tip(null);
     this.scroll.box.removeAll(true);
     this.fill();
-    this.scroll.scrollTo(Infinity);
+    this.scroll.scrollTo(at);
   }
 
   get at() {

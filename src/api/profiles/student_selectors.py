@@ -7,6 +7,7 @@ from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
 from profiles import selectors
 from profiles.models import Profile, ProfileProject, ProfileTechnology
+from technologies import selectors as technology_selectors
 
 PROFILE_FIELDS = (
     "introduction",
@@ -61,10 +62,9 @@ def search_students(
         )
     total = profiles.count()
     start = (page - 1) * size
-    technologies = ProfileTechnology.objects.select_related("technology").order_by("technology__name")
     found = (
         profiles.annotate(nickname=F("user__nickname"))
-        .prefetch_related(Prefetch("profile_technologies", queryset=technologies))
+        .prefetch_related(Prefetch("profile_technologies", queryset=selectors.named_technologies()))
         .order_by(*LATEST)[start : start + size]
     )
     return [_summary(profile) for profile in found], total
@@ -103,9 +103,7 @@ def _summary(profile):
         "class_no": profile.class_no,
         "desired_roles": profile.desired_roles,
         "interest_domains": profile.interest_domains,
-        "technologies": [
-            {"id": str(item.technology_id), "name": item.technology.name} for item in profile.profile_technologies.all()
-        ],
+        "technologies": [technology_selectors.to_item(item.technology) for item in profile.profile_technologies.all()],
     }
 
 

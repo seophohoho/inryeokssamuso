@@ -3,12 +3,17 @@ from datetime import datetime, timedelta, timezone
 EPOCH = datetime(1970, 1, 1, tzinfo=timezone.utc)
 MILLISECOND = timedelta(milliseconds=1)
 
+ALIASES = (
+    "COALESCE((SELECT json_agg(a.alias ORDER BY a.alias COLLATE \"C\") "
+    "FROM technology_aliases a WHERE a.technology_id = t.id), '[]'::json)"
+)
+
 DOCUMENT_QUERY = (
     "SELECT c.id::text, c.source_title, c.summary, c.source_description, c.kind, "
     "c.is_dev_related, c.organizer, c.apply_starts_on, c.apply_ends_on, "
     "c.source_published_at, c.created_at, c.updated_at, "
     "c.source_url, c.eligibility, c.field_raw, c.field, c.region_raw, c.region, c.activity_period, c.prize, "
-    "COALESCE(json_agg(json_build_object('id', t.id::text, 'name', t.name) ORDER BY t.name) "
+    "COALESCE(json_agg(json_build_object('id', t.id::text, 'name', t.name, 'aliases', " + ALIASES + ") ORDER BY t.name) "
     "FILTER (WHERE t.id IS NOT NULL), '[]'::json) "
     "FROM contests c "
     "LEFT JOIN contest_technologies ct ON ct.contest_id = c.id "

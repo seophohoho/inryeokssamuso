@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { HEIGHT, WIDTH } from "../size";
 import { closeField, Field, openedField } from "./field";
 import { icon, text } from "./flow";
+import { matches } from "./match";
 import { ScrollArea } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
@@ -14,7 +15,7 @@ const SEARCH = 13;
 const LEFT = 44;
 const RIGHT = 36;
 
-export type Option = readonly [value: string, label: string];
+export type Option = readonly [value: string, label: string, aliases?: readonly string[]];
 
 interface Corner {
   x: number;
@@ -99,7 +100,7 @@ export function openMenu(scene: Phaser.Scene, at: Corner & { width: number; belo
 
     const fill = (word: string) => {
       list.box.removeAll(true);
-      const found = options.filter(([, label]) => label.toLowerCase().includes(word.trim().toLowerCase()));
+      const found = options.filter(([, label, aliases = []]) => matches(word, [label, ...aliases]));
       found.forEach(([key, label], i) => {
         const back = new Phaser.GameObjects.Rectangle(popup, 0, i * ROW, area.w, ROW, PALE).setOrigin(0).setAlpha(key === value ? 1 : 0.001);
         const words = text(popup, label, { bold: key === value });

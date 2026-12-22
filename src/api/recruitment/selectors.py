@@ -4,6 +4,7 @@ from django.utils import timezone
 from common import selectors as common_selectors
 from profiles import student_selectors
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
+from technologies import selectors as technology_selectors
 
 WITHDRAWN_NICKNAME = "탈퇴한 사용자"
 CHOICE_LIMIT = 100
@@ -110,11 +111,15 @@ def _summary(post):
 
 
 def _named_links():
-    return RecruitmentPostTechnology.objects.select_related("technology").order_by("technology__name")
+    return (
+        RecruitmentPostTechnology.objects.select_related("technology")
+        .prefetch_related("technology__aliases")
+        .order_by("technology__name")
+    )
 
 
 def _technologies(links):
-    return [{"id": str(link.technology_id), "name": link.technology.name} for link in links]
+    return [technology_selectors.to_item(link.technology) for link in links]
 
 
 def _contest(contest):

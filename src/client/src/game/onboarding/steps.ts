@@ -8,8 +8,10 @@ import type { Look } from "../character/look";
 import { authorizeGithub } from "../data/githubAuth";
 import { fetchTechnologies } from "../data/server";
 import { Button } from "../ui/button";
+import { Field } from "../ui/field";
 import { text, type Flow, type Node } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
+import { plain } from "../ui/match";
 import type { Option } from "../ui/popup";
 import { Skin } from "../ui/skin";
 import { BLUE, TRACK, SIZE, SOFT, ceil3 } from "../ui/theme";
@@ -17,7 +19,7 @@ import { MIDDLE_BODY, WIDE, type App, type Page, type WindowScene } from "../ui/
 import type { World } from "../world/world";
 import { AvatarForm } from "./avatar";
 import { CONSENT, FIELD_STEPS, GITHUB_CODES, LINES, type Step } from "./script";
-import { CLOUD, groupTechnologies, visibleCloudItems } from "./technologies";
+import { CLOUD, findTechnologies, groupTechnologies, visibleCloudItems } from "./technologies";
 
 const LABEL = 162;
 const LINE = 57;
@@ -61,6 +63,7 @@ export class Onboarding implements App {
   private roles: string[] = [];
   private domains: string[] = [];
   private cloudExpanded = false;
+  private word = "";
   private picked: string[] = [];
   private technologies: Technology[] | "loading" | "failed" = "loading";
 
@@ -83,6 +86,7 @@ export class Onboarding implements App {
   private go(step: Step) {
     this.shut();
     this.step = step;
+    this.word = "";
     this.stage.say(LINES[step]);
     if (step !== "avatar") return this.draw();
     this.avatar ??= new AvatarForm(this.world, {
@@ -105,7 +109,8 @@ export class Onboarding implements App {
     if (this.step === "github") return { ...shared, title: "GitHub", foot: (scene) => this.foot(scene, () => this.skipGithub(), () => this.go("affiliation")), body: (flow) => this.drawGithub(flow) };
     if (this.step === "affiliation") return { ...shared, title: "소속", back: () => this.go("github"), foot: (scene) => this.foot(scene, () => this.skipAffiliation(), () => this.go("interest")), body: (flow) => this.drawAffiliation(flow) };
     if (this.step === "interest") return { ...shared, title: "희망 직무와 관심 분야", back: () => this.go("affiliation"), foot: (scene) => this.foot(scene, () => this.skipInterest(), () => this.go("tech")), body: (flow) => this.drawInterest(flow) };
-    return { ...shared, title: "기술", back: () => this.go("interest"), foot: (scene) => this.foot(scene, () => this.skipTech(), () => this.go("avatar")), body: (flow) => this.drawTech(flow) };
+    const ready = Array.isArray(this.technologies) && this.technologies.length > 0;
+    return { ...shared, title: "기술", back: () => this.go("interest"), head: ready ? (flow) => this.drawSearch(flow) : undefined, foot: (scene) => this.foot(scene, () => this.skipTech(), () => this.go("avatar")), body: (flow) => this.drawTech(flow) };
   }
 
   private foot(scene: Phaser.Scene, skip: () => void, next: () => void): Node[] {
@@ -195,6 +200,14 @@ export class Onboarding implements App {
     this.go("tech");
   }
 
+  private drawSearch(flow: Flow) {
+    const look = (word: string) => {
+      this.word = word;
+      this.shell.redraw(0);
+    };
+    flow.put(new Field(flow.scene, { width: flow.width, hint: "이름이나 별칭으로 찾기", icon: "search", max: 50, value: this.word, onChange: look }));
+  }
+
   private drawTech(flow: Flow) {
     const { scene } = flow;
     const { technologies } = this;
@@ -205,9 +218,12 @@ export class Onboarding implements App {
       return;
     }
     if (!technologies.length) return void flow.text("아직 등록된 기술이 없습니다.", { align: "center" });
-    for (const [title, items] of groupTechnologies(technologies)) {
+    const found = findTechnologies(technologies, this.word);
+    if (!found.length) return void flow.text("찾는 기술이 없습니다.", { align: "center" });
+    const searching = Boolean(plain(this.word));
+    for (const [title, items] of groupTechnologies(found)) {
       flow.text(title, { bold: true }, BETWEEN);
-      const cloud = title === CLOUD ? visibleCloudItems(items, this.picked, this.cloudExpanded) : null;
+      const cloud = title === CLOUD && !searching ? visibleCloudItems(items, this.picked, this.cloudExpanded) : null;
       const chips = (cloud?.visible ?? items).map(({ id, name }) => {
         const chip: Button = new Button(
           scene,
