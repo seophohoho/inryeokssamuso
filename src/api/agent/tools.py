@@ -260,7 +260,9 @@ def search_students(user, arguments):
         "unknown_technologies": unknown,
         "students": [_student_line(item) for item in items],
     }
-    return result, {"students": items}
+    nickname = str(arguments.get("keyword") or "").strip().casefold()
+    cards = [item for item in items if nickname and item["nickname"].casefold() == nickname]
+    return result, {"students": items, "cards": cards}
 
 
 HANDLERS = {

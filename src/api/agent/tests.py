@@ -157,7 +157,17 @@ class AgentApiTest(TestCase):
         self.assertEqual(events[2][1]["students"][0]["nickname"], "qa_0096")
         self.assertEqual(events[2][1]["students"][0]["user_id"], str(student["user_id"]))
         self.assertNotIn("recommendation_id", events[2][1])
-        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["students"][0]["nickname"], "qa_0096")
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["cards"][0]["nickname"], "qa_0096")
+
+    def test_student_list_and_recommendation_have_no_cards(self):
+        conversation = self.conversation()
+        student = {"user_id": uuid.uuid4(), "nickname": "qa_0096", "participation_status": "SEEKING", "campus": None, "cohort": None, "class_no": None, "desired_roles": ["백엔드"], "interest_domains": [], "technologies": []}
+        replies = iter([tool_reply("search_students", {"keyword": "Django"}), text_reply("찾았습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("profiles.student_search.search_students", return_value=([student], 1)):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "Django 하는 사람"}, format="json"))
+        self.assertNotIn("students", events[2][1])
+        self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["cards"], [])
 
     def test_tool_error_is_given_to_the_model_instead_of_breaking_the_stream(self):
         conversation = self.conversation()
