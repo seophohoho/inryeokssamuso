@@ -21,7 +21,13 @@ def event(name, data):
 
 def _history(conversation):
     rows = recent_messages(conversation, HISTORY_LIMIT)
-    return [{"role": row.role.lower(), "content": row.content} for row in rows if row.role != AgentMessage.Role.TOOL]
+    return [_history_message(row) for row in rows]
+
+
+def _history_message(row):
+    if row.role == AgentMessage.Role.TOOL:
+        return {"role": "system", "content": f"이전에 {row.tool_name} 도구로 조회한 결과(참고용): {row.content}"}
+    return {"role": row.role.lower(), "content": row.content}
 
 
 def _chunks(text):

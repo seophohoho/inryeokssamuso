@@ -175,15 +175,17 @@ class AgentApiTest(TestCase):
         self.assertEqual(events[-1][0], "done")
         self.assertEqual(len(calls), 4)
 
-    def test_history_sent_to_the_model_skips_tool_rows(self):
+    def test_history_sent_to_the_model_keeps_earlier_tool_results(self):
         conversation = self.conversation()
         AgentMessage.objects.create(conversation=conversation, role="USER", content="앞 질문")
-        AgentMessage.objects.create(conversation=conversation, role="TOOL", content="{}", tool_name="search_contests")
+        AgentMessage.objects.create(conversation=conversation, role="TOOL", content='{"total": 3}', tool_name="search_contests")
         AgentMessage.objects.create(conversation=conversation, role="ASSISTANT", content="앞 답")
         with mock.patch.object(llm, "complete", return_value=text_reply("답")) as complete:
             parse_stream(self.client.post(self.url(conversation), {"content": "새 질문"}, format="json"))
         sent = complete.call_args.args[0]
-        self.assertEqual([item["role"] for item in sent], ["system", "user", "assistant", "user"])
+        self.assertEqual([item["role"] for item in sent], ["system", "user", "system", "assistant", "user"])
+        self.assertIn("search_contests", sent[2]["content"])
+        self.assertIn('{"total": 3}', sent[2]["content"])
 
     def test_message_errors_before_streaming(self):
         conversation = self.conversation()
@@ -245,3 +247,38 @@ class AgentToolTest(TestCase):
         definition = next(item for item in tools.definitions() if item["function"]["name"] == "recommend_teammates")
         enum = definition["function"]["parameters"]["properties"]["roles"]["items"]["enum"]
         self.assertIn("프론트엔드", enum)
+
+    def test_size_page_and_score_are_passed_through(self):
+        user = make_user("t3")
+        student = {
+            "nickname": "a",
+            "participation_status": "SEEKING",
+            "desired_roles": [],
+            "technologies": [{"name": "Java"}],
+        }
+        with mock.patch("profiles.student_search.search_students", return_value=([student], 20)) as search:
+            result, _ = tools.run(user, "search_students", json.dumps({"size": 8, "page": 2}))
+        self.assertEqual((search.call_args.kwargs["size"], search.call_args.kwargs["page"]), (8, 2))
+        self.assertEqual((result["page"], result["has_more"]), (2, True))
+        with mock.patch("profiles.student_search.search_students", return_value=([student], 20)) as search:
+            result, _ = tools.run(user, "search_students", json.dumps({"size": 8, "page": 3}))
+        self.assertFalse(result["has_more"])
+        with mock.patch("profiles.student_search.search_students", return_value=([student], 1)) as search:
+            tools.run(user, "search_students", json.dumps({"page": 0}))
+        self.assertEqual(search.call_args.kwargs["page"], 1)
+
+    def test_teammate_result_includes_score_and_size_limit(self):
+        user = make_user("t4")
+        item = {
+            "rank": 1,
+            "match_type": "EXACT",
+            "reason": "이유",
+            "score": 0.81,
+            "student": {"nickname": "a", "participation_status": "SEEKING", "desired_roles": [], "technologies": []},
+        }
+        recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": [item]}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            result, _ = tools.run(user, "recommend_teammates", json.dumps({"roles": ["백엔드"], "size": 2}))
+        self.assertEqual(create.call_args.args[1]["size"], 2)
+        self.assertEqual(result["max_size"], tools.MAX_RESULTS)
+        self.assertEqual(result["candidates"][0]["score"], 0.81)
