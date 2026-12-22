@@ -78,6 +78,7 @@ x-airflow: &airflow
 services:
   postgres:
     image: postgres:17
+    init: true
     environment: *postgres-env
     ports:
       - "127.0.0.1:${POSTGRES_PUBLISH_PORT:-15432}:5432"
