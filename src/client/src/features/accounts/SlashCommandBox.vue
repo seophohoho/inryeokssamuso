@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { computed, ref, useId } from "vue";
+import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from "vue";
 import type { useCodeStep } from "./useCodeStep";
 
 defineProps<{
@@ -11,6 +11,7 @@ const emit = defineEmits<{
 }>();
 
 const guideId = useId();
+const help = useTemplateRef<HTMLElement>("help");
 const hovered = ref(false);
 const pinned = ref(false);
 const guideOpen = computed(() => hovered.value || pinned.value);
@@ -27,6 +28,13 @@ function closeGuide() {
   hovered.value = false;
   pinned.value = false;
 }
+
+function onOutsidePointerDown(event: PointerEvent) {
+  if (!help.value?.contains(event.target as Node)) closeGuide();
+}
+
+onMounted(() => document.addEventListener("pointerdown", onOutsidePointerDown));
+onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutsidePointerDown));
 </script>
 
 <template>
@@ -40,13 +48,15 @@ function closeGuide() {
 
     <div class="lp-slash-guide" @keydown.esc="closeGuide">
       <span class="lp-slash-text">SSAFY Mattermost 아무 채팅창에 입력해 주세요</span>
-      <span class="lp-help" @pointerenter="onPointerEnter" @pointerleave="onPointerLeave">
+      <span ref="help" class="lp-help">
         <button
           type="button"
           class="lp-help-btn"
           aria-label="Mattermost 입력 방법 보기"
           :aria-expanded="guideOpen"
           :aria-controls="guideId"
+          @pointerenter="onPointerEnter"
+          @pointerleave="onPointerLeave"
           @click="pinned = !pinned"
           @blur="pinned = false"
         >
