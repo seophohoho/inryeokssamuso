@@ -1,9 +1,10 @@
+from django.http import HttpResponse
 from rest_framework.permissions import IsAuthenticated
 from rest_framework.views import APIView
 
 from common.exceptions import ApiError
 from common.responses import success
-from profiles import selectors, services
+from profiles import photos, selectors, services
 from profiles.serializers import OnboardingSerializer, ProfileSaveSerializer, ProfileSerializer, ProjectSerializer
 
 
@@ -25,6 +26,21 @@ class MyProfileView(APIView):
         serializer = ProfileSerializer(data=request.data, partial=True)
         serializer.is_valid(raise_exception=True)
         return success(services.update_profile(request.user.pk, serializer.validated_data))
+
+
+class ProfilePhotoView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request, photo_key):
+        if not selectors.exists_photo(photo_key):
+            raise ApiError("NOT_FOUND", "사진이 없습니다.", 404)
+        return HttpResponse(
+            content_type=photos.CONTENT_TYPE,
+            headers={
+                "X-Accel-Redirect": photos.internal_path_of(photo_key),
+                "Cache-Control": "private, max-age=86400",
+            },
+        )
 
 
 class MyProjectsView(APIView):

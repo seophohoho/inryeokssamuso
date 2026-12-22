@@ -1,7 +1,7 @@
 from django.core.validators import URLValidator
 from rest_framework import serializers
 
-from profiles import affiliations, choices
+from profiles import affiliations, choices, photos
 from profiles.choices import GITHUB_CONNECT, GITHUB_DISCONNECT
 from profiles.models import Profile, ProfileProject
 
@@ -13,6 +13,14 @@ TAG_MAX_COUNT = 10
 
 def _without_duplicates(values):
     return list(dict.fromkeys(values))
+
+
+class PhotoField(serializers.Field):
+    def to_internal_value(self, data):
+        try:
+            return photos.to_webp(data)
+        except photos.InvalidPhoto as error:
+            raise serializers.ValidationError("사진을 읽을 수 없습니다. 다른 사진을 골라 주세요.") from error
 
 
 class AffiliationSerializer(serializers.Serializer):
@@ -76,6 +84,7 @@ class ProfileSerializer(AffiliationSerializer):
 
 class ProfileSaveSerializer(GithubConsentSerializer, ProfileSerializer):
     github = serializers.ChoiceField(choices=[GITHUB_CONNECT, GITHUB_DISCONNECT], required=False)
+    photo = PhotoField(allow_null=True, required=False)
 
 
 class ProjectSerializer(serializers.Serializer):

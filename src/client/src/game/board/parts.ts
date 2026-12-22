@@ -9,6 +9,7 @@ import { CONSENT } from "../onboarding/script";
 import { group, paper, text, type Flow, type Node } from "../ui/flow";
 import { Tag, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
+import { Portrait } from "../ui/portrait";
 import { ACCENT, INK, SIZE, SOFT, WINE } from "../ui/theme";
 import type { Board } from "./board";
 import { grass } from "./grass";
@@ -95,6 +96,8 @@ const TOPICS_SHOWN = 4;
 const SYNC_WORDS: Record<GithubSyncStatus, string> = { PENDING: "수집 대기 중", COLLECTING: "수집 중", SUCCEEDED: "수집 완료", FAILED: "수집 실패" };
 
 const MARK = 57;
+const FACE = 120;
+const BESIDE = 24;
 const CONSENT_SPACE = 30;
 
 export function consentCard(scene: Phaser.Scene, width: number) {
@@ -113,19 +116,18 @@ export function consentCard(scene: Phaser.Scene, width: number) {
   }).box;
 }
 
-export function nameplate(flow: Flow, nickname: string, login: string | null) {
+export function nameplate(flow: Flow, nickname: string, photo: string | null, login: string | null) {
   const { scene } = flow;
   const top = flow.y;
   const visit = () => {
     if (login) openSite(`https://github.com/${login}`);
   };
   const mark = new Button(scene, "", visit, { icon: "github", width: MARK, height: MARK, off: !login });
-  const title = flow.text(nickname, { size: SIZE.title, bold: true, width: flow.width - MARK - 18 });
-  const tall = Math.max(title.height, MARK);
-  title.y = top + Math.round((tall - title.height) / 2);
+  const title = text(scene, nickname, { size: SIZE.title, bold: true, width: flow.width - FACE - BESIDE - MARK - 18 });
+  flow.lead(new Portrait(scene, nickname, photo, FACE), title, BESIDE);
+  const tall = flow.y - top;
   mark.setPosition(flow.x + flow.width - MARK, top + Math.round((tall - MARK) / 2));
   flow.box.add(mark);
-  flow.y = top + tall;
 }
 
 export const isCollecting = (link: GithubLink | null) => link?.sync_status === "PENDING" || link?.sync_status === "COLLECTING";

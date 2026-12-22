@@ -52,6 +52,12 @@ server {
         proxy_pass $api;
     }
 
+    location /profile-photo-files/ {
+        internal;
+        alias /srv/profile-photos/;
+        add_header X-Content-Type-Options nosniff;
+    }
+
     location /admin/ {
         proxy_pass $api;
     }

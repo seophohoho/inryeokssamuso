@@ -3,6 +3,7 @@ import { reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { describeError, emptyError } from "@/shared/api/errors";
 import { useAuthStore } from "@/shared/auth/store";
+import { choosePhoto, PHOTO_HINT, PhotoError, type Photo } from "@/shared/photo";
 import { createAccount, requestSignupCode } from "./api";
 import { privacyConsent } from "./privacyConsent";
 import SlashCommandBox from "./SlashCommandBox.vue";
@@ -23,6 +24,8 @@ const form = reactive({
   passwordConfirm: "",
   consent: false,
 });
+const photo = ref<Photo | null>(null);
+const photoError = ref("");
 const error = ref(emptyError());
 const submitting = ref(false);
 
@@ -42,6 +45,23 @@ function resetVerification() {
   error.value = emptyError();
 }
 
+async function pickPhoto() {
+  try {
+    const chosen = await choosePhoto();
+    if (!chosen) return;
+    photo.value = chosen;
+    photoError.value = "";
+  } catch (caught) {
+    if (!(caught instanceof PhotoError)) throw caught;
+    photoError.value = caught.message;
+  }
+}
+
+function removePhoto() {
+  photo.value = null;
+  photoError.value = "";
+}
+
 async function submit() {
   error.value = emptyError();
   if (!step.issued.value || !step.verified.value) {
@@ -59,6 +79,7 @@ async function submit() {
       login_id: form.loginId.trim(),
       password: form.password,
       privacy_consent: true,
+      photo: photo.value?.data ?? null,
     });
     await auth.reload();
     await router.replace("/");
@@ -178,6 +199,23 @@ async function submit() {
             {{ message }}
           </p>
         </div>
+      </div>
+
+      <div class="lp-field" role="group" aria-labelledby="landing-signup-photo">
+        <span id="landing-signup-photo" class="lp-label">프로필 사진 (선택)</span>
+        <div class="lp-photo">
+          <img v-if="photo" :src="photo.preview" alt="고른 프로필 사진" class="lp-photo-face" />
+          <span v-else class="lp-photo-face" aria-hidden="true">?</span>
+          <button type="button" class="lp-btn-secondary" @click="pickPhoto">
+            {{ photo ? "바꾸기" : "사진 고르기" }}
+          </button>
+          <button v-if="photo" type="button" class="lp-btn-secondary" @click="removePhoto">지우기</button>
+        </div>
+        <span class="lp-hint">{{ PHOTO_HINT }}</span>
+        <p v-if="photoError" class="lp-field-error" role="alert">{{ photoError }}</p>
+        <p v-for="message in error.fields.photo" :key="message" class="lp-field-error">
+          {{ message }}
+        </p>
       </div>
 
       <details class="lp-consent-details">

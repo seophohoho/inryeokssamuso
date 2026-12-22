@@ -20,6 +20,7 @@ class Profile(UUIDModel, CreatedModel, UpdatedModel):
     onboarded_at = models.DateTimeField(null=True, blank=True)
     desired_roles = ArrayField(models.TextField(), default=list, blank=True)
     interest_domains = ArrayField(models.TextField(), default=list, blank=True)
+    photo_key = models.UUIDField(unique=True, null=True, blank=True)
 
     class Meta:
         db_table = "profiles"

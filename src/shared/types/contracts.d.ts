@@ -2,6 +2,7 @@ export type ActivityKind =
   "LOGIN" | "CONTEST_VIEW" | "POST_VIEW" | "STUDENT_VIEW" | "CONTEST_SEARCH" | "POST_SEARCH" | "STUDENT_SEARCH";
 export type Uuid = string;
 export type Timestamp = string;
+export type PhotoUrl = string | null;
 export type ParticipationStatus = "SEEKING" | "IN_TEAM" | "NOT_SEEKING";
 export type CampusCode = "DAEJEON";
 export type Cohort = 16 | 17;
@@ -12,6 +13,7 @@ export type VerificationToken = string;
 export type VerificationStatusValue = "PENDING" | "VERIFIED" | "EXPIRED" | "CONSUMED";
 export type LoginId = string;
 export type Password = string;
+export type PhotoInput = string | null;
 export type GuideKey = "MOVE" | "BOARD" | "STUDY";
 export type DateString = string;
 export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
@@ -92,6 +94,7 @@ export interface AgentToolResult {
 export interface StudentSummary {
   user_id: Uuid;
   nickname: string;
+  photo_url?: PhotoUrl;
   participation_status: ParticipationStatus;
   campus: CampusCode | null;
   cohort: Cohort | null;
@@ -141,6 +144,7 @@ export interface AccountCreate {
   cohort?: Cohort | null;
   class_no?: ClassNo | null;
   privacy_consent: true;
+  photo?: PhotoInput;
 }
 export interface SessionCreate {
   login_id: string;
@@ -332,6 +336,7 @@ export interface ProjectInput {
 }
 export interface Profile {
   user_id: Uuid;
+  photo_url: PhotoUrl;
   introduction: string | null;
   participation_status: ParticipationStatus;
   campus: CampusCode | null;
@@ -354,6 +359,7 @@ export interface ProfileInput {
   technology_ids: Uuid[];
   github?: "connect" | "disconnect";
   github_consent?: boolean;
+  photo?: PhotoInput;
 }
 export interface ProfilePatch {
   introduction?: string | null;
@@ -421,6 +427,7 @@ export interface GithubLink {
 export interface StudentDetail {
   user_id: Uuid;
   nickname: string;
+  photo_url: PhotoUrl;
   mattermost_username: string | null;
   introduction: string | null;
   participation_status: ParticipationStatus;

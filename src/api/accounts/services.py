@@ -21,6 +21,7 @@ from accounts.tokens import (
 )
 from common.exceptions import ApiError
 from github_data import services as github_services
+from profiles import photos
 from profiles import services as profile_services
 from recruitment.models import RecruitmentPost
 
@@ -216,14 +217,14 @@ def _revoke_all_tokens(user_id, now):
     RefreshToken.objects.filter(user_id=user_id, revoked_at__isnull=True).update(revoked_at=now)
 
 
-def sign_up(*, verification_token, login_id, password, affiliation):
+def sign_up(*, verification_token, login_id, password, affiliation, photo=None):
     verification = _check_verified_token(MattermostVerification.Purpose.SIGNUP, verification_token)
     now = timezone.now()
     username = verification.mattermost_username
     mm_user_id = verification.mattermost_user_id
     nickname = username[:NICKNAME_MAX_LENGTH]
     try:
-        with transaction.atomic():
+        with photos.stored(photo) as photo_key, transaction.atomic():
             _consume_code(verification, now)
             previous = selectors.get_user_by_mattermost_including_deleted(mm_user_id, username)
             if previous is not None and previous.deleted_at is None:
@@ -250,7 +251,7 @@ def sign_up(*, verification_token, login_id, password, affiliation):
             user.save()
             if previous is not None:
                 RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
-            profile_services.create_for_signup(user, affiliation)
+            profile_services.create_for_signup(user, affiliation, photo_key)
             session = _issue_session(user)
     except IntegrityError as error:
         raise _conflict_from_integrity_error(error) from error
@@ -372,6 +373,7 @@ def withdraw(user, password):
         raise ApiError("INVALID_CREDENTIALS", "비밀번호가 맞지 않습니다.", 400)
     now = timezone.now()
     with transaction.atomic():
+        profile_services.remove_photo(user.pk)
         github_services.unlink(user)
         user.delete()
         _revoke_all_tokens(user.pk, now)

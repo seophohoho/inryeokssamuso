@@ -1,10 +1,12 @@
 import type { CampusCode, ClassNo, Cohort, Me, Profile, ProfileInput, Project, ProjectInput } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
+import { choosePhoto, PHOTO_HINT, PhotoError } from "@/shared/photo";
 import { CONSENT, GITHUB_CODES } from "../onboarding/script";
 import { Button } from "../ui/button";
 import { paper, type Flow } from "../ui/flow";
 import { Select, Toggle } from "../ui/inputs";
 import type { Option } from "../ui/popup";
+import { Portrait } from "../ui/portrait";
 import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Board, Draw, Wrong } from "./board";
@@ -14,6 +16,7 @@ import { allChoices, optionsOf, Picker } from "./picker";
 const TITLE = "설정";
 const LABEL = 162;
 const MOST = 10;
+const FACE = 120;
 const POLL_EVERY = 3000;
 const POLL_LIMIT = 60000;
 
@@ -32,11 +35,11 @@ export const profilePage =
       poll: isCollecting(link) ? { done: async () => !isCollecting(await board.guild.github()), every: POLL_EVERY, limit: POLL_LIMIT } : undefined,
       body: (flow) => {
         const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
-          nameplate(inner, me.nickname, link?.login ?? null);
+          nameplate(inner, me.nickname, profile?.photo_url ?? null, link?.login ?? null);
           if (profile) mine(inner, board, me, profile, state);
           else inner.text("아직 등록한 프로필이 없습니다.", {}, 30);
           if (github) activity(inner, board, github, shelf, link);
-          const edit = new Button(inner.scene, profile ? "프로필 수정" : "프로필 만들기", () => void board.go(profileForm(profile)), { look: "main" });
+          const edit = new Button(inner.scene, profile ? "프로필 수정" : "프로필 만들기", () => void board.go(profileForm(me, profile)), { look: "main" });
           const add = new Button(inner.scene, "프로젝트 추가", () => void board.go(projectForm(null)));
           inner.row(profile ? [edit, add] : [edit], { gap: 36, align: "center" });
         });
@@ -73,7 +76,7 @@ function mine(flow: Flow, board: Board, me: Me, profile: Profile, state: { armed
 }
 
 const profileForm =
-  (profile: Profile | null): Draw =>
+  (me: Me, profile: Profile | null): Draw =>
   async (board) => {
     const [{ roles, domains, technologies }, link] = await Promise.all([allChoices(board), board.guild.github()]);
     const github = { login: link?.login ?? "", consent: Boolean(link), fresh: false };
@@ -87,6 +90,7 @@ const profileForm =
       interest_domains: profile?.interest_domains ?? [],
       technology_ids: profile?.technologies.map(({ id }) => id) ?? [],
     };
+    let face = profile?.photo_url ?? null;
     let wrong: Wrong = {};
 
     const change = <K extends keyof ProfileInput>(key: K, value: ProfileInput[K]) => {
@@ -163,6 +167,33 @@ const profileForm =
       if (link && !github.consent) flow.text("저장하면 GitHub 연동을 해제합니다. 수집한 저장소와 잔디가 프로필에서 빠집니다.", { size: SIZE.small, bold: true, color: WINE }, 3);
     };
 
+    const wear = (photo: string | null, preview: string | null) => {
+      face = preview;
+      delete wrong.photo;
+      choose("photo", photo);
+    };
+    const pick = async () => {
+      const stayed = board.watch();
+      try {
+        const photo = await choosePhoto();
+        if (photo && stayed()) wear(photo.data, photo.preview);
+      } catch (error) {
+        if (!(error instanceof PhotoError)) throw error;
+        if (!stayed()) return;
+        wrong.photo = [error.message];
+        board.redraw();
+      }
+    };
+    const portrait = (flow: Flow) => {
+      const { scene } = flow;
+      const buttons = [new Button(scene, face ? "사진 바꾸기" : "사진 고르기", () => void pick())];
+      if (face) buttons.push(new Button(scene, "사진 지우기", () => wear(null, null)));
+      flow.text("프로필 사진", { bold: true }, 24);
+      flow.row([new Portrait(scene, me.nickname, face, FACE), ...buttons], { gap: 6, space: 24 });
+      flow.text(PHOTO_HINT, { size: SIZE.small, color: SOFT }, 6);
+      warn(flow, wrong.photo);
+    };
+
     const belong = (flow: Flow) => {
       const wide = Math.floor((flow.width - 24) / 3);
       const columns: [string, Option[], string, (value: string) => void][] = [
@@ -186,6 +217,7 @@ const profileForm =
         const { scene } = flow;
         const sheet = paper(scene, "card", WIDE, 36, (inner) => {
           inner.text(profile ? "프로필 수정" : "프로필 만들기", { size: SIZE.title, bold: true });
+          portrait(inner);
           entry(inner, "소개", { height: 120, area: true, max: 1000, hint: "어떤 일을 잘하고 무엇을 하고 싶은지 적어 주세요.", value: draft.introduction ?? "", onChange: (words) => change("introduction", words || null) }, wrong.introduction);
           belong(inner);
           for (const picker of pickers) picker.draw(inner, board.shell);
