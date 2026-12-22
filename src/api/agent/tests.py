@@ -308,6 +308,7 @@ class AgentToolTest(TestCase):
             "match_type": "EXACT",
             "reason": "이유",
             "score": 0.81,
+            "evidence": [{"source_type": "PROFILE_PROJECT", "source_id": "p1", "excerpt": "게임 백엔드: Spring API"}],
             "student": {"nickname": "a", "participation_status": "SEEKING", "desired_roles": [], "technologies": []},
         }
         recommended = {"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": [item]}
@@ -316,6 +317,7 @@ class AgentToolTest(TestCase):
         self.assertEqual(create.call_args.args[1]["size"], 2)
         self.assertEqual(result["max_size"], tools.MAX_RESULTS)
         self.assertEqual(result["candidates"][0]["score"], 0.81)
+        self.assertEqual(result["candidates"][0]["evidence"], [{"from": "프로젝트", "text": "게임 백엔드: Spring API"}])
 
     def test_contest_recommendation_uses_the_profile_based_recommendation(self):
         user = make_user("t5")
