@@ -1,6 +1,6 @@
 import threading
 import uuid
-from datetime import timedelta
+from datetime import UTC, datetime, timedelta
 from unittest import mock
 
 import jwt
@@ -16,7 +16,18 @@ from common.exceptions import ApiError
 from github_data import crypto
 from github_data.models import GithubAccount, GithubAuthorization
 from metaverse import catalog, selectors, services
-from metaverse.models import Character, CharacterPosition, ChatMessage, DrinkOrder, PointTransaction, StudySession
+from metaverse.models import (
+    Character,
+    CharacterPosition,
+    ChatMessage,
+    DrinkOrder,
+    GachaGrade,
+    GachaDraw,
+    GachaPull,
+    GachaTicketGrant,
+    PointTransaction,
+    StudySession,
+)
 from profiles.models import Profile
 from recruitment.models import RecruitmentPost
 
@@ -76,6 +87,24 @@ class CatalogTest(SimpleTestCase):
             self.assertTrue(drink["name"])
             self.assertGreater(drink["price"], 0)
 
+    def test_every_avatar_can_win_every_grade(self):
+        grades = catalog.gacha()["grades"]
+        self.assertEqual(sum(each["percent"] for each in grades), 100)
+        self.assertEqual({each["grade"] for each in grades}, set(GachaGrade.values))
+        self.assertGreater(catalog.gacha()["draw_price"], 0)
+        self.assertGreater(catalog.gacha()["daily_ticket_count"], 0)
+        for avatar_key in catalog.avatar_keys():
+            pools = [catalog.gacha_pool(avatar_key, each["grade"]) for each in grades]
+            self.assertTrue(all(pools), avatar_key)
+            wearable = [key for key, item in catalog.items().items() if avatar_key in item["avatar_keys"]]
+            self.assertCountEqual([key for pool in pools for key in pool], wearable)
+
+    def test_every_gacha_event_has_its_own_key(self):
+        events = catalog.gacha()["events"]
+        self.assertEqual(len({event["event_key"] for event in events}), len(events))
+        for event in events:
+            self.assertGreater(event["ticket_count"], 0)
+
     def test_the_starter_laptop_is_the_default(self):
         self.assertEqual(catalog.default_laptop(), "basic")
         self.assertEqual(catalog.full_outfit(OUTFIT), SAVED_OUTFIT)
@@ -116,6 +145,8 @@ class LoginRequiredTest(APITestCase):
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
             ("post", "/api/v1/me/drink-orders"),
+            ("get", "/api/v1/me/gacha"),
+            ("post", "/api/v1/me/gacha/pulls"),
             ("post", "/api/v1/realtime/tickets"),
             ("get", "/api/v1/chat-messages?channel_no=1"),
         ]:
@@ -584,6 +615,312 @@ class DrinkOrderTest(ApiCase):
         self.assert_error(self.order(), 409, "NOT_ENOUGH_POINTS")
 
 
+POINT, TICKET = GachaPull.PaidWith.values
+EVENT = {"event_key": "party", "name": "잔치", "ticket_count": 200}
+PARTY_TIME = datetime(2026, 12, 23, 3, tzinfo=UTC)
+
+
+def held(*events):
+    return mock.patch.dict(catalog.gacha(), {"events": list(events)})
+
+
+def at(moment):
+    return mock.patch.object(timezone, "now", return_value=moment)
+
+
+def give_tickets(user, count, key="gift"):
+    return GachaTicketGrant.objects.create(
+        user=user, kind=GachaTicketGrant.Kind.EVENT, grant_key=key, ticket_count=count, remaining=count
+    )
+
+
+def rolled(grade, item_key):
+    return mock.patch.object(services, "_roll", return_value=(grade, item_key))
+
+
+class GachaTest(ApiCase):
+    path = "/api/v1/me/gacha"
+    price = catalog.gacha()["draw_price"]
+
+    def setUp(self):
+        super().setUp()
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+
+    def pull(self, draw_count=1, pull_id=None, paid_with=POINT):
+        body = {"id": str(pull_id or uuid.uuid4()), "draw_count": draw_count, "paid_with": paid_with}
+        return self.client.post(f"{self.path}/pulls", body, format="json")
+
+    def tickets(self):
+        return self.client.get(self.path).data["data"]["tickets"]
+
+    def blank_percent(self, *item_keys):
+        total = 0
+        for each in catalog.gacha()["grades"]:
+            pool = catalog.gacha_pool("base", each["grade"])
+            total += each["percent"] * len(set(item_keys) & set(pool)) / len(pool)
+        return round(total, 1)
+
+    def mine(self):
+        return self.client.get("/api/v1/me/items").data["data"]
+
+    def test_one_draw_takes_points_and_gives_the_item(self):
+        give_points(self.user, self.price + 3)
+        pull_id = uuid.uuid4()
+        with rolled("LEGENDARY", VEHICLE):
+            response = self.pull(pull_id=pull_id)
+        self.assertEqual(response.status_code, 201)
+        won = {"item_key": VEHICLE, "grade": "LEGENDARY", "is_duplicate": False}
+        self.assertEqual(
+            response.data["data"], {"id": str(pull_id), "draws": [won], "points": 3, "tickets": 0, "duplicate_percent": self.blank_percent(VEHICLE)}
+        )
+        self.assertEqual(self.mine(), {"points": 3, "item_keys": [VEHICLE]})
+        paid = GachaPull.objects.get(pk=pull_id).point_transaction
+        self.assertEqual((paid.kind, paid.amount), (PointTransaction.Kind.GACHA, -self.price))
+
+    def test_ten_draws_are_paid_once_and_kept_in_order(self):
+        give_points(self.user, self.price * 10)
+        pull_id = uuid.uuid4()
+        response = self.pull(10, pull_id)
+        draws = response.data["data"]["draws"]
+        self.assertEqual((len(draws), response.data["data"]["points"]), (10, 0))
+        kept = GachaDraw.objects.filter(pull_id=pull_id).order_by("position")
+        self.assertEqual([draw.position for draw in kept], list(range(10)))
+        self.assertEqual([draw.item_key for draw in kept], [draw["item_key"] for draw in draws])
+        new = [draw["item_key"] for draw in draws if not draw["is_duplicate"]]
+        self.assertEqual(sorted(self.mine()["item_keys"]), sorted(new))
+
+    def test_the_same_item_twice_in_ten_is_given_once(self):
+        give_points(self.user, self.price * 10)
+        with rolled("COMMON", PAID_TOP):
+            draws = self.pull(10).data["data"]["draws"]
+        self.assertEqual([draw["is_duplicate"] for draw in draws], [False] + [True] * 9)
+        self.assertEqual(self.mine()["item_keys"], [PAID_TOP])
+
+    def test_an_owned_item_is_a_blank(self):
+        give_points(self.user, catalog.items()[PAID_TOP]["price"] + self.price)
+        services.buy_item(self.user.pk, PAID_TOP)
+        with rolled("COMMON", PAID_TOP):
+            draws = self.pull().data["data"]["draws"]
+        self.assertTrue(draws[0]["is_duplicate"])
+        self.assertEqual(self.mine(), {"points": 0, "item_keys": [PAID_TOP]})
+
+    def test_exact_price_is_enough_and_one_less_is_not(self):
+        for draw_count in (1, 10):
+            with self.subTest(draw_count=draw_count):
+                give_points(self.user, self.price * draw_count - 1)
+                pull_id = uuid.uuid4()
+                self.assert_error(self.pull(draw_count, pull_id), 409, "NOT_ENOUGH_POINTS")
+                self.assertFalse(GachaPull.objects.filter(pk=pull_id).exists())
+                give_points(self.user, 1)
+                self.assertEqual(self.pull(draw_count, pull_id).data["data"]["points"], 0)
+
+    def test_the_blank_chance_follows_what_is_owned(self):
+        percent = lambda: self.client.get(self.path).data["data"]["duplicate_percent"]
+        self.assertEqual(percent(), 0)
+        for each in catalog.gacha()["grades"]:
+            for item_key in catalog.gacha_pool("base", each["grade"]):
+                PointTransaction.objects.create(
+                    user=self.user, kind=PointTransaction.Kind.PRIZE, amount=0, item_key=item_key
+                )
+            if each["grade"] == "COMMON":
+                self.assertEqual(percent(), each["percent"])
+        self.assertEqual(percent(), 100)
+
+    def test_a_failure_in_the_middle_leaves_nothing(self):
+        give_points(self.user, self.price * 10)
+        rolls = [("COMMON", PAID_TOP)] * 6 + [RuntimeError]
+        with mock.patch.object(services, "_roll", side_effect=rolls), self.assertRaises(RuntimeError):
+            services.pull_gacha(self.user.pk, uuid.uuid4(), 10, POINT)
+        self.assertEqual((GachaPull.objects.count(), GachaDraw.objects.count()), (0, 0))
+        self.assertEqual(self.mine(), {"points": self.price * 10, "item_keys": []})
+
+    def test_pulling_again_with_the_same_id_returns_the_first_result(self):
+        give_points(self.user, self.price * 20)
+        pull_id = uuid.uuid4()
+        first = self.pull(10, pull_id)
+        with rolled("LEGENDARY", VEHICLE):
+            second = self.pull(10, pull_id)
+        self.assertEqual(first.data["data"], second.data["data"])
+        self.assertEqual(second.data["data"]["points"], self.price * 10)
+
+    def test_an_id_used_for_another_pull_is_refused(self):
+        give_points(self.user, 1000)
+        other = make_user("other")
+        give_points(other, 1000)
+        Character.objects.create(user=other, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        theirs, mine = uuid.uuid4(), uuid.uuid4()
+        services.pull_gacha(other.pk, theirs, 1, POINT)
+        self.assert_error(self.pull(1, theirs), 409, "PULL_ID_TAKEN")
+        self.pull(1, mine)
+        self.assert_error(self.pull(10, mine), 409, "PULL_ID_TAKEN")
+        give_tickets(self.user, 5)
+        self.assert_error(self.pull(1, mine, TICKET), 409, "PULL_ID_TAKEN")
+        self.assertEqual((selectors.get_point_balance(self.user.pk), self.tickets()), (1000 - self.price, 5))
+
+    def test_a_ticket_pull_leaves_the_points(self):
+        give_points(self.user, self.price)
+        give_tickets(self.user, 11)
+        for draw_count, left in ((10, 1), (1, 0)):
+            result = self.pull(draw_count, paid_with=TICKET).data["data"]
+            self.assertEqual((len(result["draws"]), result["tickets"], result["points"]), (draw_count, left, self.price))
+        self.assertFalse(PointTransaction.objects.filter(kind=PointTransaction.Kind.GACHA).exists())
+
+    def test_a_point_pull_leaves_the_tickets(self):
+        give_points(self.user, self.price)
+        give_tickets(self.user, 3)
+        self.assertEqual(self.pull().data["data"]["tickets"], 3)
+
+    def test_missing_tickets_are_not_paid_with_points(self):
+        give_points(self.user, self.price * 10)
+        give_tickets(self.user, 9)
+        self.assert_error(self.pull(10, paid_with=TICKET), 409, "NOT_ENOUGH_TICKETS")
+        self.assertEqual((self.tickets(), self.mine()["points"]), (9, self.price * 10))
+        self.assertEqual(GachaPull.objects.count(), 0)
+
+    def test_ten_tickets_come_from_the_oldest_bundles(self):
+        for key, count in (("first", 3), ("second", 4), ("third", 200)):
+            give_tickets(self.user, count, key)
+            GachaTicketGrant.objects.filter(grant_key=key).update(created_at=PARTY_TIME + timedelta(hours=count))
+        self.assertEqual(self.pull(10, paid_with=TICKET).data["data"]["tickets"], 197)
+        left = dict(GachaTicketGrant.objects.values_list("grant_key", "remaining"))
+        self.assertEqual(left, {"first": 0, "second": 0, "third": 197})
+
+    def test_the_same_ticket_pull_spends_once(self):
+        give_tickets(self.user, 20)
+        pull_id = uuid.uuid4()
+        first = self.pull(10, pull_id, TICKET)
+        self.assertEqual(self.pull(10, pull_id, TICKET).data["data"], first.data["data"])
+        self.assertEqual(self.tickets(), 10)
+
+    def test_a_failure_in_the_middle_gives_the_tickets_back(self):
+        give_tickets(self.user, 10)
+        rolls = [("COMMON", PAID_TOP)] * 6 + [RuntimeError]
+        with mock.patch.object(services, "_roll", side_effect=rolls), self.assertRaises(RuntimeError):
+            services.pull_gacha(self.user.pk, uuid.uuid4(), 10, TICKET)
+        self.assertEqual((self.tickets(), GachaPull.objects.count()), (10, 0))
+
+    def test_two_hundred_tickets_make_twenty_pulls_of_ten(self):
+        give_tickets(self.user, 200)
+        for turn in range(20):
+            self.assertEqual(self.pull(10, paid_with=TICKET).data["data"]["tickets"], 190 - turn * 10)
+        self.assert_error(self.pull(paid_with=TICKET), 409, "NOT_ENOUGH_TICKETS")
+        self.assertEqual(GachaDraw.objects.count(), 200)
+
+    def test_bad_requests_are_refused(self):
+        give_points(self.user, 10000)
+        give_tickets(self.user, 100)
+        for body in (
+            {"id": "pull", "draw_count": 1, "paid_with": POINT},
+            {"id": str(uuid.uuid4()), "paid_with": POINT},
+            {"id": str(uuid.uuid4()), "draw_count": 0, "paid_with": POINT},
+            {"id": str(uuid.uuid4()), "draw_count": 2, "paid_with": TICKET},
+            {"id": str(uuid.uuid4()), "draw_count": 1},
+            {"id": str(uuid.uuid4()), "draw_count": 1, "paid_with": "FREE"},
+        ):
+            with self.subTest(body=body):
+                self.assert_error(
+                    self.client.post(f"{self.path}/pulls", body, format="json"), 400, "VALIDATION_ERROR"
+                )
+        self.assertEqual(GachaPull.objects.count(), 0)
+
+    def test_a_character_is_needed(self):
+        Character.objects.all().delete()
+        self.assertIsNone(self.client.get(self.path).data["data"]["duplicate_percent"])
+        give_tickets(self.user, 1)
+        self.assert_error(self.pull(paid_with=TICKET), 409, "CHARACTER_REQUIRED")
+        self.assertEqual(self.tickets(), 1)
+
+    def test_a_won_item_can_be_worn(self):
+        Character.objects.all().delete()
+        services.save_character(self.user.pk, "base", SKIN, OUTFIT, self.user.nickname)
+        give_tickets(self.user, 1)
+        with rolled("LEGENDARY", VEHICLE):
+            self.pull(paid_with=TICKET)
+        saved = services.save_character(self.user.pk, "base", SKIN, {**OUTFIT, "vehicle": "kart"})
+        self.assertEqual(saved.outfit["vehicle"], "kart")
+
+    def test_a_roll_follows_the_grade_and_the_avatar(self):
+        for grade in GachaGrade.values:
+            with mock.patch.object(services.DICE, "choices", return_value=[grade]) as choices:
+                found, item_key = services._roll("base_female")
+            self.assertEqual(choices.call_args.kwargs["weights"], [each["percent"] for each in catalog.gacha()["grades"]])
+            self.assertEqual(found, grade)
+            self.assertEqual(catalog.items()[item_key]["grade"], grade)
+            self.assertIn("base_female", catalog.items()[item_key]["avatar_keys"])
+
+
+class GachaTicketGrantTest(ApiCase):
+    daily = {"kind": "DAILY", "name": "오늘의 티켓", "ticket_count": catalog.gacha()["daily_ticket_count"]}
+    party = {"kind": "EVENT", "name": "잔치", "ticket_count": 200}
+
+    def setUp(self):
+        super().setUp()
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+
+    def enter(self):
+        response = self.client.post("/api/v1/realtime/tickets")
+        self.assertEqual(response.status_code, 201, response.data)
+        self.assertTrue(response.data["data"]["ticket"])
+        return response.data["data"]["gacha_tickets"]
+
+    def tickets(self):
+        return selectors.get_ticket_count(self.user.pk)
+
+    def test_entering_gives_the_daily_and_the_event_tickets_once(self):
+        with held(EVENT), at(PARTY_TIME):
+            self.assertEqual(self.enter(), [self.daily, self.party])
+            self.assertEqual(self.enter(), [])
+        self.assertEqual(self.tickets(), 200 + self.daily["ticket_count"])
+
+    def test_the_daily_ticket_comes_back_at_midnight_in_korea_and_piles_up(self):
+        before = datetime(2026, 12, 22, 14, 59, 59, tzinfo=UTC)
+        with held():
+            for moment, given in ((before, [self.daily]), (before, []), (before + timedelta(seconds=1), [self.daily])):
+                with at(moment):
+                    self.assertEqual(self.enter(), given)
+        keys = GachaTicketGrant.objects.order_by("grant_key").values_list("grant_key", flat=True)
+        self.assertEqual(list(keys), ["2026-12-22", "2026-12-23"])
+        self.assertEqual(self.tickets(), self.daily["ticket_count"] * 2)
+
+    def test_an_event_is_given_once_however_late_the_user_returns(self):
+        for days, given in ((0, [self.daily, self.party]), (1, [self.daily]), (400, [self.daily])):
+            with held(EVENT), at(PARTY_TIME + timedelta(days=days)):
+                self.assertEqual(self.enter(), given)
+
+    def test_an_event_added_later_is_given_on_the_next_entry(self):
+        with at(PARTY_TIME):
+            with held():
+                self.assertEqual(self.enter(), [self.daily])
+            with held(EVENT):
+                self.assertEqual(self.enter(), [self.party])
+
+    def test_event_tickets_stay_after_the_event(self):
+        with held(EVENT), at(PARTY_TIME):
+            self.enter()
+        with held(), at(PARTY_TIME + timedelta(days=300)):
+            services.pull_gacha(self.user.pk, uuid.uuid4(), 10, TICKET)
+        self.assertEqual(self.tickets(), 190 + self.daily["ticket_count"])
+
+    def test_two_events_are_given_apart(self):
+        with held(EVENT, {**EVENT, "event_key": "encore", "ticket_count": 5}), at(PARTY_TIME):
+            self.assertEqual([grant["ticket_count"] for grant in self.enter()], [self.daily["ticket_count"], 200, 5])
+
+    def test_a_broken_event_does_not_stop_the_entry(self):
+        with held({"event_key": "broken"}), self.assertLogs("metaverse.services", "ERROR"):
+            self.assertEqual(self.enter(), [])
+        with held(EVENT), at(PARTY_TIME):
+            self.assertEqual(self.enter(), [self.daily, self.party])
+
+    def test_what_is_left_matches_what_was_given_and_drawn(self):
+        with held(EVENT), at(PARTY_TIME):
+            self.enter()
+        for draw_count in (10, 1, 10):
+            services.pull_gacha(self.user.pk, uuid.uuid4(), draw_count, TICKET)
+        given = sum(GachaTicketGrant.objects.values_list("ticket_count", flat=True))
+        drawn = sum(GachaPull.objects.filter(paid_with=TICKET).values_list("draw_count", flat=True))
+        self.assertEqual(self.tickets(), given - drawn)
+
+
 class RaceTest(TransactionTestCase):
     def race(self, *jobs):
         gate = threading.Barrier(len(jobs))
@@ -629,6 +966,66 @@ class RaceTest(TransactionTestCase):
         give_points(user, 1000)
         results = self.race(*[lambda: services.buy_item(user.pk, PAID_TOP)] * 4)
         self.assertEqual(results, ["ALREADY_OWNED"] * 3 + ["OK"])
+
+    def make_drawer(self, login_id="drawer", points=0):
+        user = make_user(login_id)
+        Character.objects.create(user=user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        if points:
+            give_points(user, points)
+        return user
+
+    def test_entries_at_once_are_given_tickets_once(self):
+        user = self.make_drawer()
+        told = []
+        with held(EVENT), at(PARTY_TIME):
+            results = self.race(*[lambda: told.extend(services.grant_gacha_tickets(user.pk))] * 4)
+        self.assertEqual(results, ["OK"] * 4)
+        self.assertEqual(sorted(each["kind"] for each in told), ["DAILY", "EVENT"])
+        self.assertEqual(GachaTicketGrant.objects.count(), 2)
+
+    def test_tickets_spent_at_once_do_not_overdraw(self):
+        user = self.make_drawer()
+        give_tickets(user, 13, "first")
+        give_tickets(user, 9, "second")
+        results = self.race(*[lambda: services.pull_gacha(user.pk, uuid.uuid4(), 10, TICKET)] * 4)
+        self.assertEqual(results, ["NOT_ENOUGH_TICKETS"] * 2 + ["OK"] * 2)
+        self.assertEqual((selectors.get_ticket_count(user.pk), GachaDraw.objects.count()), (2, 20))
+
+    def test_one_pull_sent_at_once_is_paid_and_drawn_once(self):
+        price = catalog.gacha()["draw_price"]
+        user = self.make_drawer(points=price * 20)
+        pull_id = uuid.uuid4()
+        seen = []
+
+        def job():
+            seen.append([draw.item_key for draw in services.pull_gacha(user.pk, pull_id, 10, POINT)["draws"]])
+
+        self.assertEqual(self.race(*[job] * 4), ["OK"] * 4)
+        self.assertEqual(seen, seen[:1] * 4)
+        self.assertEqual(selectors.get_point_balance(user.pk), price * 10)
+        self.assertEqual(GachaDraw.objects.count(), 10)
+
+    def test_pulls_sent_at_once_do_not_overdraw(self):
+        user = self.make_drawer(points=catalog.gacha()["draw_price"] * 20)
+        results = self.race(*[lambda: services.pull_gacha(user.pk, uuid.uuid4(), 10, POINT)] * 4)
+        self.assertEqual(results, ["NOT_ENOUGH_POINTS"] * 2 + ["OK"] * 2)
+        self.assertEqual(selectors.get_point_balance(user.pk), 0)
+
+    def test_one_id_used_by_two_users_goes_to_one(self):
+        users = [self.make_drawer("first", 1000), self.make_drawer("second", 1000)]
+        pull_id = uuid.uuid4()
+        results = self.race(*[lambda user=user: services.pull_gacha(user.pk, pull_id, 1, POINT) for user in users])
+        self.assertEqual(results, ["OK", "PULL_ID_TAKEN"])
+        price = catalog.gacha()["draw_price"]
+        self.assertEqual(sorted(selectors.get_point_balance(user.pk) for user in users), [1000 - price, 1000])
+
+    def test_two_pulls_with_the_same_prize_give_it_once(self):
+        user = self.make_drawer(points=1000)
+        with rolled("COMMON", PAID_TOP):
+            results = self.race(*[lambda: services.pull_gacha(user.pk, uuid.uuid4(), 1, POINT)] * 2)
+        self.assertEqual(results, ["OK", "OK"])
+        self.assertEqual(GachaDraw.objects.filter(is_duplicate=True).count(), 1)
+        self.assertEqual(selectors.get_owned_item_keys(user.pk), [PAID_TOP])
 
     def test_study_ended_at_once_pays_once(self):
         user = make_user()

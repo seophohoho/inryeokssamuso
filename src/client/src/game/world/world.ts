@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
-import type { Character, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import type { Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import { ApiRequestError } from "@/shared/api/request";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
@@ -9,12 +10,17 @@ import { itemKey } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, completeOnboarding, fetchCharacter, fetchItems, finishGuide, saveCharacter } from "../data/server";
+import { buyItem, completeOnboarding, fetchCharacter, fetchGacha, fetchItems, finishGuide, pullGacha, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
 import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
 import { endStudy, watchStudy } from "./study";
+
+export type DrawCount = GachaPull["draw_count"];
+export type Payment = GachaPull["paid_with"];
+
+const REFUSED_PULLS = new Set(["VALIDATION_ERROR", "NOT_ENOUGH_POINTS", "NOT_ENOUGH_TICKETS", "PULL_ID_TAKEN", "CHARACTER_REQUIRED"]);
 
 export class World {
   readonly options = recallOptions();
@@ -28,9 +34,12 @@ export class World {
   points = 0;
   running = false;
   isLoaded = false;
+  duplicatePercent: number | null = null;
+  tickets = 0;
   readonly guides = new Set<GuideKey>();
   private readonly finished = new Set<GuideKey>();
   private readonly owned = new Set<string>();
+  private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
     readonly me: Me,
@@ -70,6 +79,34 @@ export class World {
     const { item_key, points } = await buyItem(itemKey(slot, name));
     this.owned.add(item_key);
     this.points = points;
+  }
+
+  async loadGacha() {
+    const { tickets, duplicate_percent } = await fetchGacha();
+    this.tickets = tickets;
+    this.duplicatePercent = duplicate_percent;
+  }
+
+  isPending(count: DrawCount, payment: Payment) {
+    return this.pulls.has(`${payment}:${count}`);
+  }
+
+  async pull(count: DrawCount, payment: Payment) {
+    const key = `${payment}:${count}`;
+    const pull = this.pulls.get(key) ?? { id: crypto.randomUUID(), draw_count: count, paid_with: payment };
+    this.pulls.set(key, pull);
+    try {
+      const { draws, points, tickets, duplicate_percent } = await pullGacha(pull);
+      this.pulls.delete(key);
+      for (const { item_key } of draws) this.owned.add(item_key);
+      this.points = points;
+      this.tickets = tickets;
+      this.duplicatePercent = duplicate_percent;
+      return draws;
+    } catch (error) {
+      if (error instanceof ApiRequestError && REFUSED_PULLS.has(error.body.code)) this.pulls.delete(key);
+      throw error;
+    }
   }
 
   async wear(look: Look) {

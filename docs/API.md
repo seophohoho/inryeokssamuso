@@ -160,6 +160,8 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | 상점 | GET | `/api/v1/me/items` | PG |
 | 상점 | POST | `/api/v1/me/items` | PG |
 | 카페 주문 | POST | `/api/v1/me/drink-orders` | PG |
+| 가챠 | GET | `/api/v1/me/gacha` | PG |
+| 가챠 | POST | `/api/v1/me/gacha/pulls` | PG |
 | S01, S03 | POST | `/api/v1/realtime/tickets` | PG |
 | S03 | GET | `/channels` (실시간 서버) | 실시간 서버 메모리 |
 | S06 | GET | `/api/v1/chat-messages` | PG |
@@ -1255,14 +1257,46 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 
 서버는 같은 주문이 두 번 온 것을 가려내지 않는다. 요청마다 주문 하나를 만든다. 화면은 아직 이 API를 부르지 않는다. 주문 화면은 기획이 정해진 뒤에 붙인다.
 
+### `GET /api/v1/me/gacha`
+
+남은 티켓 수(`tickets`)와, 다음 한 장이 꽝일 확률(%)이다. `duplicate_percent`는 등급별 확률과 이미 가진 상품으로 서버가 계산하고 소수 첫째 자리까지 답한다. 캐릭터가 없으면 `null`이다. 등급별 확률과 뽑는 값은 `config/gacha.json`을, 상품의 등급은 `config/items.json`을 화면이 직접 읽는다.
+
+```json
+{"data": {"tickets": 201, "duplicate_percent": 12.5}, "error": null, "meta": {}}
+```
+
+### `POST /api/v1/me/gacha/pulls`
+
+상품을 뽑는다. 결과는 서버가 정한다. 등급을 먼저 뽑고, 그 등급에서 내 캐릭터가 쓸 수 있는 상품 하나를 같은 확률로 고른다. 티켓은 한 장에 1장이고, 포인트 값은 서버가 `config/gacha.json`의 `draw_price`에서 읽는다.
+
+```json
+{"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draw_count": 1, "paid_with": "TICKET"}
+```
+
+- `id`: 화면이 누를 때마다 만드는 UUID
+- `draw_count`: `1` 또는 `10`
+- `paid_with`: `TICKET` 또는 `POINT`. 티켓이 모자라도 포인트로 채우지 않는다
+
+응답 `201`. `draws`는 뽑은 순서다. `is_duplicate`가 `true`면 이미 가진 상품이라 꽝이다. 아니면 상품이 `GET /api/v1/me/items`의 `item_keys`에 들어간다. `points`는 남은 포인트, `tickets`는 남은 티켓 수고, `duplicate_percent`는 이번에 얻은 상품까지 넣어 다시 계산한 값이다.
+
+```json
+{"data": {"id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "draws": [{"item_key": "top/male_hoodie", "grade": "COMMON", "is_duplicate": false}], "points": 0, "tickets": 200, "duplicate_percent": 12.5}, "error": null, "meta": {}}
+```
+
+같은 `id`를 다시 보내면 티켓이나 포인트를 더 빼지 않고 처음 뽑은 `draws`를 돌려준다. 응답을 받지 못했으면 같은 본문으로 다시 보낸다. 한 장이라도 저장하지 못하면 모두 취소한다.
+
+오류: `400 VALIDATION_ERROR`, `409 NOT_ENOUGH_POINTS`, `409 NOT_ENOUGH_TICKETS`, `409 PULL_ID_TAKEN`(다른 사용자의 번호이거나, 장수나 `paid_with`가 처음과 다름), `409 CHARACTER_REQUIRED`
+
 ### `POST /api/v1/realtime/tickets`
 
 본문 없음. 입장권은 60초 동안 유효하다.
 
+입장권을 내주면서 가챠 티켓도 준다. 오늘의 티켓과 이벤트(`config/gacha.json`의 `events`) 티켓 중 아직 받지 않은 것이다. `gacha_tickets`는 이번에 준 것이고, 없으면 빈 배열이다. 주지 못해도 입장권은 내주고, 다음에 다시 준다.
+
 응답 `201`
 
 ```json
-{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60}, "error": null, "meta": {}}
+{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200}]}, "error": null, "meta": {}}
 ```
 
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.

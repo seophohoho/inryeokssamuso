@@ -26,6 +26,19 @@ COIN = [
 ]
 COIN_KEY = {"o": "W2", "H": "F4", "a": "F3", "b": "G3", "c": "G2"}
 
+TICKET = [
+    ".oooooooooooo.",
+    "oHHHHHHHHHHHbo",
+    "oaaabaaaSaaabo",
+    ".oaaaaaSssaao.",
+    ".oaabaSssssao.",
+    ".oaaaaasstaao.",
+    "oaaabaasatabbo",
+    "obbbbbbbbbbbbo",
+    ".oooooooooooo.",
+]
+TICKET_KEY = {"o": "B0", "H": "Q1", "a": "U2", "b": "U1", "S": "F4", "s": "F3", "t": "G3"}
+
 CLOCK = [
     "..rrrrr..",
     ".rwwwwwr.",
@@ -231,6 +244,7 @@ def build():
     save("bubble", ringed(WIDE["bubble"], ("W3",), "MILK", 3))
     stamp("bubble_tail", TAIL, TAIL_KEY)
     stamp("coin", COIN, COIN_KEY)
+    stamp("gacha_ticket", TICKET, TICKET_KEY)
     stamp("clock", CLOCK, CLOCK_KEY)
     plate()
     stamp("pin", PIN, PIN_KEY)

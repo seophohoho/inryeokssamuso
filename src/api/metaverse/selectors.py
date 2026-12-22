@@ -1,6 +1,7 @@
 from django.db.models import Sum
 
-from metaverse.models import Character, CharacterPosition, ChatMessage, PointTransaction, StudySession
+from metaverse import catalog
+from metaverse.models import Character, CharacterPosition, ChatMessage, GachaTicketGrant, PointTransaction, StudySession
 
 
 def get_character(user_id):
@@ -18,6 +19,33 @@ def get_owned_item_keys(user_id):
 
 def get_my_items(user_id):
     return {"points": get_point_balance(user_id), "item_keys": get_owned_item_keys(user_id)}
+
+
+def get_open_ticket_grants(user_id):
+    return GachaTicketGrant.objects.filter(user_id=user_id, remaining__gt=0).order_by("created_at", "id")
+
+
+def get_ticket_count(user_id):
+    return get_open_ticket_grants(user_id).aggregate(total=Sum("remaining"))["total"] or 0
+
+
+def get_duplicate_percent(user_id):
+    character = get_character(user_id)
+    if character is None:
+        return None
+    owned = set(get_owned_item_keys(user_id))
+    total = 0
+    for each in catalog.gacha()["grades"]:
+        pool = catalog.gacha_pool(character.avatar_key, each["grade"])
+        total += each["percent"] * sum(key in owned for key in pool) / len(pool)
+    return round(total, 1)
+
+
+def get_my_gacha(user_id):
+    return {
+        "tickets": get_ticket_count(user_id),
+        "duplicate_percent": get_duplicate_percent(user_id),
+    }
 
 
 def get_position(user_id):

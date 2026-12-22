@@ -6,11 +6,14 @@ import type {
   ContactResult,
   ContestDetail,
   ContestSummary,
+  GachaPull,
+  GachaPullResult,
   GithubAuthorization,
   GithubLink,
   GithubOauthStart,
   GuideKey,
   ItemPurchaseResult,
+  MyGacha,
   MyItems,
   NicknameAvailability,
   OnboardingCompletion,
@@ -126,6 +129,8 @@ export const checkNickname = async (nickname: string) =>
 export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
+export const fetchGacha = async () => (await read<MyGacha>("/me/gacha")).data;
+export const pullGacha = (value: GachaPull) => write<GachaPullResult>("POST", "/me/gacha/pulls", value);
 export const issueTicket = () => write<TicketResult>("POST", "/realtime/tickets");
 export const chatHistory = async (channel_no: number) => (await read<{ items: ChatMessage[] }>(`/chat-messages?channel_no=${channel_no}&size=50`)).data.items;
 
