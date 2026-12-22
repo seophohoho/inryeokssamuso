@@ -225,7 +225,7 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 
 ### `POST /api/v1/auth/mattermost/slash`
 
-Mattermost 슬래시 커맨드 콜백이다. `application/x-www-form-urlencoded` 본문으로 `token`, `user_id`, `user_name`, `text`를 받는다. `token`이 `MATTERMOST_SLASH_TOKEN`과 일치하지 않으면 `403`, 설정이 비어 있으면 `503`이다.
+Mattermost 슬래시 커맨드 콜백이다. `application/x-www-form-urlencoded` 본문으로 `token`, `user_id`, `user_name`, `text`를 받는다. `token`이 `MATTERMOST_SLASH_TOKEN`에 쉼표로 적은 토큰 중 어느 것과도 일치하지 않으면 `403`, 설정이 비어 있으면 `503`이다.
 
 인증이 통과하면 해당 코드의 `mattermost_user_id`, `mattermost_username`, `verified_at`을 채우고 유효 시간을 인증 시점부터 최소 10분으로 늘린다. 응답은 Mattermost 형식의 JSON(`ephemeral`)으로 내려 본인에게만 보인다.
 
