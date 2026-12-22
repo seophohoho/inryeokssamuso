@@ -193,7 +193,7 @@ export class HudScene extends Phaser.Scene {
     const events = grants.filter(({ kind }) => kind === "EVENT");
     const total = events.reduce((sum, { ticket_count }) => sum + ticket_count, 0);
     for (const { kind, name, ticket_count } of grants) if (kind === "DAILY") this.say(`${name} ${ticket_count}장을 받았습니다.`);
-    if (total) this.talk(events.map(({ name }) => name).join(", "), `가챠 티켓 ${total}장을 받았습니다. 가챠 기계에서 쓸 수 있습니다.`);
+    if (total) this.talk(events.map(({ name }) => name).join(", "), `뽑기 티켓 ${total}장을 받았습니다. 뽑기기계에서 쓸 수 있습니다.`);
   }
 
   private hush() {
