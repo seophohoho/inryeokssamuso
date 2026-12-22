@@ -7,6 +7,7 @@ from iso import h2
 import cafe
 import cafe_shop
 import items
+import modern_lounge
 from items import foot
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -20,8 +21,8 @@ TOPS = {"reception_desk": (128, 31), "hearth": (96, 54), "grand_table": (96, 25)
         "cafe_counter": (96, cafe.COUNTER_TOP), "cafe_backbar": (96, cafe.BACKBAR_TOP), "cafe_table_long": (96, cafe.DESK_TOP),
         "cafe_bar": (96, cafe.DESK_TOP), "cafe_table_rect": (64, cafe.DESK_TOP), "cafe_table": (32, cafe.DESK_TOP),
         "cafe_counter_one": (32, cafe.COUNTER_TOP), "cafe_counter_corner": (32, cafe.COUNTER_TOP), "cafe_backbar_one": (32, cafe.BACKBAR_TOP),
-        "cafe_sink": (32, cafe.BACKBAR_TOP)}
-ROUND, BOXED = {**items.ROUND, **cafe_shop.ROUND}, {**items.BOXED, **cafe_shop.BOXED}
+        "cafe_sink": (32, cafe.BACKBAR_TOP), "lounge_table": (64, 25), "low_tea_table": (32, 14)}
+ROUND, BOXED = {**items.ROUND, **cafe_shop.ROUND, **modern_lounge.ROUND}, {**items.BOXED, **cafe_shop.BOXED, **modern_lounge.BOXED}
 
 WALL_OBJECTS = ((7, 0, "wall_grand_board_r"),)
 FURNITURE = (

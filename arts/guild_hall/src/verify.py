@@ -6,6 +6,7 @@ from pathlib import Path
 from PIL import Image
 
 from collision import HALF, Room, shapes, touches
+from export import seat_ids, seat_order
 from modern_floor import CREST_C, CREST_R, crest_color
 from floor import emblem_color, plank_tone, rug_color
 from hair import TONES, specks
@@ -28,27 +29,28 @@ FRONT = {"rail_sw", "rail_se", "rail_post_sw", "rail_post_se", "rail_corner", "f
          "cafe_rail_sw", "cafe_rail_se", "cafe_rail_post_sw", "cafe_rail_post_se", "cafe_rail_corner"}
 REQUIRED_WALLS = {"%s_%s" % (k, s) for k in PAIRED for s in ("nw", "ne")} | {"corner", "panel_corner", "cafe_corner"} | FRONT
 ONE, LONG = ("bar_counter_corner", "innkeeper", "guide_sign", "small_table", "stool", "pillar_wood", "potted_plant", "chest", "barrel",
-             "crate_stack", "sack", "reception_wing_left", "reception_wing_right", "receptionist", "tea_table", "globe", "indoor_tree",
+             "crate_stack", "sack", "reception_wing_left", "reception_wing_right", "receptionist", "tea_table", "low_tea_table", "globe", "indoor_tree",
              "globe_lamp", "planter", "gift_red", "gift_blue", "gift_green", "water_purifier", "cafe_table", "cafe_plant", "cafe_counter_corner", "cafe_palm", "cafe_snake_plant", "cafe_olive", "cafe_cashier",
              "cafe_barista", "cafe_barista_2", "cafe_barista_3", "cafe_barista_4"), {"bar_counter": 3, "fireplace": 3, "long_table": 3, "bar_shelf": 2, "quest_board": 2, "bookshelf": 2,
                                      "desk": 2, "bench": 2, "weapon_rack": 2, "reception_desk": 4, "display_red": 2,
                                      "display_blue": 2, "bookcase": 2, "hearth": 3, "wardrobe": 2, "grand_table": 3,
-                                     "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "tall_clock": 1,
+                                     "velvet_bench": 2, "logo_sign": 11, "gift_pile": 2, "sofa": 2, "armchair": 1, "armchair_back": 1, "tall_clock": 1,
                                      "reading_desk": 3, "reading_chair": 1, "reading_chair_back": 1, "long_planter": 3, "locker": 2, "front_glass_door": 2,
                                      "front_cafe_door": 2, "cafe_counter": 3, "cafe_table_long": 3, "cafe_chair": 1, "cafe_chair_back": 1,
                                      "cafe_showcase": 2, "cafe_backbar": 3, "cafe_bar": 3, "cafe_bentwood": 1, "cafe_bentwood_back": 1, "cafe_stool": 1,
                                      "cafe_table_rect": 2, "cafe_partition": 2, "cafe_partition_low": 2, "cafe_sofa": 1, "cafe_sofa_back": 1,
                                      "cafe_counter_one": 1, "cafe_backbar_one": 1, "cafe_sink": 1, "cafe_fridge": 1, "cafe_display": 2,
-                                     "cafe_display_low": 2, "cafe_planter": 2}
+                                     "cafe_display_low": 2, "cafe_planter": 2, "brochure_stand": 1, "lounge_planter": 2}
 REQUIRED_PROPS = {n: (1, 1) for n in ONE}
 REQUIRED_PROPS.update({n + "_c": (1, k) for n, k in {**LONG, **MOUNTED}.items()})
 REQUIRED_PROPS.update({n + "_r": (k, 1) for n, k in {**LONG, **MOUNTED}.items()})
 REQUIRED_PROPS["christmas_tree"] = 2, 2
+REQUIRED_PROPS["lounge_table"] = 2, 2
 REQUIRED_PROPS.update({"glow_lantern": (0, 0), "glow_fire": (0, 0), "glow_candle": (0, 0)})
 REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "candle", "bottle_green", "bottle_red", "inkwell", "bell",
                                                   "lamp", "cup", "pen_cup", "fruit", "vase", "cake", "cafe_cup", "cafe_grinder", "cafe_sprig", "cafe_blender", "cafe_dispenser",
-                                                  "cafe_tower", "cafe_cups", "cafe_dripper", "cafe_kettle", "cafe_jar", "cafe_tumbler")})
-REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo", "espresso", "cafe_register", "espresso_back", "cafe_brewer", "cafe_syrups", "cafe_stand") for f in "cr"})
+                                                  "cafe_tower", "cafe_cups", "cafe_dripper", "cafe_kettle", "cafe_jar", "cafe_tumbler", "succulent")})
+REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo", "espresso", "cafe_register", "espresso_back", "cafe_brewer", "cafe_syrups", "cafe_stand", "magazines") for f in "cr"})
 LAPTOPS = ("basic", "baekbook", "baekbook_gray", "baekbook_black", "baekbook_midnight", "baekbook_sky", "baekbook_starlight", "baekbook_red")
 REQUIRED_PROPS.update({"laptop_%s_%s%s_%s" % (kind, turn, stage, f): (0, 0) for kind in LAPTOPS for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
 REQUIRED_PROPS.update({"laptop_%s_back_open_%d_%s" % (kind, k, f): (0, 0) for kind in LAPTOPS for k in (2, 3) for f in "cr"})
@@ -65,7 +67,8 @@ def drawn(direction, frame):
 
 
 EMPTY, LOBBY, STUDY, CAFE = "guild_hall_empty", "guild_hall_example", "reading_room", "cafe"
-SEATING = {STUDY: ("reading room", 60, "reading_desk"), CAFE: ("cafe", 50, ("cafe_table", "cafe_bar"))}
+ENTRANCE = (288, 480)
+SEATING = {LOBBY: ("lobby", 12, ("grand_table", "lounge_table", "low_tea_table")), STUDY: ("reading room", 60, "reading_desk"), CAFE: ("cafe", 42, ("cafe_table", "cafe_bar"))}
 GAME = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 
@@ -438,7 +441,7 @@ def check_tiled(m):
     wrong += ["example has nothing in " + n for n, v in example.items() if v["type"] == "objectgroup" and not v["objects"]]
     check("empty and example maps share the room and differ only in contents", wrong)
     cells = {p["name"]: (p["footprint"]["c"] * 32, p["footprint"]["r"] * 32, p["width"], p["height"]) for p in m["props"]}
-    seats = {p["name"] for p in m["props"] if "seat" in p}
+    seats = {p["name"] for p in m["props"] if "seats" in p}
     wrong = []
     for layers in (example, study, cafe):
         spots = []
@@ -477,13 +480,13 @@ def check_tiled(m):
         if p["mount"] == "floor" and body:
             c, r = p["footprint"]["c"] * 32, p["footprint"]["r"] * 32
             box = load(p["file"]).getbbox()
-            if not (-c <= body[0] < body[2] <= 0 and -r <= body[1] < body[3] <= 0) if "seat" in p else tuple(body) != (-c, -r, 0, 0):
+            if not (-c <= body[0] < body[2] <= 0 and -r <= body[1] < body[3] <= 0) if "seats" in p else tuple(body) != (-c, -r, 0, 0):
                 wrong.append("%s body is not its floor area" % n)
             if box[0] - p["width"] / 2 < -c or box[2] - p["width"] / 2 > r:
                 wrong.append("%s is wider than its floor area" % n)
     check("collision shapes match and furniture blocks exactly its floor area", wrong)
     room = Room(maps[LOBBY], sets)
-    steps, met = room.walk(288, 480), {}
+    steps, met = room.walk(*ENTRANCE), {}
     for n, box in room.things:
         met.setdefault(n, []).append(any(touches(*q, box) for q in steps))
     must = ("wall_grand_board_r", "display_red_r", "display_blue_r", "reception_desk_r")
@@ -514,7 +517,7 @@ def check_travel(m, maps, sets):
     game = json.loads(SEATS.with_name("rooms.json").read_text(encoding="utf-8"))
     made, pieces = game["rooms"], game["pieces"]
     listed = {q["map_key"]: q["seat_ids"] for q in json.loads(SEATS.read_text(encoding="utf-8"))["maps"]}
-    seats = {p["name"]: p for p in m["props"] if "seat" in p}
+    seats = {p["name"]: p for p in m["props"] if "seats" in p}
     keys, wrong = {}, sorted(set(made) ^ {LOBBY, STUDY, CAFE})
     for key, room in made.items():
         wrong += ["%s and %s share a name" % (keys[room["name"]], key)] if room["name"] in keys else []
@@ -532,22 +535,24 @@ def check_travel(m, maps, sets):
     check("every door to a drawn room lands in front of the door back", wrong or ([] if len(built) == 3 else ["rooms.json is stale"]))
     wrong = []
     for key, room in built.items():
-        ids = sorted((str(o["id"]) for layer in maps[key]["layers"] for o in layer.get("objects", []) if o["name"] in seats), key=int)
-        wrong += [] if listed.get(key) == ids else ["%s lists %d seats for %d chairs" % (key, len(listed.get(key, [])), len(ids))]
+        ids = [seat for layer in maps[key]["layers"] for o in layer.get("objects", []) if o["name"] in seats for seat in seat_ids(o["id"], len(seats[o["name"]]["seats"]))]
+        wrong += [] if listed.get(key) == sorted(ids, key=seat_order) else ["%s lists %d seats for %d places to sit" % (key, len(listed.get(key, [])), len(ids))]
     check("seats.json lists exactly the chairs of each drawn room", wrong + sorted(set(listed) ^ set(built)))
 
     for room, (title, count, tables) in SEATING.items():
-        start = next(((thing["trip"]["x"], thing["trip"]["y"]) for key, thing in doors if key == LOBBY and thing.get("trip", {}).get("room") == room), None)
+        start = ENTRANCE if room == LOBBY else next(((thing["trip"]["x"], thing["trip"]["y"]) for key, thing in doors if key == LOBBY and thing.get("trip", {}).get("room") == room), None)
         chairs = placed(maps[room], seats)
         desks = [(o, load(p["file"])) for p in m["props"] if p["name"].startswith(tables) for o in placed(maps[room], {p["name"]})]
         steps = built[room].walk(*start) if start and room in built else set()
-        wrong = [] if len(chairs) == count else ["%d chairs" % len(chairs)]
+        sits = sum(len(seats[o["name"]]["seats"]) for o in chairs)
+        wrong = [] if sits == count else ["%d chairs" % sits]
         for o in chairs:
-            seat, (a, b, c, d) = seats[o["name"]]["seat"], seats[o["name"]]["body"]
-            x, y = o["x"] + seat["laptop"]["x"], o["y"] + seat["laptop"]["y"]
+            a, b, c, d = seats[o["name"]]["body"]
             box = (o["x"] + a, o["y"] + b, o["x"] + c, o["y"] + d)
-            if not any(shows(desk, img, x - y, (x + y) / 2 - 2) for desk, img in desks):
-                wrong.append("chair %d has no desk under its laptop" % o["id"])
+            for seat in seats[o["name"]]["seats"]:
+                x, y = o["x"] + seat["laptop"]["x"], o["y"] + seat["laptop"]["y"]
+                if not any(shows(desk, img, x - y, (x + y) / 2 - 2) for desk, img in desks):
+                    wrong.append("chair %d has no desk under its laptop" % o["id"])
             if not any(touches(*q, box, seats[o["name"]]["near"]) for q in steps):
                 wrong.append("chair %d cannot be reached from the door" % o["id"])
         cols, rows = (maps[room]["width"] - 1) * 32, (maps[room]["height"] - 1) * 32
@@ -709,7 +714,7 @@ def main():
     for n, (p, img) in solid.items():
         a = img.getchannel("A").load()
         reach = 24 if n in KEEPERS else 10
-        if p["mount"] == "floor" and "seat" not in p and not any(a[x, y] for x in range(img.width // 2 - 5, img.width // 2 + 5) for y in range(img.height - reach, img.height)):
+        if p["mount"] == "floor" and "seats" not in p and not any(a[x, y] for x in range(img.width // 2 - 5, img.width // 2 + 5) for y in range(img.height - reach, img.height)):
             anchor.append(n)
         for x in range(img.width):
             lowest = img.height - abs(x + 0.5 - img.width / 2) / 2

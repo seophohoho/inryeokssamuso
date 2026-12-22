@@ -9,7 +9,7 @@ import { Seat, type MapState } from "../world/state.js";
 
 const seats = new Map(seatsConfig.maps.map(({ map_key, seat_ids }) => [map_key, new Set(seat_ids)]));
 const chairs = new Map(
-  [...maps].map(([key, room]) => [key, new Map(room.layers.flatMap(({ things }) => things.flatMap((thing) => (thing.seat ? [[thing.seat.id, thing] as const] : []))))]),
+  [...maps].map(([key, room]) => [key, new Map(room.layers.flatMap(({ things }) => things.flatMap((thing) => thing.seats.map((seat) => [seat.id, thing] as const))))]),
 );
 
 function reaches({ mapKey, player }: Member, seatId: string) {

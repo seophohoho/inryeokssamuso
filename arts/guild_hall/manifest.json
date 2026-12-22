@@ -2780,6 +2780,174 @@
       "mount": "floor",
       "collidable": true,
       "tall": false,
+      "seats": [
+        {
+          "x": -15,
+          "y": -28,
+          "facing": "SE",
+          "laptop": {
+            "x": -16,
+            "y": -40,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "x": -15,
+          "y": -52,
+          "facing": "SE",
+          "laptop": {
+            "x": -16,
+            "y": -64,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "body": [
         -32,
         -64,
@@ -2802,6 +2970,174 @@
       "mount": "floor",
       "collidable": true,
       "tall": false,
+      "seats": [
+        {
+          "x": -52,
+          "y": -15,
+          "facing": "SW",
+          "laptop": {
+            "x": -64,
+            "y": -16,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
+            }
+          }
+        },
+        {
+          "x": -28,
+          "y": -15,
+          "facing": "SW",
+          "laptop": {
+            "x": -40,
+            "y": -16,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "body": [
         -64,
         -32,
@@ -2824,6 +3160,91 @@
       "mount": "floor",
       "collidable": true,
       "tall": false,
+      "seats": [
+        {
+          "x": -15,
+          "y": -24,
+          "facing": "SE",
+          "laptop": {
+            "x": -16,
+            "y": -36,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "body": [
         -32,
         -32,
@@ -2846,6 +3267,91 @@
       "mount": "floor",
       "collidable": true,
       "tall": false,
+      "seats": [
+        {
+          "x": -24,
+          "y": -15,
+          "facing": "SW",
+          "laptop": {
+            "x": -36,
+            "y": -16,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
+            }
+          }
+        }
+      ],
       "body": [
         -32,
         -32,
@@ -2854,6 +3360,252 @@
       ],
       "near": 16,
       "outline": "out/outlines/armchair_r_outline.png"
+    },
+    {
+      "name": "armchair_back_c",
+      "file": "out/props/armchair_back_c.png",
+      "width": 64,
+      "height": 81,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "seats": [
+        {
+          "x": -33,
+          "y": -24,
+          "facing": "NW",
+          "laptop": {
+            "x": -59,
+            "y": -36,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/armchair_back_c_outline.png"
+    },
+    {
+      "name": "armchair_back_r",
+      "file": "out/props/armchair_back_r.png",
+      "width": 64,
+      "height": 81,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "seats": [
+        {
+          "x": -24,
+          "y": -33,
+          "facing": "NE",
+          "laptop": {
+            "x": -36,
+            "y": -59,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
+            }
+          }
+        }
+      ],
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/armchair_back_r_outline.png"
     },
     {
       "name": "tall_clock_c",
@@ -3221,89 +3973,91 @@
         -1,
         -9
       ],
-      "seat": {
-        "x": -5,
-        "y": -16,
-        "facing": "SE",
-        "laptop": {
+      "seats": [
+        {
           "x": -5,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_c",
-                "laptop_basic_half_c"
-              ],
-              "typing": [
-                "laptop_basic_open_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_c",
-                "laptop_baekbook_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_open_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_c",
-                "laptop_baekbook_gray_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_c",
-                "laptop_baekbook_black_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_c",
-                "laptop_baekbook_midnight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_c",
-                "laptop_baekbook_sky_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_c",
-                "laptop_baekbook_starlight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_c",
-                "laptop_baekbook_red_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_c"
-              ]
+          "y": -16,
+          "facing": "SE",
+          "laptop": {
+            "x": -5,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/reading_chair_c_outline.png"
     },
@@ -3326,89 +4080,91 @@
         -9,
         -1
       ],
-      "seat": {
-        "x": -16,
-        "y": -5,
-        "facing": "SW",
-        "laptop": {
-          "x": -25,
+      "seats": [
+        {
+          "x": -16,
           "y": -5,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_r",
-                "laptop_basic_half_r"
-              ],
-              "typing": [
-                "laptop_basic_open_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_r",
-                "laptop_baekbook_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_open_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_r",
-                "laptop_baekbook_gray_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_r",
-                "laptop_baekbook_black_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_r",
-                "laptop_baekbook_midnight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_r",
-                "laptop_baekbook_sky_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_r",
-                "laptop_baekbook_starlight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_r",
-                "laptop_baekbook_red_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_r"
-              ]
+          "facing": "SW",
+          "laptop": {
+            "x": -25,
+            "y": -5,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/reading_chair_r_outline.png"
     },
@@ -3431,105 +4187,107 @@
         -16,
         -9
       ],
-      "seat": {
-        "x": -27,
-        "y": -16,
-        "facing": "NW",
-        "laptop": {
-          "x": -48,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_c",
-                "laptop_basic_back_half_c"
-              ],
-              "typing": [
-                "laptop_basic_back_open_c",
-                "laptop_basic_back_open_2_c",
-                "laptop_basic_back_open_3_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_c",
-                "laptop_baekbook_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_c",
-                "laptop_baekbook_back_open_2_c",
-                "laptop_baekbook_back_open_3_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_c",
-                "laptop_baekbook_gray_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_c",
-                "laptop_baekbook_gray_back_open_2_c",
-                "laptop_baekbook_gray_back_open_3_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_c",
-                "laptop_baekbook_black_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_c",
-                "laptop_baekbook_black_back_open_2_c",
-                "laptop_baekbook_black_back_open_3_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_c",
-                "laptop_baekbook_midnight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_c",
-                "laptop_baekbook_midnight_back_open_2_c",
-                "laptop_baekbook_midnight_back_open_3_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_c",
-                "laptop_baekbook_sky_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_c",
-                "laptop_baekbook_sky_back_open_2_c",
-                "laptop_baekbook_sky_back_open_3_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_c",
-                "laptop_baekbook_starlight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_c",
-                "laptop_baekbook_starlight_back_open_2_c",
-                "laptop_baekbook_starlight_back_open_3_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_c",
-                "laptop_baekbook_red_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_c",
-                "laptop_baekbook_red_back_open_2_c",
-                "laptop_baekbook_red_back_open_3_c"
-              ]
+      "seats": [
+        {
+          "x": -27,
+          "y": -16,
+          "facing": "NW",
+          "laptop": {
+            "x": -48,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/reading_chair_back_c_outline.png"
     },
@@ -3552,105 +4310,107 @@
         -9,
         -16
       ],
-      "seat": {
-        "x": -16,
-        "y": -27,
-        "facing": "NE",
-        "laptop": {
-          "x": -25,
-          "y": -48,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_r",
-                "laptop_basic_back_half_r"
-              ],
-              "typing": [
-                "laptop_basic_back_open_r",
-                "laptop_basic_back_open_2_r",
-                "laptop_basic_back_open_3_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_r",
-                "laptop_baekbook_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_r",
-                "laptop_baekbook_back_open_2_r",
-                "laptop_baekbook_back_open_3_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_r",
-                "laptop_baekbook_gray_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_r",
-                "laptop_baekbook_gray_back_open_2_r",
-                "laptop_baekbook_gray_back_open_3_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_r",
-                "laptop_baekbook_black_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_r",
-                "laptop_baekbook_black_back_open_2_r",
-                "laptop_baekbook_black_back_open_3_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_r",
-                "laptop_baekbook_midnight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_r",
-                "laptop_baekbook_midnight_back_open_2_r",
-                "laptop_baekbook_midnight_back_open_3_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_r",
-                "laptop_baekbook_sky_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_r",
-                "laptop_baekbook_sky_back_open_2_r",
-                "laptop_baekbook_sky_back_open_3_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_r",
-                "laptop_baekbook_starlight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_r",
-                "laptop_baekbook_starlight_back_open_2_r",
-                "laptop_baekbook_starlight_back_open_3_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_r",
-                "laptop_baekbook_red_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_r",
-                "laptop_baekbook_red_back_open_2_r",
-                "laptop_baekbook_red_back_open_3_r"
-              ]
+      "seats": [
+        {
+          "x": -16,
+          "y": -27,
+          "facing": "NE",
+          "laptop": {
+            "x": -25,
+            "y": -48,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/reading_chair_back_r_outline.png"
     },
@@ -7802,89 +8562,91 @@
         -1,
         -9
       ],
-      "seat": {
-        "x": -5,
-        "y": -16,
-        "facing": "SE",
-        "laptop": {
+      "seats": [
+        {
           "x": -5,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_c",
-                "laptop_basic_half_c"
-              ],
-              "typing": [
-                "laptop_basic_open_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_c",
-                "laptop_baekbook_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_open_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_c",
-                "laptop_baekbook_gray_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_c",
-                "laptop_baekbook_black_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_c",
-                "laptop_baekbook_midnight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_c",
-                "laptop_baekbook_sky_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_c",
-                "laptop_baekbook_starlight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_c",
-                "laptop_baekbook_red_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_c"
-              ]
+          "y": -16,
+          "facing": "SE",
+          "laptop": {
+            "x": -5,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_chair_c_outline.png"
     },
@@ -7907,89 +8669,91 @@
         -9,
         -1
       ],
-      "seat": {
-        "x": -16,
-        "y": -5,
-        "facing": "SW",
-        "laptop": {
-          "x": -25,
+      "seats": [
+        {
+          "x": -16,
           "y": -5,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_r",
-                "laptop_basic_half_r"
-              ],
-              "typing": [
-                "laptop_basic_open_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_r",
-                "laptop_baekbook_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_open_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_r",
-                "laptop_baekbook_gray_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_r",
-                "laptop_baekbook_black_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_r",
-                "laptop_baekbook_midnight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_r",
-                "laptop_baekbook_sky_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_r",
-                "laptop_baekbook_starlight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_r",
-                "laptop_baekbook_red_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_r"
-              ]
+          "facing": "SW",
+          "laptop": {
+            "x": -25,
+            "y": -5,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_chair_r_outline.png"
     },
@@ -8012,105 +8776,107 @@
         -16,
         -9
       ],
-      "seat": {
-        "x": -27,
-        "y": -16,
-        "facing": "NW",
-        "laptop": {
-          "x": -48,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_c",
-                "laptop_basic_back_half_c"
-              ],
-              "typing": [
-                "laptop_basic_back_open_c",
-                "laptop_basic_back_open_2_c",
-                "laptop_basic_back_open_3_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_c",
-                "laptop_baekbook_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_c",
-                "laptop_baekbook_back_open_2_c",
-                "laptop_baekbook_back_open_3_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_c",
-                "laptop_baekbook_gray_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_c",
-                "laptop_baekbook_gray_back_open_2_c",
-                "laptop_baekbook_gray_back_open_3_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_c",
-                "laptop_baekbook_black_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_c",
-                "laptop_baekbook_black_back_open_2_c",
-                "laptop_baekbook_black_back_open_3_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_c",
-                "laptop_baekbook_midnight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_c",
-                "laptop_baekbook_midnight_back_open_2_c",
-                "laptop_baekbook_midnight_back_open_3_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_c",
-                "laptop_baekbook_sky_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_c",
-                "laptop_baekbook_sky_back_open_2_c",
-                "laptop_baekbook_sky_back_open_3_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_c",
-                "laptop_baekbook_starlight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_c",
-                "laptop_baekbook_starlight_back_open_2_c",
-                "laptop_baekbook_starlight_back_open_3_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_c",
-                "laptop_baekbook_red_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_c",
-                "laptop_baekbook_red_back_open_2_c",
-                "laptop_baekbook_red_back_open_3_c"
-              ]
+      "seats": [
+        {
+          "x": -27,
+          "y": -16,
+          "facing": "NW",
+          "laptop": {
+            "x": -48,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_chair_back_c_outline.png"
     },
@@ -8133,105 +8899,107 @@
         -9,
         -16
       ],
-      "seat": {
-        "x": -16,
-        "y": -27,
-        "facing": "NE",
-        "laptop": {
-          "x": -25,
-          "y": -48,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_r",
-                "laptop_basic_back_half_r"
-              ],
-              "typing": [
-                "laptop_basic_back_open_r",
-                "laptop_basic_back_open_2_r",
-                "laptop_basic_back_open_3_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_r",
-                "laptop_baekbook_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_r",
-                "laptop_baekbook_back_open_2_r",
-                "laptop_baekbook_back_open_3_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_r",
-                "laptop_baekbook_gray_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_r",
-                "laptop_baekbook_gray_back_open_2_r",
-                "laptop_baekbook_gray_back_open_3_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_r",
-                "laptop_baekbook_black_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_r",
-                "laptop_baekbook_black_back_open_2_r",
-                "laptop_baekbook_black_back_open_3_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_r",
-                "laptop_baekbook_midnight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_r",
-                "laptop_baekbook_midnight_back_open_2_r",
-                "laptop_baekbook_midnight_back_open_3_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_r",
-                "laptop_baekbook_sky_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_r",
-                "laptop_baekbook_sky_back_open_2_r",
-                "laptop_baekbook_sky_back_open_3_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_r",
-                "laptop_baekbook_starlight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_r",
-                "laptop_baekbook_starlight_back_open_2_r",
-                "laptop_baekbook_starlight_back_open_3_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_r",
-                "laptop_baekbook_red_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_r",
-                "laptop_baekbook_red_back_open_2_r",
-                "laptop_baekbook_red_back_open_3_r"
-              ]
+      "seats": [
+        {
+          "x": -16,
+          "y": -27,
+          "facing": "NE",
+          "laptop": {
+            "x": -25,
+            "y": -48,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_chair_back_r_outline.png"
     },
@@ -8386,89 +9154,91 @@
         -1,
         -9
       ],
-      "seat": {
-        "x": -5,
-        "y": -16,
-        "facing": "SE",
-        "laptop": {
+      "seats": [
+        {
           "x": -5,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_c",
-                "laptop_basic_half_c"
-              ],
-              "typing": [
-                "laptop_basic_open_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_c",
-                "laptop_baekbook_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_open_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_c",
-                "laptop_baekbook_gray_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_c",
-                "laptop_baekbook_black_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_c",
-                "laptop_baekbook_midnight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_c",
-                "laptop_baekbook_sky_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_c",
-                "laptop_baekbook_starlight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_c",
-                "laptop_baekbook_red_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_c"
-              ]
+          "y": -16,
+          "facing": "SE",
+          "laptop": {
+            "x": -5,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_bentwood_c_outline.png"
     },
@@ -8491,89 +9261,91 @@
         -9,
         -1
       ],
-      "seat": {
-        "x": -16,
-        "y": -5,
-        "facing": "SW",
-        "laptop": {
-          "x": -25,
+      "seats": [
+        {
+          "x": -16,
           "y": -5,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_r",
-                "laptop_basic_half_r"
-              ],
-              "typing": [
-                "laptop_basic_open_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_r",
-                "laptop_baekbook_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_open_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_r",
-                "laptop_baekbook_gray_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_r",
-                "laptop_baekbook_black_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_r",
-                "laptop_baekbook_midnight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_r",
-                "laptop_baekbook_sky_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_r",
-                "laptop_baekbook_starlight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_r",
-                "laptop_baekbook_red_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_r"
-              ]
+          "facing": "SW",
+          "laptop": {
+            "x": -25,
+            "y": -5,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_bentwood_r_outline.png"
     },
@@ -8596,105 +9368,107 @@
         -16,
         -9
       ],
-      "seat": {
-        "x": -27,
-        "y": -16,
-        "facing": "NW",
-        "laptop": {
-          "x": -48,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_c",
-                "laptop_basic_back_half_c"
-              ],
-              "typing": [
-                "laptop_basic_back_open_c",
-                "laptop_basic_back_open_2_c",
-                "laptop_basic_back_open_3_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_c",
-                "laptop_baekbook_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_c",
-                "laptop_baekbook_back_open_2_c",
-                "laptop_baekbook_back_open_3_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_c",
-                "laptop_baekbook_gray_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_c",
-                "laptop_baekbook_gray_back_open_2_c",
-                "laptop_baekbook_gray_back_open_3_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_c",
-                "laptop_baekbook_black_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_c",
-                "laptop_baekbook_black_back_open_2_c",
-                "laptop_baekbook_black_back_open_3_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_c",
-                "laptop_baekbook_midnight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_c",
-                "laptop_baekbook_midnight_back_open_2_c",
-                "laptop_baekbook_midnight_back_open_3_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_c",
-                "laptop_baekbook_sky_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_c",
-                "laptop_baekbook_sky_back_open_2_c",
-                "laptop_baekbook_sky_back_open_3_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_c",
-                "laptop_baekbook_starlight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_c",
-                "laptop_baekbook_starlight_back_open_2_c",
-                "laptop_baekbook_starlight_back_open_3_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_c",
-                "laptop_baekbook_red_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_c",
-                "laptop_baekbook_red_back_open_2_c",
-                "laptop_baekbook_red_back_open_3_c"
-              ]
+      "seats": [
+        {
+          "x": -27,
+          "y": -16,
+          "facing": "NW",
+          "laptop": {
+            "x": -48,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_bentwood_back_c_outline.png"
     },
@@ -8717,105 +9491,107 @@
         -9,
         -16
       ],
-      "seat": {
-        "x": -16,
-        "y": -27,
-        "facing": "NE",
-        "laptop": {
-          "x": -25,
-          "y": -48,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_r",
-                "laptop_basic_back_half_r"
-              ],
-              "typing": [
-                "laptop_basic_back_open_r",
-                "laptop_basic_back_open_2_r",
-                "laptop_basic_back_open_3_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_r",
-                "laptop_baekbook_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_r",
-                "laptop_baekbook_back_open_2_r",
-                "laptop_baekbook_back_open_3_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_r",
-                "laptop_baekbook_gray_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_r",
-                "laptop_baekbook_gray_back_open_2_r",
-                "laptop_baekbook_gray_back_open_3_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_r",
-                "laptop_baekbook_black_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_r",
-                "laptop_baekbook_black_back_open_2_r",
-                "laptop_baekbook_black_back_open_3_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_r",
-                "laptop_baekbook_midnight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_r",
-                "laptop_baekbook_midnight_back_open_2_r",
-                "laptop_baekbook_midnight_back_open_3_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_r",
-                "laptop_baekbook_sky_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_r",
-                "laptop_baekbook_sky_back_open_2_r",
-                "laptop_baekbook_sky_back_open_3_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_r",
-                "laptop_baekbook_starlight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_r",
-                "laptop_baekbook_starlight_back_open_2_r",
-                "laptop_baekbook_starlight_back_open_3_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_r",
-                "laptop_baekbook_red_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_r",
-                "laptop_baekbook_red_back_open_2_r",
-                "laptop_baekbook_red_back_open_3_r"
-              ]
+      "seats": [
+        {
+          "x": -16,
+          "y": -27,
+          "facing": "NE",
+          "laptop": {
+            "x": -25,
+            "y": -48,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_bentwood_back_r_outline.png"
     },
@@ -8838,105 +9614,107 @@
         -16,
         -9
       ],
-      "seat": {
-        "x": -27,
-        "y": -16,
-        "facing": "NW",
-        "laptop": {
-          "x": -48,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_c",
-                "laptop_basic_back_half_c"
-              ],
-              "typing": [
-                "laptop_basic_back_open_c",
-                "laptop_basic_back_open_2_c",
-                "laptop_basic_back_open_3_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_c",
-                "laptop_baekbook_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_c",
-                "laptop_baekbook_back_open_2_c",
-                "laptop_baekbook_back_open_3_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_c",
-                "laptop_baekbook_gray_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_c",
-                "laptop_baekbook_gray_back_open_2_c",
-                "laptop_baekbook_gray_back_open_3_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_c",
-                "laptop_baekbook_black_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_c",
-                "laptop_baekbook_black_back_open_2_c",
-                "laptop_baekbook_black_back_open_3_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_c",
-                "laptop_baekbook_midnight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_c",
-                "laptop_baekbook_midnight_back_open_2_c",
-                "laptop_baekbook_midnight_back_open_3_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_c",
-                "laptop_baekbook_sky_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_c",
-                "laptop_baekbook_sky_back_open_2_c",
-                "laptop_baekbook_sky_back_open_3_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_c",
-                "laptop_baekbook_starlight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_c",
-                "laptop_baekbook_starlight_back_open_2_c",
-                "laptop_baekbook_starlight_back_open_3_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_c",
-                "laptop_baekbook_red_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_c",
-                "laptop_baekbook_red_back_open_2_c",
-                "laptop_baekbook_red_back_open_3_c"
-              ]
+      "seats": [
+        {
+          "x": -27,
+          "y": -16,
+          "facing": "NW",
+          "laptop": {
+            "x": -48,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_stool_c_outline.png"
     },
@@ -8959,105 +9737,107 @@
         -9,
         -16
       ],
-      "seat": {
-        "x": -16,
-        "y": -27,
-        "facing": "NE",
-        "laptop": {
-          "x": -25,
-          "y": -48,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_r",
-                "laptop_basic_back_half_r"
-              ],
-              "typing": [
-                "laptop_basic_back_open_r",
-                "laptop_basic_back_open_2_r",
-                "laptop_basic_back_open_3_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_r",
-                "laptop_baekbook_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_r",
-                "laptop_baekbook_back_open_2_r",
-                "laptop_baekbook_back_open_3_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_r",
-                "laptop_baekbook_gray_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_r",
-                "laptop_baekbook_gray_back_open_2_r",
-                "laptop_baekbook_gray_back_open_3_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_r",
-                "laptop_baekbook_black_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_r",
-                "laptop_baekbook_black_back_open_2_r",
-                "laptop_baekbook_black_back_open_3_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_r",
-                "laptop_baekbook_midnight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_r",
-                "laptop_baekbook_midnight_back_open_2_r",
-                "laptop_baekbook_midnight_back_open_3_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_r",
-                "laptop_baekbook_sky_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_r",
-                "laptop_baekbook_sky_back_open_2_r",
-                "laptop_baekbook_sky_back_open_3_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_r",
-                "laptop_baekbook_starlight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_r",
-                "laptop_baekbook_starlight_back_open_2_r",
-                "laptop_baekbook_starlight_back_open_3_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_r",
-                "laptop_baekbook_red_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_r",
-                "laptop_baekbook_red_back_open_2_r",
-                "laptop_baekbook_red_back_open_3_r"
-              ]
+      "seats": [
+        {
+          "x": -16,
+          "y": -27,
+          "facing": "NE",
+          "laptop": {
+            "x": -25,
+            "y": -48,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_stool_r_outline.png"
     },
@@ -9234,89 +10014,91 @@
         0,
         0
       ],
-      "seat": {
-        "x": -5,
-        "y": -16,
-        "facing": "SE",
-        "laptop": {
+      "seats": [
+        {
           "x": -5,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_c",
-                "laptop_basic_half_c"
-              ],
-              "typing": [
-                "laptop_basic_open_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_c",
-                "laptop_baekbook_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_open_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_c",
-                "laptop_baekbook_gray_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_c",
-                "laptop_baekbook_black_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_c",
-                "laptop_baekbook_midnight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_c",
-                "laptop_baekbook_sky_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_c",
-                "laptop_baekbook_starlight_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_c",
-                "laptop_baekbook_red_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_c"
-              ]
+          "y": -16,
+          "facing": "SE",
+          "laptop": {
+            "x": -5,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_c",
+                  "laptop_basic_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_open_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_c",
+                  "laptop_baekbook_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_c",
+                  "laptop_baekbook_gray_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_c",
+                  "laptop_baekbook_black_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_c",
+                  "laptop_baekbook_midnight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_c",
+                  "laptop_baekbook_sky_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_c",
+                  "laptop_baekbook_starlight_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_c",
+                  "laptop_baekbook_red_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_sofa_c_outline.png"
     },
@@ -9339,89 +10121,91 @@
         0,
         0
       ],
-      "seat": {
-        "x": -16,
-        "y": -5,
-        "facing": "SW",
-        "laptop": {
-          "x": -25,
+      "seats": [
+        {
+          "x": -16,
           "y": -5,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_closed_r",
-                "laptop_basic_half_r"
-              ],
-              "typing": [
-                "laptop_basic_open_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_closed_r",
-                "laptop_baekbook_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_open_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_closed_r",
-                "laptop_baekbook_gray_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_open_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_closed_r",
-                "laptop_baekbook_black_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_open_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_closed_r",
-                "laptop_baekbook_midnight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_open_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_closed_r",
-                "laptop_baekbook_sky_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_open_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_closed_r",
-                "laptop_baekbook_starlight_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_open_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_closed_r",
-                "laptop_baekbook_red_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_open_r"
-              ]
+          "facing": "SW",
+          "laptop": {
+            "x": -25,
+            "y": -5,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_closed_r",
+                  "laptop_basic_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_open_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_closed_r",
+                  "laptop_baekbook_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_open_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_closed_r",
+                  "laptop_baekbook_gray_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_open_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_closed_r",
+                  "laptop_baekbook_black_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_open_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_closed_r",
+                  "laptop_baekbook_midnight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_open_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_closed_r",
+                  "laptop_baekbook_sky_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_open_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_closed_r",
+                  "laptop_baekbook_starlight_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_open_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_closed_r",
+                  "laptop_baekbook_red_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_open_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_sofa_r_outline.png"
     },
@@ -9444,105 +10228,107 @@
         0,
         0
       ],
-      "seat": {
-        "x": -27,
-        "y": -16,
-        "facing": "NW",
-        "laptop": {
-          "x": -48,
-          "y": -25,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_c",
-                "laptop_basic_back_half_c"
-              ],
-              "typing": [
-                "laptop_basic_back_open_c",
-                "laptop_basic_back_open_2_c",
-                "laptop_basic_back_open_3_c"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_c",
-                "laptop_baekbook_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_c",
-                "laptop_baekbook_back_open_2_c",
-                "laptop_baekbook_back_open_3_c"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_c",
-                "laptop_baekbook_gray_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_c",
-                "laptop_baekbook_gray_back_open_2_c",
-                "laptop_baekbook_gray_back_open_3_c"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_c",
-                "laptop_baekbook_black_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_c",
-                "laptop_baekbook_black_back_open_2_c",
-                "laptop_baekbook_black_back_open_3_c"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_c",
-                "laptop_baekbook_midnight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_c",
-                "laptop_baekbook_midnight_back_open_2_c",
-                "laptop_baekbook_midnight_back_open_3_c"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_c",
-                "laptop_baekbook_sky_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_c",
-                "laptop_baekbook_sky_back_open_2_c",
-                "laptop_baekbook_sky_back_open_3_c"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_c",
-                "laptop_baekbook_starlight_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_c",
-                "laptop_baekbook_starlight_back_open_2_c",
-                "laptop_baekbook_starlight_back_open_3_c"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_c",
-                "laptop_baekbook_red_back_half_c"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_c",
-                "laptop_baekbook_red_back_open_2_c",
-                "laptop_baekbook_red_back_open_3_c"
-              ]
+      "seats": [
+        {
+          "x": -27,
+          "y": -16,
+          "facing": "NW",
+          "laptop": {
+            "x": -48,
+            "y": -25,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_c",
+                  "laptop_basic_back_half_c"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_c",
+                  "laptop_basic_back_open_2_c",
+                  "laptop_basic_back_open_3_c"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_c",
+                  "laptop_baekbook_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_c",
+                  "laptop_baekbook_back_open_2_c",
+                  "laptop_baekbook_back_open_3_c"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_c",
+                  "laptop_baekbook_gray_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_c",
+                  "laptop_baekbook_gray_back_open_2_c",
+                  "laptop_baekbook_gray_back_open_3_c"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_c",
+                  "laptop_baekbook_black_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_c",
+                  "laptop_baekbook_black_back_open_2_c",
+                  "laptop_baekbook_black_back_open_3_c"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_c",
+                  "laptop_baekbook_midnight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_c",
+                  "laptop_baekbook_midnight_back_open_2_c",
+                  "laptop_baekbook_midnight_back_open_3_c"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_c",
+                  "laptop_baekbook_sky_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_c",
+                  "laptop_baekbook_sky_back_open_2_c",
+                  "laptop_baekbook_sky_back_open_3_c"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_c",
+                  "laptop_baekbook_starlight_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_c",
+                  "laptop_baekbook_starlight_back_open_2_c",
+                  "laptop_baekbook_starlight_back_open_3_c"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_c",
+                  "laptop_baekbook_red_back_half_c"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_c",
+                  "laptop_baekbook_red_back_open_2_c",
+                  "laptop_baekbook_red_back_open_3_c"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_sofa_back_c_outline.png"
     },
@@ -9565,105 +10351,107 @@
         0,
         0
       ],
-      "seat": {
-        "x": -16,
-        "y": -27,
-        "facing": "NE",
-        "laptop": {
-          "x": -25,
-          "y": -48,
-          "kinds": {
-            "basic": {
-              "opening": [
-                "laptop_basic_back_closed_r",
-                "laptop_basic_back_half_r"
-              ],
-              "typing": [
-                "laptop_basic_back_open_r",
-                "laptop_basic_back_open_2_r",
-                "laptop_basic_back_open_3_r"
-              ]
-            },
-            "baekbook": {
-              "opening": [
-                "laptop_baekbook_back_closed_r",
-                "laptop_baekbook_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_back_open_r",
-                "laptop_baekbook_back_open_2_r",
-                "laptop_baekbook_back_open_3_r"
-              ]
-            },
-            "baekbook_gray": {
-              "opening": [
-                "laptop_baekbook_gray_back_closed_r",
-                "laptop_baekbook_gray_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_gray_back_open_r",
-                "laptop_baekbook_gray_back_open_2_r",
-                "laptop_baekbook_gray_back_open_3_r"
-              ]
-            },
-            "baekbook_black": {
-              "opening": [
-                "laptop_baekbook_black_back_closed_r",
-                "laptop_baekbook_black_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_black_back_open_r",
-                "laptop_baekbook_black_back_open_2_r",
-                "laptop_baekbook_black_back_open_3_r"
-              ]
-            },
-            "baekbook_midnight": {
-              "opening": [
-                "laptop_baekbook_midnight_back_closed_r",
-                "laptop_baekbook_midnight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_midnight_back_open_r",
-                "laptop_baekbook_midnight_back_open_2_r",
-                "laptop_baekbook_midnight_back_open_3_r"
-              ]
-            },
-            "baekbook_sky": {
-              "opening": [
-                "laptop_baekbook_sky_back_closed_r",
-                "laptop_baekbook_sky_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_sky_back_open_r",
-                "laptop_baekbook_sky_back_open_2_r",
-                "laptop_baekbook_sky_back_open_3_r"
-              ]
-            },
-            "baekbook_starlight": {
-              "opening": [
-                "laptop_baekbook_starlight_back_closed_r",
-                "laptop_baekbook_starlight_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_starlight_back_open_r",
-                "laptop_baekbook_starlight_back_open_2_r",
-                "laptop_baekbook_starlight_back_open_3_r"
-              ]
-            },
-            "baekbook_red": {
-              "opening": [
-                "laptop_baekbook_red_back_closed_r",
-                "laptop_baekbook_red_back_half_r"
-              ],
-              "typing": [
-                "laptop_baekbook_red_back_open_r",
-                "laptop_baekbook_red_back_open_2_r",
-                "laptop_baekbook_red_back_open_3_r"
-              ]
+      "seats": [
+        {
+          "x": -16,
+          "y": -27,
+          "facing": "NE",
+          "laptop": {
+            "x": -25,
+            "y": -48,
+            "kinds": {
+              "basic": {
+                "opening": [
+                  "laptop_basic_back_closed_r",
+                  "laptop_basic_back_half_r"
+                ],
+                "typing": [
+                  "laptop_basic_back_open_r",
+                  "laptop_basic_back_open_2_r",
+                  "laptop_basic_back_open_3_r"
+                ]
+              },
+              "baekbook": {
+                "opening": [
+                  "laptop_baekbook_back_closed_r",
+                  "laptop_baekbook_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_back_open_r",
+                  "laptop_baekbook_back_open_2_r",
+                  "laptop_baekbook_back_open_3_r"
+                ]
+              },
+              "baekbook_gray": {
+                "opening": [
+                  "laptop_baekbook_gray_back_closed_r",
+                  "laptop_baekbook_gray_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_gray_back_open_r",
+                  "laptop_baekbook_gray_back_open_2_r",
+                  "laptop_baekbook_gray_back_open_3_r"
+                ]
+              },
+              "baekbook_black": {
+                "opening": [
+                  "laptop_baekbook_black_back_closed_r",
+                  "laptop_baekbook_black_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_black_back_open_r",
+                  "laptop_baekbook_black_back_open_2_r",
+                  "laptop_baekbook_black_back_open_3_r"
+                ]
+              },
+              "baekbook_midnight": {
+                "opening": [
+                  "laptop_baekbook_midnight_back_closed_r",
+                  "laptop_baekbook_midnight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_midnight_back_open_r",
+                  "laptop_baekbook_midnight_back_open_2_r",
+                  "laptop_baekbook_midnight_back_open_3_r"
+                ]
+              },
+              "baekbook_sky": {
+                "opening": [
+                  "laptop_baekbook_sky_back_closed_r",
+                  "laptop_baekbook_sky_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_sky_back_open_r",
+                  "laptop_baekbook_sky_back_open_2_r",
+                  "laptop_baekbook_sky_back_open_3_r"
+                ]
+              },
+              "baekbook_starlight": {
+                "opening": [
+                  "laptop_baekbook_starlight_back_closed_r",
+                  "laptop_baekbook_starlight_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_starlight_back_open_r",
+                  "laptop_baekbook_starlight_back_open_2_r",
+                  "laptop_baekbook_starlight_back_open_3_r"
+                ]
+              },
+              "baekbook_red": {
+                "opening": [
+                  "laptop_baekbook_red_back_closed_r",
+                  "laptop_baekbook_red_back_half_r"
+                ],
+                "typing": [
+                  "laptop_baekbook_red_back_open_r",
+                  "laptop_baekbook_red_back_open_2_r",
+                  "laptop_baekbook_red_back_open_3_r"
+                ]
+              }
             }
           }
         }
-      },
+      ],
       "near": 16,
       "outline": "out/outlines/cafe_sofa_back_r_outline.png"
     },
@@ -11004,6 +11792,189 @@
       "body": null,
       "near": null,
       "outline": "out/outlines/item_cafe_stand_r_outline.png"
+    },
+    {
+      "name": "brochure_stand_c",
+      "file": "out/props/brochure_stand_c.png",
+      "width": 64,
+      "height": 88,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/brochure_stand_c_outline.png"
+    },
+    {
+      "name": "brochure_stand_r",
+      "file": "out/props/brochure_stand_r.png",
+      "width": 64,
+      "height": 88,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/brochure_stand_r_outline.png"
+    },
+    {
+      "name": "lounge_table",
+      "file": "out/props/lounge_table.png",
+      "width": 128,
+      "height": 104,
+      "footprint": {
+        "c": 2,
+        "r": 2
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/lounge_table_outline.png"
+    },
+    {
+      "name": "lounge_planter_c",
+      "file": "out/props/lounge_planter_c.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 1,
+        "r": 2
+      },
+      "facing": "c",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -64,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/lounge_planter_c_outline.png"
+    },
+    {
+      "name": "lounge_planter_r",
+      "file": "out/props/lounge_planter_r.png",
+      "width": 128,
+      "height": 96,
+      "footprint": {
+        "c": 2,
+        "r": 1
+      },
+      "facing": "r",
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -64,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/lounge_planter_r_outline.png"
+    },
+    {
+      "name": "low_tea_table",
+      "file": "out/props/low_tea_table.png",
+      "width": 64,
+      "height": 72,
+      "footprint": {
+        "c": 1,
+        "r": 1
+      },
+      "facing": null,
+      "mount": "floor",
+      "collidable": true,
+      "tall": false,
+      "body": [
+        -32,
+        -32,
+        0,
+        0
+      ],
+      "near": 16,
+      "outline": "out/outlines/low_tea_table_outline.png"
+    },
+    {
+      "name": "item_succulent",
+      "file": "out/props/item_succulent.png",
+      "width": 12,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": null,
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_succulent_outline.png"
+    },
+    {
+      "name": "item_magazines_c",
+      "file": "out/props/item_magazines_c.png",
+      "width": 28,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_magazines_c_outline.png"
+    },
+    {
+      "name": "item_magazines_r",
+      "file": "out/props/item_magazines_r.png",
+      "width": 28,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/item_magazines_r_outline.png"
     }
   ],
   "characters": [

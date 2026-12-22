@@ -1,0 +1,2022 @@
+[
+ {
+  "question": "자바 백엔드 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 2
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있고 Python·PostgreSQL 역량이 요청 역할에 부합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 하며 Python·PostgreSQL 기술이 요청 역할과 정확히 일치합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 2,
+      "roles": [
+       "백엔드"
+      ]
+     },
+     "recommendation_id": "49574afa-2c88-44b8-8d40-af1d7eb812c5"
+    }
+   }
+  ],
+  "answer": "백엔드 역할로 정확히 맞는 분 2명 추천드릴게요.\n\nqa_0244\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있고 Python·PostgreSQL 역량이 부합합니다.\n\nqa_0096\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 하며 Python·PostgreSQL 기술이 정확히 일치합니다.",
+  "seconds": 8.3,
+  "id": "X-R2a"
+ },
+ {
+  "question": "자바 백엔드 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 2
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 PostgreSQL·Python, 데이터 모델링을 수행해 요청 역할에 부합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django와 PostgreSQL, Python으로 REST API 및 데이터 모델링을 주로 해 요청 역할과 맞습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 2,
+      "roles": [
+       "백엔드"
+      ]
+     },
+     "recommendation_id": "ad03d114-de9e-47d8-8661-ddd9825d8bb5"
+    }
+   }
+  ],
+  "answer": "자바 백엔드 2명으로 정확히 맞는 분 2명 추천드릴게요.\n\n- qa_0244\n  게임 백엔드 프로젝트에서 Django REST API와 PostgreSQL·Python, 데이터 모델링을 수행해 요청 역할에 부합합니다.\n- qa_0096\n  게임 백엔드 프로젝트에서 Django와 PostgreSQL, Python으로 REST API 및 데이터 모델링을 주로 해 요청 역할과 맞습니다.",
+  "seconds": 9.8,
+  "id": "X-R2b"
+ },
+ {
+  "question": "자바 백엔드 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 2,
+     "include_similar": false
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있어 백엔드 역할에 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트로 Django·PostgreSQL·Python을 활용해 REST API와 데이터 모델링을 수행해 백엔드에 맞습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 2,
+      "roles": [
+       "백엔드"
+      ],
+      "include_similar": false
+     },
+     "recommendation_id": "42625b3d-270c-43ec-813d-89b36537d0f7"
+    }
+   }
+  ],
+  "answer": "백엔드 2명 정확히 맞는 분으로 추천드릴게요.\n\n- qa_0244  \n  게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있어 백엔드 역할에 적합합니다.\n\n- qa_0096  \n  게임 백엔드 프로젝트로 Django·PostgreSQL·Python을 활용해 REST API와 데이터 모델링을 수행해 백엔드에 맞습니다.",
+  "seconds": 8.5,
+  "id": "X-R2c"
+ },
+ {
+  "question": "자바 백엔드 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 2
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 수행했고 Python·PostgreSQL 역량이 확인됩니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 했으며 Python·PostgreSQL 기반 백엔드가 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 2,
+      "roles": [
+       "백엔드"
+      ]
+     },
+     "recommendation_id": "5dde1c9f-c03c-42a2-8c2a-9359b7444512"
+    }
+   }
+  ],
+  "answer": "백엔드 2명 정확히 맞는 분 추천드릴게요.\n\nqa_0244\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 수행했고 Python·PostgreSQL 역량이 확인됩니다.\n\nqa_0096\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 했으며 Python·PostgreSQL 기반 백엔드가 적합합니다.",
+  "seconds": 9.8,
+  "id": "X-R2d"
+ },
+ {
+  "question": "자바 백엔드 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 2
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있고 Python·PostgreSQL 역량으로 백엔드에 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 했으며 Python·PostgreSQL 기술로 백엔드에 부합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 2,
+      "roles": [
+       "백엔드"
+      ]
+     },
+     "recommendation_id": "0cc19d47-6269-4826-b9a2-e34be37b1c52"
+    }
+   }
+  ],
+  "answer": "백엔드 2명 정확히 맞는 분 추천드릴게요.\n\nqa_0244\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링 경험이 있고 Python·PostgreSQL 역량이 있어요.\n\nqa_0096\n- 게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 주로 했으며 Python·PostgreSQL 기술로 백엔드에 부합해요.",
+  "seconds": 9.0,
+  "id": "X-R2e"
+ },
+ {
+  "question": "AI 엔지니어 8명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "AI 엔지니어"
+     ],
+     "size": 8
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.79,
+       "reason": "정보 보안 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 Python, RAG 역량과 문서화 경험이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "c137216c-b850-40e8-a2b5-0ca3b46e7157",
+        "class_no": 2,
+        "nickname": "qa_0238",
+        "technologies": [
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: RAG, Python를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "4a5168f4-0f18-458e-87e9-b56f1d4792ea",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.78,
+       "reason": "정보 보안 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LangChain·PyTorch·RAG·Python 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "20ec4015-7bbc-40dd-a007-e921825b9689",
+        "class_no": 6,
+        "nickname": "qa_0247",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: LangChain, LLM, RAG, Python, PyTorch를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "96d7834c-f08a-40b5-a08a-0b517e13e1dc",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 3,
+       "score": 0.78,
+       "reason": "추천 시스템 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LangChain·Python·RAG 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "0a7df228-2646-44bf-a32b-8cf6bc3677c0",
+        "class_no": 3,
+        "nickname": "qa_0291",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "추천 시스템 AI 엔지니어 프로젝트: Python, LangChain, RAG를 사용해 추천 시스템 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "57813690-e2f0-4e7a-8159-49e538588722",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 4,
+       "score": 0.78,
+       "reason": "핀테크 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LangChain·LLM·Python·RAG 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "0bccc9a0-ba1f-467a-a71e-f8c77648de52",
+        "class_no": 2,
+        "nickname": "qa_0005",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "핀테크 AI 엔지니어 프로젝트: RAG, LLM, LangChain, Python를 사용해 핀테크 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "2face513-963b-4352-b765-6a85e3202bd6",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 5,
+       "score": 0.78,
+       "reason": "정보 보안 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 Python·PyTorch 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "66d19c20-92a3-4257-8e97-f228389fbefc",
+        "class_no": 1,
+        "nickname": "qa_0462",
+        "technologies": [
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: PyTorch, Python를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "95138b6f-b96c-4d0e-8c00-600dc5e18608",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 6,
+       "score": 0.78,
+       "reason": "추천 시스템 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LangChain·Python·PyTorch·RAG 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "c65da175-19b5-4559-ab55-7541a87885b3",
+        "class_no": 4,
+        "nickname": "qa_0177",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "추천 시스템 AI 엔지니어 프로젝트: LangChain, RAG, Python, PyTorch를 사용해 추천 시스템 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "627db41a-f8b1-4dfc-a2df-c746e7e21a4b",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 7,
+       "score": 0.78,
+       "reason": "게임 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LangChain·LLM·RAG 역량이 확인됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "baf3babb-0f2f-44af-9771-91ba74f0dddf",
+        "class_no": 4,
+        "nickname": "qa_0015",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 AI 엔지니어 프로젝트: LLM, LangChain, RAG를 사용해 게임 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "8841b611-e16e-4d52-b7f9-910f50d21a31",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 8,
+       "score": 0.77,
+       "reason": "게임 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습을 하며 LLM·RAG 역량이 확인되고 마감 준수 태도도 언급됨.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "3c7fbb65-7cbd-4aff-8f70-34e6fda8b535",
+        "class_no": 5,
+        "nickname": "qa_0113",
+        "technologies": [
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 AI 엔지니어 프로젝트: LLM, RAG를 사용해 게임 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "17ca7c33-abdc-4781-a24b-d16f083c8781",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 8,
+      "roles": [
+       "AI 엔지니어"
+      ]
+     },
+     "recommendation_id": "4e49b16c-b152-40fe-a642-66e370ecab33"
+    }
+   }
+  ],
+  "answer": "AI 엔지니어 8명 추천드립니다.\n\nqa_0238\nLLM 검색·모델 학습과 Python, RAG 역량이 확인됨\n\nqa_0247\nLLM·RAG 기반으로 LangChain, PyTorch, Python 역량이 확인됨\n\nqa_0291\n추천 시스템에서 LangChain, Python, RAG 역량이 확인됨\n\nqa_0005\n핀테크 AI에서 LangChain, LLM, Python, RAG 역량이 확인됨\n\nqa_0462\n정보 보안 AI에서 Python, PyTorch 역량이 확인됨\n\nqa_0177\n추천 시스템에서 LangChain, PyTorch, RAG 포함 역량이 확인됨\n\nqa_0015\n게임 AI에서 LangChain, LLM, RAG 역량이 확인됨\n\nqa_0113\n게임 AI에서 LLM, RAG 역량이 확인됨",
+  "seconds": 9.9,
+  "id": "X-R5a"
+ },
+ {
+  "question": "AI 엔지니어 15명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "AI 엔지니어"
+     ],
+     "size": 8
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.79,
+       "reason": "정보 보안 분야 관심으로 LLM 검색·모델 학습과 RAG를 수행하며 문서화·코드리뷰를 꼼꼼히 합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "c137216c-b850-40e8-a2b5-0ca3b46e7157",
+        "class_no": 2,
+        "nickname": "qa_0238",
+        "technologies": [
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: RAG, Python를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "4a5168f4-0f18-458e-87e9-b56f1d4792ea",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.78,
+       "reason": "정보 보안 AI 엔지니어 프로젝트로 LLM·RAG와 LangChain을 활용한 검색·모델 학습 경험이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "20ec4015-7bbc-40dd-a007-e921825b9689",
+        "class_no": 6,
+        "nickname": "qa_0247",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: LangChain, LLM, RAG, Python, PyTorch를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "96d7834c-f08a-40b5-a08a-0b517e13e1dc",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 3,
+       "score": 0.78,
+       "reason": "추천 시스템 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습과 Python 기반 RAG 역량을 보유했습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "0a7df228-2646-44bf-a32b-8cf6bc3677c0",
+        "class_no": 3,
+        "nickname": "qa_0291",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "추천 시스템 AI 엔지니어 프로젝트: Python, LangChain, RAG를 사용해 추천 시스템 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "57813690-e2f0-4e7a-8159-49e538588722",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 4,
+       "score": 0.78,
+       "reason": "핀테크 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습과 Python 기반 RAG 활용 경험이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "0bccc9a0-ba1f-467a-a71e-f8c77648de52",
+        "class_no": 2,
+        "nickname": "qa_0005",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "핀테크 AI 엔지니어 프로젝트: RAG, LLM, LangChain, Python를 사용해 핀테크 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "2face513-963b-4352-b765-6a85e3202bd6",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 5,
+       "score": 0.78,
+       "reason": "정보 보안 AI 엔지니어 프로젝트에서 Python과 PyTorch로 LLM 검색·모델 학습을 주로 했습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "66d19c20-92a3-4257-8e97-f228389fbefc",
+        "class_no": 1,
+        "nickname": "qa_0462",
+        "technologies": [
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 AI 엔지니어 프로젝트: PyTorch, Python를 사용해 정보 보안 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "95138b6f-b96c-4d0e-8c00-600dc5e18608",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 6,
+       "score": 0.78,
+       "reason": "추천 시스템 AI 엔지니어 프로젝트로 LangChain·Python·PyTorch·RAG를 활용해 LLM 검색·학습을 했습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "c65da175-19b5-4559-ab55-7541a87885b3",
+        "class_no": 4,
+        "nickname": "qa_0177",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         },
+         {
+          "id": "473673b1-133d-467b-af96-d15224cab5ac",
+          "name": "PyTorch"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "추천 시스템 AI 엔지니어 프로젝트: LangChain, RAG, Python, PyTorch를 사용해 추천 시스템 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "627db41a-f8b1-4dfc-a2df-c746e7e21a4b",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 7,
+       "score": 0.78,
+       "reason": "게임 AI 엔지니어 프로젝트로 LangChain·LLM·RAG 기반 LLM 검색과 모델 학습 경험이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "baf3babb-0f2f-44af-9771-91ba74f0dddf",
+        "class_no": 4,
+        "nickname": "qa_0015",
+        "technologies": [
+         {
+          "id": "3810c3f5-f6c9-46e1-ac8a-9d01197b52a8",
+          "name": "LangChain"
+         },
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 AI 엔지니어 프로젝트: LLM, LangChain, RAG를 사용해 게임 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "8841b611-e16e-4d52-b7f9-910f50d21a31",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 8,
+       "score": 0.77,
+       "reason": "게임 AI 엔지니어 프로젝트에서 LLM·RAG로 LLM 검색과 모델 학습을 주로 수행했습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "3c7fbb65-7cbd-4aff-8f70-34e6fda8b535",
+        "class_no": 5,
+        "nickname": "qa_0113",
+        "technologies": [
+         {
+          "id": "96caf43a-e60d-4823-90f1-7920da8c8c63",
+          "name": "LLM"
+         },
+         {
+          "id": "1dc925f3-6327-4063-ab7a-8fc309f5e58b",
+          "name": "RAG"
+         }
+        ],
+        "desired_roles": [
+         "AI 엔지니어"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 AI 엔지니어 프로젝트: LLM, RAG를 사용해 게임 서비스를 만들며 LLM 검색과 모델 학습을 맡았습니다.",
+         "source_id": "17ca7c33-abdc-4781-a24b-d16f083c8781",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 8,
+      "roles": [
+       "AI 엔지니어"
+      ]
+     },
+     "recommendation_id": "b8c859f3-beb1-48c0-871d-c6025087c519"
+    }
+   }
+  ],
+  "answer": "AI 엔지니어로 정확히 맞는 분 8명 추천해드릴게요.\n\nqa_0238 - 정보 보안 분야 관심으로 LLM 검색·모델 학습과 RAG를 수행합니다.\nqa_0247 - 정보 보안 AI 엔지니어 프로젝트로 LLM·RAG와 LangChain을 활용합니다.\nqa_0291 - 추천 시스템 프로젝트에서 LLM 검색·모델 학습과 Python 기반 RAG를 했습니다.\nqa_0005 - 핀테크 AI 엔지니어 프로젝트에서 LLM 검색·모델 학습과 RAG를 활용합니다.\nqa_0462 - 정보 보안 AI 엔지니어 프로젝트에서 Python과 PyTorch로 LLM 검색·모델 학습을 했습니다.\nqa_0177 - 추천 시스템 프로젝트에서 LangChain·Python·PyTorch·RAG로 LLM 검색·학습을 했습니다.\nqa_0015 - 게임 AI 엔지니어 프로젝트에서 LangChain·LLM·RAG 기반으로 검색과 학습을 했습니다.\nqa_0113 - 게임 AI 엔지니어 프로젝트에서 LLM·RAG로 LLM 검색과 모델 학습을 주로 수행했습니다.\n\n요청하신 15명에는 아직 부족한데, 비슷한 분도 찾아볼까요?",
+  "seconds": 10.3,
+  "id": "X-R5b"
+ },
+ {
+  "question": "자바 2명",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "technology_names": [
+      "자바"
+     ],
+     "size": 5
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.78,
+       "reason": "Java를 활용한 Spring 기반 API·트랜잭션 처리 경험이 있어 요청 기술에 부합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "0820639e-335e-4e60-a0fb-7535f158a8ac",
+        "class_no": 3,
+        "nickname": "qa_0114",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "e4b073e4-43a8-4449-b34b-a13647de3670",
+          "name": "Java"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f3082ac1-e853-44bc-9f87-0f7432d3562b",
+          "name": "Redis"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 백엔드 프로젝트: Java, Redis, Docker, MySQL를 사용해 정보 보안 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "688cdca4-a007-4115-98fd-6c360bb265b6",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.78,
+       "reason": "Java로 게임 백엔드에서 Spring 기반 API와 트랜잭션 처리를 수행했습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "2dd3dcea-ea60-4403-89b8-f27fe5a308ec",
+        "class_no": 3,
+        "nickname": "qa_0357",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "e4b073e4-43a8-4449-b34b-a13647de3670",
+          "name": "Java"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f3082ac1-e853-44bc-9f87-0f7432d3562b",
+          "name": "Redis"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Java, MySQL, Redis, Docker를 사용해 게임 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "4cea5714-9c4e-48aa-a4f9-c93fe7629c92",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 3,
+       "score": 0.77,
+       "reason": "Java와 Spring Boot로 정보보안 백엔드의 API·트랜잭션 처리 경험이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "26bb48d5-5732-4fd2-8e11-ee5be18cdadc",
+        "class_no": 5,
+        "nickname": "qa_0449",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "e4b073e4-43a8-4449-b34b-a13647de3670",
+          "name": "Java"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f9e53488-f169-4f7f-a910-79b186ba3d4f",
+          "name": "Spring Boot"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 백엔드 프로젝트: Spring Boot, Docker, Java, MySQL를 사용해 정보 보안 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "25355f43-90f0-4bb5-9433-89bd10f9282b",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 4,
+       "score": 0.77,
+       "reason": "Java 기반 Spring API로 공공데이터 백엔드에서 트랜잭션 처리 경험이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "de8405e6-9194-4778-b4a1-4ab1cf44ec02",
+        "class_no": 1,
+        "nickname": "qa_0352",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "e4b073e4-43a8-4449-b34b-a13647de3670",
+          "name": "Java"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f9e53488-f169-4f7f-a910-79b186ba3d4f",
+          "name": "Spring Boot"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 백엔드 프로젝트: Java, Spring Boot, MySQL, Docker를 사용해 공공데이터 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "319ffe3d-bd97-4d96-8048-797c1e53130b",
+         "source_type": "PROFILE_PROJECT"
+        },
+        {
+         "excerpt": "공공데이터 분야에 관심이 있고 Spring 기반 API와 트랜잭션 처리을 주로 해 왔습니다. 처음 쓰는 기술도 빠르게 익혀 적용해 봤습니다.",
+         "source_id": "de8405e6-9194-4778-b4a1-4ab1cf44ec02",
+         "source_type": "PROFILE"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 5,
+       "score": 0.77,
+       "reason": "Java와 Spring 기반 API·트랜잭션 처리로 정보보안 백엔드 개발 이력이 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "1cbd5f9e-f181-452b-bb18-7e56d2e51999",
+        "class_no": 5,
+        "nickname": "qa_0214",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "e4b073e4-43a8-4449-b34b-a13647de3670",
+          "name": "Java"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f3082ac1-e853-44bc-9f87-0f7432d3562b",
+          "name": "Redis"
+         },
+         {
+          "id": "f9e53488-f169-4f7f-a910-79b186ba3d4f",
+          "name": "Spring Boot"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "정보 보안 백엔드 프로젝트: Redis, Java, Docker, MySQL, Spring Boot를 사용해 정보 보안 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "205d8615-8327-4b5b-98d8-3845bb7f8f5f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 5,
+      "technology_names": [
+       "자바"
+      ]
+     },
+     "recommendation_id": "ba7d9f67-ba67-4514-9439-5cc3c28324ad"
+    }
+   }
+  ],
+  "answer": "자바 기반으로 정확히 맞는 백엔드 후보 5명 먼저 찾아봤어요. 그중에서 2명만 골라주시면 될 것 같아요.\n\nqa_0114 - Java로 Spring 기반 API와 트랜잭션 처리 경험이 있어요  \nqa_0357 - Java로 Spring 기반 API와 트랜잭션 처리를 했어요  \nqa_0449 - Java와 Spring Boot로 보안 백엔드 API·트랜잭션 처리 경험이 있어요  \nqa_0352 - Java 기반 Spring API로 트랜잭션 처리 경험이 있어요  \nqa_0214 - Java로 Spring 기반 API·트랜잭션 처리 및 정보보안 백엔드 개발 이력이 있어요",
+  "seconds": 8.0,
+  "id": "X-R1a"
+ },
+ {
+  "question": "3반 자바 개발자 2명 추천해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "search_students",
+    "arguments": {
+     "desired_role": "백엔드",
+     "campus": "DAEJEON",
+     "cohort": 17,
+     "class_no": 3,
+     "participation_status": "SEEKING",
+     "size": 8,
+     "keyword": "자바"
+    },
+    "payload": {
+     "students": [],
+     "arguments": {
+      "size": 8,
+      "campus": "DAEJEON",
+      "cohort": 17,
+      "keyword": "자바",
+      "class_no": 3,
+      "desired_role": "백엔드",
+      "participation_status": "SEEKING"
+     }
+    }
+   }
+  ],
+  "answer": "요청하신 조건인 3반 자바 개발자 2명은 현재 조회 결과에서 없어요.\n\n비슷한 분도 찾아볼까요?",
+  "seconds": 5.9,
+  "id": "X-R8a"
+ },
+ {
+  "question": "백엔드 2명이랑 프론트엔드 1명 구해줘",
+  "status": 200,
+  "tools": [
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드",
+      "프론트엔드"
+     ],
+     "size": 5
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.65,
+       "reason": "공공데이터 프론트엔드 프로젝트 경험으로 React 화면·상태관리 중심의 프론트엔드에 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "7dabaa2b-337d-401e-82ff-cb65f832d832",
+        "class_no": 4,
+        "nickname": "qa_0399",
+        "technologies": [
+         {
+          "id": "aa853e29-a368-4401-a0f8-c92a9f076384",
+          "name": "CSS"
+         },
+         {
+          "id": "3354f015-382d-4f1a-9488-4547339236d2",
+          "name": "JavaScript"
+         }
+        ],
+        "desired_roles": [
+         "프론트엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 프론트엔드 프로젝트: JavaScript, CSS를 사용해 공공데이터 서비스를 만들며 React 화면과 상태 관리을 맡았습니다.",
+         "source_id": "059bda85-c083-4d19-8043-e1427cf72029",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.64,
+       "reason": "공공데이터 프론트엔드에서 React 화면·상태관리 경험이 있고 TypeScript도 포함해 프론트엔드와 맞습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "c2cd4492-4aa6-4e84-b474-351e990e8cd1",
+        "class_no": 6,
+        "nickname": "qa_0403",
+        "technologies": [
+         {
+          "id": "aa853e29-a368-4401-a0f8-c92a9f076384",
+          "name": "CSS"
+         },
+         {
+          "id": "3354f015-382d-4f1a-9488-4547339236d2",
+          "name": "JavaScript"
+         },
+         {
+          "id": "826dc3dc-cc58-41ec-bff9-e273a09ff146",
+          "name": "TypeScript"
+         }
+        ],
+        "desired_roles": [
+         "프론트엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 프론트엔드 프로젝트: CSS, JavaScript, TypeScript를 사용해 공공데이터 서비스를 만들며 React 화면과 상태 관리을 맡았습니다.",
+         "source_id": "fa8e4d74-7efc-4a98-bc59-cbb97f35afc4",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 3,
+       "score": 0.64,
+       "reason": "공공데이터 프론트엔드 프로젝트에서 HTML·React·TypeScript 기반으로 프론트엔드 역할이 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "5ca24164-92b6-4849-bd79-68de238a67e6",
+        "class_no": 1,
+        "nickname": "qa_0383",
+        "technologies": [
+         {
+          "id": "b6f86bf6-0c11-43f4-8395-dda99f9e712e",
+          "name": "HTML"
+         },
+         {
+          "id": "4589f0f8-be3d-45b9-a934-21942884110e",
+          "name": "React"
+         },
+         {
+          "id": "826dc3dc-cc58-41ec-bff9-e273a09ff146",
+          "name": "TypeScript"
+         }
+        ],
+        "desired_roles": [
+         "프론트엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 프론트엔드 프로젝트: TypeScript, React, HTML를 사용해 공공데이터 서비스를 만들며 React 화면과 상태 관리을 맡았습니다.",
+         "source_id": "4f5b8b0a-ff34-4092-817a-e7fdbca471af",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 4,
+       "score": 0.64,
+       "reason": "게임 프론트엔드 프로젝트에서 HTML·React로 프론트엔드에 집중해 참여할 수 있습니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "2802a067-c71c-4533-bac2-fd9313c998b2",
+        "class_no": 4,
+        "nickname": "qa_0243",
+        "technologies": [
+         {
+          "id": "b6f86bf6-0c11-43f4-8395-dda99f9e712e",
+          "name": "HTML"
+         },
+         {
+          "id": "4589f0f8-be3d-45b9-a934-21942884110e",
+          "name": "React"
+         }
+        ],
+        "desired_roles": [
+         "프론트엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 프론트엔드 프로젝트: React, HTML를 사용해 게임 서비스를 만들며 React 화면과 상태 관리을 맡았습니다.",
+         "source_id": "a57f74f6-0f01-4d1e-a0ff-d4a4226c3208",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 5,
+       "score": 0.64,
+       "reason": "게임 프론트엔드 프로젝트에서 HTML·CSS·JavaScript·React·TypeScript로 프론트엔드 조건을 모두 충족합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "7b3d7d80-95d7-4046-aa0e-2222d7906d72",
+        "class_no": 5,
+        "nickname": "qa_0378",
+        "technologies": [
+         {
+          "id": "aa853e29-a368-4401-a0f8-c92a9f076384",
+          "name": "CSS"
+         },
+         {
+          "id": "b6f86bf6-0c11-43f4-8395-dda99f9e712e",
+          "name": "HTML"
+         },
+         {
+          "id": "3354f015-382d-4f1a-9488-4547339236d2",
+          "name": "JavaScript"
+         },
+         {
+          "id": "4589f0f8-be3d-45b9-a934-21942884110e",
+          "name": "React"
+         },
+         {
+          "id": "826dc3dc-cc58-41ec-bff9-e273a09ff146",
+          "name": "TypeScript"
+         }
+        ],
+        "desired_roles": [
+         "프론트엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 프론트엔드 프로젝트: CSS, React, JavaScript, TypeScript, HTML를 사용해 게임 서비스를 만들며 React 화면과 상태 관리을 맡았습니다.",
+         "source_id": "880246bb-65c3-4d0a-8aef-a90763a0860f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 5,
+      "roles": [
+       "백엔드",
+       "프론트엔드"
+      ]
+     },
+     "recommendation_id": "71bc2a1c-fa5c-4bea-931c-255a02d9347d"
+    }
+   },
+   {
+    "name": "recommend_teammates",
+    "arguments": {
+     "roles": [
+      "백엔드"
+     ],
+     "size": 5
+    },
+    "payload": {
+     "items": [
+      {
+       "rank": 1,
+       "score": 0.73,
+       "reason": "게임 백엔드 프로젝트에서 Django REST API와 데이터 모델링을 수행했으며 Python·PostgreSQL 역량이 확인됩니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "3da36e9c-ff29-46aa-b776-96b6c0dce777",
+        "class_no": 1,
+        "nickname": "qa_0244",
+        "technologies": [
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Python를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "73a138fb-785e-4dd2-93cf-606caa5c037f",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 2,
+       "score": 0.73,
+       "reason": "게임 백엔드에서 Django REST API와 데이터 모델링을 주로 진행해 백엔드 역할에 부합하고 Python·PostgreSQL이 확인됩니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 16,
+        "user_id": "311329e5-a4df-4629-b4b9-def3a499c518",
+        "class_no": 2,
+        "nickname": "qa_0096",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         },
+         {
+          "id": "c5a1ca35-b01a-497a-9bf3-14bf1d925331",
+          "name": "Python"
+         }
+        ],
+        "desired_roles": [
+         "백엔드",
+         "풀스택"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: Python, PostgreSQL, Django를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "62344c1d-4af0-4e02-ba09-890320a6e445",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 3,
+       "score": 0.73,
+       "reason": "공공데이터 백엔드에서 Spring Boot 기반 API와 트랜잭션 처리 경험이 있으며 Docker·MySQL·Spring으로 백엔드에 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "b6bf6b68-23b0-4d38-9853-2a5db70b096f",
+        "class_no": 3,
+        "nickname": "qa_0290",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f9e53488-f169-4f7f-a910-79b186ba3d4f",
+          "name": "Spring Boot"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 백엔드 프로젝트: Spring Boot, MySQL, Docker를 사용해 공공데이터 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "88f358ab-a026-418b-8f39-89e840b229b8",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 4,
+       "score": 0.73,
+       "reason": "게임 백엔드에서 Django REST API와 데이터 모델링을 수행했고 Django·Docker·PostgreSQL 기술이 확인됩니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "c2d9fe4e-3421-490b-b84b-6a55469d9d03",
+        "class_no": 4,
+        "nickname": "qa_0125",
+        "technologies": [
+         {
+          "id": "1bc33c17-b0a8-48e1-8553-f83b0918a4c0",
+          "name": "Django"
+         },
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "20055602-083f-4590-a393-35a40f7a0e70",
+          "name": "PostgreSQL"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "게임 백엔드 프로젝트: PostgreSQL, Django, Docker를 사용해 게임 서비스를 만들며 Django REST API와 데이터 모델링을 맡았습니다.",
+         "source_id": "24f44ce9-33cf-4754-896a-71846735d744",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      },
+      {
+       "rank": 5,
+       "score": 0.73,
+       "reason": "공공데이터 백엔드에서 Spring Boot 기반 API와 트랜잭션 처리 경험이 있으며 Docker·MySQL·Spring으로 백엔드에 적합합니다.",
+       "student": {
+        "campus": "DAEJEON",
+        "cohort": 17,
+        "user_id": "b3218cc8-7205-43f6-b363-8bc325b4c4a7",
+        "class_no": 6,
+        "nickname": "qa_0202",
+        "technologies": [
+         {
+          "id": "f8f9b9a2-3309-4872-8472-0c9a20d2a924",
+          "name": "Docker"
+         },
+         {
+          "id": "15d51a34-8a98-49b4-9b50-eaf2a42d46d5",
+          "name": "MySQL"
+         },
+         {
+          "id": "f9e53488-f169-4f7f-a910-79b186ba3d4f",
+          "name": "Spring Boot"
+         }
+        ],
+        "desired_roles": [
+         "백엔드"
+        ],
+        "interest_domains": [
+         "웹 개발"
+        ],
+        "participation_status": "SEEKING"
+       },
+       "evidence": [
+        {
+         "excerpt": "공공데이터 백엔드 프로젝트: Docker, Spring Boot, MySQL를 사용해 공공데이터 서비스를 만들며 Spring 기반 API와 트랜잭션 처리을 맡았습니다.",
+         "source_id": "ebdfa5e0-86ab-4b44-9ed4-64e01c280447",
+         "source_type": "PROFILE_PROJECT"
+        }
+       ],
+       "match_type": "EXACT"
+      }
+     ],
+     "arguments": {
+      "size": 5,
+      "roles": [
+       "백엔드"
+      ]
+     },
+     "recommendation_id": "b0203384-f6a0-45d3-9a0c-8c2e597ec3bb"
+    }
+   }
+  ],
+  "answer": "백엔드 2명, 프론트엔드 1명 후보로 정확히 맞는 분들 먼저 추천드릴게요.\n\n프론트엔드\n- qa_0399: React 화면과 상태관리 중심 경험이 있어요\n- qa_0403: React 화면·상태관리 경험에 TypeScript도 포함돼요\n- qa_0383: HTML·React·TypeScript 기반 프론트엔드에 맞아요\n- qa_0243: HTML·React로 프론트엔드에 집중해 참여 가능해요\n- qa_0378: HTML·CSS·JavaScript·React·TypeScript를 모두 충족해요\n\n백엔드\n- qa_0244: Django REST API와 데이터 모델링 경험이 있어요\n- qa_0096: Django REST API와 데이터 모델링을 주로 진행했어요\n- qa_0290: Spring Boot API와 트랜잭션 처리, Docker 경험이 있어요\n- qa_0125: Django REST API와 데이터 모델링을 했어요\n- qa_0202: Spring Boot API와 트랜잭션 처리, Docker·MySQL 경험이 있어요\n\n원하시는 1명(프론트)과 2명(백엔드)으로 각각 딱 골라드릴까요, 아니면 백엔드 2명 프론트 1명 조합으로 더 좁혀 드릴까요?",
+  "seconds": 16.9,
+  "id": "X-R4a"
+ }
+]
