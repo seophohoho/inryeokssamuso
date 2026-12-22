@@ -128,6 +128,7 @@ erDiagram
 | cohort | smallint | | O | 기수. `16`, `17`. 본인이 입력 |
 | class_no | smallint | | O | 반. 1~6. 본인이 입력 |
 | onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
+| photo_key | uuid | UK | O | 프로필 사진 파일 이름. 파일은 볼륨 `profile-photos`의 `<photo_key>.webp`. 비면 사진 없음 |
 | desired_roles | text[] | | | 희망 직무. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
 | interest_domains | text[] | | | 관심 분야. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
 | created_at | timestamptz | | | |

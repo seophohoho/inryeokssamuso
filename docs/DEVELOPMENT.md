@@ -262,6 +262,12 @@ docker compose exec airflow airflow dags unpause <dag_id>
 - 값이 비어 있으면 적지 않는다. 테스트는 이 상태로 돈다.
 - 이 폴더는 api와 Airflow가 함께 쓰는 볼륨 `activity-log`다. 처음 받으면 `docker compose up -d --build`로 이미지를 다시 만든다.
 
+### 프로필 사진
+
+- 파일은 api와 Nginx가 함께 쓰는 볼륨 `profile-photos`에 있다. 처음 받으면 `docker compose up -d --build`로 이미지를 다시 만든다.
+- 사진을 쓰고 지우는 일은 `profiles.photos`로만 한다. 트랜잭션보다 먼저 쓰고, 실패하면 지운다(D583).
+- 테스트는 `PROFILE_PHOTO_DIR`을 임시 폴더로 바꿔 돌린다.
+
 ### 검색 (Elasticsearch)
 
 - 노드가 하나라 인덱스 복제본(replica)은 0으로 만든다.

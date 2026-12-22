@@ -5,11 +5,12 @@ from accounts import selectors as account_selectors
 from common import selectors as common_selectors
 from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
-from profiles import selectors
+from profiles import photos, selectors
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from technologies import selectors as technology_selectors
 
 PROFILE_FIELDS = (
+    "photo_url",
     "introduction",
     "participation_status",
     "campus",
@@ -97,6 +98,7 @@ def _summary(profile):
     return {
         "user_id": str(profile.user_id),
         "nickname": profile.nickname,
+        "photo_url": photos.url_of(profile.photo_key),
         "participation_status": profile.participation_status,
         "campus": profile.campus,
         "cohort": profile.cohort,

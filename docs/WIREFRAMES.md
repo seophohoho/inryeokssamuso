@@ -86,12 +86,14 @@
   ② @내아이디 인증 완료
      아이디    [____________]
      비밀번호  [____________]
+     프로필 사진 (선택)  (●) [사진 고르기]
      [ ] 개인정보 수집·이용에 동의합니다
   [가입]
 ```
 
 - ①: `POST /api/v1/auth/signup-codes`. 화면은 `POST /api/v1/auth/verification-status`를 2초마다 불러 인증을 확인한다.
 - ②: `POST /api/v1/auth/accounts` → 성공하면 바로 로그인되어 게임 화면(`/`)으로 가고, [게임 안 온보딩](#17-게임-안-온보딩)이 뜬다.
+- 사진은 가입 요청에 함께 보낸다(D579). 고르면 원형으로 미리 보이고 [바꾸기], [지우기]가 나온다. JPG, PNG, WebP, 8MB까지다.
 - Mattermost 쪽 절차는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다.
 
 ## 4. 비밀번호 재설정
@@ -111,6 +113,7 @@
 
 ```
   내 프로필
+  프로필 사진   (●) [사진 바꾸기] [사진 지우기]
   소개          [______________________]
   참여 상태     ( ) 팀 구하는 중  ( ) 팀 있음  ( ) 구하지 않음
   희망 직무     [백엔드 ×] [+]
@@ -131,6 +134,7 @@
 
 - 프로필: `GET`, `PUT`, `PATCH /api/v1/me/profile`. 프로젝트: `POST`, `PUT`, `DELETE /api/v1/me/profile/projects`. 기술 목록: `GET /api/v1/technologies`.
 - 참여 상태: `SEEKING`(팀 구하는 중), `IN_TEAM`(팀 있음), `NOT_SEEKING`(구하지 않음).
+- 프로필 사진: [저장]을 눌러야 바뀐다. 없으면 닉네임 첫 글자를 보인다.
 - 프로필이 없으면(`404`) 빈 폼을 보인다. 저장하면 만들어진다.
 - GitHub: `GET`, `DELETE /api/v1/me/github`. 인증은 팝업에서 하고(API.md §7) [저장]의 `github` 값으로 연동하거나 해제한다. 수집 중(`PENDING`, `COLLECTING`)이면 화면이 주기적으로 다시 조회한다. 실패하면 `error_message`를 그대로 보인다.
 - 동의 문구는 [PRIVACY_CONSENT.md](PRIVACY_CONSENT.md)다. 체크해야 인증 버튼이 켜진다.
@@ -143,7 +147,7 @@
   [검색어________] [검색]
   직무 [전체 ▾]  상태 [팀 구하는 중 ▾]  관심 [전체 ▾]  기술 [+]  정렬 [최신 ▾]
   ┌ 카드 ───────────────────────────┐
-    api_kim
+    (●) api_kim
     소속 대전 16기 2반
     희망 직무 백엔드 · 관심 분야 교육, 데이터
     사용 기술 [Django] [Vue]
@@ -159,7 +163,7 @@
 ## 7. 교육생 상세
 
 ```
-  api_kim · 팀 구하는 중
+  (●) api_kim · 팀 구하는 중
   Mattermost: kim_backend              [MatterMost 보내기]
   소개 …
   소속 · 희망 직무 · 관심 분야 · 사용 기술

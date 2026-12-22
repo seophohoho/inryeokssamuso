@@ -3,6 +3,7 @@ from pathlib import Path
 
 BASE_DIR = Path(__file__).resolve().parent.parent
 SHARED_DIR = BASE_DIR.parent / "shared"
+PROFILE_PHOTO_DIR = BASE_DIR.parent / "profile-photos"
 
 SECRET_KEY = os.environ["DJANGO_SECRET_KEY"]
 INTERNAL_API_KEY = os.environ["INTERNAL_API_KEY"]

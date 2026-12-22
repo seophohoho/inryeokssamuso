@@ -127,6 +127,15 @@ export class Flow {
     this.y = top + Math.max(title.height, body.displayHeight);
   }
 
+  lead(face: Node, title: Phaser.GameObjects.Text, space: number) {
+    const top = Math.round(this.y);
+    const tall = Math.max(face.displayHeight, title.height);
+    face.setPosition(this.x, top + Math.round((tall - face.displayHeight) / 2));
+    title.setPosition(this.x + face.displayWidth + space, top + Math.round((tall - title.height) / 2));
+    this.box.add([face, title]);
+    this.y = top + tall;
+  }
+
   column(x: number, width: number, gap = 0) {
     return new Flow(this.scene, this.box, this.x + x, this.y + gap, width);
   }

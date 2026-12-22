@@ -4,6 +4,7 @@ import { Button } from "./button";
 import { closeField } from "./field";
 import { Flow, icon, paper, text, type Node } from "./flow";
 import { hintOver } from "./hint";
+import { dropPhotos } from "./portrait";
 import { ScrollArea, type Area } from "./scroll";
 import { dropSkins, Skin } from "./skin";
 import { onTap } from "./tap";
@@ -102,7 +103,10 @@ export class WindowScene extends Phaser.Scene {
     this.input.setPollRate(100);
     this.input.on("wheel", () => this.tip(null));
     this.scene.bringToTop();
-    this.events.once("shutdown", () => dropSkins(this));
+    this.events.once("shutdown", () => {
+      dropSkins(this);
+      dropPhotos(this);
+    });
     for (const camera of this.cameras.cameras) camera.setAlpha(0);
     this.tweens.add({ targets: [...this.cameras.cameras], alpha: 1, duration: 120 });
     this.app.open(this);

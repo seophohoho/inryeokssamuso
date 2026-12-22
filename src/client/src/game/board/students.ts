@@ -3,6 +3,7 @@ import type { StudentSearch } from "../data/server";
 import { paper, text } from "../ui/flow";
 import { Select, TAG_TALL } from "../ui/inputs";
 import type { Option } from "../ui/popup";
+import { Portrait } from "../ui/portrait";
 import { SIZE } from "../ui/theme";
 import { WIDE } from "../ui/window";
 import type { Draw } from "./board";
@@ -14,6 +15,7 @@ const TITLE = "교육생 목록 게시판";
 const TECH = "사용 기술";
 const TECHS_SHOWN = 8;
 const NAME = 105;
+const FACE = 66;
 
 const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
@@ -65,6 +67,7 @@ export const studentList: Draw = async (board) => {
     none: "조건에 맞는 교육생이 없습니다.",
     card: (scene, student) => ({
       title: student.nickname,
+      face: new Portrait(scene, student.nickname, student.photo_url, FACE),
       old: false,
       open: () => void board.go(studentDetail(student.user_id)),
       fill: (flow) => {
@@ -92,7 +95,7 @@ export const studentDetail =
       body: (flow) => {
         const { scene } = flow;
         const sheet = paper(scene, busy ? "card_old" : "card", WIDE, 36, (inner) => {
-          nameplate(inner, student.nickname, student.github?.login ?? null);
+          nameplate(inner, student.nickname, student.photo_url, student.github?.login ?? null);
           stateRow(inner, JOINING[student.participation_status], null, busy, 12);
           inner.text(student.introduction ?? "소개가 없습니다.", {}, 30);
           inner.y += 30;
