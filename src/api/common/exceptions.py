@@ -1,5 +1,6 @@
 from django.core.exceptions import PermissionDenied
 from django.http import Http404
+from django.utils.log import log_response
 from rest_framework import exceptions
 from rest_framework.views import exception_handler as drf_exception_handler
 
@@ -19,6 +20,16 @@ def exception_handler(exc, context):
     if response is None:
         return None
 
+    response = _failure(exc, response)
+    if response.status_code >= 500:
+        request = context["request"]
+        log_response(
+            "%s: %s", response.reason_phrase, request.path, response=response, request=request, exception=exc
+        )
+    return response
+
+
+def _failure(exc, response):
     headers = dict(response.items())
     headers.pop("Content-Type", None)
 
