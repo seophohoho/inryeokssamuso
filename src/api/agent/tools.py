@@ -75,6 +75,11 @@ def definitions():
             },
         ),
         _definition(
+            "recommend_contests",
+            "사용자 본인의 프로필(소개, 프로젝트, 보유 기술)에 맞는 공모전을 추천한다. 나한테 맞는 공모전을 물을 때 쓴다. 검색어나 종류로 찾을 때는 search_contests를 쓴다.",
+            {"size": _size()},
+        ),
+        _definition(
             "search_students",
             "교육생을 조건으로 조회한다. 순위를 매기지 않고 조건에 맞는 사람을 보여 준다. 사용자가 말한 조건만 넣는다.",
             {
@@ -205,6 +210,23 @@ def recommend_teammates(user, arguments):
     return result, {"recommendation_id": data["id"], "items": items}
 
 
+def recommend_contests(user, arguments):
+    size = _size_of(arguments)
+    serializer = RecommendationInputSerializer(data={"kind": "CONTEST", "size": size})
+    serializer.is_valid(raise_exception=True)
+    data = recommendation_services.create_recommendation(user, serializer.validated_data)
+    items = data["items"]
+    result = {
+        "requested_size": size,
+        "max_size": MAX_RESULTS,
+        "contests": [
+            {"rank": item["rank"], "score": item.get("score"), "reason": item["reason"], **_contest_line(item["contest"])}
+            for item in items
+        ],
+    }
+    return result, {"recommendation_id": data["id"], "items": items}
+
+
 def search_contests(user, arguments):
     params = {"size": _size_of(arguments), "sort": arguments.get("sort") or "latest"}
     for name in ("keyword", "kind"):
@@ -239,6 +261,7 @@ def search_students(user, arguments):
 HANDLERS = {
     "recommend_teammates": recommend_teammates,
     "search_contests": search_contests,
+    "recommend_contests": recommend_contests,
     "search_students": search_students,
 }
 

@@ -316,3 +316,19 @@ class AgentToolTest(TestCase):
         self.assertEqual(create.call_args.args[1]["size"], 2)
         self.assertEqual(result["max_size"], tools.MAX_RESULTS)
         self.assertEqual(result["candidates"][0]["score"], 0.81)
+
+    def test_contest_recommendation_uses_the_profile_based_recommendation(self):
+        user = make_user("t5")
+        contest = {"id": uuid.uuid4(), "source_title": "AI 대회", "kind": "CONTEST", "organizer": "주최", "apply_ends_on": "2027-01-07", "summary": "요약"}
+        recommended = {"id": str(uuid.uuid4()), "kind": "CONTEST", "items": [{"rank": 1, "score": 0.7, "reason": "이유", "contest": contest}]}
+        with mock.patch("recommendations.services.create_recommendation", return_value=recommended) as create:
+            result, shown = tools.run(user, "recommend_contests", json.dumps({"size": 3}))
+        self.assertEqual((create.call_args.args[1]["kind"], create.call_args.args[1]["size"]), ("CONTEST", 3))
+        self.assertEqual(result["contests"][0]["title"], "AI 대회")
+        self.assertEqual(result["contests"][0]["score"], 0.7)
+        self.assertEqual(shown["recommendation_id"], recommended["id"])
+        error = ApiError("NOT_FOUND", "내 프로필이 없습니다.", 404)
+        with mock.patch("recommendations.services.create_recommendation", side_effect=error):
+            result, shown = tools.run(user, "recommend_contests", "{}")
+        self.assertIn("error", result)
+        self.assertIsNone(shown)
