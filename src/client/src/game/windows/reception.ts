@@ -75,7 +75,7 @@ export class Reception implements App {
     this.hold(abort);
     try {
       const id = await latestConversation(abort.signal);
-      if (!id) return;
+      if (!id) return this.hold(null);
       const rows = await loadMessages(id, abort.signal);
       const lines: Line[] = [];
       let shown: StudentSummary[] = [];
