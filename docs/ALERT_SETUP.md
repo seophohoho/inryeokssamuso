@@ -44,7 +44,7 @@
 
 9번을 빠뜨리면 봇이 나에게 메시지를 보낼 수 없다.
 
-> 토큰은 채팅방, GitHub, AI 대화에 붙이지 않는다. 새어 나갔으면 BotFather에게 `/token`을 보내 새로 만들고 2번을 다시 한다.
+> 토큰은 채팅방, GitHub, AI 대화에 붙이지 않는다. 새어 나갔으면 BotFather에게 `/token`을 보내 새로 만든다. 그다음은 아래 "토큰을 바꿀 때"를 따른다.
 
 ## 2. 서버 `.env`에 값 넣기
 
@@ -230,6 +230,27 @@ curl -I https://<도메인>/api/v1/health
 4. 1분 안에 `🟢 해결` 메시지가 두 개 오면 모두 끝났다.
 
 5분 넘게 꺼 두면 "Airflow 멈춤"도 함께 온다.
+
+## 토큰을 바꿀 때
+
+`.env`만 고치면 이미 떠 있는 컨테이너는 옛 토큰을 계속 쓴다. 알림이 조용히 끊기므로 컨테이너까지 다시 띄운다.
+
+1. 2-1과 2-2를 다시 해서 새 토큰을 `TOKEN`에 넣는다.
+2. 토큰 줄만 바꾼다.
+
+   ```
+   sudo -u deployer sed -i '/^TELEGRAM_BOT_TOKEN=/d' /srv/insa/.env
+   printf '\nTELEGRAM_BOT_TOKEN=%s\n' "$TOKEN" | sudo -u deployer tee -a /srv/insa/.env > /dev/null
+   ```
+
+3. 토큰을 쓰는 컨테이너를 다시 띄운다. 돌던 예약 작업은 끊기므로 DB 백업 시각(0, 6, 12, 18시)은 피한다.
+
+   ```
+   cd /srv/insa
+   sudo -u deployer docker compose -f docker-compose.prod.yml up -d --no-deps grafana airflow airflow-scheduler airflow-dag-processor airflow-triggerer
+   ```
+
+4. 4번을 다시 해서 알림이 오는지 확인한다.
 
 ## 안 될 때
 

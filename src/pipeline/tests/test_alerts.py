@@ -29,6 +29,32 @@ class TelegramTest(unittest.TestCase):
         urlopen.assert_not_called()
 
     @mock.patch.dict("os.environ", ENV)
+    @mock.patch("alerts.telegram.time.sleep")
+    def test_a_temporary_failure_is_retried(self, sleep):
+        busy = urllib.error.HTTPError("url", 429, "slow down", {}, None)
+        with (
+            mock.patch("alerts.telegram.urllib.request.urlopen", side_effect=[TimeoutError(), busy, mock.MagicMock()]) as urlopen,
+            self.assertLogs("alerts.telegram", "WARNING"),
+        ):
+            self.assertTrue(telegram.send("안녕"))
+
+        self.assertEqual(3, urlopen.call_count)
+        self.assertEqual([0, 5, 30], [call.args[0] for call in sleep.call_args_list])
+
+    @mock.patch.dict("os.environ", ENV)
+    @mock.patch("alerts.telegram.time.sleep")
+    def test_a_wrong_token_is_not_retried(self, sleep):
+        denied = urllib.error.HTTPError("url", 401, "no", {}, None)
+        with (
+            mock.patch("alerts.telegram.urllib.request.urlopen", side_effect=denied) as urlopen,
+            self.assertLogs("alerts.telegram", "WARNING"),
+        ):
+            self.assertFalse(telegram.send("안녕"))
+
+        urlopen.assert_called_once()
+
+    @mock.patch.dict("os.environ", ENV)
+    @mock.patch("alerts.telegram.time.sleep", mock.Mock())
     def test_a_failed_send_is_logged_without_the_token(self):
         url = telegram.API_URL.format(ENV["TELEGRAM_BOT_TOKEN"])
         errors = [urllib.error.HTTPError(url, 401, "no", {}, None), TimeoutError(url), ValueError(url)]
