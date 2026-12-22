@@ -122,7 +122,7 @@ docker compose -f docker-compose.prod.yml exec -T airflow-scheduler airflow dags
 ```
 
 - 실패는 Airflow 화면에만 보인다(D95). 7일 넘게 실패하면 수명 주기 규칙 때문에 남는 백업이 없어진다.
-- 백업하지 않는 것: Elasticsearch(색인은 DB에서 다시 만든다. 벡터는 [SEARCH.md](SEARCH.md)를 본다), Airflow 실행 기록, `.env`.
+- 백업하지 않는 것: 프로필 사진(볼륨 `profile-photos`. 서버를 옮길 때는 이 볼륨을 따로 복사한다. 없으면 닉네임 첫 글자로 보인다, D578), Elasticsearch(색인은 DB에서 다시 만든다. 벡터는 [SEARCH.md](SEARCH.md)를 본다), Airflow 실행 기록, `.env`.
 - `.env`는 사본을 안전한 곳에 따로 둔다. `GITHUB_TOKEN_ENCRYPTION_KEY`가 없으면 복원한 DB의 GitHub 토큰을 풀 수 없다.
 
 ### 복원

@@ -11,7 +11,7 @@
 - 필드 이름은 `snake_case`다.
 - ID는 UUID 문자열이다.
 - 시각은 시간대를 포함한 ISO 8601(`2026-12-15T14:30:00+09:00`), 날짜는 `YYYY-MM-DD`다.
-- 요청과 응답 본문은 JSON이다. Agent 메시지 응답만 스트리밍이다.
+- 요청과 응답 본문은 JSON이다. Agent 메시지 응답은 스트리밍, 프로필 사진 응답은 그림 파일이다.
 
 ### 응답 봉투
 
@@ -122,6 +122,7 @@ cursor 방식. 채팅 기록과 Agent 메시지에 쓴다. 최신 것부터 준�
 | M02 | GET | `/api/v1/me/profile` | PG |
 | M02 | PUT | `/api/v1/me/profile` | PG, GitHub |
 | M03 | PATCH | `/api/v1/me/profile` | PG |
+| M02 | GET | `/api/v1/profile-photos/{photo_key}` | PG, 파일 |
 | M02 | PUT | `/api/v1/me/onboarding` | PG, GitHub |
 | M02, S02 | POST | `/api/v1/me/onboarding/completion` | PG, GitHub |
 | M02 | POST | `/api/v1/me/profile/projects` | PG |
@@ -250,6 +251,8 @@ Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만�
 닉네임은 받지 않는다. 처음 닉네임은 인증된 `mattermost_username`(30자를 넘으면 앞 30자)이고, 온보딩에서 아바타를 처음 만들 때 직접 정한 이름으로 바꾼다(`POST /api/v1/me/onboarding/completion`).
 
 `campus`, `cohort`, `class_no`는 선택이다. 빼거나 `null`을 보내면 비운다. 값은 `src/shared/config/affiliations.json`의 목록에 있어야 하고, 아니면 `400 VALIDATION_ERROR`다. 본인이 직접 입력하는 값이라 서버가 사실인지 확인하지 않는다.
+
+`photo`는 선택이다. 규칙은 [프로필 사진](#프로필-사진)과 같다. 읽을 수 없는 사진이면 `400 VALIDATION_ERROR`이고 가입하지 않는다. 인증은 쓰지 않은 상태로 남아 다시 시도할 수 있다.
 
 가입할 때 프로필도 같이 만든다. `participation_status`는 `SEEKING`으로 시작한다. 되살린 계정은 프로필의 세 값을 이번 입력으로 바꾼다.
 
@@ -385,7 +388,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 ### `DELETE /api/v1/me`
 
-탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다.
+탈퇴한다. 계정은 soft delete하고 재발급 토큰을 모두 폐기한다. 남은 모집글은 그대로 둔다. 프로필 사진은 바로 지운다(D584).
 
 탈퇴자는 모든 응답에서 `nickname`이 `탈퇴한 사용자`, `mattermost_username`이 `null`이다. 검색 색인의 작성자 표시도 바뀌도록 그 사람 모집글의 `updated_at`을 갱신한다.
 
@@ -409,11 +412,26 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 
 `participation_status`: `SEEKING`(팀 구하는 중), `IN_TEAM`(팀 있음), `NOT_SEEKING`(구하지 않음)
 
+### 프로필 사진
+
+- 보낼 때는 `photo`에 그림 파일을 base64로 담는다. `data:` 머리말은 붙이지 않는다. 화면이 가운데를 256×256으로 잘라 보낸다.
+- JPG, PNG, WebP만 받는다. base64 699,052자(512KB), 가로세로 1024px까지다. 넘거나 읽을 수 없으면 `400 VALIDATION_ERROR`의 `fields.photo`에 이유가 온다.
+- 서버는 256×256 WebP로 새로 저장한다. 원본과 촬영 정보는 남기지 않는다.
+- 받을 때는 `photo_url`이다. 사진이 없으면 `null`이다. 사진을 바꾸면 주소도 바뀐다.
+- 안내원 대화와 추천이 주는 교육생에는 `photo_url`이 없다(D585).
+
+### `GET /api/v1/profile-photos/{photo_key}`
+
+사진 파일(`image/webp`)을 준다. 봉투가 없다. 로그인이 필요하다. 브라우저는 하루 동안 저장해 둔다.
+
+오류: `404 NOT_FOUND`(없음, 바뀐 사진, 탈퇴)
+
 ### `GET /api/v1/me/profile`
 
 ```json
 {"data": {
   "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f",
+  "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
   "campus": "DAEJEON",
@@ -442,6 +460,7 @@ GET /api/v1/me/nickname-availability?nickname=api_kim
 - `desired_roles`, `interest_domains`는 각각 10개, 하나에 50자까지다.
 - `desired_roles`, `interest_domains`, `technology_ids`에서 겹치는 값은 하나만 남긴다.
 - 내용이 같아도 저장하면 `updated_at`이 바뀐다.
+- `photo`는 선택이다. **빼면 지금 사진을 그대로 둔다.** `null`이면 지운다.
 - `github`, `github_consent`는 선택이다. 프로필 수정 화면이 GitHub 연동을 함께 저장할 때 보낸다(D409). 프로필과 한 트랜잭션이다.
   - `github`를 보내지 않으면 연동을 건드리지 않는다(D412).
   - `"disconnect"`면 연동을 해제한다(D411). 연동이 없으면 아무 일도 없다. GitHub의 앱 승인도 취소한다.
@@ -462,7 +481,7 @@ GitHub 연동을 함께 저장할 때
 응답 `200`: `GET /api/v1/me/profile`과 같은 형식.
 
 ```json
-{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
+{"data": {"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "photo_url": null, "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}], "projects": [], "updated_at": "2026-12-15T14:30:00+09:00"}, "error": null, "meta": {}}
 ```
 
 오류
@@ -669,7 +688,7 @@ NPC 질문의 답만 저장한다. 게임 화면은 이 API 대신 `POST /api/v1
 - `campus`, `cohort`, `class_no`는 적지 않은 교육생이면 `null`이다.
 
 ```json
-{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
+{"data": {"items": [{"user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{"id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"]}]}]}, "error": null, "meta": {"page": 1, "size": 20, "total": 1}}
 ```
 
 오류: `400 VALIDATION_ERROR`
@@ -682,6 +701,7 @@ GitHub을 연동하지 않았으면 `github`는 `null`이다. `total_contributio
 {"data": {
   "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f",
   "nickname": "api_kim",
+  "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7",
   "mattermost_username": "kim_backend",
   "introduction": "API 설계를 좋아합니다.",
   "participation_status": "SEEKING",
