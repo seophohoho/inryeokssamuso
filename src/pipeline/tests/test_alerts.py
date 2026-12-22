@@ -96,10 +96,10 @@ class JobFailureTest(unittest.TestCase):
 
         self.assertIn("작업 database_backup\n", send.call_args.args[0])
 
-    def test_retries_end_before_airflow_stops_the_alert(self):
+    def test_several_slow_alerts_end_before_airflow_stops_them(self):
         longest = sum(telegram.WAITS_BEFORE_TRY) + telegram.TIMEOUT_SECONDS * len(telegram.WAITS_BEFORE_TRY)
 
-        self.assertLess(longest, 50)
+        self.assertLess(longest * 4, 180)
 
     def test_every_scheduled_job_records_and_alerts_under_the_same_name(self):
         for file in sorted((Path(__file__).parents[1] / "dags").glob("*.py")):
