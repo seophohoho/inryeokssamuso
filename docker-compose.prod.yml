@@ -254,9 +254,21 @@ services:
     restart: unless-stopped
     mem_limit: 64m
     command:
+      - --path.procfs=/host/proc
       - --collector.disable-defaults
       - --collector.cpu
       - --collector.meminfo
+      - --collector.filesystem
+      - --collector.filesystem.mount-points-include=^/$$
+      - --collector.filesystem.fs-types-exclude=^$$
+      - --collector.netdev
+      - --no-collector.netdev.netlink
+      - --collector.netdev.device-exclude=^(lo|docker.*|br-.*|veth.*)$$
+    volumes:
+      - /proc/stat:/host/proc/stat:ro
+      - /proc/meminfo:/host/proc/meminfo:ro
+      - /proc/1/net/dev:/host/proc/net/dev:ro
+      - /proc/1/mountinfo:/host/proc/1/mountinfo:ro
 
   cadvisor:
     image: ghcr.io/google/cadvisor:v0.61.1

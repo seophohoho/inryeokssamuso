@@ -231,14 +231,14 @@
       }
     },
     {
-      "id": 4,
+      "id": 17,
       "type": "stat",
-      "title": "서버 CPU",
-      "description": "서버 전체 사용률입니다. 최근 1분 평균입니다.",
+      "title": "API 오류율",
+      "description": "최근 5분 동안 서버 잘못으로 실패한 요청(5xx)의 비율입니다. 1%부터 주황, 5%부터 빨강입니다.",
       "gridPos": {
         "x": 12,
         "y": 0,
-        "w": 3,
+        "w": 6,
         "h": 4
       },
       "datasource": {
@@ -252,7 +252,7 @@
             "type": "prometheus",
             "uid": "prometheus"
           },
-          "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))",
+          "expr": "sum(rate(api_requests_total{status=\"5xx\"}[5m])) / sum(rate(api_requests_total[5m]))",
           "legendFormat": "__auto",
           "instant": true,
           "range": false
@@ -260,9 +260,9 @@
       ],
       "fieldConfig": {
         "defaults": {
-          "noValue": "확인 불가",
+          "noValue": "요청 없음",
           "unit": "percentunit",
-          "decimals": 0,
+          "decimals": 1,
           "color": {
             "mode": "thresholds"
           },
@@ -278,85 +278,11 @@
                 "color": "#0aac23"
               },
               {
-                "value": 0.7,
+                "value": 0.01,
                 "color": "#d28e05"
               },
               {
-                "value": 0.9,
-                "color": "#eb6263"
-              }
-            ]
-          }
-        },
-        "overrides": []
-      },
-      "options": {
-        "colorMode": "value",
-        "graphMode": "none",
-        "textMode": "value",
-        "justifyMode": "center",
-        "reduceOptions": {
-          "calcs": [
-            "lastNotNull"
-          ],
-          "fields": "",
-          "values": false
-        }
-      }
-    },
-    {
-      "id": 5,
-      "type": "stat",
-      "title": "서버 메모리",
-      "description": "서버 전체 사용률입니다.",
-      "gridPos": {
-        "x": 15,
-        "y": 0,
-        "w": 3,
-        "h": 4
-      },
-      "datasource": {
-        "type": "prometheus",
-        "uid": "prometheus"
-      },
-      "targets": [
-        {
-          "refId": "A",
-          "datasource": {
-            "type": "prometheus",
-            "uid": "prometheus"
-          },
-          "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
-          "legendFormat": "__auto",
-          "instant": true,
-          "range": false
-        }
-      ],
-      "fieldConfig": {
-        "defaults": {
-          "noValue": "확인 불가",
-          "unit": "percentunit",
-          "decimals": 0,
-          "color": {
-            "mode": "thresholds"
-          },
-          "thresholds": {
-            "mode": "absolute",
-            "steps": [
-              {
-                "value": null,
-                "color": "#ccccdc"
-              },
-              {
-                "value": 0,
-                "color": "#0aac23"
-              },
-              {
-                "value": 0.7,
-                "color": "#d28e05"
-              },
-              {
-                "value": 0.9,
+                "value": 0.05,
                 "color": "#eb6263"
               }
             ]
@@ -441,7 +367,287 @@
           "fields": "",
           "values": false
         },
-        "orientation": "vertical"
+        "orientation": "vertical",
+        "text": {
+          "titleSize": 14,
+          "valueSize": 36
+        }
+      }
+    },
+    {
+      "id": 18,
+      "type": "stat",
+      "title": "분당 요청 수",
+      "description": "최근 1분 동안 API가 받은 요청 수입니다. 게임 이동과 그림 파일은 세지 않습니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(api_requests_total[1m])) * 60",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "확인 불가",
+          "unit": "none",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "decimals": 0
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "none",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 4,
+      "type": "stat",
+      "title": "서버 CPU",
+      "description": "서버 전체 사용률입니다. 최근 1분 평균입니다.",
+      "gridPos": {
+        "x": 6,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - avg(rate(node_cpu_seconds_total{mode=\"idle\"}[1m]))",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "확인 불가",
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#ccccdc"
+              },
+              {
+                "value": 0,
+                "color": "#0aac23"
+              },
+              {
+                "value": 0.7,
+                "color": "#d28e05"
+              },
+              {
+                "value": 0.9,
+                "color": "#eb6263"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 5,
+      "type": "stat",
+      "title": "서버 메모리",
+      "description": "서버 전체 사용률입니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "확인 불가",
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#ccccdc"
+              },
+              {
+                "value": 0,
+                "color": "#0aac23"
+              },
+              {
+                "value": 0.7,
+                "color": "#d28e05"
+              },
+              {
+                "value": 0.9,
+                "color": "#eb6263"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
+      }
+    },
+    {
+      "id": 19,
+      "type": "stat",
+      "title": "서버 디스크",
+      "description": "서버 전체 사용률입니다. 80%부터 주황, 90%부터 빨강입니다.",
+      "gridPos": {
+        "x": 18,
+        "y": 4,
+        "w": 6,
+        "h": 4
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"}",
+          "legendFormat": "__auto",
+          "instant": true,
+          "range": false
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "noValue": "확인 불가",
+          "unit": "percentunit",
+          "decimals": 0,
+          "color": {
+            "mode": "thresholds"
+          },
+          "thresholds": {
+            "mode": "absolute",
+            "steps": [
+              {
+                "value": null,
+                "color": "#ccccdc"
+              },
+              {
+                "value": 0,
+                "color": "#0aac23"
+              },
+              {
+                "value": 0.8,
+                "color": "#d28e05"
+              },
+              {
+                "value": 0.9,
+                "color": "#eb6263"
+              }
+            ]
+          }
+        },
+        "overrides": []
+      },
+      "options": {
+        "colorMode": "value",
+        "graphMode": "none",
+        "textMode": "value",
+        "justifyMode": "center",
+        "reduceOptions": {
+          "calcs": [
+            "lastNotNull"
+          ],
+          "fields": "",
+          "values": false
+        }
       }
     },
     {
@@ -451,7 +657,7 @@
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 4,
+        "y": 8,
         "w": 16,
         "h": 8
       },
@@ -513,7 +719,7 @@
       "description": "",
       "gridPos": {
         "x": 16,
-        "y": 4,
+        "y": 8,
         "w": 8,
         "h": 8
       },
@@ -573,7 +779,7 @@
       "description": "p50은 절반이, p95는 100번 중 95번이 이 시간 안에 끝났다는 뜻입니다. 요청이 없던 시간은 비어 있습니다.",
       "gridPos": {
         "x": 0,
-        "y": 12,
+        "y": 16,
         "w": 14,
         "h": 8
       },
@@ -676,7 +882,7 @@
       "description": "화면 위에서 고른 기간 전체로 계산합니다.",
       "gridPos": {
         "x": 14,
-        "y": 12,
+        "y": 16,
         "w": 10,
         "h": 8
       },
@@ -729,13 +935,222 @@
       }
     },
     {
+      "id": 20,
+      "type": "timeseries",
+      "title": "분당 요청 수 추이",
+      "description": "서버 오류는 5xx로 끝난 요청입니다.",
+      "gridPos": {
+        "x": 0,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(api_requests_total[$__rate_interval])) * 60",
+          "legendFormat": "전체",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(api_requests_total{status=\"5xx\"}[$__rate_interval])) * 60",
+          "legendFormat": "서버 오류",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "none",
+          "min": 0,
+          "noValue": "기록 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": false
+          },
+          "decimals": 0
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "전체"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "서버 오류"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#eb6263"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m"
+    },
+    {
+      "id": 21,
+      "type": "timeseries",
+      "title": "네트워크 트래픽 추이",
+      "description": "서버가 1초에 주고받은 데이터양입니다. 게임, 그림 파일, 백업 전송까지 모두 들어갑니다.",
+      "gridPos": {
+        "x": 12,
+        "y": 24,
+        "w": 12,
+        "h": 8
+      },
+      "datasource": {
+        "type": "prometheus",
+        "uid": "prometheus"
+      },
+      "targets": [
+        {
+          "refId": "A",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(node_network_transmit_bytes_total[$__rate_interval]))",
+          "legendFormat": "보냄",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "B",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "sum(rate(node_network_receive_bytes_total[$__rate_interval]))",
+          "legendFormat": "받음",
+          "instant": false,
+          "range": true
+        }
+      ],
+      "fieldConfig": {
+        "defaults": {
+          "unit": "Bps",
+          "min": 0,
+          "noValue": "기록 없음",
+          "color": {
+            "mode": "fixed",
+            "fixedColor": "#338ced"
+          },
+          "custom": {
+            "drawStyle": "line",
+            "lineWidth": 2,
+            "fillOpacity": 0,
+            "showPoints": "auto",
+            "pointSize": 6,
+            "spanNulls": false
+          }
+        },
+        "overrides": [
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "보냄"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#338ced"
+                }
+              }
+            ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "받음"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#e76624"
+                }
+              }
+            ]
+          }
+        ]
+      },
+      "options": {
+        "legend": {
+          "showLegend": true,
+          "displayMode": "list",
+          "placement": "bottom",
+          "calcs": []
+        },
+        "tooltip": {
+          "mode": "multi",
+          "sort": "desc"
+        }
+      },
+      "interval": "1m"
+    },
+    {
       "id": 11,
       "type": "timeseries",
-      "title": "서버 CPU·메모리 추이",
+      "title": "서버 CPU·메모리·디스크 추이",
       "description": "",
       "gridPos": {
         "x": 0,
-        "y": 20,
+        "y": 32,
         "w": 8,
         "h": 13
       },
@@ -763,6 +1178,17 @@
           },
           "expr": "1 - node_memory_MemAvailable_bytes / node_memory_MemTotal_bytes",
           "legendFormat": "메모리",
+          "instant": false,
+          "range": true
+        },
+        {
+          "refId": "C",
+          "datasource": {
+            "type": "prometheus",
+            "uid": "prometheus"
+          },
+          "expr": "1 - node_filesystem_avail_bytes{mountpoint=\"/\"} / node_filesystem_size_bytes{mountpoint=\"/\"}",
+          "legendFormat": "디스크",
           "instant": false,
           "range": true
         }
@@ -816,6 +1242,21 @@
                 }
               }
             ]
+          },
+          {
+            "matcher": {
+              "id": "byName",
+              "options": "디스크"
+            },
+            "properties": [
+              {
+                "id": "color",
+                "value": {
+                  "mode": "fixed",
+                  "fixedColor": "#9085e9"
+                }
+              }
+            ]
           }
         ]
       },
@@ -839,7 +1280,7 @@
       "description": "서버 전체 CPU 중에서 쓰는 비율입니다. 최근 1분 평균입니다.",
       "gridPos": {
         "x": 8,
-        "y": 20,
+        "y": 32,
         "w": 8,
         "h": 13
       },
@@ -902,7 +1343,7 @@
       "description": "",
       "gridPos": {
         "x": 16,
-        "y": 20,
+        "y": 32,
         "w": 8,
         "h": 13
       },
@@ -961,11 +1402,11 @@
     {
       "id": 14,
       "type": "stat",
-      "title": "로그인 유저 (7일)",
-      "description": "로그인은 14일 동안 유지되므로 매일 오는 유저도 세지 않을 수 있습니다. 30분마다 옮긴 활동 로그로 셉니다.",
+      "title": "로그인한 사람 (7일)",
+      "description": "최근 7일 동안 한 번이라도 로그인한 사람 수입니다. 평균이 아니고, 여러 번 로그인해도 1명입니다. 로그인은 14일 동안 유지되므로 매일 오는 유저도 세지 않을 수 있습니다. 30분마다 옮긴 활동 로그로 셉니다.",
       "gridPos": {
         "x": 0,
-        "y": 33,
+        "y": 45,
         "w": 4,
         "h": 9
       },
@@ -1021,7 +1462,7 @@
       "description": "30분마다 옮긴 활동 로그로 셉니다.",
       "gridPos": {
         "x": 4,
-        "y": 33,
+        "y": 45,
         "w": 10,
         "h": 9
       },
@@ -1080,7 +1521,7 @@
       "description": "30분마다 옮긴 활동 로그로 셉니다.",
       "gridPos": {
         "x": 14,
-        "y": 33,
+        "y": 45,
         "w": 10,
         "h": 9
       },
