@@ -85,6 +85,7 @@ export interface AgentToolCall {
 export interface AgentToolResult {
   tool_name: string;
   recommendation_id?: Uuid;
+  students?: StudentSummary[];
 }
 export interface AgentDelta {
   text: string;

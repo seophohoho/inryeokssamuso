@@ -95,6 +95,8 @@ def stream_reply(user, conversation):
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):
                     done["recommendation_id"] = shown["recommendation_id"]
+                if shown and shown.get("students"):
+                    done["students"] = shown["students"]
                 yield event("tool_result", done)
                 messages.append(
                     {"role": "tool", "tool_call_id": call["id"], "content": json.dumps(result, ensure_ascii=False, default=str)}
