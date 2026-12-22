@@ -1,5 +1,4 @@
-HEADING = "## [ 📮 인력싸무소 ]\n인력싸무소에서 연락드립니다. 👋"
-CUT_LINE = "✂️ " + " ".join("-" * 24)
+HEADING = "## [ 📮 인력싸무소 ]\n#### 인력싸무소에서 연락드립니다. 👋"
 ASK_REPLY = "💌 관심이 있으면 답장해 주세요."
 
 
@@ -21,8 +20,8 @@ def student_receipt(nickname, username):
     return _message(f"✅ {_person(nickname, username)}님에게 **연락을 보냈습니다.**")
 
 
-def _message(*parts):
-    return f"\n\n{CUT_LINE}\n\n".join([HEADING, *parts])
+def _message(*lines):
+    return "\n".join([HEADING, "", *lines])
 
 
 def _person(nickname, username):

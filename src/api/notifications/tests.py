@@ -31,10 +31,9 @@ def make_user(name="receiver", **values):
 
 
 class MessageTest(SimpleTestCase):
-    def assert_message(self, text, *parts):
-        heading, *rest = text.split(f"\n\n{messages.CUT_LINE}\n\n")
-        self.assertEqual(heading, "## [ 📮 인력싸무소 ]\n인력싸무소에서 연락드립니다. 👋")
-        self.assertEqual(rest, list(parts))
+    def assert_message(self, text, *lines):
+        heading = ["## [ 📮 인력싸무소 ]", "#### 인력싸무소에서 연락드립니다. 👋", ""]
+        self.assertEqual(text.split("\n"), [*heading, *lines])
 
     def test_names_cannot_leave_their_code_marks(self):
         self.assert_message(
