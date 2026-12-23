@@ -199,7 +199,7 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
@@ -331,7 +331,7 @@ Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만�
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
@@ -1322,7 +1322,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 응답 `201`
 
 ```json
-{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200}]}, "error": null, "meta": {}}
+{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "100연 무료 뽑기", "ticket_count": 100}]}, "error": null, "meta": {}}
 ```
 
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
@@ -1528,7 +1528,7 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
 16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+18. 공부 모드는 1분에 1포인트이고 한 번에 인정하는 시간의 상한은 없다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
 20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 

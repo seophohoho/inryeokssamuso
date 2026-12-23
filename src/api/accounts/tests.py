@@ -91,7 +91,7 @@ class NicknameAvailabilityTest(APITestCase):
         self.assertEqual(self.client.get(self.path, {"nickname": "park"}).status_code, 401)
 
 
-@override_settings(MATTERMOST_SLASH_TOKENS=[SLASH_TOKEN, OTHER_SLASH_TOKEN], MATTERMOST_SLASH_COMMAND="/인력싸무소")
+@override_settings(MATTERMOST_SLASH_TOKENS=[SLASH_TOKEN, OTHER_SLASH_TOKEN], MATTERMOST_SLASH_COMMAND="/inryeokssamuso")
 class SlashAuthFlowTest(APITestCase):
     def post_json(self, path, data=None):
         return self.client.post(path, data or {}, format="json")
@@ -144,7 +144,7 @@ class SlashAuthFlowTest(APITestCase):
         issued_res = self.post_json("/api/v1/auth/signup-codes")
         self.assertEqual(issued_res.status_code, 201)
         issued = issued_res.data["data"]
-        self.assertEqual(issued["command"], "/인력싸무소")
+        self.assertEqual(issued["command"], "/inryeokssamuso")
         self.assertRegex(issued["code"], r"^\d{6}$")
 
         status_res = self.post_json(

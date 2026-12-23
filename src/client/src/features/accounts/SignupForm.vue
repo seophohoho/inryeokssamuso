@@ -1,13 +1,16 @@
 <script setup lang="ts">
-import { reactive, ref, useTemplateRef } from "vue";
+import { computed, nextTick, reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { describeError, emptyError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
 import { useAuthStore } from "@/shared/auth/store";
 import { choosePhoto, PHOTO_HINT, PhotoError, type Photo } from "@/shared/photo";
 import { createAccount, requestSignupCode } from "./api";
 import { privacyConsent } from "./privacyConsent";
 import SlashCommandBox from "./SlashCommandBox.vue";
 import { useCodeStep } from "./useCodeStep";
+
+const VERIFICATION_ERROR_CODES = new Set(["CODE_EXPIRED", "INVALID_VERIFICATION", "VERIFICATION_PENDING"]);
 
 const emit = defineEmits<{
   switchMode: [mode: "login"];
@@ -16,7 +19,11 @@ const emit = defineEmits<{
 const router = useRouter();
 const auth = useAuthStore();
 const issueButton = useTemplateRef<HTMLButtonElement>("issueButton");
+const nextButton = useTemplateRef<HTMLButtonElement>("nextButton");
+const loginIdInput = useTemplateRef<HTMLInputElement>("loginIdInput");
 const step = useCodeStep(() => requestSignupCode());
+const stage = ref<"verify" | "account">("verify");
+const canProceed = computed(() => step.verified.value && step.expiresRemaining.value > 0);
 
 const form = reactive({
   loginId: "",
@@ -28,9 +35,11 @@ const photo = ref<Photo | null>(null);
 const photoError = ref("");
 const error = ref(emptyError());
 const submitting = ref(false);
+const registeredToken = ref("");
 
 function focusPrimary() {
-  issueButton.value?.focus({ preventScroll: true });
+  const target = stage.value === "account" ? loginIdInput.value : (issueButton.value ?? nextButton.value);
+  target?.focus({ preventScroll: true });
 }
 
 defineExpose({ focusPrimary });
@@ -43,6 +52,14 @@ function issueCode() {
 function resetVerification() {
   step.reset();
   error.value = emptyError();
+}
+
+async function moveTo(next: "verify" | "account") {
+  error.value = emptyError();
+  stage.value = next;
+  await nextTick();
+  focusPrimary();
+  window.scrollTo({ top: 0 });
 }
 
 async function pickPhoto() {
@@ -64,27 +81,35 @@ function removePhoto() {
 
 async function submit() {
   error.value = emptyError();
-  if (!step.issued.value || !step.verified.value) {
-    error.value = { message: "먼저 Mattermost 인증을 완료해 주세요.", fields: {} };
-    return;
-  }
+  if (!step.issued.value) return;
   if (form.password !== form.passwordConfirm) {
     error.value = { message: "", fields: { password_confirm: ["비밀번호가 서로 다릅니다."] } };
     return;
   }
   submitting.value = true;
   try {
-    await createAccount({
-      verification_token: step.issued.value.verification_token,
-      login_id: form.loginId.trim(),
-      password: form.password,
-      privacy_consent: true,
-      photo: photo.value?.data ?? null,
-    });
+    const token = step.issued.value.verification_token;
+    if (registeredToken.value !== token) {
+      await createAccount({
+        verification_token: token,
+        login_id: form.loginId.trim(),
+        password: form.password,
+        privacy_consent: true,
+        photo: photo.value?.data ?? null,
+      });
+      registeredToken.value = token;
+    }
     await auth.reload();
     await router.replace("/");
   } catch (caught) {
+    if (caught instanceof ApiRequestError && VERIFICATION_ERROR_CODES.has(caught.body.code)) {
+      step.reset();
+      await moveTo("verify");
+    }
     error.value = describeError(caught);
+    if (caught instanceof ApiRequestError && caught.body.code === "INVALID_VERIFICATION") {
+      error.value.message = "이미 사용한 인증입니다. 가입이 끝났을 수 있으니 먼저 로그인해 보세요.";
+    }
   } finally {
     submitting.value = false;
   }
@@ -100,9 +125,10 @@ async function submit() {
       </button>
     </div>
 
-    <p class="landing-mode-note">
+    <p v-if="stage === 'verify'" class="landing-mode-note">
       코드를 발급한 뒤 SSAFY Mattermost에서 인증 명령을 입력해 본인 계정을 확인합니다.
     </p>
+    <p v-else class="landing-mode-note">@{{ step.verifiedUsername.value }} 계정으로 가입합니다.</p>
 
     <p v-if="error.message" class="lp-notice lp-notice-error" role="alert">
       {{ error.message }}
@@ -111,7 +137,15 @@ async function submit() {
       {{ step.error.value.message }}
     </p>
 
-    <form class="lp-form lp-form-compact" @submit.prevent="submit">
+    <div v-if="stage === 'verify'" class="lp-form lp-form-compact">
+      <img
+        src="/landing/mattermost_guide.gif"
+        width="740"
+        height="370"
+        alt="Mattermost에서 16기 공지 팀을 고르고 채팅창에 복사한 명령을 붙여넣는 모습"
+        class="lp-guide"
+      />
+
       <div class="lp-field">
         <span class="lp-label">Mattermost 본인 인증</span>
 
@@ -126,18 +160,24 @@ async function submit() {
           {{ step.sending.value ? "발급하는 중..." : "인증 코드 발급" }}
         </button>
 
-        <div v-else-if="step.verified.value" class="lp-slash-box lp-slash-box-ok" role="status">
+        <div v-else-if="canProceed" class="lp-slash-box lp-slash-box-ok" role="status">
           <div class="lp-slash-head">
             <span class="lp-slash-account">@{{ step.verifiedUsername.value }} 인증 완료</span>
             <button type="button" class="lp-btn-secondary" @click="resetVerification">
               다른 계정
             </button>
           </div>
-          <span class="lp-hint">남은 시간 {{ step.expiresLabel.value }} 안에 가입을 마무리해 주세요.</span>
+          <span class="lp-slash-text">
+            남은 시간 <strong>{{ step.expiresLabel.value }}</strong> 안에 가입을 마무리해 주세요.
+          </span>
         </div>
 
-        <div v-else-if="step.expired.value" class="lp-slash-box lp-slash-box-error" role="alert">
-          <span class="lp-hint">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
+        <div
+          v-else-if="step.expired.value || step.verified.value"
+          class="lp-slash-box lp-slash-box-error"
+          role="alert"
+        >
+          <span class="lp-slash-text">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
           <button
             type="button"
             class="lp-btn-secondary lp-btn-full"
@@ -148,13 +188,26 @@ async function submit() {
           </button>
         </div>
 
-        <SlashCommandBox v-else :step="step" @reissue="issueCode" />
+        <SlashCommandBox v-else :step="step" :show-guide="false" @reissue="issueCode" />
       </div>
 
+      <button
+        ref="nextButton"
+        type="button"
+        class="lp-btn lp-btn-full"
+        :disabled="!canProceed"
+        @click="moveTo('account')"
+      >
+        다음
+      </button>
+    </div>
+
+    <form v-else class="lp-form lp-form-compact" @submit.prevent="submit">
       <div class="lp-field">
         <label for="landing-signup-login-id" class="lp-label">아이디</label>
         <input
           id="landing-signup-login-id"
+          ref="loginIdInput"
           v-model="form.loginId"
           type="text"
           autocomplete="username"
@@ -242,15 +295,18 @@ async function submit() {
       <button
         type="submit"
         class="lp-btn lp-btn-full"
-        :disabled="submitting || !form.consent || !step.verified.value"
+        :disabled="submitting || !form.consent"
       >
         {{ submitting ? "가입하는 중..." : "가입하기" }}
       </button>
     </form>
 
     <div class="lp-frame-links">
-      <button type="button" class="lp-link-btn" @click="emit('switchMode', 'login')">
+      <button v-if="stage === 'verify'" type="button" class="lp-link-btn" @click="emit('switchMode', 'login')">
         이미 계정이 있나요? 로그인
+      </button>
+      <button v-else type="button" class="lp-link-btn" :disabled="submitting" @click="moveTo('verify')">
+        이전 단계로
       </button>
     </div>
   </div>

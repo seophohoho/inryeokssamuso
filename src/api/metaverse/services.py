@@ -274,7 +274,6 @@ def start_study(user_id):
 
 def end_study(user_id, session_id):
     now = timezone.now()
-    rules = catalog.points()
     with transaction.atomic():
         ended = StudySession.objects.filter(
             pk=session_id, user_id=user_id, ended_at__isnull=True, discarded_at__isnull=True
@@ -285,7 +284,7 @@ def end_study(user_id, session_id):
         if ended == 0:
             raise ApiError("STUDY_ALREADY_ENDED", "이미 끝난 공부 기록입니다.", 409)
         minutes = int((now - session.started_at).total_seconds() // 60)
-        earned = min(minutes, rules["study_max_minutes"]) * rules["study_points_per_minute"]
+        earned = minutes * catalog.points()["study_points_per_minute"]
         if earned > 0:
             PointTransaction.objects.create(
                 user_id=user_id,
