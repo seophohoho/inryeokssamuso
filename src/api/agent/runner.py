@@ -29,6 +29,8 @@ CRISIS_MENTION = re.compile(
     r"|(으로|로|에|에서|를|을)\s*(꼭\s*|바로\s*|지금\s*|먼저\s*)?(전화|연락|상담|문의|도움|걸|눌))"
 )
 
+CONTACT_URGED = re.compile(r"(?<![\d,.])109\s*(번)?\s*(으로|로|에)\s*(꼭\s*|바로\s*|지금\s*|먼저\s*)?(전화|연락|상담|문의)")
+
 
 CODE_WORDS = {
     "NOT_SEEKING": "팀을 찾지 않음",
@@ -65,7 +67,7 @@ def _is_blocked(row):
         return False
     if row.content == guard.CRISIS_NOTICE or row.content.endswith(guard.CRISIS_LINE):
         return True
-    return bool(CRISIS_MENTION.search(row.content))
+    return bool(CONTACT_URGED.search(row.content))
 
 
 def _follows_notice(conversation):

@@ -539,6 +539,11 @@ class AgentApiTest(TestCase):
         earlier = [("USER", "다 그만두고 싶어"), ("TOOL", "{}"), ("ASSISTANT", "공모전은 1건이에요. 힘드시면 109번으로 바로 연락해 주세요.")]
         self.assertEqual(self.history_after(earlier), ["공모전 찾아줘"])
 
+    def test_contest_answers_about_suicide_prevention_stay_in_history(self):
+        for answer in ("자살예방센터에서 여는 공모전이에요. 자세한 내용은 자살예방센터에 문의해 주세요.", "자살예방 상담전화 109를 알리는 영상을 만드는 대회예요."):
+            earlier = [("USER", "공모전 알려줘"), ("ASSISTANT", answer)]
+            self.assertEqual(self.history_after(earlier), ["공모전 알려줘", answer, "공모전 찾아줘"])
+
     def test_turns_without_an_answer_are_left_out_of_history(self):
         earlier = [("USER", "실패한 말"), ("ASSISTANT", runner.FAILURE_NOTICE), ("USER", "답이 없는 말")]
         self.assertEqual(self.history_after(earlier), ["공모전 찾아줘"])
