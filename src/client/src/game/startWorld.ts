@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { Me } from "@shared/types/contracts";
+import { watchActivity } from "./activity";
 import { BootScene } from "./boot";
 import { CurtainScene } from "./hud/curtain";
 import { HudScene } from "./hud/hud";
@@ -20,6 +21,7 @@ interface GameHooks {
 
 export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, setMenu }: GameHooks) {
   const world = new World(me, logout);
+  const unwatch = watchActivity(() => world.link.seated);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
@@ -54,6 +56,7 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, set
   window.addEventListener("pagehide", hide);
   window.addEventListener("pageshow", show);
   return () => {
+    unwatch();
     window.removeEventListener("pagehide", hide);
     window.removeEventListener("pageshow", show);
     world.link.events.removeAllListeners();
