@@ -1,8 +1,11 @@
 import http.client
 import json
 import os
+import time
 import urllib.error
 import urllib.request
+from contextlib import contextmanager
+from contextvars import ContextVar
 
 from common.exceptions import ApiError
 
@@ -17,6 +20,27 @@ EMBEDDING_TIMEOUT = 15
 CHAT_TIMEOUT = 20
 MAX_QUERY_CHARS = 6000
 UNAVAILABLE = "추천을 잠시 사용할 수 없습니다."
+
+_ends_at = ContextVar("ai_ends_at", default=None)
+
+
+@contextmanager
+def deadline(ends_at):
+    token = _ends_at.set(ends_at)
+    try:
+        yield
+    finally:
+        _ends_at.reset(token)
+
+
+def _bounded(timeout):
+    ends_at = _ends_at.get()
+    if ends_at is None:
+        return timeout
+    left = ends_at - time.monotonic()
+    if left <= 0:
+        raise _unavailable()
+    return min(timeout, left)
 
 
 def chat_model():
@@ -39,6 +63,7 @@ def _require(name):
 
 
 def _send(url, headers, payload, timeout):
+    timeout = _bounded(timeout)
     request = urllib.request.Request(
         url,
         data=json.dumps(payload).encode(),
