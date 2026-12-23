@@ -1,5 +1,5 @@
 <script setup lang="ts">
-import { nextTick, reactive, ref, useTemplateRef } from "vue";
+import { computed, nextTick, reactive, ref, useTemplateRef } from "vue";
 import { useRouter } from "vue-router";
 import { describeError, emptyError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
@@ -23,6 +23,7 @@ const nextButton = useTemplateRef<HTMLButtonElement>("nextButton");
 const loginIdInput = useTemplateRef<HTMLInputElement>("loginIdInput");
 const step = useCodeStep(() => requestSignupCode());
 const stage = ref<"verify" | "account">("verify");
+const canProceed = computed(() => step.verified.value && step.expiresRemaining.value > 0);
 
 const form = reactive({
   loginId: "",
@@ -34,6 +35,7 @@ const photo = ref<Photo | null>(null);
 const photoError = ref("");
 const error = ref(emptyError());
 const submitting = ref(false);
+const registeredToken = ref("");
 
 function focusPrimary() {
   const target = stage.value === "account" ? loginIdInput.value : (issueButton.value ?? nextButton.value);
@@ -86,13 +88,17 @@ async function submit() {
   }
   submitting.value = true;
   try {
-    await createAccount({
-      verification_token: step.issued.value.verification_token,
-      login_id: form.loginId.trim(),
-      password: form.password,
-      privacy_consent: true,
-      photo: photo.value?.data ?? null,
-    });
+    const token = step.issued.value.verification_token;
+    if (registeredToken.value !== token) {
+      await createAccount({
+        verification_token: token,
+        login_id: form.loginId.trim(),
+        password: form.password,
+        privacy_consent: true,
+        photo: photo.value?.data ?? null,
+      });
+      registeredToken.value = token;
+    }
     await auth.reload();
     await router.replace("/");
   } catch (caught) {
@@ -101,6 +107,9 @@ async function submit() {
       await moveTo("verify");
     }
     error.value = describeError(caught);
+    if (caught instanceof ApiRequestError && caught.body.code === "INVALID_VERIFICATION") {
+      error.value.message = "이미 사용한 인증입니다. 가입이 끝났을 수 있으니 먼저 로그인해 보세요.";
+    }
   } finally {
     submitting.value = false;
   }
@@ -151,7 +160,7 @@ async function submit() {
           {{ step.sending.value ? "발급하는 중..." : "인증 코드 발급" }}
         </button>
 
-        <div v-else-if="step.verified.value" class="lp-slash-box lp-slash-box-ok" role="status">
+        <div v-else-if="canProceed" class="lp-slash-box lp-slash-box-ok" role="status">
           <div class="lp-slash-head">
             <span class="lp-slash-account">@{{ step.verifiedUsername.value }} 인증 완료</span>
             <button type="button" class="lp-btn-secondary" @click="resetVerification">
@@ -163,7 +172,11 @@ async function submit() {
           </span>
         </div>
 
-        <div v-else-if="step.expired.value" class="lp-slash-box lp-slash-box-error" role="alert">
+        <div
+          v-else-if="step.expired.value || step.verified.value"
+          class="lp-slash-box lp-slash-box-error"
+          role="alert"
+        >
           <span class="lp-slash-text">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
           <button
             type="button"
@@ -182,7 +195,7 @@ async function submit() {
         ref="nextButton"
         type="button"
         class="lp-btn lp-btn-full"
-        :disabled="!step.verified.value"
+        :disabled="!canProceed"
         @click="moveTo('account')"
       >
         다음
