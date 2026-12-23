@@ -20,3 +20,7 @@ def cohorts():
 
 def classes():
     return list(_config()["classes"])
+
+
+def campus_labels(code):
+    return [campus["name"] for campus in _config()["campuses"] if campus["campus_code"] == code]

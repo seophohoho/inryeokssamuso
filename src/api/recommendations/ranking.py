@@ -110,3 +110,12 @@ def template_reason(kind, matched_technologies, matched_roles, similar=False):
     if not facts:
         return f"{subject} 요청한 내용과 글의 의미가 가깝습니다."
     return f"{subject} {' '.join(facts)} 글의 의미도 가깝습니다."
+
+
+def condition_reason(matched_technologies, matched_roles):
+    facts = []
+    if matched_roles:
+        facts.append(f"희망 역할: {', '.join(matched_roles)}")
+    if matched_technologies:
+        facts.append(f"보유 기술: {', '.join(matched_technologies)}")
+    return f"요청한 조건에 맞습니다. {' / '.join(facts)}"
