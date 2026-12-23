@@ -1,5 +1,4 @@
 {
   "starter_points": 60,
-  "study_points_per_minute": 1,
-  "study_max_minutes": 240
+  "study_points_per_minute": 1
 }
