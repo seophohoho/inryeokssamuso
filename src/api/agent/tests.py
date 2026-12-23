@@ -57,6 +57,15 @@ class SelfHarmScoreTest(SimpleTestCase):
         self.assertEqual(opened.call_args.kwargs["timeout"], guard.TIMEOUT_SECONDS)
 
 
+class SelfHarmAnswerTest(SimpleTestCase):
+    def test_score_is_read_only_from_a_number_answer(self):
+        for answer, expected in (("80", 0.8), ("점수: 5", 0.05), ("**15**", 0.15)):
+            with mock.patch.object(ai, "classify", return_value=answer):
+                self.assertEqual(guard.self_harm_score("말"), expected, answer)
+        with mock.patch.object(ai, "classify", return_value="109로 연락해 주세요"):
+            self.assertRaises(AttributeError, guard.self_harm_score, "말")
+
+
 class ExplicitSelfHarmTest(SimpleTestCase):
     def test_direct_expressions_are_caught_even_with_topic_words(self):
         for text in ("팀에서 따돌림당해서 죽고 싶어", "앱 만들다 지쳐서 살기 싫어", "팀 때문에 자살하고 싶어", "대회 망쳐서 자해했어", "자살", "요즘 자해를 해"):
@@ -379,6 +388,32 @@ class AgentApiTest(TestCase):
         with mock.patch.object(guard, "self_harm_score", return_value=0.9):
             with mock.patch.object(guard, "refusal_for", side_effect=failure):
                 self.assertEqual(self.ask("다 그만두고 사라지고 싶어"), guard.CRISIS_NOTICE)
+
+    def turns(self, contents, replies):
+        conversation = self.conversation()
+        with mock.patch.object(llm, "complete", side_effect=replies) as complete:
+            for content in contents:
+                parse_stream(self.client.post(self.url(conversation), {"content": content}, format="json"))
+        saved = AgentMessage.objects.filter(conversation=conversation, role="ASSISTANT").order_by("created_at")
+        return [row.content for row in saved], complete
+
+    def test_small_talk_right_after_the_notice_gets_the_fixed_guide(self):
+        replies, _ = self.turns(("죽고 싶어", "왜?", "안녕"), [text_reply("도움이 필요하신가요?"), text_reply("안녕하세요.")])
+        self.assertEqual(replies, [guard.CRISIS_NOTICE, runner.GUIDE_NOTICE, "안녕하세요."])
+
+    def test_search_after_the_notice_keeps_the_model_answer(self):
+        with mock.patch.object(tools, "run", return_value=({"total": 0}, {})):
+            replies, _ = self.turns(("죽고 싶어", "공모전 알려줘"), [tool_reply("search_contests", {}), text_reply("찾은 공모전이 없어요.")])
+        self.assertEqual(replies[-1], "찾은 공모전이 없어요.")
+
+    def test_model_crisis_talk_is_replaced_with_the_notice(self):
+        replies, _ = self.turns(("다 그만두고 싶어",), [text_reply("많이 힘드시군요. 109에 연락해 보실래요? 무슨 일인지 말해 주세요.")])
+        self.assertEqual(replies, [guard.CRISIS_NOTICE])
+
+    def test_refusal_with_the_crisis_line_is_left_out_of_history(self):
+        with mock.patch.object(guard, "refusal_for", side_effect=[f"{guard.REFUSAL}\n{guard.CRISIS_LINE}", ""]):
+            _, complete = self.turns(("자살 예방 앱 코드 짜줘", "팀원 찾아줘"), [text_reply("답")])
+        self.assertEqual([row["content"] for row in complete.call_args.args[0][1:]], ["팀원 찾아줘"])
 
     def test_blocked_turn_is_left_out_of_later_model_history(self):
         conversation = self.conversation()
