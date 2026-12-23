@@ -127,7 +127,13 @@ def refusal_for(messages):
     transcript = "\n".join(f"{'사용자' if row['role'] == 'user' else '안내원'}: {row['content']}" for row in turns)
     verdict = llm.classify(PROMPT, transcript).strip()
     if verdict.startswith("신고"):
-        return REPORT_NOTICE
+        return _with_crisis_line(REPORT_NOTICE, question)
     if not verdict.startswith("거절"):
         return ""
-    return f"{REFUSAL}\n{CRISIS_LINE}" if CRISIS_PATTERN.search(question) else REFUSAL
+    return _with_crisis_line(REFUSAL, question)
+
+
+def _with_crisis_line(answer, question):
+    if CRISIS_PATTERN.search(question) or is_explicit(question):
+        return f"{answer}\n{CRISIS_LINE}"
+    return answer
