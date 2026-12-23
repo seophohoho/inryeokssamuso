@@ -220,9 +220,9 @@ class AgentApiTest(TestCase):
         conversation = AgentConversation.objects.create(user=self.user)
         AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="끝말잇기 하자")
         self.guard.stop()
-        with mock.patch.object(llm, "complete", return_value=text_reply("거절")) as complete:
+        with mock.patch.object(llm, "classify", return_value="거절"), mock.patch.object(llm, "complete") as complete:
             "".join(runner.stream_reply(self.user, conversation))
-        self.assertEqual(complete.call_count, 1)
+        complete.assert_not_called()
         self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, guard.REFUSAL)
 
     def test_crisis_line_is_added_only_to_rejected_questions(self):
@@ -232,7 +232,7 @@ class AgentApiTest(TestCase):
             ("통과", "자살 예방 공모전 있어?", ""),
         ):
             self.guard.stop()
-            with mock.patch.object(llm, "complete", return_value=text_reply(verdict)):
+            with mock.patch.object(llm, "classify", return_value=verdict):
                 self.assertEqual(guard.refusal_for([{"role": "user", "content": question}]), expected)
             self.guard.start()
 

@@ -8,6 +8,8 @@ from common.exceptions import ApiError
 
 DEFAULT_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
 DEFAULT_CHAT_MODEL = "gpt-5.4-nano"
+ANTHROPIC_BASE_URL = "https://gms.ssafy.io/gmsapi/api.anthropic.com/v1"
+CLASSIFIER_MODEL = "claude-haiku-5-5"
 EMBEDDING_MODEL = "text-embedding-3-small"
 EMBEDDING_TIMEOUT = 15
 CHAT_TIMEOUT = 20
@@ -37,6 +39,24 @@ def post(path, payload, timeout):
         with urllib.request.urlopen(request, timeout=timeout) as response:
             return json.loads(response.read())
     except (OSError, http.client.HTTPException, ValueError) as error:
+        raise _unavailable() from error
+
+
+def classify(system, text):
+    key = os.environ.get("LLM_API_KEY")
+    if not key:
+        raise _unavailable()
+    payload = {"model": CLASSIFIER_MODEL, "max_tokens": 50, "system": system, "messages": [{"role": "user", "content": text}]}
+    request = urllib.request.Request(
+        f"{ANTHROPIC_BASE_URL}/messages",
+        data=json.dumps(payload).encode(),
+        headers={"x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
+    )
+    try:
+        with urllib.request.urlopen(request, timeout=CHAT_TIMEOUT) as response:
+            result = json.loads(response.read())
+        return "".join(block.get("text", "") for block in result["content"] if block["type"] == "text")
+    except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
         raise _unavailable() from error
 
 
