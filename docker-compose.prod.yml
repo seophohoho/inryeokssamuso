@@ -43,6 +43,7 @@ x-api: &api
     CHAT_API_KEY: ${CHAT_API_KEY:-}
     CHAT_BASE_URL: ${CHAT_BASE_URL:-}
     CHAT_MODEL: ${CHAT_MODEL:-}
+    SELF_HARM_THRESHOLD: ${SELF_HARM_THRESHOLD:-0.5}
 
 x-airflow: &airflow
   image: ${IMAGE_REPO}:airflow-${IMAGE_TAG}

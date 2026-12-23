@@ -51,7 +51,18 @@ def event(name, data):
 
 def _history(conversation):
     rows = recent_messages(conversation, HISTORY_LIMIT)
-    return [_history_message(row) for row in rows]
+    return [_history_message(row) for row in _without_blocked_turns(rows)]
+
+
+def _without_blocked_turns(rows):
+    kept = []
+    for row in rows:
+        if row.role == AgentMessage.Role.ASSISTANT and row.content == guard.CRISIS_NOTICE:
+            if kept and kept[-1].role == AgentMessage.Role.USER:
+                kept.pop()
+            continue
+        kept.append(row)
+    return kept
 
 
 def _history_message(row):
@@ -76,6 +87,17 @@ def _save_tool_message(conversation, name, arguments, result, shown):
     )
 
 
+def _screen(question, messages):
+    if guard.is_explicit(question):
+        return guard.CRISIS_NOTICE
+    pending = guard.pool.submit(guard.self_harm_score, question)
+    report = is_report_request(question)
+    scope = None if report else guard.pool.submit(guard.refusal_for, list(messages))
+    if guard.is_risky(pending):
+        return guard.CRISIS_NOTICE
+    return REPORT_NOTICE if report else scope.result()
+
+
 def stream_reply(user, conversation):
     message_id = uuid.uuid4()
     yield event("message_start", {"message_id": str(message_id)})
@@ -83,7 +105,7 @@ def stream_reply(user, conversation):
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
         question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
-        text = REPORT_NOTICE if is_report_request(question) else guard.refusal_for(messages)
+        text = _screen(question, messages)
         for round_number in range(0 if text else MAX_ROUNDS + 1):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
             calls = reply.get("tool_calls") or []
