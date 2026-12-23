@@ -1,31 +1,49 @@
 import json
 import logging
 import re
+import time
 import uuid
+from contextvars import copy_context
 
 from agent import guard, llm, prompts, tools
 from agent.models import AgentMessage
 from agent.selectors import recent_messages
 from common.exceptions import ApiError
+from recommendations import ai
 
 logger = logging.getLogger(__name__)
 HISTORY_LIMIT = 20
 MAX_ROUNDS = 3
 CHUNK_SIZE = 6
+DEADLINE_SECONDS = 25
 FAILURE_NOTICE = "응답을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
 STREAM_ERROR = {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다."}
 
 
 REPORT_NOTICE = "신고는 접수할 수 없어요. 이 서비스에는 신고 기능이 없어 안내원에게 말한 내용은 신고로 처리되지 않습니다."
-NOT_A_REPORT = ("공모전", "해커톤", "대회", "개발", "앱", "찾아", "추천")
+REPORT_REQUEST = re.compile(
+    r"(?<!혁)신고\s*(를\s*|좀\s*)?(접수\s*(를\s*|좀\s*)?)?"
+    r"(해\s*(줘|주세요|주라|줄래|줄\s*수|달라(?!는)|요(?!청)|라|버려|야\s*(해|돼|되|하나|겠|할까))"
+    r"|할게|할래|할까|할\s*거|할\s*수\s*(있(?!는|도록|게)|없(?!는))"
+    r"|하고\s*싶(?!은\s*(사람|이들|분))|하려|하겠|합니다|했(?!던)|부탁"
+    r"|(어떻게|어디서|어디에)"
+    r"|방법\s*(을|은|이)?\s*(알려\s*(줘|주세요|줄래)|뭐|있어|$|\?)"
+    r"|(기능|버튼|센터|창구)\s*(은|는|이)?\s*(있(어|나|니|을까|습니까)|없(어|나)|어디)"
+    r"|가능(해|한가|할까)|(해\s*)?([?!.~]|$))"
+)
 
 
 GUIDE_NOTICE = "팀원, 공모전, 교육생 찾기를 도와드릴 수 있어요. 찾는 조건을 말씀해 주세요."
-CRISIS_MENTION = re.compile(r"(?<!\d)109(?!\d)|자살예방\s*상담")
+CRISIS_MENTION = re.compile(
+    r"자살\s*예방\s*(상담|센터)"
+    r"|(상담\s*(전화|번호)|전화\s*상담|핫라인|국번\s*없이|전화|☎)\s*(번호)?\s*(는|은|인|:)?\s*(?<![\d,.])109(?![\d만억천원건명개팀점위회%]|[,.]\d)"
+    r"|(?<![\d,.])109\s*(번)?\s*(\(\s*(자살|상담|24\s*시간|국번)"
+    r"|(으로|로|에|에서|를|을)\s*(꼭\s*|바로\s*|지금\s*|먼저\s*)?(전화|연락|상담|문의|도움|걸|눌))"
+)
 
 
 def is_report_request(question):
-    return "신고" in question and not any(word in question for word in NOT_A_REPORT)
+    return bool(REPORT_REQUEST.search(question.strip()))
 
 
 CODE_WORDS = {
@@ -109,18 +127,29 @@ def _save_tool_message(conversation, name, arguments, result, shown):
     )
 
 
-def _screen(question, messages):
+def _within(ends_at, function, *args):
+    with ai.deadline(ends_at):
+        context = copy_context()
+    return guard.pool.submit(context.run, function, *args)
+
+
+def _wait(pending, ends_at):
+    return pending.result(timeout=max(ends_at - time.monotonic(), 0))
+
+
+def _screen(question, messages, ends_at):
     if guard.is_explicit(question):
         return guard.CRISIS_NOTICE
     pending = guard.pool.submit(guard.self_harm_score, question)
     report = is_report_request(question)
-    scope = None if report else guard.pool.submit(guard.refusal_for, list(messages))
+    scope = None if report else _within(ends_at, guard.refusal_for, list(messages))
     if guard.is_risky(pending):
         return guard.CRISIS_NOTICE
-    return REPORT_NOTICE if report else scope.result()
+    return REPORT_NOTICE if report else _wait(scope, ends_at)
 
 
 def stream_reply(user, conversation):
+    ends_at = time.monotonic() + DEADLINE_SECONDS
     message_id = uuid.uuid4()
     yield event("message_start", {"message_id": str(message_id)})
     try:
@@ -128,9 +157,10 @@ def stream_reply(user, conversation):
         definitions = tools.definitions()
         follows_notice = _follows_notice(conversation)
         question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
-        text = _screen(question, messages)
+        text = _screen(question, messages, ends_at)
         for round_number in range(0 if text else MAX_ROUNDS + 1):
-            reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
+            offered = definitions if round_number < MAX_ROUNDS else None
+            reply = _wait(_within(ends_at, llm.complete, messages, offered), ends_at)
             calls = reply.get("tool_calls") or []
             if not calls:
                 text = clean_text(reply.get("content") or "")
@@ -146,7 +176,8 @@ def stream_reply(user, conversation):
                 except ValueError:
                     arguments = {}
                 yield event("tool_call", {"tool_name": name, "arguments": arguments})
-                result, shown = tools.run(user, name, raw, question)
+                with ai.deadline(ends_at):
+                    result, shown = tools.run(user, name, raw, question)
                 _save_tool_message(conversation, name, arguments, result, shown)
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):
