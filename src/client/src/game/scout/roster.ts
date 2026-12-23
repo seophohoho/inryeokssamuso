@@ -13,10 +13,6 @@ export class Roster {
   private settle!: (cast: Promise<Recruit[]>) => void;
   readonly cast = new Promise<Recruit[]>((done) => (this.settle = done));
 
-  get size() {
-    return this.jobs.size;
-  }
-
   add(students: StudentSummary[]) {
     for (const student of students) {
       if (this.jobs.has(student.user_id)) continue;
