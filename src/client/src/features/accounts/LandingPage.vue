@@ -11,14 +11,18 @@ import "./landing.css";
 
 type AuthMode = "login" | "signup" | "reset";
 
+interface StoryShot {
+  src: string;
+  alt: string;
+}
+
 interface StoryChapter {
   id: string;
   headingTop: string;
   headingAccent: string;
   headingTail: string;
   body: string;
-  image: string;
-  alt: string;
+  shots: readonly StoryShot[];
   caption: string;
   reverse?: boolean;
 }
@@ -30,8 +34,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "모두 한 공간에서",
     headingTail: " 만나요!",
     body: "돌아다니며 SSAFY생들에게 채팅으로 편하게 말을 걸어 소통해보세요.",
-    image: "/landing/shot_lobby.png",
-    alt: "인력싸무소 로비에서 캐릭터가 이동하며 채팅하는 화면",
+    shots: [{ src: "/landing/shot_lobby.png", alt: "인력싸무소 로비에서 캐릭터가 이동하며 채팅하는 화면" }],
     caption: "로비에서 실시간 채팅",
   },
   {
@@ -40,8 +43,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "한 곳에서",
     headingTail: " 확인해요!",
     body: "SSAFY생들이 도전할 만한 행사를 모아뒀어요. 원하는 조건으로 검색해 바로 찾아보세요.",
-    image: "/landing/shot_contests.png",
-    alt: "공모전과 해커톤 목록을 확인하는 게시판 화면",
+    shots: [{ src: "/landing/shot_contests.png", alt: "공모전과 해커톤 목록을 확인하는 게시판 화면" }],
     caption: "공모전 게시판",
     reverse: true,
   },
@@ -51,8 +53,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "팀원을 모아",
     headingTail: " 보세요!",
     body: "모집글을 올리면 SSAFY생으로부터 지원이 들어와요!",
-    image: "/landing/shot_recruit.png",
-    alt: "프로젝트 팀원 모집글을 등록하고 조회하는 게시판 화면",
+    shots: [{ src: "/landing/shot_recruit.png", alt: "프로젝트 팀원 모집글을 등록하고 조회하는 게시판 화면" }],
     caption: "팀원 모집 게시판",
   },
   {
@@ -61,8 +62,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "팀 제안을",
     headingTail: " 보내보세요!",
     body: "직무, 캠퍼스, 기술로 원하는 동료를 찾아보세요. 마음에 드는 SSAFY생에게 바로 팀 합류를 제안해요!",
-    image: "/landing/shot_board.png",
-    alt: "직무와 기술 조건으로 팀원을 검색하는 게시판 화면",
+    shots: [{ src: "/landing/shot_board.png", alt: "직무와 기술 조건으로 팀원을 검색하는 게시판 화면" }],
     caption: "교육생 목록 게시판과 합류 제안",
     reverse: true,
   },
@@ -72,8 +72,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "안내원이",
     headingTail: " 바로 알려줘요!",
     body: "원하는 스택이나 모집 중인 팀을 물어보세요. 안내원이 딱 맞는 정보를 바로 찾아줘요.",
-    image: "/landing/shot_reception.png",
-    alt: "로비 안내원에게 공모전과 팀원을 질문하는 화면",
+    shots: [{ src: "/landing/shot_reception_chat.png", alt: "안내원이 마감이 가까운 공모전을 찾아 답하는 대화 화면" }],
     caption: "데스크 안내원 질문하기",
   },
   {
@@ -82,9 +81,11 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "포인트",
     headingTail: "도 챙겨요!",
     body: "열람실이든 카페든 어떤 의자에서든 공부할 수 있어요. 집중한 시간만큼 포인트가 쌓여요.",
-    image: "/landing/shot_reading.png",
-    alt: "자리에 앉아 공부할 수 있는 열람실 공간 화면",
-    caption: "자리에 앉아 공부하고 포인트 적립",
+    shots: [
+      { src: "/landing/shot_reading.png", alt: "교육생들이 자리에 앉아 공부하는 열람실 화면" },
+      { src: "/landing/shot_study_cafe.png", alt: "교육생들이 자리에 앉아 공부하는 카페 화면" },
+    ],
+    caption: "열람실과 카페에서 공부하고 포인트 적립",
     reverse: true,
   },
   {
@@ -93,8 +94,7 @@ const STORIES: readonly StoryChapter[] = [
     headingAccent: "나만의 아바타",
     headingTail: "를 꾸며보세요!",
     body: "상점에서 새 의상과 액세서리를 모아 보세요. 옷장에서 자유롭게 코디하고 염색할 수 있어요.",
-    image: "/landing/shot_shop.png",
-    alt: "포인트로 캐릭터 의상을 고르는 상점 화면",
+    shots: [{ src: "/landing/shot_shop.png", alt: "포인트로 캐릭터 의상을 고르는 상점 화면" }],
     caption: "상점과 옷장 꾸미기",
   },
 ];
@@ -333,10 +333,12 @@ function scrollToAuth(targetMode: AuthMode) {
 
             <figure class="landing-showcase reveal-media">
               <img
-                :src="story.image"
+                v-for="shot in story.shots"
+                :key="shot.src"
+                :src="shot.src"
                 width="1280"
                 height="720"
-                :alt="story.alt"
+                :alt="shot.alt"
                 class="landing-showcase-img"
               />
               <figcaption class="landing-showcase-caption">
