@@ -3,7 +3,7 @@ import logging
 import re
 import uuid
 
-from agent import llm, prompts, tools
+from agent import guard, llm, prompts, tools
 from agent.models import AgentMessage
 from agent.selectors import recent_messages
 from common.exceptions import ApiError
@@ -83,7 +83,7 @@ def stream_reply(user, conversation):
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
         question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
-        text = REPORT_NOTICE if is_report_request(question) else ""
+        text = REPORT_NOTICE if is_report_request(question) else guard.refusal_for(messages)
         for round_number in range(0 if text else MAX_ROUNDS + 1):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
             calls = reply.get("tool_calls") or []

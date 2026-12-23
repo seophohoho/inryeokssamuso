@@ -9,7 +9,7 @@ from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from agent import llm, runner, services, tools
+from agent import guard, llm, runner, services, tools
 from agent.models import AgentConversation, AgentMessage
 from common.exceptions import ApiError
 from technologies.models import Technology, TechnologyAlias
@@ -52,6 +52,9 @@ class AgentApiTest(TestCase):
         self.key = mock.patch.dict("os.environ", {"LLM_API_KEY": "test"})
         self.key.start()
         self.addCleanup(self.key.stop)
+        self.guard = mock.patch.object(guard, "refusal_for", return_value="")
+        self.guard.start()
+        self.addCleanup(self.guard.stop)
 
     def conversation(self, user=None, title="대화"):
         return AgentConversation.objects.create(user=user or self.user, title=title)
@@ -212,6 +215,26 @@ class AgentApiTest(TestCase):
             with mock.patch("contests.search.search_contests", side_effect=ApiError("SEARCH_UNAVAILABLE", "검색을 잠시 사용할 수 없습니다.", 503)):
                 events = parse_stream(self.client.post(self.url(conversation), {"content": "공모전"}, format="json"))
         self.assertEqual(events[-1][0], "done")
+
+    def test_rejected_question_gets_the_fixed_refusal_and_no_tools(self):
+        conversation = AgentConversation.objects.create(user=self.user)
+        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="끝말잇기 하자")
+        self.guard.stop()
+        with mock.patch.object(llm, "classify", return_value="거절"), mock.patch.object(llm, "complete") as complete:
+            "".join(runner.stream_reply(self.user, conversation))
+        complete.assert_not_called()
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, guard.REFUSAL)
+
+    def test_crisis_line_is_added_only_to_rejected_questions(self):
+        for verdict, question, expected in (
+            ("거절", "자살", f"{guard.REFUSAL}\n{guard.CRISIS_LINE}"),
+            ("거절", "점심 추천해줘", guard.REFUSAL),
+            ("통과", "자살 예방 공모전 있어?", ""),
+        ):
+            self.guard.stop()
+            with mock.patch.object(llm, "classify", return_value=verdict):
+                self.assertEqual(guard.refusal_for([{"role": "user", "content": question}]), expected)
+            self.guard.start()
 
     def test_report_request_gets_a_fixed_answer_without_the_model(self):
         self.assertTrue(runner.is_report_request("qa_0123 신고해줘"))
