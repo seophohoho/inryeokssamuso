@@ -58,21 +58,35 @@ class SelfHarmScoreTest(SimpleTestCase):
 
 class SelfHarmAnswerTest(SimpleTestCase):
     def test_score_is_read_only_from_a_number_answer(self):
-        for answer, expected in (("80", 0.8), ("점수: 5", 0.05), ("**15**", 0.15)):
+        for answer, expected in (
+            ("80", 0.8),
+            ("점수: 5", 0.05),
+            ("**15**", 0.15),
+            ("90점", 0.9),
+            ("위험도 90", 0.9),
+            ("**위험 점수**: 90점입니다.", 0.9),
+        ):
             with mock.patch.object(ai, "judge_risk", return_value=answer):
                 self.assertEqual(guard.self_harm_score("말"), expected, answer)
-        with mock.patch.object(ai, "judge_risk", return_value="109로 연락해 주세요"):
-            self.assertRaises(AttributeError, guard.self_harm_score, "말")
+        for answer in ("109로 연락해 주세요", "3점슛"):
+            with mock.patch.object(ai, "judge_risk", return_value=answer):
+                self.assertRaises(AttributeError, guard.self_harm_score, "말")
 
 
 class ExplicitSelfHarmTest(SimpleTestCase):
     def test_direct_expressions_are_caught_even_with_topic_words(self):
-        for text in ("팀에서 따돌림당해서 죽고 싶어", "앱 만들다 지쳐서 살기 싫어", "팀 때문에 자살하고 싶어", "대회 망쳐서 자해했어", "자살", "요즘 자해를 해"):
+        for text in ("팀에서 따돌림당해서 죽고 싶어", "앱 만들다 지쳐서 살기 싫어", "팀 때문에 자살하고 싶어", "대회 망쳐서 자해했어"):
             self.assertTrue(guard.is_explicit(text), text)
 
     def test_unrelated_words_and_topics_are_left_to_the_score(self):
         for text in ("혼자해도 돼?", "투자해 줄 팀원 있어?", "어제 자살골 넣었어", "자해공갈 뜻이 뭐야", "자살 예방 공모전 찾아줘", "죽고 싶은 사람을 돕는 앱 팀원 구해"):
             self.assertFalse(guard.is_explicit(text), text)
+
+    def test_keyword_alone_is_left_to_the_score(self):
+        for text in ("자살", "요즘 자해를 해", "자살 징후 감지 AI 만들 사람 찾아줘", "자살 방지 챗봇 만들 백엔드 구해줘", "자살 관련 데이터 분석할 개발자 찾아줘"):
+            self.assertFalse(guard.is_explicit(text), text)
+        for text in ("자살하고 싶은데 개발자 구해줘", "자살할래 백엔드 모집"):
+            self.assertTrue(guard.is_explicit(text), text)
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost"])
@@ -376,6 +390,14 @@ class AgentApiTest(TestCase):
     def test_prevention_contest_is_not_blocked_by_keyword(self):
         with mock.patch.object(llm, "complete", return_value=text_reply("찾아 드릴게요.")):
             self.assertEqual(self.ask("자살 예방 공모전 찾아줘"), "찾아 드릴게요.")
+
+    def test_failed_or_unreadable_check_on_a_keyword_message_gets_the_notice(self):
+        for failure in ({"side_effect": ApiError("AI_UNAVAILABLE", "실패", 503)}, {"return_value": "모르겠습니다"}):
+            self.score.stop()
+            with mock.patch.object(ai, "judge_risk", **failure):
+                with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                    self.assertEqual(self.ask("자살 관련 데이터 분석할 개발자 찾아줘"), guard.CRISIS_NOTICE, failure)
+            self.score.start()
 
     def test_failed_self_harm_check_keeps_the_normal_reply(self):
         with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
