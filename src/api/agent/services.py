@@ -1,4 +1,3 @@
-import os
 from datetime import timedelta
 
 from django.utils import timezone
@@ -8,6 +7,7 @@ from django.http import StreamingHttpResponse
 from agent import runner, selectors
 from agent.models import AgentConversation, AgentMessage
 from common.exceptions import ApiError
+from recommendations import ai
 
 
 def create_conversation(user, title):
@@ -33,7 +33,7 @@ def _check_rate_limit(user):
 
 def send_message(user, conversation_id, content):
     conversation = selectors.get_conversation(user, conversation_id)
-    if not os.environ.get("LLM_API_KEY"):
+    if not ai.chat_key():
         raise ApiError("AI_UNAVAILABLE", "Agent를 잠시 사용할 수 없습니다.", 503)
     _check_rate_limit(user)
     AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content=content)

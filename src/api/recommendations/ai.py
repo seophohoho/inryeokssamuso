@@ -18,22 +18,37 @@ UNAVAILABLE = "추천을 잠시 사용할 수 없습니다."
 
 
 def chat_model():
-    return os.environ.get("LLM_MODEL") or DEFAULT_CHAT_MODEL
+    return os.environ.get("CHAT_MODEL") or os.environ.get("LLM_MODEL") or DEFAULT_CHAT_MODEL
+
+
+def chat_key():
+    return os.environ.get("CHAT_API_KEY") or os.environ.get("LLM_API_KEY")
+
+
+def chat_base_url():
+    return os.environ.get("CHAT_BASE_URL") or os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL
 
 
 def _unavailable(error=None):
     return ApiError("AI_UNAVAILABLE", UNAVAILABLE, 503)
 
 
-def post(path, payload, timeout):
-    key = os.environ.get("LLM_API_KEY")
+def _headers(base_url, key):
+    headers = {"Authorization": f"Bearer {key}", "Content-Type": "application/json"}
+    if "anthropic.com" in base_url:
+        headers["x-api-key"] = key
+    return headers
+
+
+def post(path, payload, timeout, chat=False):
+    key = chat_key() if chat else os.environ.get("LLM_API_KEY")
     if not key:
         raise _unavailable()
-    base_url = (os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+    base_url = (chat_base_url() if chat else os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
     request = urllib.request.Request(
         f"{base_url}{path}",
         data=json.dumps(payload).encode(),
-        headers={"Authorization": f"Bearer {key}", "Content-Type": "application/json"},
+        headers=_headers(base_url, key),
     )
     try:
         with urllib.request.urlopen(request, timeout=timeout) as response:
@@ -69,7 +84,7 @@ def embed(text):
 
 
 def chat(messages):
-    result = post("/chat/completions", {"model": chat_model(), "messages": messages}, CHAT_TIMEOUT)
+    result = post("/chat/completions", {"model": chat_model(), "messages": messages}, CHAT_TIMEOUT, chat=True)
     try:
         return result["choices"][0]["message"]["content"]
     except (KeyError, IndexError, TypeError) as error:
