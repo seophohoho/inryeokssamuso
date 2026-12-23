@@ -136,7 +136,7 @@ onMounted(() => {
         observer?.unobserve(entry.target);
       }
     },
-    { threshold: 0.26, rootMargin: "0px 0px -90px 0px" },
+    { rootMargin: "0px 0px -235px 0px" },
   );
   root.querySelectorAll<HTMLElement>("[data-reveal-id]").forEach((el) => observer?.observe(el));
 });
