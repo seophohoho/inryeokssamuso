@@ -77,7 +77,7 @@ def definitions():
             {
                 "keyword": {"type": "string", "description": "검색어"},
                 "kind": {"type": "string", "enum": [kind for kind, _ in Contest.Kind.choices]},
-                "open_only": {"type": "boolean", "description": "접수 마감 전인 것만"},
+                "open_only": {"type": "boolean", "description": "접수 마감 전인 것만. 기본값 true. 마감된 것도 보여 달라고 할 때만 false"},
                 "sort": {"type": "string", "enum": ["latest", "deadline"], "description": "deadline은 마감 임박 순"},
                 "size": _size(),
             },
@@ -245,7 +245,7 @@ def search_contests(user, arguments):
     for name in ("keyword", "kind"):
         if arguments.get(name):
             params[name] = arguments[name]
-    params["open_only"] = bool(arguments.get("open_only"))
+    params["open_only"] = arguments.get("open_only") is not False
     items, total = contest_search.search_contests(**params)
     return {"total": total, "contests": [_contest_line(item) for item in items]}, {"contests": items}
 

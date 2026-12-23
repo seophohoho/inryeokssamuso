@@ -380,6 +380,14 @@ class AgentToolTest(TestCase):
         self.assertNotIn("cohort", search.call_args.kwargs)
         self.assertEqual(result["ignored_conditions"], ["cohort"])
 
+    def test_contest_search_hides_closed_ones_unless_asked(self):
+        user = make_user("closed")
+        with mock.patch.object(tools.contest_search, "search_contests", return_value=([], 0)) as search:
+            tools.run(user, "search_contests", "{}")
+            self.assertTrue(search.call_args.kwargs["open_only"])
+            tools.run(user, "search_contests", json.dumps({"open_only": False}))
+            self.assertFalse(search.call_args.kwargs["open_only"])
+
     def test_unknown_tool_and_bad_arguments(self):
         user = make_user("t2")
         self.assertIn("error", tools.run(user, "drop_tables", "{}")[0])

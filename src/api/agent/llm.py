@@ -21,7 +21,7 @@ def complete(messages, tools):
         payload["tools"] = tools
     for attempt in range(ATTEMPTS):
         try:
-            result = ai.post("/chat/completions", payload, TIMEOUT_SECONDS)
+            result = ai.post("/chat/completions", payload, TIMEOUT_SECONDS, chat=True)
             return result["choices"][0]["message"]
         except (ApiError, KeyError, IndexError, TypeError) as error:
             if attempt == ATTEMPTS - 1:
