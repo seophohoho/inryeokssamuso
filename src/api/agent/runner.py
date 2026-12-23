@@ -63,7 +63,9 @@ def _history(conversation):
 def _is_blocked(row):
     if row.role != AgentMessage.Role.ASSISTANT:
         return False
-    return row.content == guard.CRISIS_NOTICE or row.content.endswith(guard.CRISIS_LINE)
+    if row.content == guard.CRISIS_NOTICE or row.content.endswith(guard.CRISIS_LINE):
+        return True
+    return bool(CRISIS_MENTION.search(row.content))
 
 
 def _follows_notice(conversation):
@@ -78,15 +80,29 @@ def _fixed_reply(text, follows_notice):
     return GUIDE_NOTICE if follows_notice else text
 
 
-def _without_blocked_turns(rows):
-    kept = []
+def _turns(rows):
+    turns = []
     for row in rows:
-        if _is_blocked(row):
-            if kept and kept[-1].role == AgentMessage.Role.USER:
-                kept.pop()
-            continue
-        kept.append(row)
-    return kept
+        if not turns or row.role == AgentMessage.Role.USER:
+            turns.append([])
+        turns[-1].append(row)
+    return turns
+
+
+def _is_unanswered(turn):
+    if turn[0].role != AgentMessage.Role.USER:
+        return False
+    return not any(row.role == AgentMessage.Role.ASSISTANT and row.content != FAILURE_NOTICE for row in turn)
+
+
+def _without_blocked_turns(rows):
+    turns = _turns(rows)
+    return [
+        row
+        for number, turn in enumerate(turns, 1)
+        if not any(map(_is_blocked, turn)) and (number == len(turns) or not _is_unanswered(turn))
+        for row in turn
+    ]
 
 
 def _history_message(row):

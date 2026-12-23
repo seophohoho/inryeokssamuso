@@ -527,6 +527,22 @@ class AgentApiTest(TestCase):
         self.assertEqual(sent, ["안녕", "답", "팀원 찾아줘"])
         self.assertEqual(AgentMessage.objects.filter(conversation=conversation).count(), 6)
 
+    def history_after(self, earlier):
+        conversation = self.conversation()
+        for role, content in earlier:
+            AgentMessage.objects.create(conversation=conversation, role=role, content=content, tool_name="search_contests" if role == "TOOL" else None)
+        with mock.patch.object(llm, "complete", return_value=text_reply("답")) as complete:
+            parse_stream(self.client.post(self.url(conversation), {"content": "공모전 찾아줘"}, format="json"))
+        return [row["content"] for row in complete.call_args.args[0][1:]]
+
+    def test_crisis_talk_saved_in_another_wording_is_left_out_of_history(self):
+        earlier = [("USER", "다 그만두고 싶어"), ("TOOL", "{}"), ("ASSISTANT", "공모전은 1건이에요. 힘드시면 109번으로 바로 연락해 주세요.")]
+        self.assertEqual(self.history_after(earlier), ["공모전 찾아줘"])
+
+    def test_turns_without_an_answer_are_left_out_of_history(self):
+        earlier = [("USER", "실패한 말"), ("ASSISTANT", runner.FAILURE_NOTICE), ("USER", "답이 없는 말")]
+        self.assertEqual(self.history_after(earlier), ["공모전 찾아줘"])
+
     def test_requires_login(self):
         self.client.force_authenticate(None)
         self.assertIn(self.client.get("/api/v1/agent/conversations").status_code, (401, 403))
