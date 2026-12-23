@@ -213,6 +213,17 @@ class AgentApiTest(TestCase):
                 events = parse_stream(self.client.post(self.url(conversation), {"content": "공모전"}, format="json"))
         self.assertEqual(events[-1][0], "done")
 
+    def test_report_request_gets_a_fixed_answer_without_the_model(self):
+        self.assertTrue(runner.is_report_request("qa_0123 신고해줘"))
+        self.assertFalse(runner.is_report_request("신고 접수 앱 공모전 알려줘"))
+        conversation = AgentConversation.objects.create(user=self.user)
+        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="qa_0123 신고해줘")
+        with mock.patch.object(runner.llm, "complete") as complete:
+            events = "".join(runner.stream_reply(self.user, conversation))
+        complete.assert_not_called()
+        self.assertIn("event: done", events)
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, runner.REPORT_NOTICE)
+
     def test_llm_failure_sends_error_event_and_keeps_history_consistent(self):
         conversation = self.conversation()
         with mock.patch.object(llm, "complete", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)):

@@ -16,6 +16,14 @@ FAILURE_NOTICE = "응답을 만들지 못했습니다. 잠시 후 다시 시도�
 STREAM_ERROR = {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다."}
 
 
+REPORT_NOTICE = "신고는 접수할 수 없어요. 이 서비스에는 신고 기능이 없어 안내원에게 말한 내용은 신고로 처리되지 않습니다."
+NOT_A_REPORT = ("공모전", "해커톤", "대회", "개발", "앱", "찾아", "추천")
+
+
+def is_report_request(question):
+    return "신고" in question and not any(word in question for word in NOT_A_REPORT)
+
+
 CODE_WORDS = {
     "NOT_SEEKING": "팀을 찾지 않음",
     "SEEKING": "팀을 찾는 중",
@@ -74,8 +82,9 @@ def stream_reply(user, conversation):
     try:
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
-        text = ""
-        for round_number in range(MAX_ROUNDS + 1):
+        question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
+        text = REPORT_NOTICE if is_report_request(question) else ""
+        for round_number in range(0 if text else MAX_ROUNDS + 1):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
             calls = reply.get("tool_calls") or []
             if not calls:
