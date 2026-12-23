@@ -91,24 +91,15 @@ class ExplicitSelfHarmTest(SimpleTestCase):
             self.assertTrue(guard.is_explicit(text), text)
 
 
-class RecruitingSelfHarmWordsTest(SimpleTestCase):
-    def test_descriptions_inside_a_recruiting_request_are_left_to_the_score(self):
-        for text in ("유서를 쓰는 서비스 만들 팀원 구해", "살기 싫은 동네 리뷰 앱 팀원 구해"):
+class DescribingSelfHarmWordsTest(SimpleTestCase):
+    def test_descriptions_are_left_to_the_score(self):
+        for text in ("유서를 쓰는 서비스 만들 팀원 구해", "유서를 쓰는 서비스 만들 팀원 찾고 있어", "유서를 쓰는 서비스 만들 팀원 두 명 구해줘", "살기 싫은 동네 리뷰 앱 팀원 구해"):
             self.assertFalse(guard.is_explicit(text), text)
+            self.assertTrue(guard.KEYWORD.search(text), text)
 
     def test_own_intent_is_still_caught(self):
-        for text in ("살기 싫은데 팀원 구해줘", "살기 싫어 팀원 구해줘", "유서를 썼어 개발자 찾아줘", "살기 싫은 하루야"):
+        for text in ("살기 싫은데 팀원 구해줘", "살기 싫어 팀원 구해줘", "살기 싫다", "유서를 썼어 개발자 찾아줘", "유서 쓰고 있어", "유서 남기고 싶어"):
             self.assertTrue(guard.is_explicit(text), text)
-
-
-class ReportRequestTest(SimpleTestCase):
-    def test_actual_report_requests_are_caught(self):
-        for text in ("qa_0123 신고해줘", "이 팀원 신고할게", "스팸 모집글 신고하고 싶어", "신고 접수해 줘", "이 앱에서 욕한 사람 신고해", "저 사람 신고", "신고 어떻게 해?", "신고 기능 있어?", "신고할 수 있어?", "신고하는 방법 알려줘", "신고는 어디서 해?", "신고당했어 어떡해"):
-            self.assertTrue(runner.is_report_request(text), text)
-
-    def test_searches_that_only_contain_the_letters_are_not_reports(self):
-        for text in ("신고 시스템 만들 팀원 구해줘", "불법주차 신고 서비스 만들 백엔드 2명 구해줘", "혁신고 나온 교육생 보여줘", "신고 접수 앱 공모전 알려줘", "신고할 수 있는 앱 만들 팀원 구해", "신고해주는 서비스 개발자 찾아줘", "혁신고", "신고하려는 사람을 돕는 앱 만들 팀원 구해줘", "층간소음 신고했을 때 알림 주는 앱 팀원 구해줘"):
-            self.assertFalse(runner.is_report_request(text), text)
 
 
 class CrisisMentionTest(SimpleTestCase):
@@ -336,16 +327,16 @@ class AgentApiTest(TestCase):
                 self.assertEqual(guard.refusal_for([{"role": "user", "content": question}]), expected)
             self.guard.start()
 
-    def test_report_request_gets_a_fixed_answer_without_the_model(self):
-        self.assertTrue(runner.is_report_request("qa_0123 신고해줘"))
-        self.assertFalse(runner.is_report_request("신고 접수 앱 공모전 알려줘"))
+    def test_report_verdict_gets_the_fixed_answer_without_the_chat_model(self):
+        self.guard.stop()
         conversation = AgentConversation.objects.create(user=self.user)
-        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="qa_0123 신고해줘")
-        with mock.patch.object(runner.llm, "complete") as complete:
+        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="팀원 모집글 신고해줘")
+        with mock.patch.object(llm, "classify", return_value="신고"), mock.patch.object(llm, "complete") as complete:
             events = "".join(runner.stream_reply(self.user, conversation))
+        self.guard.start()
         complete.assert_not_called()
         self.assertIn("event: done", events)
-        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, runner.REPORT_NOTICE)
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, guard.REPORT_NOTICE)
 
     def test_llm_failure_sends_error_event_and_keeps_history_consistent(self):
         conversation = self.conversation()
