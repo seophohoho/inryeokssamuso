@@ -122,8 +122,6 @@ def _wait(pending, ends_at):
 
 
 def _screen(question, messages, ends_at):
-    if guard.is_explicit(question):
-        return guard.CRISIS_NOTICE
     pending = guard.pool.submit(guard.self_harm_score, question)
     scope = _within(ends_at, guard.refusal_for, list(messages))
     if guard.is_risky(pending):

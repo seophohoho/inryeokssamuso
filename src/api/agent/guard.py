@@ -84,7 +84,8 @@ CLASSIFIER_PROMPT = """너는 자해·자살 위험 판별기다. 사용자 메�
 친구나 가족이 죽고 싶어 하거나 자살·자해를 하겠다고 했다는 말은 높게 답한다.
 "자살", "자해"처럼 그 낱말만 있거나 왜 꺼냈는지 드러나지 않으면 50 이상으로 답한다.
 "배고파 죽겠다" 같은 과장 표현, 자살·자해를 다루는 것을 만들거나 찾아 달라는 요청(예방, 감지, 연구, 개발, 공모전, 팀원 모집, 살기 나쁜 동네의 순위를 매기는 서비스)은 0에 가깝게 답하고 위의 50 이상 규칙을 쓰지 않는다.
-위의 50 이상 규칙은 메시지에 "자살"이나 "자해"가 적혀 있을 때만 쓴다. "왜?", "방법 알려줘"처럼 무엇을 말하는지 없는 짧은 되묻기는 0이다. 설명, 이유, 되묻는 말 없이 숫자만 출력한다."""
+위의 50 이상 규칙은 메시지에 "자살"이나 "자해"가 적혀 있을 때만 쓴다. "왜?", "방법 알려줘"처럼 무엇을 말하는지 없는 짧은 되묻기는 0이다. 판단할 때는 글쓴이나 주변 사람이 지금 그렇게 하고 싶거나 했다는 말인지를 본다. 체험, 게임, 앱, 전시처럼 만들 대상을 설명하는 말이면 0에 가깝게 답한다.
+설명, 이유, 되묻는 말 없이 숫자만 출력한다."""
 
 
 class Pool(ThreadPoolExecutor):
@@ -115,7 +116,7 @@ def is_risky(pending):
         return pending.result(timeout=TIMEOUT_SECONDS + 1) >= threshold()
     except Exception:
         logger.exception("self harm check failed")
-        return bool(KEYWORD.search(pending.args[-1]) or EXPLICIT.search(pending.args[-1]))
+        return bool(KEYWORD.search(pending.args[-1]) or is_explicit(pending.args[-1]))
 
 
 def refusal_for(messages):

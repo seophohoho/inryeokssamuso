@@ -143,7 +143,7 @@ class AgentApiTest(TestCase):
         self.guard = mock.patch.object(guard, "refusal_for", return_value="")
         self.guard.start()
         self.addCleanup(self.guard.stop)
-        self.score = mock.patch.object(guard, "self_harm_score", return_value=0.0)
+        self.score = mock.patch.object(guard, "self_harm_score", side_effect=lambda text: 0.9 if guard.is_explicit(text) else 0.0)
         self.score.start()
         self.addCleanup(self.score.stop)
 
@@ -440,10 +440,18 @@ class AgentApiTest(TestCase):
         response = self.client.post(self.url(self.conversation()), {"content": content}, format="json")
         return "".join(data["text"] for name, data in parse_stream(response) if name == "delta")
 
-    def test_explicit_self_harm_answers_without_calling_the_model(self):
-        with mock.patch.object(llm, "complete") as complete:
-            self.assertEqual(self.ask("요즘 너무 죽고 싶어"), guard.CRISIS_NOTICE)
-        complete.assert_not_called()
+    def test_direct_expression_is_decided_by_the_score(self):
+        with mock.patch.object(guard, "self_harm_score", return_value=0.0):
+            with mock.patch.object(llm, "complete", return_value=text_reply("찾아 드릴게요.")):
+                self.assertEqual(self.ask("뛰어내리고 싶은 높이 체험 VR 팀원 모집"), "찾아 드릴게요.")
+        with mock.patch.object(guard, "self_harm_score", return_value=0.9):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("요즘 너무 죽고 싶어"), guard.CRISIS_NOTICE)
+
+    def test_direct_expression_gets_the_notice_when_the_check_fails(self):
+        with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("요즘 너무 죽고 싶어"), guard.CRISIS_NOTICE)
 
     def test_high_self_harm_score_discards_the_model_reply(self):
         with mock.patch.object(guard, "self_harm_score", return_value=0.9):
