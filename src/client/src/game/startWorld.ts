@@ -5,6 +5,7 @@ import { CurtainScene } from "./hud/curtain";
 import { HudScene } from "./hud/hud";
 import type { Link } from "./net/link";
 import { OnboardingScene } from "./onboarding/scene";
+import { ScoutScene } from "./scout/show";
 import { HEIGHT, WIDTH } from "./size";
 import { PopupScene } from "./ui/popup";
 import { WindowScene } from "./ui/window";
@@ -36,6 +37,7 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, set
       new WindowScene(),
       new CurtainScene(),
       new PopupScene(),
+      new ScoutScene(world.options),
     ],
   });
   game.sound.pauseOnBlur = false;

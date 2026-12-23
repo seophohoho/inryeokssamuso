@@ -62,10 +62,29 @@
       "properties": {
         "tool_name": { "type": "string" },
         "recommendation_id": { "$ref": "common.json#/$defs/uuid" },
-        "students": { "type": "array", "items": { "$ref": "profile.json#/$defs/student_summary" } }
+        "students": { "type": "array", "items": { "$ref": "profile.json#/$defs/student_summary" } },
+        "roster": { "type": "array", "items": { "$ref": "profile.json#/$defs/student_summary" } }
       },
       "required": ["tool_name"],
-      "examples": [{ "tool_name": "recommend_teammates", "recommendation_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e" }]
+      "examples": [
+        {
+          "tool_name": "recommend_teammates",
+          "recommendation_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e",
+          "roster": [
+            {
+              "user_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d",
+              "nickname": "김싸피",
+              "participation_status": "SEEKING",
+              "campus": "DAEJEON",
+              "cohort": 16,
+              "class_no": 3,
+              "desired_roles": ["백엔드"],
+              "interest_domains": ["AI"],
+              "technologies": [{ "id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f", "name": "Django", "aliases": [] }]
+            }
+          ]
+        }
+      ]
     },
     "agent_delta": {
       "type": "object",

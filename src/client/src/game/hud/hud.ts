@@ -25,6 +25,7 @@ import { Beacons, type Beacon } from "./beacons";
 import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
+import type { ScoutScene } from "../scout/show";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
 import { Status } from "./status";
@@ -67,6 +68,7 @@ export class HudScene extends Phaser.Scene {
   private window!: WindowScene;
   private popup!: PopupScene;
   private curtain!: CurtainScene;
+  private scout!: ScoutScene;
   private hall!: HallScene;
   private sent = 0;
   private inMenu = true;
@@ -87,6 +89,7 @@ export class HudScene extends Phaser.Scene {
     this.popup = this.scene.get("popup") as PopupScene;
     this.hall = this.scene.get("hall") as HallScene;
     this.curtain = this.scene.get("curtain") as CurtainScene;
+    this.scout = this.scene.get("scout") as ScoutScene;
     this.frame = this.add.container().setVisible(false);
     const { me, link, events } = this.world;
     this.signs = new Signs(this, this.frame);
@@ -272,6 +275,7 @@ export class HudScene extends Phaser.Scene {
     if (this.inMenu || state === "joined" || state === "idle") return;
     const { link } = this.world;
     this.hush();
+    this.scout.close();
     this.window.close();
     this.popup.close(true);
     closeField();
@@ -383,6 +387,7 @@ export class HudScene extends Phaser.Scene {
       event.preventDefault();
       if (event.repeat) return;
       if (this.popup.isOpen) this.popup.close();
+      else if (this.scout.isOpen) this.scout.close();
       else this.window.close();
       return;
     }

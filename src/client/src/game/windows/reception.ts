@@ -5,11 +5,14 @@ import type { StudentSummary } from "@shared/types/contracts";
 import { createConversation, latestConversation, loadMessages, sendMessage } from "../data/agent";
 import { contactWords } from "../data/contact";
 import { contactStudent } from "../data/server";
-import { PX } from "../size";
+import { Roster, wantsPeople } from "../scout/roster";
+import type { ScoutScene } from "../scout/show";
+import { HEIGHT, PX, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { group, paper, text, type Flow } from "../ui/flow";
-import { BARK, ceil3, CREAM, INK, SIZE, SOFT } from "../ui/theme";
+import { openPopup } from "../ui/popup";
+import { BARK, ceil3, CREAM, INK, SHADE, SIZE, SOFT } from "../ui/theme";
 import { MAIN, PAD, WIDE, type App, type WindowScene } from "../ui/window";
 
 const TITLE = "안내원";
@@ -29,6 +32,8 @@ const WAITING = "답을 만드는 중입니다.";
 const EMPTY = "답을 만들지 못했습니다.";
 const CUT = "답을 끝까지 만들지 못했습니다.";
 const FAILED = "안내원을 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+const NOBODY = "조건에 맞는 교육생을 찾지 못해 질문을 멈췄습니다.";
+const ALERT = { title: "서류를 꺼내지 못했습니다", wide: 660, ms: 2600 };
 
 const SUGGESTIONS = [
   { icon: "search", words: "마감이 가까운 공모전 알려줘" },
@@ -180,18 +185,43 @@ export class Reception implements App {
   private async mail(id: string) {
     this.mails.set(id, "sending");
     this.shell.redraw();
+    let words = "";
     try {
-      const result = await contactStudent(id);
+      words = contactWords(await contactStudent(id));
       this.mails.set(id, "sent");
-      this.shell.say(contactWords(result));
     } catch (error) {
       if (error instanceof ApiRequestError && error.body.code === "ALREADY_CONTACTED") this.mails.set(id, "sent");
       else {
         this.mails.delete(id);
-        this.shell.say(describeError(error).message);
+        words = describeError(error).message;
       }
     }
+    if (words) this.shell.say(words);
     this.shell.redraw();
+    return words;
+  }
+
+  private get scout() {
+    return this.shell.scene.get("scout") as ScoutScene;
+  }
+
+  private stage() {
+    const roster = new Roster();
+    this.scout.show(this.shell, { cast: roster.cast, desk: { mailOf: (id) => this.mails.get(id), mail: (id) => this.mail(id) } });
+    return roster;
+  }
+
+  private alert(words: string) {
+    this.scout.fail();
+    openPopup(this.shell, (popup) => {
+      const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
+      const { box } = paper(popup, "panel", ALERT.wide, 42, (flow) => {
+        flow.text(ALERT.title, { size: SIZE.title, bold: true, align: "center" });
+        flow.text(words, { align: "center" }, 18);
+      });
+      popup.frame.add([shade, box.setPosition((WIDTH - box.width) / 2, Math.round((HEIGHT - box.height) / 2))]);
+      popup.time.delayedCall(ALERT.ms, () => popup.close());
+    });
   }
 
   private restart() {
@@ -216,6 +246,18 @@ export class Reception implements App {
     this.lines.push({ mine: true, words: content }, reply);
     if (this.field.value.trim() === content) this.field.setValue("");
     this.hold(abort);
+    const roster = wantsPeople(content) ? this.stage() : null;
+    let stopped = "";
+    let broken = false;
+    const judge = () => {
+      if (!roster || roster.settled) return;
+      roster.close();
+      if (roster.size) return;
+      this.scout.close();
+      if (!roster.searched) return;
+      stopped = NOBODY;
+      abort.abort();
+    };
     try {
       this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
       await sendMessage(
@@ -223,11 +265,14 @@ export class Reception implements App {
         content,
         {
           text: (words) => {
+            judge();
+            if (stopped) return;
             reply.words += words;
             reply.status = undefined;
             this.shell.redraw();
           },
           tool: (name) => {
+            roster?.seek(name);
             reply.status = searching(name);
             this.shell.redraw();
           },
@@ -235,15 +280,23 @@ export class Reception implements App {
             reply.cards = [...(reply.cards ?? []), ...students];
             this.shell.redraw();
           },
+          roster: (students) => roster?.add(students),
         },
         abort.signal,
       );
-      if (!reply.words) reply.note = EMPTY;
+      judge();
     } catch {
-      if (reply.words) reply.note = CUT;
-      else reply.note = FAILED;
+      broken = !stopped;
     }
-    if (abort.signal.aborted) return;
+    if (!stopped && abort.signal.aborted) return;
+    if (stopped) reply.note = stopped;
+    else if (broken) reply.note = reply.words ? CUT : FAILED;
+    else if (!reply.words) reply.note = EMPTY;
+    if (stopped) this.alert(stopped);
+    else if (broken && roster && !roster.settled) {
+      roster.close();
+      this.alert(FAILED);
+    }
     reply.status = undefined;
     this.hold(null);
   }

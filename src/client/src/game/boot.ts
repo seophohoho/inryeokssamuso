@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import { closetFile, queueAssets } from "./assets";
 import { HEIGHT, WIDTH } from "./size";
+import { queueSounds } from "./sounds";
 import { text } from "./ui/flow";
 import { BLUE, IVORY, LINEN, RIM } from "./ui/theme";
 import type { World } from "./world/world";
@@ -23,6 +24,7 @@ export class BootScene extends Phaser.Scene {
     const bar = this.add.rectangle(x, y, 0, BAR.h, BLUE).setOrigin(0);
     this.load.on(Phaser.Loader.Events.PROGRESS, (done: number) => bar.setSize(BAR.w * done, BAR.h));
     queueAssets(this);
+    queueSounds(this, this.world.options);
   }
 
   async create() {

@@ -169,6 +169,31 @@ class AgentApiTest(TestCase):
         self.assertNotIn("students", events[2][1])
         self.assertEqual(AgentMessage.objects.get(role="TOOL").tool_payload["cards"], [])
 
+    def test_people_tools_report_roster(self):
+        student = {"user_id": uuid.uuid4(), "nickname": "qa_0096", "participation_status": "SEEKING", "campus": None, "cohort": None, "class_no": None, "desired_roles": ["백엔드"], "interest_domains": [], "technologies": []}
+        searched = self.conversation()
+        replies = iter([tool_reply("search_students", {"keyword": "Django"}), text_reply("찾았습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("profiles.student_search.search_students", return_value=([student], 1)):
+                events = parse_stream(self.client.post(self.url(searched), {"content": "Django 하는 사람"}, format="json"))
+        self.assertEqual([each["user_id"] for each in events[2][1]["roster"]], [str(student["user_id"])])
+        recommended = self.conversation()
+        item = {"rank": 1, "match_type": "EXACT", "score": 0.9, "reason": "기술 일치", "evidence": [], "student": student}
+        replies = iter([tool_reply("recommend_teammates", {"roles": ["백엔드"]}), text_reply("추천합니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("recommendations.services.create_recommendation", return_value={"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": [item]}):
+                events = parse_stream(self.client.post(self.url(recommended), {"content": "백엔드 팀원 추천"}, format="json"))
+        self.assertEqual([each["nickname"] for each in events[2][1]["roster"]], ["qa_0096"])
+        self.assertNotIn("students", events[2][1])
+
+    def test_tools_without_people_report_no_roster(self):
+        conversation = self.conversation()
+        replies = iter([tool_reply("recommend_teammates", {"roles": ["백엔드"]}), text_reply("없습니다.")])
+        with mock.patch.object(llm, "complete", side_effect=lambda *args: next(replies)):
+            with mock.patch("recommendations.services.create_recommendation", return_value={"id": str(uuid.uuid4()), "kind": "TEAMMATE", "items": []}):
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "백엔드 팀원 추천"}, format="json"))
+        self.assertNotIn("roster", events[2][1])
+
     def test_reply_is_saved_even_when_the_client_leaves_mid_stream(self):
         conversation = self.conversation()
         AgentMessage.objects.create(conversation=conversation, role="USER", content="안녕")
