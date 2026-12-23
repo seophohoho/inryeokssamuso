@@ -64,8 +64,7 @@ docker compose ps
 | `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND` | O | | |
 | `GITHUB_TOKEN` | O | | O |
 | `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY` | O | | |
-| `LLM_API_KEY`, `LLM_BASE_URL`, `LLM_MODEL` | O | | O |
-| `CHAT_API_KEY`, `CHAT_BASE_URL`, `CHAT_MODEL` | O | | |
+| `ANTHROPIC_API_KEY`, `ANTHROPIC_MODEL`, `OPENAI_API_KEY` | O | | O |
 | `SELF_HARM_THRESHOLD` | O | | |
 | `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY` | | | O |
 | `DJANGO_INTERNAL_URL` | | O | |
@@ -124,7 +123,7 @@ docker compose exec api python manage.py seed_test_data --clear
 - 시험 데이터는 각자 로컬 DB에만 둔다. 내용은 `src/api/profiles/seed_data.py`에서 고친다.
 - 검색에 반영하려면 `student_index_sync`, `recruitment_post_index_sync`가 돈 뒤여야 한다.
 - `--bulk N`은 닉네임이 `seed_bulk_`로 시작하는 교육생 N명과 모집글 N건을 넣는다. 다시 실행하면 이전 대량 데이터를 지우고 새로 넣는다.
-- 대량 데이터는 색인할 때 모두 새로 임베딩하므로 `LLM_API_KEY`가 있으면 그만큼 API 비용이 든다.
+- 대량 데이터는 색인할 때 모두 새로 임베딩하므로 `OPENAI_API_KEY`가 있으면 그만큼 API 비용이 든다.
 
 ## 통합 테스트
 

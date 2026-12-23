@@ -44,25 +44,24 @@ def parse_stream(response):
 
 
 class SelfHarmScoreTest(SimpleTestCase):
-    def test_score_uses_the_classifier_model_whatever_the_chat_model_is(self):
-        env = {"LLM_API_KEY": "gms", "CHAT_MODEL": "other-model", "CHAT_BASE_URL": "https://other.test/v1"}
+    def test_score_uses_the_openai_risk_model_whatever_the_chat_model_is(self):
+        env = {"OPENAI_API_KEY": "gpt", "ANTHROPIC_API_KEY": "", "ANTHROPIC_MODEL": "other-model"}
         response = mock.MagicMock()
-        response.__enter__.return_value.read.return_value = b'{"content": [{"type": "text", "text": "80"}]}'
+        response.__enter__.return_value.read.return_value = b'{"choices": [{"message": {"content": "80"}}]}'
         with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", return_value=response) as opened:
             self.assertEqual(guard.self_harm_score("힘들어"), 0.8)
         request = opened.call_args.args[0]
-        self.assertNotIn("other", request.full_url)
-        self.assertEqual(json.loads(request.data)["model"], ai.CLASSIFIER_MODEL)
-        self.assertEqual(json.loads(request.data)["thinking"], {"type": "disabled"})
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(json.loads(request.data)["model"], ai.RISK_MODEL)
         self.assertEqual(opened.call_args.kwargs["timeout"], guard.TIMEOUT_SECONDS)
 
 
 class SelfHarmAnswerTest(SimpleTestCase):
     def test_score_is_read_only_from_a_number_answer(self):
         for answer, expected in (("80", 0.8), ("점수: 5", 0.05), ("**15**", 0.15)):
-            with mock.patch.object(ai, "classify", return_value=answer):
+            with mock.patch.object(ai, "judge_risk", return_value=answer):
                 self.assertEqual(guard.self_harm_score("말"), expected, answer)
-        with mock.patch.object(ai, "classify", return_value="109로 연락해 주세요"):
+        with mock.patch.object(ai, "judge_risk", return_value="109로 연락해 주세요"):
             self.assertRaises(AttributeError, guard.self_harm_score, "말")
 
 
@@ -83,7 +82,7 @@ class AgentApiTest(TestCase):
         self.other = make_user("agent_other")
         self.client = APIClient()
         self.client.force_authenticate(self.user)
-        self.key = mock.patch.dict("os.environ", {"LLM_API_KEY": "test"})
+        self.key = mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"})
         self.key.start()
         self.addCleanup(self.key.stop)
         self.guard = mock.patch.object(guard, "refusal_for", return_value="")
@@ -323,7 +322,7 @@ class AgentApiTest(TestCase):
         conversation = self.conversation()
         self.assertEqual(self.client.post(self.url(conversation), {"content": ""}, format="json").status_code, 400)
         self.assertEqual(self.client.post(self.url(self.conversation(self.other)), {"content": "a"}, format="json").status_code, 404)
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": ""}):
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": ""}):
             response = self.client.post(self.url(conversation), {"content": "안녕"}, format="json")
         self.assertEqual((response.status_code, response.data["error"]["code"]), (503, "AI_UNAVAILABLE"))
         self.assertEqual(AgentMessage.objects.count(), 0)
@@ -343,10 +342,10 @@ class AgentApiTest(TestCase):
 
     def test_llm_retries_once_after_a_failure(self):
         replies = [ApiError("AI_UNAVAILABLE", "x", 503), {"choices": [{"message": text_reply("ok")}]}]
-        with mock.patch("recommendations.ai.post", side_effect=replies) as post:
+        with mock.patch("recommendations.ai.post_chat", side_effect=replies) as post:
             self.assertEqual(llm.complete([], None)["content"], "ok")
         self.assertEqual(post.call_count, 2)
-        with mock.patch("recommendations.ai.post", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)) as post:
+        with mock.patch("recommendations.ai.post_chat", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)) as post:
             with self.assertRaises(ApiError):
                 llm.complete([], None)
         self.assertEqual(post.call_count, 2)

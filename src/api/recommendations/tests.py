@@ -73,41 +73,28 @@ class ExplainTest(SimpleTestCase):
 
 class AiClientTest(SimpleTestCase):
     def test_missing_key_is_unavailable(self):
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": ""}):
+        with mock.patch.dict("os.environ", {"OPENAI_API_KEY": ""}):
             with self.assertRaises(ApiError) as caught:
                 ai.embed("글")
         self.assertEqual(caught.exception.error_code, "AI_UNAVAILABLE")
 
     def test_network_error_is_unavailable(self):
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": "k"}), mock.patch("urllib.request.urlopen", side_effect=OSError()):
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}), mock.patch("urllib.request.urlopen", side_effect=OSError()):
             with self.assertRaises(ApiError) as caught:
                 ai.chat([])
         self.assertEqual(caught.exception.status_code, 503)
 
-    def test_chat_uses_its_own_settings_and_embeddings_keep_llm_settings(self):
-        env = {"LLM_API_KEY": "gms", "LLM_BASE_URL": "https://gms.test/v1", "LLM_MODEL": "gpt", "CHAT_API_KEY": "claude", "CHAT_BASE_URL": "https://claude.test/v1/", "CHAT_MODEL": "haiku"}
+    def test_chat_goes_to_claude_and_embeddings_go_to_openai(self):
+        env = {"ANTHROPIC_API_KEY": "claude", "OPENAI_API_KEY": "gpt", "ANTHROPIC_MODEL": ""}
         response = mock.MagicMock()
         response.__enter__.return_value.read.return_value = b'{"data": [{"embedding": [1]}], "choices": [{"message": {"content": "x"}}]}'
         with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", return_value=response) as opened:
             ai.chat([])
             ai.embed("a")
-            self.assertEqual(ai.chat_model(), "haiku")
+            self.assertEqual(ai.chat_model(), "claude-haiku-5-5")
         chat_request, embed_request = (call.args[0] for call in opened.call_args_list)
-        self.assertEqual((chat_request.full_url, chat_request.get_header("Authorization")), ("https://claude.test/v1/chat/completions", "Bearer claude"))
-        self.assertEqual((embed_request.full_url, embed_request.get_header("Authorization")), ("https://gms.test/v1/embeddings", "Bearer gms"))
-
-    def test_claude_chat_also_sends_api_key_header(self):
-        env = {"LLM_API_KEY": "gms", "CHAT_API_KEY": "", "CHAT_BASE_URL": "https://gms.test/api.anthropic.com/v1"}
-        response = mock.MagicMock()
-        response.__enter__.return_value.read.return_value = b'{"choices": [{"message": {"content": "x"}}]}'
-        with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", return_value=response) as opened:
-            ai.chat([])
-        self.assertEqual(opened.call_args.args[0].get_header("X-api-key"), "gms")
-
-    def test_chat_falls_back_to_llm_settings(self):
-        env = {"LLM_API_KEY": "gms", "LLM_BASE_URL": "https://gms.test/v1", "LLM_MODEL": "gpt", "CHAT_API_KEY": "", "CHAT_BASE_URL": "", "CHAT_MODEL": ""}
-        with mock.patch.dict("os.environ", env):
-            self.assertEqual((ai.chat_key(), ai.chat_base_url(), ai.chat_model()), ("gms", "https://gms.test/v1", "gpt"))
+        self.assertEqual((chat_request.full_url, chat_request.get_header("Authorization")), ("https://api.anthropic.com/v1/chat/completions", "Bearer claude"))
+        self.assertEqual((embed_request.full_url, embed_request.get_header("Authorization")), ("https://api.openai.com/v1/embeddings", "Bearer gpt"))
 
 
 def make_user(name):
