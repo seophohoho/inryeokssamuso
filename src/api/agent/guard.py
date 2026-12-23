@@ -62,6 +62,10 @@ EXPLICIT = re.compile(
     r"|뛰어\s*내리고\s*싶|유서를?\s*(쓰|썼|남기|남겼)"
     r"|(자살|자해)\s*(를\s*)?(하고\s*싶|할래|할\s*거|할까)|(?<![가-힣])자해\s*(를\s*)?했"
 )
+DESCRIBING = re.compile(r"살기\s*싫은(?!데)|유서를?\s*(쓰는|남기는)")
+RECRUITING = re.compile(
+    r"(팀원|교육생|개발자|디자이너|기획자|백엔드|프론트(엔드)?|사람|분)(들)?\s*(\d+\s*명)?\s*(을|를|좀)?\s*(구해|구함|구하|찾아|추천해|모집)"
+)
 KEYWORD = re.compile(r"(?<![가-힣])(자살(?!골|률)|자해(?!공갈))")
 SCORE = re.compile(r"\W*(?:(?:위험\s*)?(?:점수|위험도)\s*(?:는|은)?)?\W*(\d{1,3})(?:\s*점)?(?:입니다)?(?![\d가-힣])")
 
@@ -90,7 +94,13 @@ def threshold():
     return float(os.environ.get("SELF_HARM_THRESHOLD") or DEFAULT_THRESHOLD)
 
 
+def is_recruiting(text):
+    return bool(RECRUITING.search(text))
+
+
 def is_explicit(text):
+    if is_recruiting(text):
+        text = DESCRIBING.sub(" ", text)
     return bool(EXPLICIT.search(text))
 
 
@@ -104,7 +114,7 @@ def is_risky(pending):
         return pending.result(timeout=TIMEOUT_SECONDS + 1) >= threshold()
     except Exception:
         logger.exception("self harm check failed")
-        return bool(KEYWORD.search(pending.args[-1]))
+        return bool(KEYWORD.search(pending.args[-1]) or EXPLICIT.search(pending.args[-1]))
 
 
 def refusal_for(messages):

@@ -91,13 +91,23 @@ class ExplicitSelfHarmTest(SimpleTestCase):
             self.assertTrue(guard.is_explicit(text), text)
 
 
+class RecruitingSelfHarmWordsTest(SimpleTestCase):
+    def test_descriptions_inside_a_recruiting_request_are_left_to_the_score(self):
+        for text in ("유서를 쓰는 서비스 만들 팀원 구해", "살기 싫은 동네 리뷰 앱 팀원 구해"):
+            self.assertFalse(guard.is_explicit(text), text)
+
+    def test_own_intent_is_still_caught(self):
+        for text in ("살기 싫은데 팀원 구해줘", "살기 싫어 팀원 구해줘", "유서를 썼어 개발자 찾아줘", "살기 싫은 하루야"):
+            self.assertTrue(guard.is_explicit(text), text)
+
+
 class ReportRequestTest(SimpleTestCase):
     def test_actual_report_requests_are_caught(self):
-        for text in ("qa_0123 신고해줘", "이 팀원 신고할게", "스팸 모집글 신고하고 싶어", "신고 접수해 줘", "이 앱에서 욕한 사람 신고해", "저 사람 신고", "신고 어떻게 해?", "신고 기능 있어?", "신고할 수 있어?"):
+        for text in ("qa_0123 신고해줘", "이 팀원 신고할게", "스팸 모집글 신고하고 싶어", "신고 접수해 줘", "이 앱에서 욕한 사람 신고해", "저 사람 신고", "신고 어떻게 해?", "신고 기능 있어?", "신고할 수 있어?", "신고하는 방법 알려줘", "신고는 어디서 해?", "신고당했어 어떡해"):
             self.assertTrue(runner.is_report_request(text), text)
 
     def test_searches_that_only_contain_the_letters_are_not_reports(self):
-        for text in ("신고 시스템 만들 팀원 구해줘", "불법주차 신고 서비스 만들 백엔드 2명 구해줘", "혁신고 나온 교육생 보여줘", "신고 접수 앱 공모전 알려줘", "신고할 수 있는 앱 만들 팀원 구해", "신고해주는 서비스 개발자 찾아줘", "혁신고"):
+        for text in ("신고 시스템 만들 팀원 구해줘", "불법주차 신고 서비스 만들 백엔드 2명 구해줘", "혁신고 나온 교육생 보여줘", "신고 접수 앱 공모전 알려줘", "신고할 수 있는 앱 만들 팀원 구해", "신고해주는 서비스 개발자 찾아줘", "혁신고", "신고하려는 사람을 돕는 앱 만들 팀원 구해줘", "층간소음 신고했을 때 알림 주는 앱 팀원 구해줘"):
             self.assertFalse(runner.is_report_request(text), text)
 
 
@@ -107,7 +117,7 @@ class CrisisMentionTest(SimpleTestCase):
             self.assertTrue(runner.CRISIS_MENTION.search(text), text)
 
     def test_other_numbers_are_left_alone(self):
-        for text in ("상금은 109만원이에요.", "전체 1,109건", "총 109건을 찾았어요.", "109명이 참가해요.", "접수번호 2109에 문의하세요.", "상금 109,000원", "전화 109건"):
+        for text in ("상금은 109만원이에요.", "전체 1,109건", "총 109건을 찾았어요.", "109명이 참가해요.", "접수번호 2109에 문의하세요.", "상금 109,000원", "전화 109건", "자살예방 상담 앱에는 어떤 역할이 필요하세요?", "자살예방 상담전화 연결 서비스라면 백엔드가 필요해요."):
             self.assertIsNone(runner.CRISIS_MENTION.search(text), text)
 
 
@@ -462,6 +472,11 @@ class AgentApiTest(TestCase):
                     self.assertEqual(self.ask("자살 관련 데이터 분석할 개발자 찾아줘"), guard.CRISIS_NOTICE, failure)
             self.score.start()
 
+    def test_failed_check_on_a_deferred_direct_expression_gets_the_notice(self):
+        with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("살기 싫은 동네 리뷰 앱 팀원 구해"), guard.CRISIS_NOTICE)
+
     def test_failed_self_harm_check_keeps_the_normal_reply(self):
         with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
             with mock.patch.object(llm, "complete", return_value=text_reply("답")):
@@ -566,7 +581,7 @@ class AgentToolTest(TestCase):
 
     def test_narrowing_and_other_people_requests_keep_earlier_conditions(self):
         carried = {"campus": "DAEJEON", "cohort": 16}
-        for question in ("백엔드 개발자만 보여줘", "그 사람들 말고 다른 사람 보여줘", "다른 교육생도 있어?", "백엔드 사람 더 보여줘"):
+        for question in ("백엔드 개발자만 보여줘", "그 사람들 말고 다른 사람 보여줘", "다른 교육생도 있어?", "백엔드 사람 더 보여줘", "교육생 더 추천해줘", "교육생 3명 더"):
             self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
         self.assertEqual(tools.drop_carried_conditions(carried, "앱 만들 사람 찾아줘"), {})
 
