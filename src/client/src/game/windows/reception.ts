@@ -2,7 +2,8 @@ import * as Phaser from "phaser";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import type { StudentSummary } from "@shared/types/contracts";
-import { createConversation, latestConversation, loadMessages, sendMessage } from "../data/agent";
+import { keepConversation, keptConversation } from "../activity";
+import { createConversation, loadMessages, sendMessage } from "../data/agent";
 import { contactWords } from "../data/contact";
 import { contactStudent } from "../data/server";
 import { Roster, wantsPeople } from "../scout/roster";
@@ -79,7 +80,7 @@ export class Reception implements App {
     const abort = new AbortController();
     this.hold(abort);
     try {
-      const id = await latestConversation(abort.signal);
+      const id = keptConversation();
       if (!id) return this.hold(null);
       const rows = await loadMessages(id, abort.signal);
       const lines: Line[] = [];
@@ -240,6 +241,10 @@ export class Reception implements App {
   private async ask(question: string) {
     const content = question.trim();
     if (!content || this.pending) return;
+    if (this.conversation && this.conversation !== keptConversation()) {
+      this.conversation = null;
+      this.lines = [];
+    }
     const abort = new AbortController();
     const reply: Line = { mine: false, words: "", status: WAITING };
     this.lines.push({ mine: true, words: content }, reply);
@@ -253,6 +258,7 @@ export class Reception implements App {
     };
     try {
       this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
+      keepConversation(this.conversation);
       await sendMessage(
         this.conversation,
         content,
