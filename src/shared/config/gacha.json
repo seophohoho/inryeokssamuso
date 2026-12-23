@@ -3,9 +3,9 @@
   "daily_ticket_count": 1,
   "events": [
     {
-      "event_key": "free_200",
-      "name": "200연 무료 뽑기",
-      "ticket_count": 200
+      "event_key": "free_100",
+      "name": "100연 무료 뽑기",
+      "ticket_count": 100
     }
   ],
   "grades": [

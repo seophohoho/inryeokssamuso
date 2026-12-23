@@ -19,7 +19,7 @@
         "ticket_count": { "type": "integer", "minimum": 1 }
       },
       "required": ["kind", "name", "ticket_count"],
-      "examples": [{ "kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200 }]
+      "examples": [{ "kind": "EVENT", "name": "100연 무료 뽑기", "ticket_count": 100 }]
     },
     "my_gacha": {
       "type": "object",
