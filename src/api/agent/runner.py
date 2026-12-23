@@ -74,6 +74,7 @@ def stream_reply(user, conversation):
     try:
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
+        question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
         text = ""
         for round_number in range(MAX_ROUNDS + 1):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
@@ -90,7 +91,7 @@ def stream_reply(user, conversation):
                 except ValueError:
                     arguments = {}
                 yield event("tool_call", {"tool_name": name, "arguments": arguments})
-                result, shown = tools.run(user, name, raw)
+                result, shown = tools.run(user, name, raw, question)
                 _save_tool_message(conversation, name, arguments, result, shown)
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):

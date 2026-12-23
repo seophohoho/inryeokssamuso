@@ -30,14 +30,31 @@ def _knn(index, vector, fields, bool_query, size):
     return [{"similarity": hit["_score"], "source": hit["_source"]} for hit in hits]
 
 
-def find_students(vector, requester_id, size, roles=None, technology_ids=None, exclude_ids=None):
+def _student_query(requester_id, roles=None, technology_ids=None, exclude_ids=None):
     filters = [{"term": {"participation_status": "SEEKING"}}]
     if roles:
         filters.append({"terms": {"desired_roles": list(roles)}})
     filters.extend({"term": {"technology_ids": str(item)}} for item in technology_ids or [])
     excluded = [str(requester_id), *(str(item) for item in exclude_ids or [])]
-    bool_query = {"filter": filters, "must_not": [{"terms": {"user_id": excluded}}]}
+    return {"filter": filters, "must_not": [{"terms": {"user_id": excluded}}]}
+
+
+def find_students(vector, requester_id, size, roles=None, technology_ids=None, exclude_ids=None):
+    bool_query = _student_query(requester_id, roles, technology_ids, exclude_ids)
     return _knn(student_search.INDEX, vector, STUDENT_FIELDS, bool_query, size)
+
+
+def find_students_without_vector(requester_id, size, roles=None, technology_ids=None):
+    bool_query = _student_query(requester_id, roles, technology_ids)
+    bool_query["must_not"].append({"exists": {"field": "embedding"}})
+    body = {
+        "size": size,
+        "_source": STUDENT_FIELDS,
+        "query": {"bool": bool_query},
+        "sort": [{"updated_at": "desc"}, {"user_id": "asc"}],
+    }
+    hits = search.search(student_search.INDEX, body)["hits"]["hits"]
+    return [{"similarity": 0.0, "source": hit["_source"]} for hit in hits]
 
 
 def find_posts(vector, requester_id, size):

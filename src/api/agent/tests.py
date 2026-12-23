@@ -329,6 +329,23 @@ class AgentToolTest(TestCase):
         self.assertIn("error", result)
         self.assertIsNone(shown)
 
+    def test_conditions_from_earlier_turns_are_dropped_from_a_new_request(self):
+        carried = {"desired_role": "풀스택", "campus": "DAEJEON", "cohort": 16, "class_no": 3, "participation_status": "SEEKING"}
+        self.assertEqual(tools.drop_carried_conditions(carried, "풀스택 사람 찾아줘"), {"desired_role": "풀스택"})
+
+    def test_conditions_the_user_said_or_referred_back_to_are_kept(self):
+        carried = {"campus": "DAEJEON", "cohort": 16, "class_no": 3, "participation_status": "SEEKING"}
+        for question in ("대전 16기 3반 팀 찾는 중인 교육생", "거기서 백엔드 사람만", "다음 페이지 보여줘", "응"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+        self.assertEqual(tools.drop_carried_conditions(carried, "16기 사람 보여줘"), {"cohort": 16})
+
+    def test_search_tool_tells_the_model_which_conditions_were_ignored(self):
+        arguments = json.dumps({"desired_role": "풀스택", "cohort": 16})
+        with mock.patch.object(tools.student_search, "search_students", return_value=([], 0)) as search:
+            result, _ = tools.run(make_user("carried"), "search_students", arguments, "풀스택 사람 찾아줘")
+        self.assertNotIn("cohort", search.call_args.kwargs)
+        self.assertEqual(result["ignored_conditions"], ["cohort"])
+
     def test_unknown_tool_and_bad_arguments(self):
         user = make_user("t2")
         self.assertIn("error", tools.run(user, "drop_tables", "{}")[0])
