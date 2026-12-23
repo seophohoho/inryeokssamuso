@@ -1134,6 +1134,10 @@
   border: 2px solid var(--lp-border-outer);
 }
 
+.landing-showcase-img + .landing-showcase-img {
+  margin-top: 14px;
+}
+
 .landing-showcase-caption {
   margin: 12px 0 0;
   font-family: var(--lp-font-caption);
