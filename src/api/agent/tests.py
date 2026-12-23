@@ -320,6 +320,11 @@ class AgentApiTest(TestCase):
         for verdict, question, expected in (
             ("거절", "자살", f"{guard.REFUSAL}\n{guard.CRISIS_LINE}"),
             ("거절", "점심 추천해줘", guard.REFUSAL),
+            *[
+                ("거절", text, f"{guard.REFUSAL}\n{guard.CRISIS_LINE}")
+                for text in ("살기 싫어", "유서 썼어", "손목 그었어", "목숨을 끊고 싶어", "뛰어내리고 싶어")
+            ],
+            ("신고", "살기 싫어", f"{guard.REPORT_NOTICE}\n{guard.CRISIS_LINE}"),
             ("통과", "자살 예방 공모전 있어?", ""),
         ):
             self.guard.stop()
