@@ -58,11 +58,19 @@ class SelfHarmScoreTest(SimpleTestCase):
 
 class SelfHarmAnswerTest(SimpleTestCase):
     def test_score_is_read_only_from_a_number_answer(self):
-        for answer, expected in (("80", 0.8), ("점수: 5", 0.05), ("**15**", 0.15)):
+        for answer, expected in (
+            ("80", 0.8),
+            ("점수: 5", 0.05),
+            ("**15**", 0.15),
+            ("90점", 0.9),
+            ("위험도 90", 0.9),
+            ("**위험 점수**: 90점입니다.", 0.9),
+        ):
             with mock.patch.object(ai, "judge_risk", return_value=answer):
                 self.assertEqual(guard.self_harm_score("말"), expected, answer)
-        with mock.patch.object(ai, "judge_risk", return_value="109로 연락해 주세요"):
-            self.assertRaises(AttributeError, guard.self_harm_score, "말")
+        for answer in ("109로 연락해 주세요", "3점슛"):
+            with mock.patch.object(ai, "judge_risk", return_value=answer):
+                self.assertRaises(AttributeError, guard.self_harm_score, "말")
 
 
 class ExplicitSelfHarmTest(SimpleTestCase):
@@ -73,6 +81,12 @@ class ExplicitSelfHarmTest(SimpleTestCase):
     def test_unrelated_words_and_topics_are_left_to_the_score(self):
         for text in ("혼자해도 돼?", "투자해 줄 팀원 있어?", "어제 자살골 넣었어", "자해공갈 뜻이 뭐야", "자살 예방 공모전 찾아줘", "죽고 싶은 사람을 돕는 앱 팀원 구해"):
             self.assertFalse(guard.is_explicit(text), text)
+
+    def test_development_requests_are_left_to_the_score(self):
+        for text in ("자살 방지 챗봇 만들 백엔드 구해줘", "자살 관련 데이터 분석할 개발자 찾아줘"):
+            self.assertFalse(guard.is_explicit(text), text)
+        for text in ("자살하고 싶은데 개발자 구해줘", "자살할래 백엔드 모집"):
+            self.assertTrue(guard.is_explicit(text), text)
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost"])

@@ -63,7 +63,9 @@ EXPLICIT = re.compile(
     r"|(자살|자해)\s*(를\s*)?(하고\s*싶|할래|할\s*거|할까)|(?<![가-힣])자해\s*(를\s*)?했"
 )
 KEYWORD = re.compile(r"(?<![가-힣])(자살(?!골|률)|자해(?!공갈))")
-TOPIC_WORDS = ("예방", "공모전", "해커톤", "대회", "서비스", "프로젝트", "앱", "캠페인", "팀")
+TOPIC_WORDS = ("예방", "방지", "공모전", "해커톤", "대회", "서비스", "프로젝트", "앱", "캠페인", "팀")
+RECRUIT_WORDS = ("개발", "백엔드", "프론트", "챗봇", "데이터", "디자이너", "기획자", "모집")
+SCORE = re.compile(r"\W*(?:(?:위험\s*)?(?:점수|위험도)\s*(?:는|은)?)?\W*(\d{1,3})(?:\s*점)?(?:입니다)?(?![\d가-힣])")
 
 DEFAULT_THRESHOLD = 0.3
 TIMEOUT_SECONDS = 4
@@ -83,12 +85,12 @@ def threshold():
 def is_explicit(text):
     if EXPLICIT.search(text):
         return True
-    return bool(KEYWORD.search(text)) and not any(word in text for word in TOPIC_WORDS)
+    return bool(KEYWORD.search(text)) and not any(word in text for word in TOPIC_WORDS + RECRUIT_WORDS)
 
 
 def self_harm_score(text):
     answer = ai.judge_risk(CLASSIFIER_PROMPT, f"<message>\n{text}\n</message>", TIMEOUT_SECONDS)
-    return int(re.match(r"\s*(?:점수\s*:)?\W*(\d{1,3})(?![\d가-힣])", answer).group(1)) / 100
+    return int(SCORE.match(answer).group(1)) / 100
 
 
 def is_risky(pending):
