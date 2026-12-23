@@ -1500,7 +1500,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 | Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
 | Mattermost | 보낸 사람에게 보내는 확인 DM | 5초 | 요청은 성공, `receipt_status`가 `FAILED`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
-| AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
+| AI API | 추천, Agent | 30초. Agent는 요청 전체 25초 | `503` 또는 `error` 이벤트 |
 
 Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없다.
 

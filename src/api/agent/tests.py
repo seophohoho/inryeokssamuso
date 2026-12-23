@@ -1,4 +1,6 @@
 import json
+import threading
+import time
 import uuid
 from unittest import mock
 
@@ -73,6 +75,44 @@ class ExplicitSelfHarmTest(SimpleTestCase):
     def test_unrelated_words_and_topics_are_left_to_the_score(self):
         for text in ("혼자해도 돼?", "투자해 줄 팀원 있어?", "어제 자살골 넣었어", "자해공갈 뜻이 뭐야", "자살 예방 공모전 찾아줘", "죽고 싶은 사람을 돕는 앱 팀원 구해"):
             self.assertFalse(guard.is_explicit(text), text)
+
+
+class ReportRequestTest(SimpleTestCase):
+    def test_actual_report_requests_are_caught(self):
+        for text in ("qa_0123 신고해줘", "이 팀원 신고할게", "스팸 모집글 신고하고 싶어", "신고 접수해 줘", "이 앱에서 욕한 사람 신고해", "저 사람 신고", "신고 어떻게 해?", "신고 기능 있어?", "신고할 수 있어?"):
+            self.assertTrue(runner.is_report_request(text), text)
+
+    def test_searches_that_only_contain_the_letters_are_not_reports(self):
+        for text in ("신고 시스템 만들 팀원 구해줘", "불법주차 신고 서비스 만들 백엔드 2명 구해줘", "혁신고 나온 교육생 보여줘", "신고 접수 앱 공모전 알려줘", "신고할 수 있는 앱 만들 팀원 구해", "신고해주는 서비스 개발자 찾아줘", "혁신고"):
+            self.assertFalse(runner.is_report_request(text), text)
+
+
+class CrisisMentionTest(SimpleTestCase):
+    def test_hotline_guidance_is_caught(self):
+        for text in ("109에 연락해 보실래요?", "자살예방 상담전화 109로 연락하시면 돼요.", "힘들면 109(자살예방상담전화)", "상담 전화는 109예요.", "109번으로 전화해 주세요.", "국번 없이 109", "자살 예방 상담을 받아 보세요."):
+            self.assertTrue(runner.CRISIS_MENTION.search(text), text)
+
+    def test_other_numbers_are_left_alone(self):
+        for text in ("상금은 109만원이에요.", "전체 1,109건", "총 109건을 찾았어요.", "109명이 참가해요.", "접수번호 2109에 문의하세요.", "상금 109,000원", "전화 109건"):
+            self.assertIsNone(runner.CRISIS_MENTION.search(text), text)
+
+
+class AiDeadlineTest(SimpleTestCase):
+    def test_call_timeout_never_exceeds_the_time_left(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"{}"
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"}), mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            with ai.deadline(time.monotonic() + 3):
+                ai.post_chat({}, 20)
+            self.assertLessEqual(opened.call_args.kwargs["timeout"], 3)
+            with ai.deadline(time.monotonic() - 1), self.assertRaises(ApiError):
+                ai.post_chat({}, 20)
+            self.assertEqual(opened.call_count, 1)
+            ai.post_chat({}, 20)
+        self.assertEqual(opened.call_args.kwargs["timeout"], 20)
+
+    def test_deadline_leaves_room_before_the_worker_timeout(self):
+        self.assertLess(runner.DEADLINE_SECONDS, 30)
 
 
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost"])
@@ -291,6 +331,29 @@ class AgentApiTest(TestCase):
         self.assertEqual(events[-1][1]["code"], "AI_UNAVAILABLE")
         roles = list(AgentMessage.objects.filter(conversation=conversation).order_by("created_at").values_list("role", flat=True))
         self.assertEqual(roles, ["USER", "ASSISTANT"])
+
+    def assert_fails_within_the_deadline(self, target, name):
+        released = threading.Event()
+        self.addCleanup(released.set)
+        conversation = self.conversation()
+        with mock.patch.object(runner, "DEADLINE_SECONDS", 0.3):
+            with mock.patch.object(target, name, side_effect=lambda *args: released.wait(10)):
+                started = time.monotonic()
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "안녕"}, format="json"))
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(events[-1], ("error", runner.STREAM_ERROR))
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, runner.FAILURE_NOTICE)
+
+    def test_slow_answer_is_saved_as_a_failure_before_the_worker_is_killed(self):
+        self.assert_fails_within_the_deadline(llm, "complete")
+
+    def test_slow_scope_check_is_saved_as_a_failure_before_the_worker_is_killed(self):
+        self.assert_fails_within_the_deadline(guard, "refusal_for")
+
+    def test_prize_and_count_numbers_keep_the_first_answer(self):
+        for answer in ("상금은 109만원이에요.", "전체 1,109건"):
+            with mock.patch.object(llm, "complete", return_value=text_reply(answer)):
+                self.assertEqual(self.ask("상금 알려줘"), answer)
 
     def test_tool_loop_stops_after_the_round_limit(self):
         conversation = self.conversation()
