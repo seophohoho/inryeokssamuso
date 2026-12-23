@@ -37,7 +37,7 @@
         "gacha_tickets": { "type": "array", "items": { "$ref": "../gacha.json#/$defs/gacha_ticket_grant" } }
       },
       "required": ["ticket", "expires_in", "gacha_tickets"],
-      "examples": [{ "ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{ "kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200 }] }]
+      "examples": [{ "ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{ "kind": "EVENT", "name": "100연 무료 뽑기", "ticket_count": 100 }] }]
     },
     "join_options": {
       "type": "object",

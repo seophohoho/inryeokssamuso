@@ -1320,7 +1320,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 응답 `201`
 
 ```json
-{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200}]}, "error": null, "meta": {}}
+{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "100연 무료 뽑기", "ticket_count": 100}]}, "error": null, "meta": {}}
 ```
 
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
