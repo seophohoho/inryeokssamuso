@@ -90,6 +90,7 @@ export interface AgentToolResult {
   tool_name: string;
   recommendation_id?: Uuid;
   students?: StudentSummary[];
+  roster?: StudentSummary[];
 }
 export interface StudentSummary {
   user_id: Uuid;

@@ -9,6 +9,7 @@ import gacha_show
 import hud
 import modern_study
 import panel
+import scout_show
 import window
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -340,6 +341,7 @@ def main():
     print("shelf", export_closet(manifest))
     print("ui", export_ui())
     print(gacha_show.NAME, gacha_show.export(pack, dump, CLIENT))
+    print(scout_show.NAME, scout_show.export(pack, dump, CLIENT))
 
 
 if __name__ == "__main__":

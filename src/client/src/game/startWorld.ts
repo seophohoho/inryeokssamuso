@@ -5,6 +5,7 @@ import { CurtainScene } from "./hud/curtain";
 import { HudScene } from "./hud/hud";
 import type { Link } from "./net/link";
 import { OnboardingScene } from "./onboarding/scene";
+import { ScoutScene } from "./scout/show";
 import { HEIGHT, WIDTH } from "./size";
 import { PopupScene } from "./ui/popup";
 import { WindowScene } from "./ui/window";
@@ -26,7 +27,6 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, set
     height: HEIGHT,
     backgroundColor: "#2e2e30",
     banner: false,
-    audio: { noAudio: true },
     input: { activePointers: 2 },
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [
@@ -37,8 +37,12 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, set
       new WindowScene(),
       new CurtainScene(),
       new PopupScene(),
+      new ScoutScene(world.options),
     ],
   });
+  game.sound.pauseOnBlur = false;
+  game.events.on(Phaser.Core.Events.HIDDEN, () => game.sound.pauseAll());
+  game.events.on(Phaser.Core.Events.VISIBLE, () => game.sound.resumeAll());
   let resumeChannel = 0;
   const hide = () => {
     resumeChannel = ["joined", "joining", "reconnecting"].includes(world.link.state) ? world.link.channel : 0;
