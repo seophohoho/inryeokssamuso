@@ -4,48 +4,40 @@ import type { GachaDraw } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
-import type { ClosetFile, Slot } from "../character/closet";
-import { wearName } from "../character/names";
+import type { ClosetFile } from "../character/closet";
 import { PX, WIDTH } from "../size";
+import { Speaker } from "../sounds";
 import { Button } from "../ui/button";
-import { clip, icon, text } from "../ui/flow";
-import { Skin } from "../ui/skin";
-import { ACCENT, BARK, CREAM, SIZE, SOFT, WINE } from "../ui/theme";
+import { icon, text } from "../ui/flow";
+import { CREAM, SIZE } from "../ui/theme";
 import type { App, WindowScene } from "../ui/window";
 import type { DrawCount, Payment, World } from "../world/world";
-import { dyeShelf, picturesOf } from "./shelf";
+import { Fanfare, SHOW } from "./fanfare";
+import { dyeShelf } from "./shelf";
 
-const SHOW = "gacha_show";
 const COUNTS: DrawCount[] = [1, 10];
-const GRADES = new Map(config.grades.map((each) => [each.grade, each.name]));
-const COLORS: Record<string, string> = { COMMON: BARK, RARE: ACCENT, EPIC: "#5c3880", LEGENDARY: WINE };
 const RATES = config.grades.map(({ name, percent }) => `${name} ${percent}%`).join("   ");
 const MIDDLE = WIDTH / 2;
 const TITLE = 48;
 const MACHINE = { x: MIDDLE, y: 90 };
-const HOLE = { x: MIDDLE, y: MACHINE.y + 213 * PX, scale: 2 };
+const HOLE = { x: MIDDLE, y: MACHINE.y + 213 * PX };
 const BUTTON = { w: 384, h: 78, y: 852, gap: 30 };
 const PURSE = { inner: 9, gap: 36 };
 const NOTE = 957;
-const ONE = { w: 360, h: 366, picture: 192, scale: 6, columns: 1, gap: 0, y: 450 };
-const TEN = { w: 246, h: 285, picture: 128, scale: 4, columns: 5, gap: 18, y: 450 };
-const PAD = 27;
-const FLY = { ms: 330, step: 45 };
-const OPEN = { wait: 240, step: 210, crack: 190 };
-const POP = { from: 0.6, ms: 180 };
+const FADE = 180;
 
-type Size = typeof ONE;
-type Spot = { x: number; y: number };
 type Strips = Record<string, [string, number][]>;
 
 export class Gacha implements App {
   readonly bare = true;
   private shell!: WindowScene;
   private closet!: ClosetFile;
+  private speaker!: Speaker;
   private box!: Phaser.GameObjects.Container;
   private coins: Phaser.GameObjects.Container | null = null;
   private machine: Phaser.GameObjects.Sprite | null = null;
-  private draws: GachaDraw[] = [];
+  private skip: Phaser.GameObjects.Text | null = null;
+  private fanfare: Fanfare | null = null;
   private unseen: GachaDraw[] = [];
   private words = "";
   private isReady = false;
@@ -60,6 +52,8 @@ export class Gacha implements App {
   open(shell: WindowScene) {
     this.shell = shell;
     this.closet = closetFile(shell);
+    this.speaker = new Speaker(shell, this.world.options);
+    this.speaker.load();
     const strips = shell.textures.get(SHOW).customData as { animations: Strips };
     for (const [name, frames] of Object.entries(strips.animations)) {
       const key = `${SHOW}:${name}`;
@@ -71,13 +65,16 @@ export class Gacha implements App {
 
   shut() {
     this.isShut = true;
+    this.speaker.stop();
     if (this.unseen.length) this.tell(this.unseen);
     this.unseen = [];
   }
 
   tap() {
     if (!this.isBusy) return;
+    if (this.fanfare) return this.fanfare.tap();
     this.isHurried = true;
+    this.speaker.stop("work", "ticket", "drop");
     this.wake();
   }
 
@@ -108,12 +105,14 @@ export class Gacha implements App {
     this.isHurried = false;
     this.hurry = new Promise((done) => (this.wake = done));
     this.words = "";
-    this.draws = [];
     this.draw();
     const machine = this.machine!;
-    const work = this.until(this.run(machine, "machine_work"));
+    const feed = payment === "TICKET" ? "ticket" : "work";
+    const work = this.until(this.run(machine, `machine_${feed}`));
+    this.speaker.stop();
+    this.speaker.play(feed);
     machine.chain(`${SHOW}:machine_idle`);
-    this.hint("화면을 누르면 건너뜁니다.");
+    this.skip = this.hint("화면을 누르면 한 번에 열립니다.");
     let draws: GachaDraw[];
     try {
       draws = await this.world.pull(count, payment);
@@ -124,11 +123,19 @@ export class Gacha implements App {
     this.unseen = draws;
     this.purse();
     await work;
-    if (!this.isHurried && !this.isShut) await this.until(this.run(machine, "machine_drop"));
-    if (!this.isHurried && !this.isShut) await this.until(this.reveal(draws));
+    if (!this.isHurried && !this.isShut) {
+      this.speaker.play("drop");
+      await this.until(this.run(machine, "machine_drop"));
+    }
     if (this.isShut) return;
+    this.fanfare = new Fanfare(this.shell, this.box, this.speaker, this.world.look, draws);
+    this.shell.tweens.add({ targets: [machine, this.coins, this.skip], alpha: 0, duration: FADE });
+    const opened = this.fanfare.play(HOLE);
+    if (this.isHurried) this.fanfare.tap();
+    await opened;
     this.unseen = [];
-    this.draws = draws;
+    await this.fanfare.leave();
+    this.fanfare = null;
     this.isBusy = false;
     this.draw();
   }
@@ -156,63 +163,12 @@ export class Gacha implements App {
     return done;
   }
 
-  private move(config: Phaser.Types.Tweens.TweenBuilderConfig) {
-    return new Promise<void>((done) => this.shell.tweens.add({ ...config, onComplete: () => done() }));
-  }
-
-  private wait(ms: number) {
-    return new Promise<void>((done) => this.shell.time.delayedCall(ms, done));
-  }
-
-  private async reveal(draws: GachaDraw[]) {
-    void this.move({ targets: this.machine, alpha: 0, duration: FLY.ms });
-    await Promise.all(draws.map((draw, i) => this.unwrap(draw, i, draws.length)));
-    await this.wait(OPEN.wait);
-  }
-
-  private async unwrap(draw: GachaDraw, i: number, total: number) {
-    const { box } = this;
-    const size = total === 1 ? ONE : TEN;
-    const { x, y } = this.spot(size, i, total);
-    const grade = draw.grade.toLowerCase();
-    const capsule = this.sprite(HOLE.x, HOLE.y, `capsule_${grade}_idle`, HOLE.scale);
-    await this.move({ targets: capsule, x, y, scale: size.scale, delay: i * FLY.step, duration: FLY.ms, ease: "Quad.easeOut" });
-    await this.wait(OPEN.wait + i * OPEN.step + (total - 1 - i) * FLY.step);
-    if (!capsule.scene) return;
-    void this.wait(OPEN.crack).then(() => {
-      if (!capsule.scene) return;
-      const burst = this.sprite(x, y, `burst_${grade}`, size.scale);
-      box.moveBelow<Phaser.GameObjects.GameObject>(burst, capsule);
-      burst.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => burst.destroy());
-    });
-    await this.run(capsule, `capsule_${grade}_open`);
-    if (!capsule.scene) return;
-    capsule.destroy();
-    const card = this.card(draw, size).setPosition(x, y).setScale(POP.from);
-    box.add(card);
-    await this.move({ targets: card, scale: 1, duration: POP.ms, ease: "Back.easeOut" });
-  }
-
-  private sprite(x: number, y: number, name: string, scale: number) {
-    const made = new Phaser.GameObjects.Sprite(this.shell, x, y, SHOW).setScale(scale);
-    this.box.add(made);
-    return made.play(`${SHOW}:${name}`);
-  }
-
-  private spot({ w, h, columns, gap, y }: Size, i: number, total: number): Spot {
-    const rows = Math.ceil(total / columns);
-    const column = i % columns;
-    const row = Math.floor(i / columns);
-    return { x: MIDDLE + (column - (columns - 1) / 2) * (w + gap), y: y + (row - (rows - 1) / 2) * (h + gap) };
-  }
-
   private draw() {
     this.shell.paint((box) => {
       this.box = box;
-      this.machine = null;
       this.purse();
-      if (this.draws.length) this.results();
-      else this.machine = this.sprite(MACHINE.x, MACHINE.y, "machine_idle", PX).setOrigin(0.5, 0);
+      this.machine = new Phaser.GameObjects.Sprite(this.shell, MACHINE.x, MACHINE.y, SHOW).setOrigin(0.5, 0).setScale(PX);
+      box.add(this.machine.play(`${SHOW}:machine_idle`));
       if (!this.isBusy) this.counter();
     });
   }
@@ -232,38 +188,6 @@ export class Gacha implements App {
       this.coins.add([sign.setPosition(x, TITLE), amount.setPosition(x + sign.displayWidth + PURSE.inner, TITLE)]);
       x += sign.displayWidth + PURSE.inner + amount.width + PURSE.gap;
     }
-  }
-
-  private results() {
-    const { draws, box } = this;
-    const size = draws.length === 1 ? ONE : TEN;
-    draws.forEach((draw, i) => {
-      const { x, y } = this.spot(size, i, draws.length);
-      box.add(this.card(draw, size).setPosition(x, y));
-    });
-  }
-
-  private card({ item_key, grade, is_duplicate }: GachaDraw, { w, h, picture }: Size) {
-    const { shell, world } = this;
-    const [slot, name] = item_key.split("/") as [Slot, string];
-    const card = new Phaser.GameObjects.Container(shell);
-    const top = -h / 2;
-    card.add(new Skin(shell, "panel", w, h).setPosition(-w / 2, top));
-    for (const [atlas, frame] of picturesOf(slot, world.look.body, name)) {
-      const image = new Phaser.GameObjects.Image(shell, 0, top + PAD + picture / 2, atlas, frame);
-      card.add(image.setScale(picture / image.width).setAlpha(is_duplicate ? 0.4 : 1));
-    }
-    const lines = [
-      text(shell, GRADES.get(grade) ?? grade, { size: SIZE.small, color: COLORS[grade] }),
-      clip(text(shell, wearName(slot, name), { bold: true }), w - 30),
-      text(shell, is_duplicate ? "꽝! 이미 가진 상품" : "새 상품", { size: SIZE.small, color: is_duplicate ? WINE : SOFT }),
-    ];
-    let y = top + PAD + picture + 12;
-    for (const line of lines) {
-      card.add(line.setPosition(-Math.round(line.width / 2), y));
-      y += line.height + 3;
-    }
-    return card;
   }
 
   private counter() {
@@ -298,5 +222,6 @@ export class Gacha implements App {
   private hint(words: string, down = 0, size: number = SIZE.body) {
     const label = text(this.shell, words, { size, color: CREAM, bold: size === SIZE.body });
     this.box.add(label.setPosition(Math.round(MIDDLE - label.width / 2), NOTE + down));
+    return label;
   }
 }

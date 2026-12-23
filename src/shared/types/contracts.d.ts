@@ -90,6 +90,7 @@ export interface AgentToolResult {
   tool_name: string;
   recommendation_id?: Uuid;
   students?: StudentSummary[];
+  roster?: StudentSummary[];
 }
 export interface StudentSummary {
   user_id: Uuid;
@@ -753,7 +754,6 @@ export interface ItemsConfig {
 export interface PointsConfig {
   starter_points: number;
   study_points_per_minute: number;
-  study_max_minutes: number;
 }
 export interface GachaConfig {
   draw_price: number;

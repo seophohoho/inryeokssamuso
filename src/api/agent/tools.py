@@ -272,6 +272,12 @@ def search_students(user, arguments):
     return result, {"students": items, "cards": cards}
 
 
+def roster(shown):
+    if not shown:
+        return []
+    return shown.get("students") or [item["student"] for item in shown.get("items") or [] if item.get("student")]
+
+
 HANDLERS = {
     "recommend_teammates": recommend_teammates,
     "search_contests": search_contests,

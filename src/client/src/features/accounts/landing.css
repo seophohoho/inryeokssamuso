@@ -433,10 +433,11 @@
 
 .landing-mode-note {
   margin: 0 0 14px;
-  font-family: var(--lp-font-caption);
-  font-size: 12px;
-  line-height: 20px;
+  font-family: var(--lp-font-ui);
+  font-size: 20px;
+  line-height: 28px;
   color: var(--lp-text-muted);
+  word-break: keep-all;
 }
 
 .lp-form {
@@ -615,9 +616,9 @@
   border: 2px solid var(--lp-border-light);
   border-radius: var(--lp-control-radius);
   font-family: ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, monospace;
-  font-size: 16px;
+  font-size: 20px;
   font-weight: 700;
-  line-height: 22px;
+  line-height: 26px;
   color: var(--lp-text);
   word-break: break-all;
   user-select: all;
@@ -631,11 +632,45 @@
   flex-wrap: wrap;
 }
 
+.lp-slash-meta .lp-link-btn {
+  padding-inline: 0;
+}
+
 .lp-slash-text {
   font-family: var(--lp-font-ui);
   font-size: 20px;
   line-height: 28px;
   color: var(--lp-text);
+  word-break: keep-all;
+}
+
+.lp-slash-text strong {
+  font-family: var(--lp-font-display);
+  font-size: 24px;
+  font-weight: 700;
+  white-space: nowrap;
+}
+
+.lp-slash-steps {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+  margin: 0;
+  line-height: 36px;
+}
+
+.lp-slash-safe {
+  line-height: 28px;
+  color: var(--lp-danger);
+}
+
+.lp-team-icon {
+  display: inline-block;
+  width: 40px;
+  height: 40px;
+  vertical-align: middle;
 }
 
 .lp-slash-guide {
@@ -676,11 +711,11 @@
 
 .lp-help-pop {
   position: absolute;
-  top: 100%;
+  bottom: 100%;
   left: 0;
   right: 0;
   z-index: 3;
-  padding-top: 8px;
+  padding-bottom: 8px;
   visibility: hidden;
 }
 
@@ -688,13 +723,17 @@
   visibility: visible;
 }
 
-.lp-help-pop img {
+.lp-help-pop img,
+.lp-guide {
   display: block;
   width: 100%;
   height: auto;
   background-color: var(--lp-bg-card);
   border: 2px solid var(--lp-border-light);
   border-radius: var(--lp-control-radius);
+}
+
+.lp-help-pop img {
   box-shadow: var(--lp-card-shadow);
 }
 
@@ -1093,6 +1132,10 @@
   width: 100%;
   height: auto;
   border: 2px solid var(--lp-border-outer);
+}
+
+.landing-showcase-img + .landing-showcase-img {
+  margin-top: 14px;
 }
 
 .landing-showcase-caption {

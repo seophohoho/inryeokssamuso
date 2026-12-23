@@ -1,10 +1,12 @@
 import type { Shell } from "../board/board";
+import { Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
+import { Slider } from "../ui/inputs";
 import { SIZE, SOFT, WINE } from "../ui/theme";
 import { WIDE, type App, type Tabs, type WindowScene } from "../ui/window";
 import { ACTIONS, BODY_KEYS, canBind, isPanelKey, MENU_KEYS, PANEL_KEYS, plain, type Action } from "../world/keys";
-import { OPTIONS, type OptionKey, type Options } from "../world/options";
+import { CHOICES, LOUDEST, type ChoiceKey, type Options } from "../world/options";
 import type { World } from "../world/world";
 import { GUIDE_KEYS, GUIDES, openGuide } from "./guide";
 
@@ -12,6 +14,7 @@ const SPACE = 36;
 const COLUMNS = 3;
 const KEY = 132;
 const ROW = 39;
+const SAMPLE = "land_common";
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
 const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
 const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
@@ -23,16 +26,19 @@ const TABS = [
   { key: "profile", title: "프로필", icon: "tab_profile" },
   { key: "account", title: "계정", icon: "tab_account" },
   { key: "display", title: "디스플레이", icon: "tab_display" },
+  { key: "sound", title: "소리", icon: "tab_sound" },
 ];
 const CALM: Record<string, string> = {
   keys: "바꿀 칸을 누른 뒤 새 키를 누르세요. 이 브라우저에만 저장됩니다.",
   account: "",
   display: "이 브라우저에만 저장됩니다.",
+  sound: "이 브라우저에만 저장됩니다.",
 };
 
 export class Settings implements App {
   private shell!: WindowScene;
   private framed!: Shell;
+  private speaker!: Speaker;
   private tab = "keys";
   private waiting: Action | null = null;
 
@@ -40,6 +46,7 @@ export class Settings implements App {
 
   open(shell: WindowScene) {
     this.shell = shell;
+    this.speaker = new Speaker(shell, this.world.options);
     this.framed = {
       show: (page, at) => shell.show({ ...page, tabs: this.tabs() }, at),
       say: (words) => shell.say(words),
@@ -77,6 +84,7 @@ export class Settings implements App {
       keys: (flow) => this.keys(flow),
       account: (flow) => this.account(flow),
       display: (flow) => this.display(flow),
+      sound: (flow) => this.sound(flow),
     };
     this.shell.show({ title: "설정", calm: CALM[this.tab], tabs: this.tabs(), body: bodies[this.tab] }, at);
   }
@@ -176,8 +184,23 @@ export class Settings implements App {
     flow.put(sheet.box);
   }
 
-  private option<K extends OptionKey>(flow: Flow, key: K) {
-    const { title, choices } = OPTIONS[key];
+  private sound(flow: Flow) {
+    this.speaker.load(SAMPLE);
+    const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
+      inner.text("소리", { size: SIZE.body, bold: true });
+      inner.text("효과음", { size: SIZE.small, color: SOFT, bold: true }, 27);
+      const pick = (value: number) => {
+        if (!this.world.choose("sound", value)) this.shell.say(UNSAVED);
+        this.speaker.stop(SAMPLE);
+        this.speaker.play(SAMPLE);
+      };
+      inner.put(new Slider(inner.scene, this.shell.place, LOUDEST, this.world.options.sound, pick), 9);
+    });
+    flow.put(sheet.box);
+  }
+
+  private option<K extends ChoiceKey>(flow: Flow, key: K) {
+    const { title, choices } = CHOICES[key];
     flow.text(title, { size: SIZE.small, color: SOFT, bold: true }, 27);
     const pick = (value: Options[K]) => this.redraw(this.world.choose(key, value) ? "" : UNSAVED);
     flow.row(

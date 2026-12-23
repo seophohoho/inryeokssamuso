@@ -7,7 +7,7 @@ from PIL import Image
 
 from iso import h2
 from palette import PALETTE
-from panel import COIN_KEY
+from panel import COIN_KEY, TICKET_KEY
 
 ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out" / "gacha_show"
@@ -16,6 +16,7 @@ NAME = "gacha_show"
 GRADES = ("common", "rare", "epic", "legendary")
 BACKDROP = PALETTE["OUT"]
 ZOOM = 3
+QUARTER, EIGHTH = math.pi / 4, math.pi / 8
 NEAR = ((1, 0), (-1, 0), (0, 1), (0, -1))
 
 W, H, MID = 176, 240, 88
@@ -31,7 +32,11 @@ LAMP = (138.5, 163.5)
 CHUTE = (54, 195, 68, 31)
 TRAY = (57, 198, 119, 223)
 REST = (88, 213)
-SMALL, LARGE = 32, 64
+LARGE = 64
+POD, POD_Y, POD_R, POD_LIP = 80, 44, 28, 9
+MEDAL, MEDAL_R = 48, 23
+GLEAM = 96
+TOKEN = 14
 
 COIN = [
     ".....ooooo.....",
@@ -49,6 +54,25 @@ COIN = [
     "..oaabbbbbbco..",
     "...oobbbccoo...",
     ".....ooooo.....",
+]
+TICKET = [
+    ".ooo...ooo.",
+    "oHHaoooaabo",
+    "oHaaaaaaabo",
+    "oHaaaaaaabo",
+    "oHbabababbo",
+    "oHaaaaaaabo",
+    "oHaaaSaaabo",
+    "oHaaSSSaabo",
+    "oHSSSSSSSbo",
+    "oHaSSSSsabo",
+    "oHaaSSsaabo",
+    "oHaSSassabo",
+    "oHaSaaasabo",
+    "oHaaaaaaabo",
+    "oHaaaaaaabo",
+    "oabboooabbo",
+    ".ooo...ooo.",
 ]
 STAR = [
     "..........#..........",
@@ -108,9 +132,18 @@ PILE = (
 JOLTS = ((2, 0), (-1, 0), (0, -1), (1, 0), (-2, -1), (1, 0), (0, 0), (-1, 0), (2, -1), (0, 0), (-1, 0), (0, 0))
 COIN_PATH = ((157, 127, 7.5, 7.5), (152, 130, 7.5, 7.5), (146, 135, 7.5, 7.5), (140, 142, 6.5, 7.5), (134, 150, 5.5, 7.5), (128, 159, 3.5, 7.5), (*SLOT, 1.5, 7.5),
              (*SLOT, 1.5, 4.5))
+TICKET_PATH = ((157, 127, 11), (152, 130, 11), (146, 135, 11), (140, 142, 9), (134, 150, 7), (128, 159, 5), (*SLOT, 3), (*SLOT, 1))
 DROP_PATH = ((72, 193, -1.9), (74, 201, -1.6), (77, 209, -1.2), (80, 213, -0.8), (83, 208, -0.45), (86, 213, -0.1), (87.5, 211, 0.1), (*REST, 0.2))
 
-HERO_X, HERO_Y, HERO_R = 16, 17.5, 10.5
+HERO_R = 10.5
+MEDALS = {
+    "common": ("W2", "W4", "P2", "P3", "E3"),
+    "rare": ("B0", "A1", "A2", "A3", "C2"),
+    "epic": ("B0", "U1", "U2", "Q1", "Q2"),
+    "legendary": ("R1", "F1", "F2", "F3", "F4"),
+    "blank": ("S0", "S2", "S3", "S4", "E1"),
+}
+TOKENS = {"gold": ("W2", "G3", "F3", "F4"), "silver": ("S1", "C1", "C2", "L3")}
 HEROES = {
     "common": {"lid": ("W6", "W5", "W4", "W3", "W1"), "base": ("L3", "L3", "E3", "E1", "S2"), "glow": ("F4", "P3")},
     "rare": {"lid": ("L3", "A3", "A2", "A1", "B0"), "base": ("L3", "L3", "L3", "C2", "C1"), "glow": ("L3", "A3")},
@@ -171,6 +204,16 @@ class Art:
             for x in range(self.w):
                 if src[y * self.w + x] and any(not (0 <= x + i < self.w and 0 <= y + j < self.h and src[(y + j) * self.w + x + i]) for i, j in NEAR):
                     self.ink[y * self.w + x] = tone
+        return self
+
+    def halo(self, tone):
+        src = self.ink[:]
+        for y in range(self.h):
+            for x in range(self.w):
+                if src[y * self.w + x]:
+                    for i, j in NEAR:
+                        if 0 <= x + i < self.w and 0 <= y + j < self.h and not src[(y + j) * self.w + x + i]:
+                            self.put(x + i, y + j, tone)
         return self
 
     def image(self):
@@ -476,6 +519,19 @@ def coin(art, cx, cy, wide, tall):
     art.over(part)
 
 
+def ticket(art, cx, cy, wide):
+    part = Art(art.w, art.h)
+    last, tall = len(TICKET[0]) - 1, len(TICKET)
+    left, top = cx - wide // 2, cy - tall // 2
+    if wide == 1:
+        part.area(cx, top + 2, cx + 1, top + tall - 2, TICKET_KEY["b"])
+    else:
+        for i in range(wide):
+            column = round(i * last / (wide - 1))
+            part.stamp([row[column] for row in TICKET], TICKET_KEY, left + i, top)
+    art.over(part.halo("F4") if wide > 3 else part)
+
+
 def stirred(s):
     if s <= 0 or s >= 1:
         return [(x, y, kind, math.radians(turn)) for x, y, kind, turn, lift in PILE]
@@ -513,7 +569,8 @@ class Machine:
             left, top, right, bottom = TRAY
             ball(art, drop[0], drop[1], BALL, drop[2], SHELLS["blank"], lambda x, y: left <= x < right and top <= y < bottom)
         if toss:
-            coin(art, *toss)
+            paint, *spot = toss
+            paint(art, *spot)
         if spark:
             glint(art, 111, 50, spark + 1, "L3")
             glint(art, 46, 96, spark, "L3")
@@ -525,15 +582,16 @@ class Machine:
 def machine_plays():
     machine = Machine()
     idle = [(machine.pose(), 720), (machine.pose(lit=1, spark=1), 110), (machine.pose(lit=1, spark=2), 150), (machine.pose(lit=1, spark=1), 110)]
-    work = [(machine.pose(toss=spot), 60) for spot in COIN_PATH]
-    work.append((machine.pose(lit=2), 70))
+    coins = [(machine.pose(toss=(coin, *spot)), 60) for spot in COIN_PATH]
+    tickets = [(machine.pose(toss=(ticket, *spot)), 60) for spot in TICKET_PATH]
+    work = [(machine.pose(lit=2), 70)]
     turns, rest = len(JOLTS), 4
     for k in range(turns + rest):
         stir = k / (turns + rest - 1)
         turn = min(k + 1, turns) * 2 * math.pi / turns
         work.append((machine.pose(stir=stir, turn=turn % (2 * math.pi), lit=1, jolt=JOLTS[k] if k < turns else (0, 0)), 80))
     drop = [(machine.pose(lit=1, drop=spot), 60) for spot in DROP_PATH]
-    return {"machine_idle": idle, "machine_work": work, "machine_drop": drop}
+    return {"machine_idle": idle, "machine_work": coins + work, "machine_ticket": tickets + work, "machine_drop": drop}
 
 
 def half(art, cx, cy, r, turn, side, tones, trim=None):
@@ -593,73 +651,101 @@ def royal(across, up):
 TRIMS = {"common": plain, "rare": striped, "epic": zigzag, "legendary": royal}
 
 
-def crest(art, cx, cy, r, turn):
-    ux, uy = math.sin(turn), -math.cos(turn)
-    knob = Art(art.w, art.h)
-    knob.disc(cx + ux * (r + 1), cy + uy * (r + 1), 2.7, lambda dx, dy, far: "F4" if dx + dy < -1 else "F3" if dx + dy < 1.6 else "G3")
-    art.over(knob.rim("W2"))
+def pod_part(art, grade, cx, cy, turn, side, trimmed=True):
+    look, zoom = HEROES[grade], POD_R / HERO_R
+    trim = TRIMS[grade]
+    if side > 0 and grade == "legendary":
+        knob = Art(art.w, art.h)
+        knob.disc(cx + math.sin(turn) * (POD_R + 2), cy - math.cos(turn) * (POD_R + 2), 5, lambda dx, dy, far: "F4" if dx + dy < -2 else "F3" if dx + dy < 3 else "G3")
+        art.over(knob.rim("W2"))
+    half(art, cx, cy, POD_R, turn, side, look["lid" if side > 0 else "base"], (lambda across, up: trim(across / zoom, up / zoom)) if trimmed else None)
 
 
-def hero(art, grade, cx, cy, turn=0.0, lid=(0, 0, 0.0), base=(0, 0), r=HERO_R):
-    look = HEROES[grade]
-    trim = TRIMS[grade] if r == HERO_R else None
-    half(art, cx + base[0], cy + base[1], r, turn, -1, look["base"], trim)
-    lx, ly, lean = lid
-    if grade == "legendary" and trim:
-        crest(art, cx + lx, cy + ly, r, turn + lean)
-    half(art, cx + lx, cy + ly, r, turn + lean, 1, look["lid"], trim)
-
-
-def flare(art, cx, cy, wide, tall, core, edge):
-    for y in range(math.floor(cy - tall), math.ceil(cy + tall)):
-        for x in range(math.floor(cx - wide), math.ceil(cx + wide)):
-            far = abs(x + 0.5 - cx) / wide + abs(y + 0.5 - cy) / tall
+def mouth(art, cx, cy, core, edge):
+    for y in range(math.floor(cy - POD_LIP), math.ceil(cy + POD_LIP)):
+        for x in range(math.floor(cx - POD_R), math.ceil(cx + POD_R)):
+            far = math.hypot((x + 0.5 - cx) / POD_R, (y + 0.5 - cy) / POD_LIP)
             if far < 1:
-                art.put(x, y, core if far < 0.62 else edge)
+                art.put(x, y, "S2" if far > 0.93 else "L3" if far > 0.8 else "S1" if far > 0.7 else edge if far > 0.4 else core)
 
 
-def capsule_plays(grade):
+def pod_stills(grade):
     core, edge = HEROES[grade]["glow"]
-    still = Art(SMALL, SMALL)
-    hero(still, grade, HERO_X, HERO_Y)
-    idle = [(still, 500)]
-    if grade in ("epic", "legendary"):
-        twin = still.copy()
-        many = grade == "legendary"
-        for art, big, small in ((still, (4, 7), (28, 24)), (twin, (28, 24), (4, 7))):
-            glint(art, *big, 2 + many, core)
-            glint(art, *small, 1, edge)
-        if many:
-            glint(still, 27, 5, 1, edge)
-            glint(twin, 5, 27, 2, edge)
-        idle = [(still, 400), (twin, 400)]
-    frames = []
-    for shift, turn, hop in ((-1, -0.1, 0), (1, 0.1, 0), (-2, -0.17, -1)):
-        art = Art(SMALL, SMALL)
-        hero(art, grade, HERO_X + shift, HERO_Y + hop, turn)
-        frames.append(art)
-    art = Art(SMALL, SMALL)
-    flare(art, HERO_X, HERO_Y, HERO_R + 3.5, 2.6, core, edge)
-    hero(art, grade, HERO_X, HERO_Y, 0.0, (0, -1.5, -0.04), (0, 1))
-    frames.append(art)
-    art = Art(SMALL, SMALL)
-    flare(art, HERO_X, HERO_Y, 16, 5.2, core, edge)
-    flare(art, HERO_X, HERO_Y, 4.5, 9, core, edge)
-    hero(art, grade, HERO_X, HERO_Y, 0.0, (-1, -3.2, -0.22), (0, 3))
-    frames.append(art)
-    art = Art(SMALL, SMALL)
-    hero(art, grade, HERO_X, HERO_Y, 0.0, (-2, -9, -0.4), (1, 8), 7)
-    flare(art, HERO_X, HERO_Y, 9, 2.2, core, edge)
-    flare(art, HERO_X, HERO_Y, 2.2, 9, core, edge)
-    for x, y, size in ((4, 10, 2), (28, 22, 2), (27, 8, 1), (5, 24, 1)):
-        glint(art, x, y, size, core)
-    frames.append(art)
-    art = Art(SMALL, SMALL)
-    for x, y, size, tone in ((12, 4, 2, core), (19, 27, 2, core), (3, 15, 1, edge), (28, 17, 1, edge), (25, 6, 1, edge), (6, 26, 1, edge), (16, 16, 2, core)):
-        glint(art, x, y, size, tone)
-    frames.append(art)
-    spans = (60, 60, 70, 70, 80, 70, 60)
-    return {"capsule_%s_idle" % grade: idle, "capsule_%s_open" % grade: list(zip(frames, spans)) + [("blank_32", 30)]}
+    whole, base, lid = Art(POD, POD), Art(POD, POD), Art(POD, POD)
+    pod_part(whole, grade, POD / 2, POD_Y, 0.0, -1)
+    pod_part(whole, grade, POD / 2, POD_Y, 0.0, 1)
+    pod_part(base, grade, POD / 2, POD_Y, 0.0, -1, False)
+    mouth(base, POD / 2, POD_Y, core, edge)
+    pod_part(lid, grade, POD / 2 + 7, POD_Y - 13, 0.42, 1)
+    return {"pod_%s" % grade: whole, "pod_%s_base" % grade: base, "pod_%s_lid" % grade: lid}
+
+
+def medal(tones):
+    line, dark, mid, light, spark = tones
+    art = Art(MEDAL, MEDAL)
+
+    def face(dx, dy, far):
+        lean = (dx + dy) / MEDAL_R
+        if far > MEDAL_R - 1.2:
+            return line
+        if far > MEDAL_R - 4:
+            return spark if lean < -0.8 else light if lean < 0.3 else dark
+        if far > MEDAL_R - 5.2:
+            return dark if lean < 0.3 else light
+        return light if far < MEDAL_R * 0.52 else mid
+
+    art.disc(MEDAL / 2, MEDAL / 2, MEDAL_R, face)
+    return art
+
+
+def gleam(turn, long, short):
+    art, c = Art(GLEAM, GLEAM), GLEAM / 2
+    for y in range(GLEAM):
+        for x in range(GLEAM):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            far, spin = math.hypot(dx, dy), (math.atan2(dy, dx) - turn) % (2 * math.pi)
+            k = round(spin / QUARTER) % 8
+            bend = (spin - k * QUARTER + math.pi) % (2 * math.pi) - math.pi
+            along, across, reach = far * math.cos(bend), abs(far * math.sin(bend)), long if k % 2 else short
+            if MEDAL_R - 2 <= along < reach:
+                room = 2.6 * (1 - (along - MEDAL_R + 2) / (reach - MEDAL_R + 2))
+                if across <= room + 0.4:
+                    art.put(x, y, "L3" if across <= room * 0.55 + 0.4 else "C2")
+    return art
+
+
+def nova():
+    art, c = Art(GLEAM, GLEAM), GLEAM / 2
+    for y in range(GLEAM):
+        for x in range(GLEAM):
+            dx, dy = x + 0.5 - c, y + 0.5 - c
+            far, angle = math.hypot(dx, dy), math.atan2(dy, dx)
+            k = round(angle / QUARTER)
+            bend, reach = angle - k * QUARTER, 32 if k % 2 else 47
+            along, across = far * math.cos(bend), abs(far * math.sin(bend))
+            room = 7 * (1 - along / reach) ** 1.6 if along < reach else -1
+            if far < 9 or across <= room:
+                art.put(x, y, "L3" if far < 7 or across <= room - 1.3 else "F4")
+    return art
+
+
+def token(wide, tones):
+    line, dark, light, spark = tones
+    art, c = Art(TOKEN, TOKEN), TOKEN / 2
+    if wide < 0.3:
+        art.area(TOKEN // 2 - 1, 2, TOKEN // 2 + 1, TOKEN - 2, light)
+        return art.rim(line).over(Art(TOKEN, TOKEN, [light if TOKEN // 2 - 1 <= n % TOKEN < TOKEN // 2 + 1 and 3 <= n // TOKEN < TOKEN - 3 else None for n in range(TOKEN * TOKEN)]))
+    for y in range(TOKEN):
+        for x in range(TOKEN):
+            dx, dy = (x + 0.5 - c) / wide, y + 0.5 - c
+            lit = star_face(dx, dy, 6.4, 3.1)
+            if lit is not None:
+                art.put(x, y, spark if lit > 0.5 else light if lit > -0.3 else dark)
+    return art.rim(line)
+
+
+def token_plays(name, tones):
+    return {"token_%s_idle" % name: [(token(wide, tones), 80) for wide in (1, 0.62, 0.22, 0.62)]}
 
 
 def ring(art, r, thick, tone, dashes=0, fill=0.5, mid=0.0):
@@ -704,7 +790,6 @@ def blot(art, r, core, edge):
                 art.put(x, y, edge if far >= r - 1.4 else core)
 
 
-QUARTER, EIGHTH = math.pi / 4, math.pi / 8
 BURSTS = {
     "common": (
         ((rays, 4, 0, 10, 5, "P3"), (blot, 6, "E3", "P3")),
@@ -751,14 +836,31 @@ def burst_plays(grade):
     return {"burst_%s" % grade: frames + [("blank_64", 30)]}
 
 
+def stills():
+    pictures = {}
+    for grade in GRADES:
+        pictures.update(pod_stills(grade))
+    for name, tones in MEDALS.items():
+        pictures["medal_%s" % name] = medal(tones)
+    pictures["nova"] = nova()
+    pictures["blob"] = Art(LARGE, LARGE)
+    blot(pictures["blob"], 30, "L3", "F4")
+    for size in (1, 2):
+        pictures["spark_%d" % size] = Art(7, 7)
+        glint(pictures["spark_%d" % size], 3, 3, size + 1, "L3")
+    return pictures
+
+
 def build():
-    pictures = {"blank_32": Image.new("RGBA", (SMALL, SMALL), (0, 0, 0, 0)), "blank_64": Image.new("RGBA", (LARGE, LARGE), (0, 0, 0, 0))}
+    pictures = {"blank_64": Image.new("RGBA", (LARGE, LARGE), (0, 0, 0, 0))}
+    pictures.update({name: art.image() for name, art in stills().items()})
     known = {img.tobytes() + bytes(img.size): name for name, img in pictures.items()}
     plays = dict(machine_plays())
     for grade in GRADES:
-        plays.update(capsule_plays(grade))
-    for grade in GRADES:
         plays.update(burst_plays(grade))
+    plays["gleam_idle"] = [(gleam(n * QUARTER / 4, *reach), 90) for n, reach in enumerate(((46, 36), (42, 39), (38, 43), (43, 38)))]
+    for name, tones in TOKENS.items():
+        plays.update(token_plays(name, tones))
     animations = {}
     for play, frames in plays.items():
         animations[play] = []
@@ -787,7 +889,8 @@ def export(pack, dump, folder):
 
 
 def sizes(name):
-    return (W, H) if name.startswith("machine") else (LARGE, LARGE) if name.startswith(("burst", "blank_64")) else (SMALL, SMALL)
+    kinds = {"machine": (W, H), "pod": (POD, POD), "medal": (MEDAL, MEDAL), "gleam": (GLEAM, GLEAM), "nova": (GLEAM, GLEAM), "token": (TOKEN, TOKEN), "spark": (7, 7)}
+    return kinds.get(name.split("_")[0], (LARGE, LARGE))
 
 
 def check(folder):
@@ -796,24 +899,23 @@ def check(folder):
     frames, animations = data["frames"], data["animations"]
     cut = {name: sheet.crop((f["frame"]["x"], f["frame"]["y"], f["frame"]["x"] + f["frame"]["w"], f["frame"]["y"] + f["frame"]["h"])) for name, f in frames.items()}
     inks = set(PALETTE.values())
-    wanted = ["machine_idle", "machine_work", "machine_drop"] + [key % g for key in ("capsule_%s_idle", "capsule_%s_open", "burst_%s") for g in GRADES]
+    wanted = ["machine_idle", "machine_work", "machine_ticket", "machine_drop", "gleam_idle"] + ["burst_%s" % g for g in GRADES] + ["token_%s_idle" % name for name in TOKENS]
     span = {play: sum(ms for _, ms in steps) for play, steps in animations.items()}
     count = {play: len(steps) for play, steps in animations.items()}
-    used = {name for steps in animations.values() for name, _ in steps}
-    stills = {name for name, _ in animations.get("machine_idle", []) + animations.get("machine_drop", [])}
+    used = {name for steps in animations.values() for name, _ in steps} | set(stills())
+    rests = {name for name, _ in animations.get("machine_idle", []) + animations.get("machine_drop", [])}
     floor = {name: cut[name].getchannel("A").getbbox() for name in cut if name.startswith("machine")}
-    feet = {name: cut[name].crop((0, 226, W, H)).tobytes() for name in stills if name in cut}
+    feet = {name: cut[name].crop((0, 226, W, H)).tobytes() for name in rests if name in cut}
     drops = [cut[name].crop(TRAY).tobytes() != cut[animations["machine_idle"][0][0]].crop(TRAY).tobytes() for name, _ in animations.get("machine_drop", []) if name in cut]
-    limits = {"machine_idle": (2, 4, 0, 9999), "machine_work": (2, 99, 1500, 2000), "machine_drop": (2, 99, 400, 600)}
-    limits.update({"capsule_%s_idle" % g: (1, 2, 0, 9999) for g in GRADES})
-    limits.update({"capsule_%s_open" % g: (5, 8, 400, 600) for g in GRADES})
+    limits = {"machine_idle": (2, 4, 0, 9999), "machine_work": (2, 99, 1500, 2000), "machine_ticket": (2, 99, 1500, 2000), "machine_drop": (2, 99, 400, 600)}
+    limits.update({"gleam_idle": (4, 4, 0, 9999), **{"token_%s_idle" % name: (3, 4, 0, 9999) for name in TOKENS}})
     limits.update({"burst_%s" % g: (4, 6, 0, 9999) for g in GRADES})
     tests = [
-        ("animations are the fifteen that were asked for", sorted(set(wanted) ^ set(animations))),
+        ("animations are the ones the show plays", sorted(set(wanted) ^ set(animations))),
         ("every animation step points at a frame and lasts a whole number of ms", sorted(
             "%s %s" % (play, step) for play, steps in animations.items() for step in steps
             if len(step) != 2 or step[0] not in frames or not isinstance(step[1], int) or step[1] <= 0)),
-        ("every frame is used by an animation", sorted(set(frames) - used)),
+        ("every frame is a still or used by an animation", sorted(set(frames) ^ used)),
         ("frames have their sizes", sorted(name for name, img in cut.items() if img.size != sizes(name))),
         ("alpha is 0 or 255 and every color is in the palette", sorted(
             name for name, img in cut.items() if any(a not in (0, 255) or (a and (r, g, b) not in inks) for _, (r, g, b, a) in img.getcolors(1 << 16)))),
@@ -825,11 +927,12 @@ def check(folder):
         ("the machine keeps its feet in place outside the rattle", sorted(name for name in feet if feet[name] != feet[animations["machine_idle"][0][0]])),
         ("the machine never leaves its frame", sorted(name for name, box in floor.items() if not box or box[0] < 1 or box[1] < 1 or box[2] > W - 1 or box[3] > H - 1)),
         ("the capsule shows in every drop frame", [n for n, seen in enumerate(drops) if not seen]),
-        ("the dropped capsule and the coin never jump", [
-            "%s step %d" % (kind, n) for kind, path, far in (("drop", DROP_PATH, BALL * 2), ("coin", COIN_PATH, len(COIN)))
+        ("the dropped capsule, the coin and the ticket never jump", [
+            "%s step %d" % (kind, n) for kind, path, far in (("drop", DROP_PATH, BALL * 2), ("coin", COIN_PATH, len(COIN)), ("ticket", TICKET_PATH, len(TICKET)))
             for n in range(1, len(path)) if math.hypot(path[n][0] - path[n - 1][0], path[n][1] - path[n - 1][1]) > far]),
-        ("open and burst end on a blank frame", sorted(
-            play for play, steps in animations.items() if play.endswith("_open") or play.startswith("burst") if cut[steps[-1][0]].getchannel("A").getbbox())),
+        ("the coin and the ticket take the same time", sorted({"machine_work", "machine_ticket"} if span.get("machine_work") != span.get("machine_ticket") else ())),
+        ("bursts end on a blank frame", sorted(
+            play for play, steps in animations.items() if play.startswith("burst") if cut[steps[-1][0]].getchannel("A").getbbox())),
         ("sheet matches the pictures in out", sorted(
             name for name in set(cut) | {p.stem for p in OUT.glob("*.png")}
             if name not in cut or not (OUT / (name + ".png")).exists() or Image.open(OUT / (name + ".png")).convert("RGBA").tobytes() != cut[name].tobytes())),
@@ -845,6 +948,12 @@ def lit(img, zoom=ZOOM):
     back = Image.new("RGBA", img.size, BACKDROP + (255,))
     back.alpha_composite(img)
     return back.resize((img.width * zoom, img.height * zoom), Image.NEAREST).convert("RGB")
+
+
+def over(back, front):
+    made = back.copy()
+    made.alpha_composite(front)
+    return made
 
 
 def strip(rows, gap=6):
@@ -872,47 +981,15 @@ def preview(pictures, animations):
         path.unlink()
     names = [name for name in pictures if name.startswith("machine")]
     strip([[lit(pictures[name]) for name in names[i:i + 8]] for i in range(0, len(names), 8)]).save(PREVIEW / (NAME + "_machine_3x.png"), optimize=True)
-    rows = [[lit(pictures[name]) for name in dict.fromkeys(name for kind in ("idle", "open") for name, _ in animations["capsule_%s_%s" % (grade, kind)])] for grade in GRADES]
+    rows = [[lit(pictures["pod_%s%s" % (grade, part)]) for part in ("", "_base", "_lid")] + [lit(over(pictures["pod_%s_lid" % grade], pictures["pod_%s_base" % grade]))] for grade in GRADES]
+    rows += [[lit(pictures["medal_%s" % name]) for name in MEDALS], [lit(pictures[name]) for name, _ in animations["gleam_idle"]] + [lit(pictures["nova"])]]
+    rows += [[lit(pictures[name]) for kind in TOKENS for name, _ in animations["token_%s_idle" % kind]] + [lit(pictures[name]) for name in ("spark_1", "spark_2", "blob")]]
     rows += [[lit(pictures[name]) for name, _ in animations["burst_%s" % grade]] for grade in GRADES]
-    strip(rows).save(PREVIEW / (NAME + "_capsules_3x.png"), optimize=True)
+    strip(rows).save(PREVIEW / (NAME + "_parts_3x.png"), optimize=True)
     for play in ("machine_idle",):
         film(PREVIEW / ("%s_%s.gif" % (NAME, play)), [(lit(pictures[name]), ms) for name, ms in animations[play]])
     steps = animations["machine_idle"] * 2 + animations["machine_work"] + animations["machine_drop"]
     film(PREVIEW / (NAME + "_machine_draw.gif"), [(lit(pictures[name]), ms) for name, ms in steps[:-1]] + [(lit(pictures[steps[-1][0]]), 1200)])
-    film(PREVIEW / (NAME + "_open.gif"), reveal(pictures, animations))
-
-
-def reveal(pictures, animations):
-    cell, lead, tick, wait, long = LARGE + 8, 3, 20, 1200, 2600
-
-    def at(steps, now, loop=False):
-        now = now % sum(ms for _, ms in steps) if loop else now
-        for name, ms in steps:
-            if now < ms:
-                return name
-            now -= ms
-        return steps[-1][0]
-
-    shots = []
-    for now in range(0, long, tick):
-        shot = []
-        for grade in GRADES:
-            idle, opening, flash = (animations[key % grade] for key in ("capsule_%s_idle", "capsule_%s_open", "burst_%s"))
-            start = wait + sum(ms for _, ms in opening[:lead])
-            shot.append((at(idle, now, True) if now < wait else at(opening, now - wait), at(flash, now - start) if now >= start else None))
-        if shots and shots[-1][0] == shot:
-            shots[-1][1] += tick
-        else:
-            shots.append([shot, tick])
-    steps = []
-    for shot, ms in shots:
-        sheet = Image.new("RGBA", (cell * len(GRADES), cell), (0, 0, 0, 0))
-        for k, (front, behind) in enumerate(shot):
-            if behind:
-                sheet.alpha_composite(pictures[behind], (k * cell + 4, 4))
-            sheet.alpha_composite(pictures[front], (k * cell + 4 + (LARGE - SMALL) // 2, 4 + (LARGE - SMALL) // 2))
-        steps.append((lit(sheet), ms))
-    return steps
 
 
 def main():

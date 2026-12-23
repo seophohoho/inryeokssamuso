@@ -5,6 +5,7 @@ export interface Listener {
   text(words: string): void;
   tool(name: string): void;
   found(students: StudentSummary[]): void;
+  roster(students: StudentSummary[]): void;
 }
 
 const headers = { "X-Client-Mode": "METAVERSE" };
@@ -30,7 +31,8 @@ export async function sendMessage(conversation: string, content: string, listene
     if (name === "delta") listener.text((data as AgentDelta).text);
     else if (name === "tool_call") listener.tool((data as AgentToolCall).tool_name);
     else if (name === "tool_result") {
-      const { students } = data as AgentToolResult;
+      const { students, roster } = data as AgentToolResult;
+      if (roster?.length) listener.roster(roster);
       if (students?.length) listener.found(students);
     }
     else if (name === "done") finished = true;

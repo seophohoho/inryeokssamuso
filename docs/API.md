@@ -199,7 +199,7 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
@@ -331,7 +331,7 @@ Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만�
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
@@ -1124,7 +1124,7 @@ event: tool_call
 data: {"tool_name": "recommend_teammates", "arguments": {"roles": ["백엔드"]}}
 
 event: tool_result
-data: {"tool_name": "recommend_teammates", "recommendation_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e"}
+data: {"tool_name": "recommend_teammates", "recommendation_id": "b2c3d4e5-f6a7-4b8c-9d0e-1f2a3b4c5d6e", "roster": [{"user_id": "a1b2c3d4-e5f6-4a7b-8c9d-0e1f2a3b4c5d", "nickname": "김싸피", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 3, "desired_roles": ["백엔드"], "interest_domains": ["AI"], "technologies": [{"id": "c3d4e5f6-a7b8-4c9d-8e0f-1a2b3c4d5e6f", "name": "Django", "aliases": []}]}]}
 
 event: delta
 data: {"text": "Django를 쓰는 교육생 "}
@@ -1142,7 +1142,9 @@ Agent는 대화 기록 최근 20개를 모델에 보내고, 모델이 부른 도
 | `search_students` | 키워드, 기술, 희망 직무, 참여 상태, 캠퍼스, 기수, 반으로 교육생 조회 |
 
 - `tool_result`에는 `recommendation_id`가 팀원 추천일 때만 들어 있다. 카드는 `GET /api/v1/recommendations/{id}`로 불러온다.
-- 공모전·교육생 검색 결과는 스트림에 싣지 않는다. `done` 뒤에 메시지 목록을 다시 불러오면 `role`이 `TOOL`인 메시지의 `tool_payload`에 `arguments`와 `contests` 또는 `students`가 들어 있다.
+- `tool_result`의 `roster`는 팀원 추천과 교육생 조회가 찾은 교육생 전원의 요약이다. 한 명도 없으면 넣지 않는다. 화면은 이 명단으로 서류 연출을 만든다.
+- `tool_result`의 `students`는 닉네임으로 지목한 교육생만 담는다. 대화 창의 프로필 카드에 쓴다.
+- 공모전 검색 결과는 스트림에 싣지 않는다. `done` 뒤에 메시지 목록을 다시 불러오면 `role`이 `TOOL`인 메시지의 `tool_payload`에 `arguments`와 `contests` 또는 `students`가 들어 있다.
 - `delta`는 완성된 답변을 6글자씩 나눠 보낸다. 모델 응답 자체는 한 번에 받는다.
 - 기술 이름은 서버가 기술 목록의 ID로 바꾼다. 목록에 없는 이름은 조건에서 빼고 모델에게 알려 안내하게 한다.
 - 답변을 만들지 못하면 `ASSISTANT` 메시지로 실패 안내 문장을 저장해 대화 기록의 순서를 지킨다.
@@ -1320,7 +1322,7 @@ Django가 아니라 실시간 서버의 HTTP다. 화면에서는 `/realtime/chan
 응답 `201`
 
 ```json
-{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "200연 무료 뽑기", "ticket_count": 200}]}, "error": null, "meta": {}}
+{"data": {"ticket": "eyJhbGciOiJIUzI1NiJ9.example.signature", "expires_in": 60, "gacha_tickets": [{"kind": "EVENT", "name": "100연 무료 뽑기", "ticket_count": 100}]}, "error": null, "meta": {}}
 ```
 
 입장권 안의 값(HS256, 비밀 키 `REALTIME_TICKET_SECRET`). 저장한 위치가 없으면 `position`은 `null`이다.
@@ -1526,7 +1528,7 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
 16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+18. 공부 모드는 1분에 1포인트이고 한 번에 인정하는 시간의 상한은 없다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
 20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 

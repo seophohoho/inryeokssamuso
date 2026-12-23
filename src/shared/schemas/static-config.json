@@ -72,10 +72,9 @@
       "type": "object",
       "properties": {
         "starter_points": { "type": "integer", "minimum": 1 },
-        "study_points_per_minute": { "type": "integer", "minimum": 1 },
-        "study_max_minutes": { "type": "integer", "minimum": 1 }
+        "study_points_per_minute": { "type": "integer", "minimum": 1 }
       },
-      "required": ["starter_points", "study_points_per_minute", "study_max_minutes"]
+      "required": ["starter_points", "study_points_per_minute"]
     },
     "gacha_config": {
       "type": "object",

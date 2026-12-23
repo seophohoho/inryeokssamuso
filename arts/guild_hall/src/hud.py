@@ -242,6 +242,24 @@ TABS = {
         "....oabbbcco....",
         "....oooooooo....",
     ]),
+    "tab_sound": ({"a": "S4", "b": "S3", "c": "S2", "w": "A2", "v": "A1"}, [
+        "................",
+        ".......oo.......",
+        "......oao....w..",
+        ".....oabo.....w.",
+        "....oabbo..w..w.",
+        "oooooabbo..ww..w",
+        "oaaaoabbo...w..w",
+        "oabboabbo...w..w",
+        "oabboabbo...w..w",
+        "oabboabbo...w..w",
+        "obbcoabbo..vv..v",
+        "ooooobbco..v..v.",
+        "....obbco.....v.",
+        ".....obco....v..",
+        "......oco.......",
+        ".......oo.......",
+    ]),
 }
 
 MENU = {
