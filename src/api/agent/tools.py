@@ -77,7 +77,7 @@ def definitions():
             {
                 "keyword": {"type": "string", "description": "검색어"},
                 "kind": {"type": "string", "enum": [kind for kind, _ in Contest.Kind.choices]},
-                "open_only": {"type": "boolean", "description": "접수 마감 전인 것만. 기본값 true. 마감된 것도 보여 달라고 할 때만 false"},
+                "open_only": {"type": "boolean", "description": "접수 마감 전이거나 마감일이 없는 것만. 기본값 true. 마감된 것도 보여 달라고 할 때만 false"},
                 "sort": {"type": "string", "enum": ["latest", "deadline"], "description": "deadline은 마감 임박 순"},
                 "size": _size(),
             },
@@ -288,8 +288,12 @@ HANDLERS = {
 
 
 PERSON_WORDS = ("사람", "교육생", "팀원", "개발자", "멤버", "동료")
-FOLLOW_UP_WORDS = ("거기", "그중", "그 중", "그럼", "같은", "조건", "방금", "아까", "다음", "이어서")
-STATUS_WORDS = ("팀 찾", "팀을 찾", "찾는 중", "구하는 중", "구직", "팀 없", "팀이 없", "팀에 속", "팀 있", "팀이 있", "참여", "안 찾", "찾지 않")
+FOLLOW_UP_WORDS = ("거기", "그중", "그 중", "그럼", "같은", "조건", "방금", "아까", "다음", "이어서", "말고", "그 사람", "그사람", "그분", "그 분")
+FOLLOW_UP_PATTERN = re.compile(
+    rf"(?:{'|'.join(PERSON_WORDS)})들?만|다른\s*(?:{'|'.join(PERSON_WORDS)}|분)|(?<![가-힣])더\s*(?:보여|찾|알려|없)"
+)
+STATUS_WORDS = ("찾는 중", "구하는 중", "구직", "참여", "안 찾", "찾지 않")
+TEAM_STATUS_PATTERN = re.compile(r"팀(?:에서|에|을|를|이|은|는|도)?\s*(?:아직\s*)?(?:(?:안|못)\s*)?(?:찾|구[하해한함직]|없|있|속|들)")
 
 
 def _mentioned(name, value, question):
@@ -299,12 +303,16 @@ def _mentioned(name, value, question):
         return re.search(rf"(?<!\d){re.escape(str(value))}\s*기", question) is not None
     if name == "class_no":
         return "우리 반" in question or re.search(rf"(?<!\d){re.escape(str(value))}\s*반", question) is not None
-    return any(word in question for word in STATUS_WORDS)
+    return any(word in question for word in STATUS_WORDS) or TEAM_STATUS_PATTERN.search(question) is not None
+
+
+def _follows_up(question):
+    return any(word in question for word in FOLLOW_UP_WORDS) or FOLLOW_UP_PATTERN.search(question) is not None
 
 
 def drop_carried_conditions(arguments, question):
     new_request = any(word in question for word in PERSON_WORDS)
-    if not new_request or any(word in question for word in FOLLOW_UP_WORDS):
+    if not new_request or _follows_up(question):
         return arguments
     conditions = ("campus", "cohort", "class_no", "participation_status")
     return {

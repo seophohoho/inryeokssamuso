@@ -474,6 +474,17 @@ class AgentToolTest(TestCase):
             self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
         self.assertEqual(tools.drop_carried_conditions(carried, "16기 사람 보여줘"), {"cohort": 16})
 
+    def test_team_status_said_in_other_words_is_kept(self):
+        carried = {"participation_status": "SEEKING"}
+        for question in ("아직 팀 구하고 있는 교육생 찾아줘", "팀 못 구한 사람 알려줘", "팀에 아직 안 들어간 교육생"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+
+    def test_narrowing_and_other_people_requests_keep_earlier_conditions(self):
+        carried = {"campus": "DAEJEON", "cohort": 16}
+        for question in ("백엔드 개발자만 보여줘", "그 사람들 말고 다른 사람 보여줘", "다른 교육생도 있어?", "백엔드 사람 더 보여줘"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+        self.assertEqual(tools.drop_carried_conditions(carried, "앱 만들 사람 찾아줘"), {})
+
     def test_search_tool_tells_the_model_which_conditions_were_ignored(self):
         arguments = json.dumps({"desired_role": "풀스택", "cohort": 16})
         with mock.patch.object(tools.student_search, "search_students", return_value=([], 0)) as search:
