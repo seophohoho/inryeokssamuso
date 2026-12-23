@@ -114,13 +114,13 @@ class ParseTest(unittest.TestCase):
     def test_call_chat_requires_key(self):
         import os
 
-        saved = os.environ.pop("LLM_API_KEY", None)
+        saved = os.environ.pop("ANTHROPIC_API_KEY", None)
         try:
             with self.assertRaises(llm.LlmNotConfigured):
                 llm.call_chat([])
         finally:
             if saved is not None:
-                os.environ["LLM_API_KEY"] = saved
+                os.environ["ANTHROPIC_API_KEY"] = saved
 
 
 class FakeRepo:

@@ -2,8 +2,10 @@ import json
 import os
 import urllib.request
 
-DEFAULT_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
-DEFAULT_MODEL = "gpt-5.4-nano"
+BASE_URL = "https://api.anthropic.com/v1"
+ANTHROPIC_VERSION = "2023-06-01"
+DEFAULT_MODEL = "claude-haiku-5-5"
+MAX_TOKENS = 8000
 KINDS = ("CONTEST", "HACKATHON", "EVENT", "OTHER")
 
 SYSTEM_PROMPT = (
@@ -26,7 +28,7 @@ class LlmNotConfigured(Exception):
 
 
 def configured():
-    return bool(os.environ.get("LLM_API_KEY"))
+    return bool(os.environ.get("ANTHROPIC_API_KEY"))
 
 
 def build_messages(contests, technology_names):
@@ -45,30 +47,34 @@ def build_messages(contests, technology_names):
 
 
 def call_chat(messages, timeout=90):
-    api_key = os.environ.get("LLM_API_KEY")
+    api_key = os.environ.get("ANTHROPIC_API_KEY")
     if not api_key:
-        raise LlmNotConfigured("LLM_API_KEY가 없습니다.")
-    base_url = (os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
+        raise LlmNotConfigured("ANTHROPIC_API_KEY가 없습니다.")
+    system, user = messages
     body = json.dumps(
         {
-            "model": os.environ.get("LLM_MODEL") or DEFAULT_MODEL,
-            "messages": messages,
-            "response_format": {"type": "json_object"},
+            "model": os.environ.get("ANTHROPIC_MODEL") or DEFAULT_MODEL,
+            "max_tokens": MAX_TOKENS,
+            "thinking": {"type": "disabled"},
+            "system": system["content"],
+            "messages": [user],
         }
     ).encode()
     request = urllib.request.Request(
-        f"{base_url}/chat/completions",
+        f"{BASE_URL}/messages",
         data=body,
-        headers={"Authorization": f"Bearer {api_key}", "Content-Type": "application/json"},
+        headers={"x-api-key": api_key, "anthropic-version": ANTHROPIC_VERSION, "Content-Type": "application/json"},
     )
     with urllib.request.urlopen(request, timeout=timeout) as response:
-        return json.loads(response.read())["choices"][0]["message"]["content"]
+        blocks = json.loads(response.read())["content"]
+    return "".join(block.get("text", "") for block in blocks if block["type"] == "text")
 
 
 def parse_response(content, count, technology_names):
     allowed = {name.lower(): name for name in technology_names}
     results = {}
-    for item in json.loads(content).get("items", []):
+    body = content[content.find("{") : content.rfind("}") + 1]
+    for item in json.loads(body).get("items", []):
         number = item.get("id")
         if not isinstance(number, int) or not 1 <= number <= count:
             continue

@@ -3,7 +3,7 @@ import os
 import urllib.error
 import urllib.request
 
-DEFAULT_BASE_URL = "https://gms.ssafy.io/gmsapi/api.openai.com/v1"
+BASE_URL = "https://api.openai.com/v1"
 MODEL = "text-embedding-3-small"
 DIMENSIONS = 1536
 BATCH_SIZE = 100
@@ -16,7 +16,7 @@ class EmbeddingError(Exception):
 
 
 def configured():
-    return bool(os.environ.get("LLM_API_KEY"))
+    return bool(os.environ.get("OPENAI_API_KEY"))
 
 
 def build_text(document):
@@ -34,12 +34,11 @@ def build_text(document):
 
 
 def _request(texts, timeout=60):
-    base_url = (os.environ.get("LLM_BASE_URL") or DEFAULT_BASE_URL).rstrip("/")
     request = urllib.request.Request(
-        f"{base_url}/embeddings",
+        f"{BASE_URL}/embeddings",
         data=json.dumps({"model": MODEL, "input": texts}).encode(),
         headers={
-            "Authorization": f"Bearer {os.environ.get('LLM_API_KEY', '')}",
+            "Authorization": f"Bearer {os.environ.get('OPENAI_API_KEY', '')}",
             "Content-Type": "application/json",
         },
     )
