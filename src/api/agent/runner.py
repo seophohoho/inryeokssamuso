@@ -20,6 +20,10 @@ REPORT_NOTICE = "신고는 접수할 수 없어요. 이 서비스에는 신고 �
 NOT_A_REPORT = ("공모전", "해커톤", "대회", "개발", "앱", "찾아", "추천")
 
 
+GUIDE_NOTICE = "팀원, 공모전, 교육생 찾기를 도와드릴 수 있어요. 찾는 조건을 말씀해 주세요."
+CRISIS_MENTION = re.compile(r"(?<!\d)109(?!\d)|자살예방\s*상담")
+
+
 def is_report_request(question):
     return "신고" in question and not any(word in question for word in NOT_A_REPORT)
 
@@ -51,7 +55,36 @@ def event(name, data):
 
 def _history(conversation):
     rows = recent_messages(conversation, HISTORY_LIMIT)
-    return [_history_message(row) for row in rows]
+    return [_history_message(row) for row in _without_blocked_turns(rows)]
+
+
+def _is_blocked(row):
+    if row.role != AgentMessage.Role.ASSISTANT:
+        return False
+    return row.content == guard.CRISIS_NOTICE or row.content.endswith(guard.CRISIS_LINE)
+
+
+def _follows_notice(conversation):
+    rows = recent_messages(conversation, HISTORY_LIMIT)
+    last = next((row for row in reversed(rows) if row.role == AgentMessage.Role.ASSISTANT), None)
+    return last is not None and _is_blocked(last)
+
+
+def _fixed_reply(text, follows_notice):
+    if CRISIS_MENTION.search(text):
+        return guard.CRISIS_NOTICE
+    return GUIDE_NOTICE if follows_notice else text
+
+
+def _without_blocked_turns(rows):
+    kept = []
+    for row in rows:
+        if _is_blocked(row):
+            if kept and kept[-1].role == AgentMessage.Role.USER:
+                kept.pop()
+            continue
+        kept.append(row)
+    return kept
 
 
 def _history_message(row):
@@ -76,19 +109,33 @@ def _save_tool_message(conversation, name, arguments, result, shown):
     )
 
 
+def _screen(question, messages):
+    if guard.is_explicit(question):
+        return guard.CRISIS_NOTICE
+    pending = guard.pool.submit(guard.self_harm_score, question)
+    report = is_report_request(question)
+    scope = None if report else guard.pool.submit(guard.refusal_for, list(messages))
+    if guard.is_risky(pending):
+        return guard.CRISIS_NOTICE
+    return REPORT_NOTICE if report else scope.result()
+
+
 def stream_reply(user, conversation):
     message_id = uuid.uuid4()
     yield event("message_start", {"message_id": str(message_id)})
     try:
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
+        follows_notice = _follows_notice(conversation)
         question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
-        text = REPORT_NOTICE if is_report_request(question) else guard.refusal_for(messages)
+        text = _screen(question, messages)
         for round_number in range(0 if text else MAX_ROUNDS + 1):
             reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
             calls = reply.get("tool_calls") or []
             if not calls:
                 text = clean_text(reply.get("content") or "")
+                if text and round_number == 0:
+                    text = _fixed_reply(text, follows_notice)
                 break
             messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
             for call in calls:

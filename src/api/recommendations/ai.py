@@ -57,18 +57,18 @@ def post(path, payload, timeout, chat=False):
         raise _unavailable() from error
 
 
-def classify(system, text):
+def classify(system, text, timeout=CHAT_TIMEOUT):
     key = os.environ.get("LLM_API_KEY")
     if not key:
         raise _unavailable()
-    payload = {"model": CLASSIFIER_MODEL, "max_tokens": 50, "system": system, "messages": [{"role": "user", "content": text}]}
+    payload = {"model": CLASSIFIER_MODEL, "max_tokens": 50, "thinking": {"type": "disabled"}, "system": system, "messages": [{"role": "user", "content": text}]}
     request = urllib.request.Request(
         f"{ANTHROPIC_BASE_URL}/messages",
         data=json.dumps(payload).encode(),
         headers={"x-api-key": key, "anthropic-version": "2023-06-01", "Content-Type": "application/json"},
     )
     try:
-        with urllib.request.urlopen(request, timeout=CHAT_TIMEOUT) as response:
+        with urllib.request.urlopen(request, timeout=timeout) as response:
             result = json.loads(response.read())
         return "".join(block.get("text", "") for block in result["content"] if block["type"] == "text")
     except (OSError, http.client.HTTPException, ValueError, KeyError, TypeError) as error:
