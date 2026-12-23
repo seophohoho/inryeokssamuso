@@ -1526,7 +1526,7 @@ Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없�
 15. 벽과 시설은 타일 지도가 아니라 사각형 목록이다.
 16. 상태 값은 룸 안의 `maps[map_key]`마다 사용자 ID를 키로 하는 `players`와 좌석 ID를 키로 하는 `seats`다.
 17. 캐릭터의 `x`, `y`는 캐릭터의 가운데이고, 맵은 왼쪽 위가 0이다.
-18. 공부 모드는 1분에 1포인트, 한 번에 최대 240분까지 인정한다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
+18. 공부 모드는 1분에 1포인트이고 한 번에 인정하는 시간의 상한은 없다. 아바타를 처음 만들면 60포인트를 준다. 임시값이며 `config/points.json`에서 바꾼다. 상품 가격도 임시값이다.
 19. 공부 모드를 끝내는 신호를 받지 못한 기록은 다음에 시작할 때 0포인트로 버린다. 행은 남긴다.
 20. AI 추천 근거의 `source_type`은 `PROFILE`, `PROFILE_PROJECT`, `GITHUB_REPOSITORY`, `GITHUB_CONTRIBUTION`, `RECRUITMENT_POST`, `CONTEST`다.
 

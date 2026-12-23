@@ -37,7 +37,7 @@
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
 | `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 가챠 등급(`grade`), 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
-| `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트와 한 번에 인정하는 최대 시간 | api, client |
+| `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
 | `config/gacha.json` | 가챠 한 장의 값, 매일 주는 티켓 수, 티켓 이벤트(키, 이름, 장수), 등급별 이름과 확률(%) | api, client |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |

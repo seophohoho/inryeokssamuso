@@ -1154,10 +1154,9 @@ class InternalStudyTest(InternalCase):
         self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
         self.assertFalse(PointTransaction.objects.exists())
 
-    def test_points_stop_at_the_limit(self):
-        limit = catalog.points()["study_max_minutes"]
-        data = self.end(self.studied(limit + 300)).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (limit + 300, limit))
+    def test_long_study_gives_points_for_every_minute(self):
+        data = self.end(self.studied(1500)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (1500, 1500, 1500))
 
     def test_starting_again_discards_the_open_session(self):
         first = self.studied(600)

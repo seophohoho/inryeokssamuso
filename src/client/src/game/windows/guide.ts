@@ -79,7 +79,7 @@ export const GUIDES: Record<GuideKey, Guide> = {
     rooms: ["reading_room", "cafe"],
     rows: (scene, { keys }) => [
       { picture: thing(scene, "reading_chair_r", 2), title: "시작하기", words: `의자 가까이에서 ${keys.name("use")} 키를 누르면 앉아서 공부를 시작합니다.` },
-      { picture: icon(scene, "coin"), title: "포인트 받기", words: `1분마다 ${points.study_points_per_minute}포인트를 얻습니다. 한 번에 ${points.study_max_minutes}분까지 인정합니다.` },
+      { picture: icon(scene, "coin"), title: "포인트 받기", words: `1분마다 ${points.study_points_per_minute}포인트를 얻습니다.` },
       { picture: cap(scene, keys.name("use")), title: "끝내기", words: "다시 누르거나 움직이면 일어납니다. 포인트는 이때 들어옵니다." },
     ],
   },
