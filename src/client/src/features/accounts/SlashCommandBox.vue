@@ -2,9 +2,13 @@
 import { computed, onBeforeUnmount, onMounted, ref, useId, useTemplateRef } from "vue";
 import type { useCodeStep } from "./useCodeStep";
 
-defineProps<{
-  step: ReturnType<typeof useCodeStep>;
-}>();
+withDefaults(
+  defineProps<{
+    step: ReturnType<typeof useCodeStep>;
+    showGuide?: boolean;
+  }>(),
+  { showGuide: true },
+);
 
 const emit = defineEmits<{
   reissue: [];
@@ -47,8 +51,16 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutsidePoint
     </div>
 
     <div class="lp-slash-guide" @keydown.esc="closeGuide">
-      <span class="lp-slash-text">SSAFY Mattermost 16기 공지 팀에서 입력해 주세요</span>
-      <span ref="help" class="lp-help">
+      <p class="lp-slash-text lp-slash-steps">
+        <span>
+          SSAFY Mattermost
+          <img src="/landing/mattermost_team.png" width="46" height="46" alt="16기 공지" class="lp-team-icon" />
+          팀의 <strong>아무 채팅창</strong>에
+        </span>
+        <span>위 코드 <strong>복사+<wbr />붙여넣기+<wbr />엔터키</strong>를 눌러주세요</span>
+        <span class="lp-slash-safe">안심하세요, 입력값은 본인만 보입니다</span>
+      </p>
+      <span v-if="showGuide" ref="help" class="lp-help">
         <button
           type="button"
           class="lp-help-btn"
@@ -65,14 +77,14 @@ onBeforeUnmount(() => document.removeEventListener("pointerdown", onOutsidePoint
         <span :id="guideId" class="lp-help-pop" :class="{ 'lp-help-pop-open': guideOpen }">
           <img
             src="/landing/mattermost_guide.gif"
-            alt="Mattermost 채팅창에 복사한 명령을 붙여넣고 전송하는 모습"
+            alt="Mattermost에서 16기 공지 팀을 고르고 채팅창에 복사한 명령을 붙여넣는 모습"
           />
         </span>
       </span>
     </div>
 
     <div class="lp-slash-meta">
-      <span class="lp-slash-text">남은 시간 {{ step.expiresLabel.value }}</span>
+      <span class="lp-slash-text">남은 시간 <strong>{{ step.expiresLabel.value }}</strong></span>
       <button
         type="button"
         class="lp-link-btn"
