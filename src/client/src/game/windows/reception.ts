@@ -245,12 +245,11 @@ export class Reception implements App {
     this.lines.push({ mine: true, words: content }, reply);
     if (this.field.value.trim() === content) this.field.setValue("");
     this.hold(abort);
-    const roster = wantsPeople(content) ? this.stage() : null;
+    const wanted = wantsPeople(content);
+    let roster = null as Roster | null;
     let broken = false;
     const judge = () => {
-      if (!roster || roster.settled) return;
-      roster.close();
-      if (!roster.size) this.scout.close();
+      if (roster && !roster.settled) roster.close();
     };
     try {
       this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
@@ -272,7 +271,11 @@ export class Reception implements App {
             reply.cards = [...(reply.cards ?? []), ...students];
             this.shell.redraw();
           },
-          roster: (students) => roster?.add(students),
+          roster: (students) => {
+            if (!wanted || abort.signal.aborted) return;
+            roster ??= this.stage();
+            roster.add(students);
+          },
         },
         abort.signal,
       );
