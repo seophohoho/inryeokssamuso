@@ -15,11 +15,6 @@ export async function createConversation(title: string, signal: AbortSignal) {
   return data.id;
 }
 
-export async function latestConversation(signal: AbortSignal) {
-  const { data } = await request<{ items: Conversation[] }>("/api/v1/agent/conversations?page=1&size=1", { headers, signal });
-  return data.items[0]?.id ?? null;
-}
-
 export async function loadMessages(conversation: string, signal: AbortSignal) {
   const { data } = await request<{ items: AgentMessage[] }>(`/api/v1/agent/conversations/${conversation}/messages?size=50`, { headers, signal });
   return [...data.items].reverse();

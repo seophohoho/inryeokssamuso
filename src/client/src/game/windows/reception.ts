@@ -3,7 +3,7 @@ import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import type { StudentSummary } from "@shared/types/contracts";
 import { keepConversation, keptConversation } from "../activity";
-import { createConversation, latestConversation, loadMessages, sendMessage } from "../data/agent";
+import { createConversation, loadMessages, sendMessage } from "../data/agent";
 import { contactWords } from "../data/contact";
 import { contactStudent } from "../data/server";
 import { Roster, wantsPeople } from "../scout/roster";
@@ -80,8 +80,8 @@ export class Reception implements App {
     const abort = new AbortController();
     this.hold(abort);
     try {
-      const id = await latestConversation(abort.signal);
-      if (!id || id !== keptConversation()) return this.hold(null);
+      const id = keptConversation();
+      if (!id) return this.hold(null);
       const rows = await loadMessages(id, abort.signal);
       const lines: Line[] = [];
       let shown: StudentSummary[] = [];
