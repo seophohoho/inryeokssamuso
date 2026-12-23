@@ -90,7 +90,7 @@ async function submit() {
       </div>
 
       <div v-else-if="step.expired.value" class="lp-slash-box lp-slash-box-error" role="alert">
-        <span class="lp-hint">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
+        <span class="lp-slash-text">인증 코드가 만료되었습니다. 새 코드를 발급받아 주세요.</span>
         <button
           type="button"
           class="lp-btn-secondary lp-btn-full"
