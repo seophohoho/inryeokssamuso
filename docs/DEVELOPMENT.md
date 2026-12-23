@@ -21,7 +21,7 @@ cp .env.example .env
 | `AIRFLOW_FERNET_KEY` | `openssl rand -base64 32 \| tr '+/' '-_'` |
 | `MATTERMOST_WEBHOOK_URL` | Mattermost에서 만든 수신 웹훅 주소. 팀 연락 DM에 쓴다. 없으면 연락 발송이 503이다 |
 | `MATTERMOST_SLASH_TOKEN` | Mattermost 슬래시 커맨드 등록 시 발급되는 토큰. 여러 개면 쉼표로 잇는다. 없으면 가입·재설정 코드 발급과 콜백이 503이다. 설정 절차는 [MATTERMOST_AUTH.md](MATTERMOST_AUTH.md)에 있다 |
-| `MATTERMOST_SLASH_COMMAND` | 화면에 안내할 슬래시 커맨드 이름. 비우면 `/인력싸무소`를 쓴다 |
+| `MATTERMOST_SLASH_COMMAND` | 화면에 안내할 슬래시 커맨드 이름. 비우면 `/inryeokssamuso`를 쓴다 |
 | `GITHUB_TOKEN` | GitHub에서 만든 개인 토큰(PAT). 권한(scope)은 하나도 고르지 않는다. 없으면 GitHub 수집이 실패한다 |
 | `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET` | GitHub의 Settings → Developer settings → OAuth Apps에서 만든 앱의 값. 없으면 GitHub 인증이 503이다 |
 | `GITHUB_OAUTH_REDIRECT_URI` | 그 앱의 Authorization callback URL과 같은 값. 화면을 여는 주소 뒤에 `/github/connected`를 붙인다(예: `http://localhost:8000/github/connected`). 포트가 다르면 인증이 끝나지 않는다 |

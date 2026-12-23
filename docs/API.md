@@ -199,7 +199,7 @@ CSRF 토큰을 본문과 `csrftoken` 쿠키로 내려준다.
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "482913", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
@@ -331,7 +331,7 @@ Mattermost 인증이 끝난 `verification_token`을 확인하고 계정을 만�
 응답 `201`
 
 ```json
-{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/인력싸무소", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
+{"data": {"verification_token": "qR7vN2mK9xP4wL8cT1bY5fH0jD3sA6eU", "code": "105772", "command": "/inryeokssamuso", "expires_in": 300, "resend_after": 10}, "error": null, "meta": {}}
 ```
 
 오류: `503 MATTERMOST_UNAVAILABLE`
