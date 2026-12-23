@@ -3,6 +3,7 @@ from django.utils import timezone
 from common import search
 from contests import search as contest_search
 from profiles import student_search
+from recommendations import ai
 from recruitment import search as post_search
 
 CANDIDATE_FACTOR = 4
@@ -26,7 +27,7 @@ def _knn(index, vector, fields, bool_query, size):
             "filter": {"bool": bool_query},
         },
     }
-    hits = search.search(index, body)["hits"]["hits"]
+    hits = search.search(index, body, ai.bounded(search.TIMEOUT_SECONDS))["hits"]["hits"]
     return [{"similarity": hit["_score"], "source": hit["_source"]} for hit in hits]
 
 
@@ -53,7 +54,7 @@ def find_students_without_vector(requester_id, size, roles=None, technology_ids=
         "query": {"bool": bool_query},
         "sort": [{"updated_at": "desc"}, {"user_id": "asc"}],
     }
-    hits = search.search(student_search.INDEX, body)["hits"]["hits"]
+    hits = search.search(student_search.INDEX, body, ai.bounded(search.TIMEOUT_SECONDS))["hits"]["hits"]
     return [{"similarity": 0.0, "source": hit["_source"]} for hit in hits]
 
 
@@ -88,5 +89,5 @@ def load_sources(index, id_field, ids, fields):
     if not ids:
         return {}
     body = {"size": len(ids), "_source": fields, "query": {"terms": {id_field: [str(item) for item in ids]}}}
-    hits = search.search(index, body)["hits"]["hits"]
+    hits = search.search(index, body, ai.bounded(search.TIMEOUT_SECONDS))["hits"]["hits"]
     return {hit["_source"][id_field]: hit["_source"] for hit in hits}

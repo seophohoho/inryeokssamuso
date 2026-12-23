@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from unittest import mock
 
@@ -9,7 +10,7 @@ from rest_framework.test import APIClient, APITestCase
 from accounts.models import User
 from common.exceptions import ApiError
 from profiles.models import Profile, ProfileProject, ProfileTechnology
-from recommendations import ai, explain, ranking, retrieval
+from recommendations import ai, explain, ranking, retrieval, views
 from recommendations.models import RecommendationItem, RecommendationRequest
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
@@ -314,6 +315,72 @@ class RecommendationApiTest(APITestCase):
     def test_login_is_required(self):
         response = APIClient(SERVER_NAME="localhost").post("/api/v1/recommendations", {}, format="json")
         self.assertEqual(response.status_code, 401)
+
+
+class RecommendationDeadlineTest(APITestCase):
+    def setUp(self):
+        self.user = make_user("me")
+        self.other = make_user("other")
+        self.client = APIClient(SERVER_NAME="localhost")
+        self.client.force_authenticate(self.user)
+
+    def request_with_delays(self, **delays):
+        replies = {
+            "embeddings": {"data": [{"embedding": [0.1] * 4}]},
+            "_search": {"hits": {"hits": [{"_score": 0.5, "_source": student_source(self.other.pk)}]}},
+            "chat": {"choices": [{"message": {"content": '{"reasons": ["모델이 쓴 이유"]}'}}]},
+        }
+        self.calls = []
+
+        def urlopen(request, timeout):
+            name = next(key for key in replies if key in request.full_url)
+            self.calls.append(name)
+            delay = delays.get(name, 0)
+            time.sleep(min(delay, timeout))
+            if delay > timeout:
+                raise TimeoutError()
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps(replies[name]).encode()
+            return response
+
+        env = {"ANTHROPIC_API_KEY": "k", "OPENAI_API_KEY": "k", "ELASTICSEARCH_URL": "http://search.test"}
+        body = {"kind": "TEAMMATE", "conditions": {"roles": ["백엔드"], "technology_ids": []}, "size": 1}
+        with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", side_effect=urlopen):
+            with mock.patch.object(views, "DEADLINE_SECONDS", 0.5):
+                started = time.monotonic()
+                response = self.client.post("/api/v1/recommendations", body, format="json")
+        self.assertLess(time.monotonic() - started, 3)
+        return response
+
+    def test_slow_embedding_returns_503_and_records_failure(self):
+        response = self.request_with_delays(embeddings=10)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["error"]["code"], "AI_UNAVAILABLE")
+        self.assertEqual(RecommendationRequest.objects.get().status, "FAILED")
+
+    def test_slow_reason_writing_answers_with_template_reasons(self):
+        response = self.request_with_delays(chat=10)
+        self.assertEqual(response.status_code, 201)
+        self.assertNotEqual(response.data["data"]["items"][0]["reason"], "모델이 쓴 이유")
+        self.assertEqual(RecommendationRequest.objects.get().status, "SUCCEEDED")
+
+    def test_reason_writing_is_skipped_when_no_time_is_left(self):
+        def slow_find(*args):
+            time.sleep(0.6)
+            return [{"similarity": 0.5, "source": student_source(self.other.pk)}]
+
+        with mock.patch.object(retrieval, "find_students", side_effect=slow_find):
+            response = self.request_with_delays()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.calls, ["embeddings"])
+
+    def test_search_does_not_outlast_the_deadline(self):
+        response = self.request_with_delays(_search=4)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(RecommendationRequest.objects.get().status, "FAILED")
+
+    def test_deadline_leaves_room_before_the_worker_timeout(self):
+        self.assertLess(views.DEADLINE_SECONDS, 30)
 
 
 class RetrievalQueryTest(SimpleTestCase):

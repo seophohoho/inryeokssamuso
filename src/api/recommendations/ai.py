@@ -118,3 +118,7 @@ def embed(text):
 
 def chat(messages):
     return _first_message(post_chat({"model": chat_model(), "messages": messages}, CHAT_TIMEOUT))
+
+
+def bounded(timeout):
+    return _bounded(timeout)
