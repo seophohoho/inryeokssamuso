@@ -119,10 +119,10 @@ class CatalogTest(SimpleTestCase):
             }
             self.assertEqual(slots, {"hair", "top", "bottom", "shoes", "laptop"})
 
-    def test_clothes_of_one_slot_share_one_price(self):
-        for slot in ("hair", "hat", "glasses", "top", "bottom", "shoes"):
-            prices = {item["price"] for item in catalog.items().values() if item["slot"] == slot}
-            self.assertEqual(len(prices), 1, slot)
+    def test_all_clothes_share_one_price(self):
+        slots = ("hair", "hat", "glasses", "top", "bottom", "shoes")
+        prices = {item["price"] for item in catalog.items().values() if item["slot"] in slots}
+        self.assertEqual(len(prices), 1)
 
 
 class ApiCase(APITestCase):
