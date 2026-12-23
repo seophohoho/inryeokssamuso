@@ -74,7 +74,7 @@ export class Shop implements App {
 
   private draw(at = 0) {
     const { shell, world, slot } = this;
-    const goods = fitting(this.closet, slot, world.look.body);
+    const goods = fitting(this.closet, slot, world.look.body).sort((a, b) => priceOf(slot, a.name) - priceOf(slot, b.name));
     let refresh = () => {};
     this.shell.show(
       {
