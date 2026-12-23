@@ -46,12 +46,28 @@ class BuildQueryTest(SimpleTestCase):
         filters = body["query"]["bool"]["filter"]
         self.assertIn({"term": {"kind": "HACKATHON"}}, filters)
         self.assertIn({"terms": {"technology_ids": [str(tech)]}}, filters)
-        self.assertIn({"range": {"apply_ends_on": {"gte": "2026-12-15"}}}, filters)
         self.assertNotIn({"term": {"is_dev_related": True}}, filters)
         multi = body["query"]["bool"]["must"][0]["multi_match"]
         self.assertEqual(multi["query"], "해커톤")
         self.assertEqual(multi["fields"][0], "source_title^3")
         self.assertNotIn("operator", multi)
+
+    def test_open_only_keeps_upcoming_and_undated_contests(self):
+        filters = self.build(open_only=True, dev_only=False)["query"]["bool"]["filter"]
+        self.assertEqual(
+            filters,
+            [
+                {
+                    "bool": {
+                        "should": [
+                            {"range": {"apply_ends_on": {"gte": "2026-12-15"}}},
+                            {"bool": {"must_not": {"exists": {"field": "apply_ends_on"}}}},
+                        ],
+                        "minimum_should_match": 1,
+                    }
+                }
+            ],
+        )
 
     def test_eligibility_field_region_filters(self):
         filters = self.build(eligibility="대학생", field="AI/데이터", region="전국")["query"]["bool"]["filter"]

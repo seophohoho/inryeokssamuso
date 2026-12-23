@@ -62,7 +62,17 @@ def build_query(
     if region:
         filters.append({"term": {"region": region}})
     if open_only:
-        filters.append({"range": {"apply_ends_on": {"gte": today.isoformat()}}})
+        filters.append(
+            {
+                "bool": {
+                    "should": [
+                        {"range": {"apply_ends_on": {"gte": today.isoformat()}}},
+                        {"bool": {"must_not": {"exists": {"field": "apply_ends_on"}}}},
+                    ],
+                    "minimum_should_match": 1,
+                }
+            }
+        )
     if keyword:
         must = {"multi_match": {"query": keyword, "fields": KEYWORD_FIELDS}}
     else:
