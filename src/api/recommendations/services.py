@@ -220,6 +220,11 @@ def _collect(kind, plan, vector, user, data, names):
     if has_criteria:
         hits = retrieval.find_students(vector, user.pk, size, plan.roles, plan.technology_ids)
         entries = _rank(kind, plan, hits, size, names, MATCH_EXACT)
+        if len(entries) < size:
+            remaining = size - len(entries)
+            hits = retrieval.find_students_without_vector(user.pk, remaining, plan.roles, plan.technology_ids)
+            unwritten = _rank(kind, plan, hits, remaining, names, MATCH_EXACT)
+            entries += [{**entry, "without_text": True} for entry in unwritten]
     if len(entries) < size and (data["include_similar"] or not has_criteria):
         remaining = size - len(entries)
         taken = [entry["source"]["user_id"] for entry in entries]
@@ -252,6 +257,10 @@ def create_recommendation(user, data):
             for entry in entries
         ]
         reasons = explain.write_reasons(plan.query_text, facts, fallbacks)
+        reasons = [
+            ranking.condition_reason(entry["matched_technologies"], entry["matched_roles"]) if entry.get("without_text") else reason
+            for entry, reason in zip(entries, reasons, strict=True)
+        ]
     except ApiError:
         RecommendationRequest.objects.create(status=RecommendationRequest.Status.FAILED, **request_fields)
         raise

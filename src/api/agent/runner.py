@@ -99,7 +99,7 @@ def stream_reply(user, conversation):
                 except ValueError:
                     arguments = {}
                 yield event("tool_call", {"tool_name": name, "arguments": arguments})
-                result, shown = tools.run(user, name, raw)
+                result, shown = tools.run(user, name, raw, question)
                 _save_tool_message(conversation, name, arguments, result, shown)
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):

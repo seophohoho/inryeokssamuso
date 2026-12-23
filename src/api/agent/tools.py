@@ -1,4 +1,5 @@
 import json
+import re
 
 from rest_framework.exceptions import ValidationError
 
@@ -286,7 +287,34 @@ HANDLERS = {
 }
 
 
-def run(user, name, raw_arguments):
+PERSON_WORDS = ("사람", "교육생", "팀원", "개발자", "멤버", "동료")
+FOLLOW_UP_WORDS = ("거기", "그중", "그 중", "그럼", "같은", "조건", "방금", "아까", "다음", "이어서")
+STATUS_WORDS = ("팀 찾", "팀을 찾", "찾는 중", "구하는 중", "구직", "팀 없", "팀이 없", "팀에 속", "팀 있", "팀이 있", "참여", "안 찾", "찾지 않")
+
+
+def _mentioned(name, value, question):
+    if name == "campus":
+        return "캠퍼스" in question or any(label in question for label in affiliations.campus_labels(value))
+    if name == "cohort":
+        return re.search(rf"(?<!\d){re.escape(str(value))}\s*기", question) is not None
+    if name == "class_no":
+        return "우리 반" in question or re.search(rf"(?<!\d){re.escape(str(value))}\s*반", question) is not None
+    return any(word in question for word in STATUS_WORDS)
+
+
+def drop_carried_conditions(arguments, question):
+    new_request = any(word in question for word in PERSON_WORDS)
+    if not new_request or any(word in question for word in FOLLOW_UP_WORDS):
+        return arguments
+    conditions = ("campus", "cohort", "class_no", "participation_status")
+    return {
+        name: value
+        for name, value in arguments.items()
+        if name not in conditions or value in (None, "") or _mentioned(name, value, question)
+    }
+
+
+def run(user, name, raw_arguments, question=None):
     handler = HANDLERS.get(name)
     if handler is None:
         return {"error": "알 수 없는 도구입니다."}, None
@@ -296,8 +324,16 @@ def run(user, name, raw_arguments):
         return {"error": "도구 인자를 읽을 수 없습니다."}, None
     if not isinstance(arguments, dict):
         return {"error": "도구 인자를 읽을 수 없습니다."}, None
+    ignored = []
+    if name == "search_students" and question:
+        kept = drop_carried_conditions(arguments, question)
+        ignored = [key for key in arguments if key not in kept]
+        arguments = kept
     try:
-        return handler(user, arguments)
+        result, shown = handler(user, arguments)
+        if ignored:
+            result["ignored_conditions"] = ignored
+        return result, shown
     except ApiError as error:
         return {"error": error.message}, None
     except ValidationError:

@@ -124,6 +124,7 @@ class RecommendationApiTest(APITestCase):
         self.patches = [
             mock.patch.object(ai, "embed", return_value=[0.1] * 4),
             mock.patch.object(ai, "chat", return_value='{"reasons": ["Django 프로젝트 경험이 있습니다."]}'),
+            mock.patch.object(retrieval, "find_students_without_vector", return_value=[]),
         ]
         for patch in self.patches:
             patch.start()
@@ -182,6 +183,21 @@ class RecommendationApiTest(APITestCase):
         self.assertEqual(find.call_count, 3)
         saved = RecommendationItem.objects.filter(request_id=with_similar.data["data"]["id"]).order_by("rank")
         self.assertEqual([row.match_type for row in saved], ["EXACT", "SIMILAR"])
+
+    def test_exact_people_without_profile_text_follow_the_vector_matches(self):
+        written = student_source(self.other.pk, "소개있음")
+        written["technology_ids"] = [str(self.django.pk)]
+        empty = student_source(make_user("empty").pk, "소개없음")
+        empty.update(technology_ids=[str(self.django.pk)], introduction=None, projects=[])
+        with mock.patch.object(retrieval, "find_students", return_value=[{"similarity": 0.5, "source": written}]):
+            with mock.patch.object(retrieval, "find_students_without_vector", return_value=[{"similarity": 0.0, "source": empty}]) as find:
+                with mock.patch.object(ai, "chat", return_value='{"reasons": ["첫 이유", "글의 의미가 가깝습니다."]}'):
+                    response = self.post_request(self.teammate_body(size=3))
+        items = response.data["data"]["items"]
+        self.assertEqual([(item["match_type"], item["student"]["nickname"]) for item in items], [("EXACT", "소개있음"), ("EXACT", "소개없음")])
+        self.assertEqual(find.call_args.args[1], 2)
+        self.assertTrue(items[1]["reason"].startswith("요청한 조건에 맞습니다."))
+        self.assertNotIn("의미", items[1]["reason"])
 
     def test_similar_is_skipped_when_exact_fills_the_size(self):
         sources = [student_source(make_user(f"exact{index}").pk, f"정확{index}") for index in range(2)]
@@ -308,3 +324,12 @@ class RetrievalQueryTest(SimpleTestCase):
         self.assertIn({"term": {"technology_ids": "t1"}}, bool_query["filter"])
         self.assertIn({"term": {"technology_ids": "t2"}}, bool_query["filter"])
         self.assertEqual(bool_query["must_not"], [{"terms": {"user_id": ["u1", "u2"]}}])
+
+    def test_search_without_vector_keeps_the_exact_conditions(self):
+        with mock.patch("common.search.search", return_value={"hits": {"hits": []}}) as fake:
+            retrieval.find_students_without_vector("u1", 2, roles=["풀스택"], technology_ids=["t1"])
+        body = fake.call_args.args[1]
+        self.assertNotIn("knn", body)
+        self.assertIn({"terms": {"desired_roles": ["풀스택"]}}, body["query"]["bool"]["filter"])
+        self.assertIn({"term": {"technology_ids": "t1"}}, body["query"]["bool"]["filter"])
+        self.assertIn({"exists": {"field": "embedding"}}, body["query"]["bool"]["must_not"])

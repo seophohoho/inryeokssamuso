@@ -32,7 +32,6 @@ const WAITING = "답을 만드는 중입니다.";
 const EMPTY = "답을 만들지 못했습니다.";
 const CUT = "답을 끝까지 만들지 못했습니다.";
 const FAILED = "안내원을 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.";
-const NOBODY = "조건에 맞는 교육생을 찾지 못해 질문을 멈췄습니다.";
 const ALERT = { title: "서류를 꺼내지 못했습니다", wide: 660, ms: 2600 };
 
 const SUGGESTIONS = [
@@ -247,16 +246,11 @@ export class Reception implements App {
     if (this.field.value.trim() === content) this.field.setValue("");
     this.hold(abort);
     const roster = wantsPeople(content) ? this.stage() : null;
-    let stopped = "";
     let broken = false;
     const judge = () => {
       if (!roster || roster.settled) return;
       roster.close();
-      if (roster.size) return;
-      this.scout.close();
-      if (!roster.searched) return;
-      stopped = NOBODY;
-      abort.abort();
+      if (!roster.size) this.scout.close();
     };
     try {
       this.conversation ??= await createConversation(Array.from(content).slice(0, HEADLINE).join(""), abort.signal);
@@ -266,13 +260,11 @@ export class Reception implements App {
         {
           text: (words) => {
             judge();
-            if (stopped) return;
             reply.words += words;
             reply.status = undefined;
             this.shell.redraw();
           },
           tool: (name) => {
-            roster?.seek(name);
             reply.status = searching(name);
             this.shell.redraw();
           },
@@ -286,14 +278,12 @@ export class Reception implements App {
       );
       judge();
     } catch {
-      broken = !stopped;
+      broken = true;
     }
-    if (!stopped && abort.signal.aborted) return;
-    if (stopped) reply.note = stopped;
-    else if (broken) reply.note = reply.words ? CUT : FAILED;
+    if (abort.signal.aborted) return;
+    if (broken) reply.note = reply.words ? CUT : FAILED;
     else if (!reply.words) reply.note = EMPTY;
-    if (stopped) this.alert(stopped);
-    else if (broken && roster && !roster.settled) {
+    if (broken && roster && !roster.settled) {
       roster.close();
       this.alert(FAILED);
     }
