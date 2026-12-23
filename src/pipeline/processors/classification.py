@@ -23,7 +23,7 @@ def classify(conn, repo=repository, classify_batch=llm.classify_batch, llm_ready
         else:
             counts["failed"] += 1
     if pending and not llm_ready():
-        logger.warning("LLM_API_KEY가 없어 개발 관련 후보 %d건의 분류를 건너뜁니다.", len(pending))
+        logger.warning("ANTHROPIC_API_KEY가 없어 개발 관련 후보 %d건의 분류를 건너뜁니다.", len(pending))
         counts["skipped"] = len(pending)
         return counts
     names = sorted(technologies)

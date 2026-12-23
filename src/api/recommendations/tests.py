@@ -1,4 +1,5 @@
 import json
+import time
 import uuid
 from unittest import mock
 
@@ -9,7 +10,7 @@ from rest_framework.test import APIClient, APITestCase
 from accounts.models import User
 from common.exceptions import ApiError
 from profiles.models import Profile, ProfileProject, ProfileTechnology
-from recommendations import ai, explain, ranking, retrieval
+from recommendations import ai, explain, ranking, retrieval, views
 from recommendations.models import RecommendationItem, RecommendationRequest
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
@@ -73,16 +74,28 @@ class ExplainTest(SimpleTestCase):
 
 class AiClientTest(SimpleTestCase):
     def test_missing_key_is_unavailable(self):
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": ""}):
+        with mock.patch.dict("os.environ", {"OPENAI_API_KEY": ""}):
             with self.assertRaises(ApiError) as caught:
                 ai.embed("글")
         self.assertEqual(caught.exception.error_code, "AI_UNAVAILABLE")
 
     def test_network_error_is_unavailable(self):
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": "k"}), mock.patch("urllib.request.urlopen", side_effect=OSError()):
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "k"}), mock.patch("urllib.request.urlopen", side_effect=OSError()):
             with self.assertRaises(ApiError) as caught:
                 ai.chat([])
         self.assertEqual(caught.exception.status_code, 503)
+
+    def test_chat_goes_to_claude_and_embeddings_go_to_openai(self):
+        env = {"ANTHROPIC_API_KEY": "claude", "OPENAI_API_KEY": "gpt", "ANTHROPIC_MODEL": ""}
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"data": [{"embedding": [1]}], "choices": [{"message": {"content": "x"}}]}'
+        with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            ai.chat([])
+            ai.embed("a")
+            self.assertEqual(ai.chat_model(), "claude-haiku-5-5")
+        chat_request, embed_request = (call.args[0] for call in opened.call_args_list)
+        self.assertEqual((chat_request.full_url, chat_request.get_header("Authorization")), ("https://api.anthropic.com/v1/chat/completions", "Bearer claude"))
+        self.assertEqual((embed_request.full_url, embed_request.get_header("Authorization")), ("https://api.openai.com/v1/embeddings", "Bearer gpt"))
 
 
 def make_user(name):
@@ -124,6 +137,7 @@ class RecommendationApiTest(APITestCase):
         self.patches = [
             mock.patch.object(ai, "embed", return_value=[0.1] * 4),
             mock.patch.object(ai, "chat", return_value='{"reasons": ["Django 프로젝트 경험이 있습니다."]}'),
+            mock.patch.object(retrieval, "find_students_without_vector", return_value=[]),
         ]
         for patch in self.patches:
             patch.start()
@@ -182,6 +196,21 @@ class RecommendationApiTest(APITestCase):
         self.assertEqual(find.call_count, 3)
         saved = RecommendationItem.objects.filter(request_id=with_similar.data["data"]["id"]).order_by("rank")
         self.assertEqual([row.match_type for row in saved], ["EXACT", "SIMILAR"])
+
+    def test_exact_people_without_profile_text_follow_the_vector_matches(self):
+        written = student_source(self.other.pk, "소개있음")
+        written["technology_ids"] = [str(self.django.pk)]
+        empty = student_source(make_user("empty").pk, "소개없음")
+        empty.update(technology_ids=[str(self.django.pk)], introduction=None, projects=[])
+        with mock.patch.object(retrieval, "find_students", return_value=[{"similarity": 0.5, "source": written}]):
+            with mock.patch.object(retrieval, "find_students_without_vector", return_value=[{"similarity": 0.0, "source": empty}]) as find:
+                with mock.patch.object(ai, "chat", return_value='{"reasons": ["첫 이유", "글의 의미가 가깝습니다."]}'):
+                    response = self.post_request(self.teammate_body(size=3))
+        items = response.data["data"]["items"]
+        self.assertEqual([(item["match_type"], item["student"]["nickname"]) for item in items], [("EXACT", "소개있음"), ("EXACT", "소개없음")])
+        self.assertEqual(find.call_args.args[1], 2)
+        self.assertTrue(items[1]["reason"].startswith("요청한 조건에 맞습니다."))
+        self.assertNotIn("의미", items[1]["reason"])
 
     def test_similar_is_skipped_when_exact_fills_the_size(self):
         sources = [student_source(make_user(f"exact{index}").pk, f"정확{index}") for index in range(2)]
@@ -288,6 +317,72 @@ class RecommendationApiTest(APITestCase):
         self.assertEqual(response.status_code, 401)
 
 
+class RecommendationDeadlineTest(APITestCase):
+    def setUp(self):
+        self.user = make_user("me")
+        self.other = make_user("other")
+        self.client = APIClient(SERVER_NAME="localhost")
+        self.client.force_authenticate(self.user)
+
+    def request_with_delays(self, **delays):
+        replies = {
+            "embeddings": {"data": [{"embedding": [0.1] * 4}]},
+            "_search": {"hits": {"hits": [{"_score": 0.5, "_source": student_source(self.other.pk)}]}},
+            "chat": {"choices": [{"message": {"content": '{"reasons": ["모델이 쓴 이유"]}'}}]},
+        }
+        self.calls = []
+
+        def urlopen(request, timeout):
+            name = next(key for key in replies if key in request.full_url)
+            self.calls.append(name)
+            delay = delays.get(name, 0)
+            time.sleep(min(delay, timeout))
+            if delay > timeout:
+                raise TimeoutError()
+            response = mock.MagicMock()
+            response.__enter__.return_value.read.return_value = json.dumps(replies[name]).encode()
+            return response
+
+        env = {"ANTHROPIC_API_KEY": "k", "OPENAI_API_KEY": "k", "ELASTICSEARCH_URL": "http://search.test"}
+        body = {"kind": "TEAMMATE", "conditions": {"roles": ["백엔드"], "technology_ids": []}, "size": 1}
+        with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", side_effect=urlopen):
+            with mock.patch.object(views, "DEADLINE_SECONDS", 0.5):
+                started = time.monotonic()
+                response = self.client.post("/api/v1/recommendations", body, format="json")
+        self.assertLess(time.monotonic() - started, 3)
+        return response
+
+    def test_slow_embedding_returns_503_and_records_failure(self):
+        response = self.request_with_delays(embeddings=10)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(response.data["error"]["code"], "AI_UNAVAILABLE")
+        self.assertEqual(RecommendationRequest.objects.get().status, "FAILED")
+
+    def test_slow_reason_writing_answers_with_template_reasons(self):
+        response = self.request_with_delays(chat=10)
+        self.assertEqual(response.status_code, 201)
+        self.assertNotEqual(response.data["data"]["items"][0]["reason"], "모델이 쓴 이유")
+        self.assertEqual(RecommendationRequest.objects.get().status, "SUCCEEDED")
+
+    def test_reason_writing_is_skipped_when_no_time_is_left(self):
+        def slow_find(*args):
+            time.sleep(0.6)
+            return [{"similarity": 0.5, "source": student_source(self.other.pk)}]
+
+        with mock.patch.object(retrieval, "find_students", side_effect=slow_find):
+            response = self.request_with_delays()
+        self.assertEqual(response.status_code, 201)
+        self.assertEqual(self.calls, ["embeddings"])
+
+    def test_search_does_not_outlast_the_deadline(self):
+        response = self.request_with_delays(_search=4)
+        self.assertEqual(response.status_code, 503)
+        self.assertEqual(RecommendationRequest.objects.get().status, "FAILED")
+
+    def test_deadline_leaves_room_before_the_worker_timeout(self):
+        self.assertLess(views.DEADLINE_SECONDS, 30)
+
+
 class RetrievalQueryTest(SimpleTestCase):
     def test_student_search_filters_seeking_and_excludes_requester(self):
         with mock.patch("common.search.search", return_value={"hits": {"hits": []}}) as fake:
@@ -308,3 +403,12 @@ class RetrievalQueryTest(SimpleTestCase):
         self.assertIn({"term": {"technology_ids": "t1"}}, bool_query["filter"])
         self.assertIn({"term": {"technology_ids": "t2"}}, bool_query["filter"])
         self.assertEqual(bool_query["must_not"], [{"terms": {"user_id": ["u1", "u2"]}}])
+
+    def test_search_without_vector_keeps_the_exact_conditions(self):
+        with mock.patch("common.search.search", return_value={"hits": {"hits": []}}) as fake:
+            retrieval.find_students_without_vector("u1", 2, roles=["풀스택"], technology_ids=["t1"])
+        body = fake.call_args.args[1]
+        self.assertNotIn("knn", body)
+        self.assertIn({"terms": {"desired_roles": ["풀스택"]}}, body["query"]["bool"]["filter"])
+        self.assertIn({"term": {"technology_ids": "t1"}}, body["query"]["bool"]["filter"])
+        self.assertIn({"exists": {"field": "embedding"}}, body["query"]["bool"]["must_not"])

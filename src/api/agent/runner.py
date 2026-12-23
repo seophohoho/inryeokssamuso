@@ -1,19 +1,33 @@
 import json
 import logging
 import re
+import time
 import uuid
+from contextvars import copy_context
 
-from agent import llm, prompts, tools
+from agent import guard, llm, prompts, tools
 from agent.models import AgentMessage
 from agent.selectors import recent_messages
 from common.exceptions import ApiError
+from recommendations import ai
 
 logger = logging.getLogger(__name__)
 HISTORY_LIMIT = 20
 MAX_ROUNDS = 3
 CHUNK_SIZE = 6
+DEADLINE_SECONDS = 25
 FAILURE_NOTICE = "응답을 만들지 못했습니다. 잠시 후 다시 시도해 주세요."
 STREAM_ERROR = {"code": "AI_UNAVAILABLE", "message": "응답을 만들지 못했습니다."}
+
+
+GUIDE_NOTICE = "팀원, 공모전, 교육생 찾기를 도와드릴 수 있어요. 찾는 조건을 말씀해 주세요."
+CRISIS_MENTION = re.compile(
+    r"자살\s*예방\s*(상담\s*(전화|번호)(?!\s*(연결\s*)?(앱|서비스|챗봇|플랫폼))"
+    r"|(상담|센터)\s*(을|를|에|에서|으로|로)?\s*(꼭\s*|바로\s*)?(받아|받으|받길|연락|전화해|문의해|도움))"
+    r"|(상담\s*(전화|번호)|전화\s*상담|핫라인|국번\s*없이|전화|☎)\s*(번호)?\s*(는|은|인|:)?\s*(?<![\d,.])109(?![\d만억천원건명개팀점위회%]|[,.]\d)"
+    r"|(?<![\d,.])109\s*(번)?\s*(\(\s*(자살|상담|24\s*시간|국번)"
+    r"|(으로|로|에|에서|를|을)\s*(꼭\s*|바로\s*|지금\s*|먼저\s*)?(전화|연락|상담|문의|도움|걸|눌))"
+)
 
 
 CODE_WORDS = {
@@ -43,7 +57,36 @@ def event(name, data):
 
 def _history(conversation):
     rows = recent_messages(conversation, HISTORY_LIMIT)
-    return [_history_message(row) for row in rows]
+    return [_history_message(row) for row in _without_blocked_turns(rows)]
+
+
+def _is_blocked(row):
+    if row.role != AgentMessage.Role.ASSISTANT:
+        return False
+    return row.content == guard.CRISIS_NOTICE or row.content.endswith(guard.CRISIS_LINE)
+
+
+def _follows_notice(conversation):
+    rows = recent_messages(conversation, HISTORY_LIMIT)
+    last = next((row for row in reversed(rows) if row.role == AgentMessage.Role.ASSISTANT), None)
+    return last is not None and _is_blocked(last)
+
+
+def _fixed_reply(text, follows_notice):
+    if CRISIS_MENTION.search(text):
+        return guard.CRISIS_NOTICE
+    return GUIDE_NOTICE if follows_notice else text
+
+
+def _without_blocked_turns(rows):
+    kept = []
+    for row in rows:
+        if _is_blocked(row):
+            if kept and kept[-1].role == AgentMessage.Role.USER:
+                kept.pop()
+            continue
+        kept.append(row)
+    return kept
 
 
 def _history_message(row):
@@ -68,18 +111,42 @@ def _save_tool_message(conversation, name, arguments, result, shown):
     )
 
 
+def _within(ends_at, function, *args):
+    with ai.deadline(ends_at):
+        context = copy_context()
+    return guard.pool.submit(context.run, function, *args)
+
+
+def _wait(pending, ends_at):
+    return pending.result(timeout=max(ends_at - time.monotonic(), 0))
+
+
+def _screen(question, messages, ends_at):
+    pending = guard.pool.submit(guard.self_harm_score, question)
+    scope = _within(ends_at, guard.refusal_for, list(messages))
+    if guard.is_risky(pending):
+        return guard.CRISIS_NOTICE
+    return _wait(scope, ends_at)
+
+
 def stream_reply(user, conversation):
+    ends_at = time.monotonic() + DEADLINE_SECONDS
     message_id = uuid.uuid4()
     yield event("message_start", {"message_id": str(message_id)})
     try:
         messages = [{"role": "system", "content": prompts.system_prompt()}, *_history(conversation)]
         definitions = tools.definitions()
-        text = ""
-        for round_number in range(MAX_ROUNDS + 1):
-            reply = llm.complete(messages, definitions if round_number < MAX_ROUNDS else None)
+        follows_notice = _follows_notice(conversation)
+        question = next((row["content"] for row in reversed(messages) if row["role"] == "user"), "")
+        text = _screen(question, messages, ends_at)
+        for round_number in range(0 if text else MAX_ROUNDS + 1):
+            offered = definitions if round_number < MAX_ROUNDS else None
+            reply = _wait(_within(ends_at, llm.complete, messages, offered), ends_at)
             calls = reply.get("tool_calls") or []
             if not calls:
                 text = clean_text(reply.get("content") or "")
+                if text and round_number == 0:
+                    text = _fixed_reply(text, follows_notice)
                 break
             messages.append({"role": "assistant", "content": reply.get("content"), "tool_calls": calls})
             for call in calls:
@@ -90,7 +157,8 @@ def stream_reply(user, conversation):
                 except ValueError:
                     arguments = {}
                 yield event("tool_call", {"tool_name": name, "arguments": arguments})
-                result, shown = tools.run(user, name, raw)
+                with ai.deadline(ends_at):
+                    result, shown = tools.run(user, name, raw, question)
                 _save_tool_message(conversation, name, arguments, result, shown)
                 done = {"tool_name": name}
                 if shown and shown.get("recommendation_id"):

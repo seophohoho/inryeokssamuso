@@ -1014,7 +1014,7 @@ GitHub OAuth로 본인이 인증한 계정만 연동한다. 아이디를 직접 
 
 ### `POST /api/v1/recommendations`
 
-`kind`: `TEAMMATE`(팀원 추천), `TEAM`(내게 맞는 팀), `CONTEST`(내게 맞는 공모전). 결과가 나올 때까지 기다리는 동기 요청이다. 30초를 넘기면 `503`이다.
+`kind`: `TEAMMATE`(팀원 추천), `TEAM`(내게 맞는 팀), `CONTEST`(내게 맞는 공모전). 결과가 나올 때까지 기다리는 동기 요청이다. 25초 안에 후보를 찾지 못하면 `503`이고, 추천 이유만 늦으면 기본 문장을 넣어 응답한다.
 
 `TEAMMATE`는 `conditions`가 필수이고 `post_id`와 `include_similar`는 선택이다. `TEAM`과 `CONTEST`는 내 프로필을 기준으로 한다.
 
@@ -1500,7 +1500,7 @@ cursor 방식. `?channel_no=1&size=50&before=<next_cursor>`. `channel_no`는 필
 | Mattermost | 작성자·교육생에게 보내는 연락 DM | 5초 | `503`, 실패 기록 |
 | Mattermost | 보낸 사람에게 보내는 확인 DM | 5초 | 요청은 성공, `receipt_status`가 `FAILED`, 실패 기록 |
 | Airflow | `github_collection` DAG 실행, 값 `{"github_account_id": "..."}` | 5초 | 저장은 성공, 다음 정기 수집 |
-| AI API | 추천, Agent | 30초 | `503` 또는 `error` 이벤트 |
+| AI API | 추천, Agent | 30초. 추천 요청(`POST /recommendations`)과 Agent는 요청 전체 25초 | `503` 또는 `error` 이벤트 |
 
 Airflow 실행 요청은 `AIRFLOW_API_URL`로 두 번 부른다. 계정은 없다.
 

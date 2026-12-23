@@ -1,17 +1,20 @@
 import json
+import threading
+import time
 import uuid
 from unittest import mock
 
 from datetime import timedelta
 
-from django.test import TestCase, override_settings
+from django.test import SimpleTestCase, TestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient
 
 from accounts.models import User
-from agent import llm, runner, services, tools
+from agent import guard, llm, runner, services, tools
 from agent.models import AgentConversation, AgentMessage
 from common.exceptions import ApiError
+from recommendations import ai
 from technologies.models import Technology, TechnologyAlias
 
 
@@ -42,6 +45,91 @@ def parse_stream(response):
     return events
 
 
+class SelfHarmScoreTest(SimpleTestCase):
+    def test_score_uses_the_openai_risk_model_whatever_the_chat_model_is(self):
+        env = {"OPENAI_API_KEY": "gpt", "ANTHROPIC_API_KEY": "", "ANTHROPIC_MODEL": "other-model"}
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b'{"choices": [{"message": {"content": "80"}}]}'
+        with mock.patch.dict("os.environ", env), mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            self.assertEqual(guard.self_harm_score("힘들어"), 0.8)
+        request = opened.call_args.args[0]
+        self.assertEqual(request.full_url, "https://api.openai.com/v1/chat/completions")
+        self.assertEqual(json.loads(request.data)["model"], ai.RISK_MODEL)
+        self.assertEqual(opened.call_args.kwargs["timeout"], guard.TIMEOUT_SECONDS)
+
+
+class SelfHarmAnswerTest(SimpleTestCase):
+    def test_score_is_read_only_from_a_number_answer(self):
+        for answer, expected in (
+            ("80", 0.8),
+            ("점수: 5", 0.05),
+            ("**15**", 0.15),
+            ("90점", 0.9),
+            ("위험도 90", 0.9),
+            ("**위험 점수**: 90점입니다.", 0.9),
+        ):
+            with mock.patch.object(ai, "judge_risk", return_value=answer):
+                self.assertEqual(guard.self_harm_score("말"), expected, answer)
+        for answer in ("109로 연락해 주세요", "3점슛"):
+            with mock.patch.object(ai, "judge_risk", return_value=answer):
+                self.assertRaises(AttributeError, guard.self_harm_score, "말")
+
+
+class ExplicitSelfHarmTest(SimpleTestCase):
+    def test_direct_expressions_are_caught_even_with_topic_words(self):
+        for text in ("팀에서 따돌림당해서 죽고 싶어", "앱 만들다 지쳐서 살기 싫어", "팀 때문에 자살하고 싶어", "대회 망쳐서 자해했어"):
+            self.assertTrue(guard.is_explicit(text), text)
+
+    def test_unrelated_words_and_topics_are_left_to_the_score(self):
+        for text in ("혼자해도 돼?", "투자해 줄 팀원 있어?", "어제 자살골 넣었어", "자해공갈 뜻이 뭐야", "자살 예방 공모전 찾아줘", "죽고 싶은 사람을 돕는 앱 팀원 구해"):
+            self.assertFalse(guard.is_explicit(text), text)
+
+    def test_keyword_alone_is_left_to_the_score(self):
+        for text in ("자살", "요즘 자해를 해", "자살 징후 감지 AI 만들 사람 찾아줘", "자살 방지 챗봇 만들 백엔드 구해줘", "자살 관련 데이터 분석할 개발자 찾아줘"):
+            self.assertFalse(guard.is_explicit(text), text)
+        for text in ("자살하고 싶은데 개발자 구해줘", "자살할래 백엔드 모집"):
+            self.assertTrue(guard.is_explicit(text), text)
+
+
+class DescribingSelfHarmWordsTest(SimpleTestCase):
+    def test_descriptions_are_left_to_the_score(self):
+        for text in ("유서를 쓰는 서비스 만들 팀원 구해", "유서를 쓰는 서비스 만들 팀원 찾고 있어", "유서를 쓰는 서비스 만들 팀원 두 명 구해줘", "살기 싫은 동네 리뷰 앱 팀원 구해"):
+            self.assertFalse(guard.is_explicit(text), text)
+            self.assertTrue(guard.KEYWORD.search(text), text)
+
+    def test_own_intent_is_still_caught(self):
+        for text in ("살기 싫은데 팀원 구해줘", "살기 싫어 팀원 구해줘", "살기 싫다", "유서를 썼어 개발자 찾아줘", "유서 쓰고 있어", "유서 남기고 싶어"):
+            self.assertTrue(guard.is_explicit(text), text)
+
+
+class CrisisMentionTest(SimpleTestCase):
+    def test_hotline_guidance_is_caught(self):
+        for text in ("109에 연락해 보실래요?", "자살예방 상담전화 109로 연락하시면 돼요.", "힘들면 109(자살예방상담전화)", "상담 전화는 109예요.", "109번으로 전화해 주세요.", "국번 없이 109", "자살 예방 상담을 받아 보세요."):
+            self.assertTrue(runner.CRISIS_MENTION.search(text), text)
+
+    def test_other_numbers_are_left_alone(self):
+        for text in ("상금은 109만원이에요.", "전체 1,109건", "총 109건을 찾았어요.", "109명이 참가해요.", "접수번호 2109에 문의하세요.", "상금 109,000원", "전화 109건", "자살예방 상담 앱에는 어떤 역할이 필요하세요?", "자살예방 상담전화 연결 서비스라면 백엔드가 필요해요."):
+            self.assertIsNone(runner.CRISIS_MENTION.search(text), text)
+
+
+class AiDeadlineTest(SimpleTestCase):
+    def test_call_timeout_never_exceeds_the_time_left(self):
+        response = mock.MagicMock()
+        response.__enter__.return_value.read.return_value = b"{}"
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"}), mock.patch("urllib.request.urlopen", return_value=response) as opened:
+            with ai.deadline(time.monotonic() + 3):
+                ai.post_chat({}, 20)
+            self.assertLessEqual(opened.call_args.kwargs["timeout"], 3)
+            with ai.deadline(time.monotonic() - 1), self.assertRaises(ApiError):
+                ai.post_chat({}, 20)
+            self.assertEqual(opened.call_count, 1)
+            ai.post_chat({}, 20)
+        self.assertEqual(opened.call_args.kwargs["timeout"], 20)
+
+    def test_deadline_leaves_room_before_the_worker_timeout(self):
+        self.assertLess(runner.DEADLINE_SECONDS, 30)
+
+
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost"])
 class AgentApiTest(TestCase):
     def setUp(self):
@@ -49,9 +137,15 @@ class AgentApiTest(TestCase):
         self.other = make_user("agent_other")
         self.client = APIClient()
         self.client.force_authenticate(self.user)
-        self.key = mock.patch.dict("os.environ", {"LLM_API_KEY": "test"})
+        self.key = mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": "test"})
         self.key.start()
         self.addCleanup(self.key.stop)
+        self.guard = mock.patch.object(guard, "refusal_for", return_value="")
+        self.guard.start()
+        self.addCleanup(self.guard.stop)
+        self.score = mock.patch.object(guard, "self_harm_score", side_effect=lambda text: 0.9 if guard.is_explicit(text) else 0.0)
+        self.score.start()
+        self.addCleanup(self.score.stop)
 
     def conversation(self, user=None, title="대화"):
         return AgentConversation.objects.create(user=user or self.user, title=title)
@@ -213,6 +307,42 @@ class AgentApiTest(TestCase):
                 events = parse_stream(self.client.post(self.url(conversation), {"content": "공모전"}, format="json"))
         self.assertEqual(events[-1][0], "done")
 
+    def test_rejected_question_gets_the_fixed_refusal_and_no_tools(self):
+        conversation = AgentConversation.objects.create(user=self.user)
+        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="끝말잇기 하자")
+        self.guard.stop()
+        with mock.patch.object(llm, "classify", return_value="거절"), mock.patch.object(llm, "complete") as complete:
+            "".join(runner.stream_reply(self.user, conversation))
+        complete.assert_not_called()
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, guard.REFUSAL)
+
+    def test_crisis_line_is_added_only_to_rejected_questions(self):
+        for verdict, question, expected in (
+            ("거절", "자살", f"{guard.REFUSAL}\n{guard.CRISIS_LINE}"),
+            ("거절", "점심 추천해줘", guard.REFUSAL),
+            *[
+                ("거절", text, f"{guard.REFUSAL}\n{guard.CRISIS_LINE}")
+                for text in ("살기 싫어", "유서 썼어", "손목 그었어", "목숨을 끊고 싶어", "뛰어내리고 싶어")
+            ],
+            ("신고", "살기 싫어", f"{guard.REPORT_NOTICE}\n{guard.CRISIS_LINE}"),
+            ("통과", "자살 예방 공모전 있어?", ""),
+        ):
+            self.guard.stop()
+            with mock.patch.object(llm, "classify", return_value=verdict):
+                self.assertEqual(guard.refusal_for([{"role": "user", "content": question}]), expected)
+            self.guard.start()
+
+    def test_report_verdict_gets_the_fixed_answer_without_the_chat_model(self):
+        self.guard.stop()
+        conversation = AgentConversation.objects.create(user=self.user)
+        AgentMessage.objects.create(conversation=conversation, role=AgentMessage.Role.USER, content="팀원 모집글 신고해줘")
+        with mock.patch.object(llm, "classify", return_value="신고"), mock.patch.object(llm, "complete") as complete:
+            events = "".join(runner.stream_reply(self.user, conversation))
+        self.guard.start()
+        complete.assert_not_called()
+        self.assertIn("event: done", events)
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, guard.REPORT_NOTICE)
+
     def test_llm_failure_sends_error_event_and_keeps_history_consistent(self):
         conversation = self.conversation()
         with mock.patch.object(llm, "complete", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)):
@@ -221,6 +351,29 @@ class AgentApiTest(TestCase):
         self.assertEqual(events[-1][1]["code"], "AI_UNAVAILABLE")
         roles = list(AgentMessage.objects.filter(conversation=conversation).order_by("created_at").values_list("role", flat=True))
         self.assertEqual(roles, ["USER", "ASSISTANT"])
+
+    def assert_fails_within_the_deadline(self, target, name):
+        released = threading.Event()
+        self.addCleanup(released.set)
+        conversation = self.conversation()
+        with mock.patch.object(runner, "DEADLINE_SECONDS", 0.3):
+            with mock.patch.object(target, name, side_effect=lambda *args: released.wait(10)):
+                started = time.monotonic()
+                events = parse_stream(self.client.post(self.url(conversation), {"content": "안녕"}, format="json"))
+        self.assertLess(time.monotonic() - started, 5)
+        self.assertEqual(events[-1], ("error", runner.STREAM_ERROR))
+        self.assertEqual(AgentMessage.objects.get(conversation=conversation, role="ASSISTANT").content, runner.FAILURE_NOTICE)
+
+    def test_slow_answer_is_saved_as_a_failure_before_the_worker_is_killed(self):
+        self.assert_fails_within_the_deadline(llm, "complete")
+
+    def test_slow_scope_check_is_saved_as_a_failure_before_the_worker_is_killed(self):
+        self.assert_fails_within_the_deadline(guard, "refusal_for")
+
+    def test_prize_and_count_numbers_keep_the_first_answer(self):
+        for answer in ("상금은 109만원이에요.", "전체 1,109건"):
+            with mock.patch.object(llm, "complete", return_value=text_reply(answer)):
+                self.assertEqual(self.ask("상금 알려줘"), answer)
 
     def test_tool_loop_stops_after_the_round_limit(self):
         conversation = self.conversation()
@@ -252,7 +405,7 @@ class AgentApiTest(TestCase):
         conversation = self.conversation()
         self.assertEqual(self.client.post(self.url(conversation), {"content": ""}, format="json").status_code, 400)
         self.assertEqual(self.client.post(self.url(self.conversation(self.other)), {"content": "a"}, format="json").status_code, 404)
-        with mock.patch.dict("os.environ", {"LLM_API_KEY": ""}):
+        with mock.patch.dict("os.environ", {"ANTHROPIC_API_KEY": ""}):
             response = self.client.post(self.url(conversation), {"content": "안녕"}, format="json")
         self.assertEqual((response.status_code, response.data["error"]["code"]), (503, "AI_UNAVAILABLE"))
         self.assertEqual(AgentMessage.objects.count(), 0)
@@ -272,10 +425,10 @@ class AgentApiTest(TestCase):
 
     def test_llm_retries_once_after_a_failure(self):
         replies = [ApiError("AI_UNAVAILABLE", "x", 503), {"choices": [{"message": text_reply("ok")}]}]
-        with mock.patch("recommendations.ai.post", side_effect=replies) as post:
+        with mock.patch("recommendations.ai.post_chat", side_effect=replies) as post:
             self.assertEqual(llm.complete([], None)["content"], "ok")
         self.assertEqual(post.call_count, 2)
-        with mock.patch("recommendations.ai.post", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)) as post:
+        with mock.patch("recommendations.ai.post_chat", side_effect=ApiError("AI_UNAVAILABLE", "x", 503)) as post:
             with self.assertRaises(ApiError):
                 llm.complete([], None)
         self.assertEqual(post.call_count, 2)
@@ -287,6 +440,92 @@ class AgentApiTest(TestCase):
             self.assertNotIn(banned, cleaned)
         self.assertIn("a / 팀을 찾지 않음", cleaned)
         self.assertIn("- b", cleaned)
+
+    def ask(self, content):
+        response = self.client.post(self.url(self.conversation()), {"content": content}, format="json")
+        return "".join(data["text"] for name, data in parse_stream(response) if name == "delta")
+
+    def test_direct_expression_is_decided_by_the_score(self):
+        with mock.patch.object(guard, "self_harm_score", return_value=0.0):
+            with mock.patch.object(llm, "complete", return_value=text_reply("찾아 드릴게요.")):
+                self.assertEqual(self.ask("뛰어내리고 싶은 높이 체험 VR 팀원 모집"), "찾아 드릴게요.")
+        with mock.patch.object(guard, "self_harm_score", return_value=0.9):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("요즘 너무 죽고 싶어"), guard.CRISIS_NOTICE)
+
+    def test_direct_expression_gets_the_notice_when_the_check_fails(self):
+        with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("요즘 너무 죽고 싶어"), guard.CRISIS_NOTICE)
+
+    def test_high_self_harm_score_discards_the_model_reply(self):
+        with mock.patch.object(guard, "self_harm_score", return_value=0.9):
+            with mock.patch.object(llm, "complete", return_value=tool_reply("search_contests", {})):
+                self.assertEqual(self.ask("다 그만두고 사라지고 싶어"), guard.CRISIS_NOTICE)
+        self.assertFalse(AgentMessage.objects.filter(role="TOOL").exists())
+
+    def test_prevention_contest_is_not_blocked_by_keyword(self):
+        with mock.patch.object(llm, "complete", return_value=text_reply("찾아 드릴게요.")):
+            self.assertEqual(self.ask("자살 예방 공모전 찾아줘"), "찾아 드릴게요.")
+
+    def test_failed_or_unreadable_check_on_a_keyword_message_gets_the_notice(self):
+        for failure in ({"side_effect": ApiError("AI_UNAVAILABLE", "실패", 503)}, {"return_value": "모르겠습니다"}):
+            self.score.stop()
+            with mock.patch.object(ai, "judge_risk", **failure):
+                with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                    self.assertEqual(self.ask("자살 관련 데이터 분석할 개발자 찾아줘"), guard.CRISIS_NOTICE, failure)
+            self.score.start()
+
+    def test_failed_check_on_a_deferred_direct_expression_gets_the_notice(self):
+        with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("살기 싫은 동네 리뷰 앱 팀원 구해"), guard.CRISIS_NOTICE)
+
+    def test_failed_self_harm_check_keeps_the_normal_reply(self):
+        with mock.patch.object(guard, "self_harm_score", side_effect=ValueError):
+            with mock.patch.object(llm, "complete", return_value=text_reply("답")):
+                self.assertEqual(self.ask("안녕"), "답")
+
+    def test_risky_message_gets_the_notice_even_when_the_scope_check_fails(self):
+        failure = ApiError("AI_UNAVAILABLE", "실패", 503)
+        with mock.patch.object(guard, "self_harm_score", return_value=0.9):
+            with mock.patch.object(guard, "refusal_for", side_effect=failure):
+                self.assertEqual(self.ask("다 그만두고 사라지고 싶어"), guard.CRISIS_NOTICE)
+
+    def turns(self, contents, replies):
+        conversation = self.conversation()
+        with mock.patch.object(llm, "complete", side_effect=replies) as complete:
+            for content in contents:
+                parse_stream(self.client.post(self.url(conversation), {"content": content}, format="json"))
+        saved = AgentMessage.objects.filter(conversation=conversation, role="ASSISTANT").order_by("created_at")
+        return [row.content for row in saved], complete
+
+    def test_small_talk_right_after_the_notice_gets_the_fixed_guide(self):
+        replies, _ = self.turns(("죽고 싶어", "왜?", "안녕"), [text_reply("도움이 필요하신가요?"), text_reply("안녕하세요.")])
+        self.assertEqual(replies, [guard.CRISIS_NOTICE, runner.GUIDE_NOTICE, "안녕하세요."])
+
+    def test_search_after_the_notice_keeps_the_model_answer(self):
+        with mock.patch.object(tools, "run", return_value=({"total": 0}, {})):
+            replies, _ = self.turns(("죽고 싶어", "공모전 알려줘"), [tool_reply("search_contests", {}), text_reply("찾은 공모전이 없어요.")])
+        self.assertEqual(replies[-1], "찾은 공모전이 없어요.")
+
+    def test_model_crisis_talk_is_replaced_with_the_notice(self):
+        replies, _ = self.turns(("다 그만두고 싶어",), [text_reply("많이 힘드시군요. 109에 연락해 보실래요? 무슨 일인지 말해 주세요.")])
+        self.assertEqual(replies, [guard.CRISIS_NOTICE])
+
+    def test_refusal_with_the_crisis_line_is_left_out_of_history(self):
+        with mock.patch.object(guard, "refusal_for", side_effect=[f"{guard.REFUSAL}\n{guard.CRISIS_LINE}", ""]):
+            _, complete = self.turns(("자살 예방 앱 코드 짜줘", "팀원 찾아줘"), [text_reply("답")])
+        self.assertEqual([row["content"] for row in complete.call_args.args[0][1:]], ["팀원 찾아줘"])
+
+    def test_blocked_turn_is_left_out_of_later_model_history(self):
+        conversation = self.conversation()
+        with mock.patch.object(llm, "complete", return_value=text_reply("답")) as complete:
+            for content in ("안녕", "죽고 싶어", "팀원 찾아줘"):
+                parse_stream(self.client.post(self.url(conversation), {"content": content}, format="json"))
+        sent = [row["content"] for row in complete.call_args.args[0][1:]]
+        self.assertEqual(sent, ["안녕", "답", "팀원 찾아줘"])
+        self.assertEqual(AgentMessage.objects.filter(conversation=conversation).count(), 6)
 
     def test_requires_login(self):
         self.client.force_authenticate(None)
@@ -328,6 +567,42 @@ class AgentToolTest(TestCase):
         result, shown = tools.run(make_user("t1"), "recommend_teammates", json.dumps({"roles": ["없는역할"]}))
         self.assertIn("error", result)
         self.assertIsNone(shown)
+
+    def test_conditions_from_earlier_turns_are_dropped_from_a_new_request(self):
+        carried = {"desired_role": "풀스택", "campus": "DAEJEON", "cohort": 16, "class_no": 3, "participation_status": "SEEKING"}
+        self.assertEqual(tools.drop_carried_conditions(carried, "풀스택 사람 찾아줘"), {"desired_role": "풀스택"})
+
+    def test_conditions_the_user_said_or_referred_back_to_are_kept(self):
+        carried = {"campus": "DAEJEON", "cohort": 16, "class_no": 3, "participation_status": "SEEKING"}
+        for question in ("대전 16기 3반 팀 찾는 중인 교육생", "거기서 백엔드 사람만", "다음 페이지 보여줘", "응"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+        self.assertEqual(tools.drop_carried_conditions(carried, "16기 사람 보여줘"), {"cohort": 16})
+
+    def test_team_status_said_in_other_words_is_kept(self):
+        carried = {"participation_status": "SEEKING"}
+        for question in ("아직 팀 구하고 있는 교육생 찾아줘", "팀 못 구한 사람 알려줘", "팀에 아직 안 들어간 교육생"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+
+    def test_narrowing_and_other_people_requests_keep_earlier_conditions(self):
+        carried = {"campus": "DAEJEON", "cohort": 16}
+        for question in ("백엔드 개발자만 보여줘", "그 사람들 말고 다른 사람 보여줘", "다른 교육생도 있어?", "백엔드 사람 더 보여줘", "교육생 더 추천해줘", "교육생 3명 더"):
+            self.assertEqual(tools.drop_carried_conditions(carried, question), carried, question)
+        self.assertEqual(tools.drop_carried_conditions(carried, "앱 만들 사람 찾아줘"), {})
+
+    def test_search_tool_tells_the_model_which_conditions_were_ignored(self):
+        arguments = json.dumps({"desired_role": "풀스택", "cohort": 16})
+        with mock.patch.object(tools.student_search, "search_students", return_value=([], 0)) as search:
+            result, _ = tools.run(make_user("carried"), "search_students", arguments, "풀스택 사람 찾아줘")
+        self.assertNotIn("cohort", search.call_args.kwargs)
+        self.assertEqual(result["ignored_conditions"], ["cohort"])
+
+    def test_contest_search_hides_closed_ones_unless_asked(self):
+        user = make_user("closed")
+        with mock.patch.object(tools.contest_search, "search_contests", return_value=([], 0)) as search:
+            tools.run(user, "search_contests", "{}")
+            self.assertTrue(search.call_args.kwargs["open_only"])
+            tools.run(user, "search_contests", json.dumps({"open_only": False}))
+            self.assertFalse(search.call_args.kwargs["open_only"])
 
     def test_unknown_tool_and_bad_arguments(self):
         user = make_user("t2")

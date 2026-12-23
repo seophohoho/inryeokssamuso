@@ -74,6 +74,8 @@ const LOUD = {
 };
 const TUNE = { rustle: [-200, 0, 150], cut: [0, 200, 400, 700], line: 200, fall: 60, blip: 60 };
 const HUSH = { ms: 320, cool: 140, early: 120 };
+const TAP = 12;
+const PENDING = "서류를 가져오는 중입니다.";
 const QUIET = SCOUT.filter((name) => name !== "scout_fail");
 
 type Cue = Exclude<keyof typeof LOUD, "tense" | "theme" | "tear">;
@@ -122,6 +124,8 @@ export class ScoutScene extends Phaser.Scene {
   private motes: Mote[] = [];
   private faces = new Map<string, Promise<string | null>>();
   private song: Loop | null = null;
+  private themed = false;
+  private unbind: (() => void) | null = null;
   private readonly speaker: Speaker;
 
   constructor(private readonly options: Options) {
@@ -155,6 +159,8 @@ export class ScoutScene extends Phaser.Scene {
     this.motes = [];
     this.faces = new Map();
     this.song = null;
+    this.themed = false;
+    this.unbind = null;
     if (this.options.sound) this.speaker.load(...SCOUT);
     this.cover = this.add.rectangle(0, 0, WIDTH, HEIGHT, DARK).setOrigin(0).setInteractive({ cursor: "default" });
     this.far = this.add.container();
@@ -181,23 +187,66 @@ export class ScoutScene extends Phaser.Scene {
 
   private async play() {
     const { scout } = this;
-    await this.search();
-    const held = await this.offer();
-    await this.tear(held);
-    await this.ascend(held);
+    let skipped = await this.skippable(async () => {
+      await this.search();
+      const held = await this.offer();
+      await this.tear(held);
+      await this.ascend(held);
+    });
+    if (skipped) this.pend();
     const cast = await scout.cast;
     if (!this.isOpen || this.scout !== scout) return;
     if (!cast.length) return this.close();
     for (const { user_id, photo_url } of cast) if (photo_url) this.faces.set(user_id, loadFace(this, photo_url).catch(() => null));
-    await this.rain(cast.length);
     for (const [i, recruit] of cast.entries()) {
       const last = i === cast.length - 1;
-      if (last) await this.finale(recruit);
-      else await this.land();
+      if (!skipped)
+        await this.skippable(async () => {
+          if (i === 0) await this.rain(cast.length);
+          if (last) await this.finale(recruit);
+          else await this.land();
+        });
+      skipped = false;
       await this.reveal(recruit, last ? "화면을 누르면 닫습니다." : `화면을 누르면 다음 서류   ${i + 1} / ${cast.length}`);
     }
     await this.hush();
     this.close();
+  }
+
+  private skippable(film: () => Promise<void>) {
+    return new Promise<boolean>((done) => {
+      const { input } = this;
+      let armed = false;
+      const down = () => (armed = true);
+      const up = (pointer: Phaser.Input.Pointer) => {
+        if (!armed || pointer.getDistance() > TAP) return;
+        off();
+        this.cut();
+        done(true);
+      };
+      const off = () => input.off("pointerdown", down).off("pointerup", up);
+      input.on("pointerdown", down).on("pointerup", up);
+      void film().then(() => {
+        off();
+        done(false);
+      });
+    });
+  }
+
+  private cut() {
+    this.unbind?.();
+    this.clear();
+    this.cameras.main.resetFX();
+    this.speaker.stop(...QUIET.filter((name) => !this.themed || name !== "scout_theme"));
+    if (this.themed) return;
+    this.themed = true;
+    this.song = this.speaker.loop("scout_theme", LOUD.theme);
+  }
+
+  private pend() {
+    this.clear(true);
+    const words = outline(text(this, PENDING, { color: CREAM, bold: true }));
+    this.stage.add(words.setPosition(Math.round((WIDTH - words.width) / 2), Math.round((HEIGHT - words.height) / 2)));
   }
 
   private hit(cue: Cue, detune = 0) {
@@ -307,6 +356,7 @@ export class ScoutScene extends Phaser.Scene {
       this.cameras.main.shake(130, 0.004);
       this.song?.stop();
       this.hit("crash");
+      this.themed = true;
       this.song = this.speaker.loop("scout_theme", LOUD.theme);
     });
     await this.run(guide, "guide_raise");
@@ -389,7 +439,7 @@ export class ScoutScene extends Phaser.Scene {
         torn = Math.max(torn, far);
         draw();
         if (torn < 1) return;
-        input.off("pointerdown", down).off("pointermove", drag).off("pointerup", up);
+        this.unbind?.();
         this.tweens.killTweensOf([hint, ghost]);
         for (const each of [tip, ghost, hint, rest, peel]) each.destroy();
         this.ticks.delete(cool);
@@ -411,6 +461,10 @@ export class ScoutScene extends Phaser.Scene {
         draw();
       };
       input.on("pointerdown", down).on("pointermove", drag).on("pointerup", up);
+      this.unbind = () => {
+        input.off("pointerdown", down).off("pointermove", drag).off("pointerup", up);
+        this.unbind = null;
+      };
     });
   }
 

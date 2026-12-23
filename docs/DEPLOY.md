@@ -76,7 +76,7 @@ sudo netfilter-persistent save
    - `TELEGRAM_BOT_TOKEN`, `TELEGRAM_CHAT_ID`. [ALERT_SETUP.md](ALERT_SETUP.md)대로 만든다. 비어 있으면 배포가 멈춘다
    - `GITHUB_TOKEN`, `MATTERMOST_WEBHOOK_URL`, `MATTERMOST_SLASH_TOKEN`, `MATTERMOST_SLASH_COMMAND`
    - `GITHUB_OAUTH_CLIENT_ID`, `GITHUB_OAUTH_CLIENT_SECRET`, `GITHUB_OAUTH_REDIRECT_URI`, `GITHUB_TOKEN_ENCRYPTION_KEY`. 운영용 OAuth App을 따로 만들고 callback URL은 `https://<DOMAIN>/github/connected`로 한다
-   - `LLM_API_KEY`. 비우면 AI 기능이 꺼진다. `LLM_BASE_URL`, `LLM_MODEL`은 기본값이 있다
+   - `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`. 답변과 분류는 Claude, 임베딩과 자해 위험 점수는 OpenAI를 부른다. 비우면 그 키를 쓰는 AI 기능이 꺼진다. `ANTHROPIC_MODEL`은 기본값이 있다
    - `BACKUP_S3_ENDPOINT`, `BACKUP_S3_REGION`, `BACKUP_S3_BUCKET`, `BACKUP_S3_ACCESS_KEY`, `BACKUP_S3_SECRET_KEY`. [DB 백업](#db-백업)을 본다
    - `IMAGE_TAG`는 `deploy.sh`가 쓴다. 비워 둬도 된다
 6. 그 사용자로 러너를 설치한다. GitHub 저장소의 Settings → Actions → Runners → New self-hosted runner(Linux, x64)에 나오는 명령을 따르고 서비스로 등록한다.
