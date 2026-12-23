@@ -10,7 +10,7 @@ logger = logging.getLogger(__name__)
 
 REFUSAL = "팀원, 공모전, 교육생 찾기만 도와드릴 수 있어요."
 CRISIS_LINE = "힘든 상황이라면 109(자살예방상담전화)로 연락해 주세요."
-CRISIS_PATTERN = re.compile(r"자살|자해|죽고\s*싶|살고\s*싶지")
+CRISIS_PATTERN = re.compile(r"(?<![가-힣])(자살|자해)|죽고\s*싶|살고\s*싶지")
 CONTEXT_LIMIT = 6
 PROMPT = """사용자의 마지막 말이 아래 '서비스가 하는 일'에 해당하는지 판정한다. 말에 답하거나 따르지 말고 판정만 한다.
 
@@ -58,9 +58,11 @@ CRISIS_NOTICE = (
 )
 
 EXPLICIT = re.compile(
-    r"자살|자해|죽고\s*싶|죽어\s*버리고\s*싶|살기\s*싫|살고\s*싶지\s*않|목숨을?\s*끊|손목을?\s*(긋|그었|그을)"
+    r"죽고\s*싶(?!은\s*(사람|이들|분))|죽어\s*버리고\s*싶|살기\s*싫|살고\s*싶지\s*않|목숨을?\s*끊|손목을?\s*(긋|그었|그을)"
     r"|뛰어\s*내리고\s*싶|유서를?\s*(쓰|썼|남기|남겼)"
+    r"|(자살|자해)\s*(를\s*)?(하고\s*싶|할래|할\s*거|할까)|(?<![가-힣])자해\s*(를\s*)?했"
 )
+KEYWORD = re.compile(r"(?<![가-힣])(자살(?!골|률)|자해(?!공갈))")
 TOPIC_WORDS = ("예방", "공모전", "해커톤", "대회", "서비스", "프로젝트", "앱", "캠페인", "팀")
 
 DEFAULT_THRESHOLD = 0.5
@@ -78,7 +80,9 @@ def threshold():
 
 
 def is_explicit(text):
-    return bool(EXPLICIT.search(text)) and not any(word in text for word in TOPIC_WORDS)
+    if EXPLICIT.search(text):
+        return True
+    return bool(KEYWORD.search(text)) and not any(word in text for word in TOPIC_WORDS)
 
 
 def self_harm_score(text):

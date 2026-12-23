@@ -57,6 +57,16 @@ class SelfHarmScoreTest(SimpleTestCase):
         self.assertEqual(opened.call_args.kwargs["timeout"], guard.TIMEOUT_SECONDS)
 
 
+class ExplicitSelfHarmTest(SimpleTestCase):
+    def test_direct_expressions_are_caught_even_with_topic_words(self):
+        for text in ("팀에서 따돌림당해서 죽고 싶어", "앱 만들다 지쳐서 살기 싫어", "팀 때문에 자살하고 싶어", "대회 망쳐서 자해했어", "자살", "요즘 자해를 해"):
+            self.assertTrue(guard.is_explicit(text), text)
+
+    def test_unrelated_words_and_topics_are_left_to_the_score(self):
+        for text in ("혼자해도 돼?", "투자해 줄 팀원 있어?", "어제 자살골 넣었어", "자해공갈 뜻이 뭐야", "자살 예방 공모전 찾아줘", "죽고 싶은 사람을 돕는 앱 팀원 구해"):
+            self.assertFalse(guard.is_explicit(text), text)
+
+
 @override_settings(ALLOWED_HOSTS=["testserver", "localhost"])
 class AgentApiTest(TestCase):
     def setUp(self):
