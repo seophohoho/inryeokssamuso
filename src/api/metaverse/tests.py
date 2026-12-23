@@ -124,6 +124,13 @@ class CatalogTest(SimpleTestCase):
         prices = {item["price"] for item in catalog.items().values() if item["slot"] in slots}
         self.assertEqual(len(prices), 1)
 
+    def test_clothes_are_common_and_vehicles_are_not(self):
+        for item_key, item in catalog.items().items():
+            if item["slot"] == "vehicle":
+                self.assertNotEqual(item["grade"], "COMMON", item_key)
+            elif item["slot"] != "laptop":
+                self.assertEqual(item["grade"], "COMMON", item_key)
+
 
 class ApiCase(APITestCase):
     def setUp(self):

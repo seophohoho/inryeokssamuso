@@ -9,9 +9,9 @@
     }
   ],
   "grades": [
-    { "grade": "COMMON", "name": "일반", "percent": 70 },
-    { "grade": "RARE", "name": "희귀", "percent": 22 },
-    { "grade": "EPIC", "name": "영웅", "percent": 7 },
+    { "grade": "COMMON", "name": "일반", "percent": 89 },
+    { "grade": "RARE", "name": "희귀", "percent": 6 },
+    { "grade": "EPIC", "name": "영웅", "percent": 4 },
     { "grade": "LEGENDARY", "name": "전설", "percent": 1 }
   ]
 }
