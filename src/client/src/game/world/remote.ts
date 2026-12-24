@@ -1,7 +1,8 @@
 import { realtime, sizes } from "../realtime";
-import { COMPASS, MAX_STEP_MS, bodyHalf, rideSpeed, stride, type Room } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, rideSpeed, stride, type Room } from "@shared/logic/room";
 import type { Character, Player } from "@shared/types/contracts";
 import type { ClosetFile } from "../character/closet";
+import { BOOST } from "../character/drinks";
 import type { Figure } from "../character/figure";
 import { lookOf, sameLook, type Look } from "../character/look";
 import type { Overhead } from "../hud/overhead";
@@ -34,6 +35,7 @@ export class Remote {
   private shown: Mark | null = null;
   private latest: Mark | null = null;
   private ahead: Mark[] = [];
+  private speedUntil = 0;
 
   constructor(
     readonly figure: Figure,
@@ -46,7 +48,8 @@ export class Remote {
     return bodyHalf(this.vehicle, sizes(this.onFoot));
   }
 
-  sample({ x, y, direction, heading, moving, run, moved_at }: Player) {
+  sample({ x, y, direction, heading, moving, run, moved_at, speed_until }: Player) {
+    this.speedUntil = speed_until;
     const mark: Mark = { time: moved_at, x, y, direction, heading, moving, run };
     const { latest, shown } = this;
     if (latest && FIELDS.every((field) => latest[field] === mark[field])) return;
@@ -62,6 +65,10 @@ export class Remote {
     if (this.look && sameLook(look, this.look)) return null;
     this.look = look;
     return this.figure.wear(look);
+  }
+
+  onFootSpeed(run: boolean, at: number) {
+    return footSpeed(run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s, this.speedUntil, at, BOOST);
   }
 
   view(serverNow: number) {
@@ -84,7 +91,7 @@ export class Remote {
 
   private reckon(mark: Mark, ms: number) {
     const [x, y] = COMPASS[mark.heading];
-    const onFoot = mark.run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s;
+    const onFoot = this.onFootSpeed(mark.run, mark.time);
     const riding = isBacking(mark.direction, mark.heading) ? REVERSE : rideSpeed(this.vehicle, realtime.ride_speeds_px_per_s, onFoot);
     const speed = this.isRiding ? riding : onFoot;
     let at = { x: mark.x, y: mark.y, half: this.half };

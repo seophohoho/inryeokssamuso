@@ -1,7 +1,7 @@
 import { CloseCode, Room, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
 import { COMPASS } from "../../../../shared/logic/room.js";
-import type { Character, ChatSend, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
+import type { ChatSend, InternalCharacter, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
@@ -14,6 +14,8 @@ import { tell, type Member } from "./member.js";
 import { forget, takeOver } from "./presence.js";
 import { MapState, Player, WorldState, toOutfit } from "./state.js";
 import { readTicket } from "./ticket.js";
+
+const timeOf = (timestamp: string | null | undefined) => (timestamp ? Date.parse(timestamp) : 0);
 
 const NETWORK_DROPS: number[] = [CloseCode.ABNORMAL_CLOSURE, CloseCode.MAY_TRY_RECONNECT];
 
@@ -79,6 +81,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       run: false,
       moved_at: now,
       epoch: 0,
+      speed_until: timeOf(claims.speed_until),
     });
     const member: Member = { userId: claims.sub, client, mapKey: at.map_key, player, pace: rested(), reportedAt: now, sitting: null, held: null, gone: false, refreshing: false, stale: false };
     this.members.set(client.sessionId, member);
@@ -166,12 +169,13 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     while (member.stale && !member.gone) {
       member.stale = false;
       try {
-        const { avatar_key, skin_color, outfit } = await callDjango<Character>("GET", `/characters/${member.userId}`);
+        const { avatar_key, skin_color, outfit, speed_until } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
         member.player.avatar_key = avatar_key;
         member.player.skin_color = skin_color;
         member.player.outfit = toOutfit(outfit);
+        member.player.speed_until = timeOf(speed_until);
       } catch (error) {
-        recordError("옷차림 조회 실패", error, member.userId);
+        recordError("캐릭터 조회 실패", error, member.userId);
       }
     }
     member.refreshing = false;

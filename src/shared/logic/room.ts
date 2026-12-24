@@ -109,6 +109,8 @@ function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: nu
 
 export const rideSpeed = (vehicle: string | null | undefined, speeds: Readonly<Record<string, number>>, onFoot: number) => (vehicle && speeds[vehicle]) || onFoot;
 
+export const footSpeed = (onFoot: number, speedUntil: number, at: number, multiplier: number) => (at < speedUntil ? onFoot * multiplier : onFoot);
+
 export const bodyHalf = (vehicle: string | null | undefined, { foot, ride, slim }: Sizes) => (!vehicle || slim.includes(vehicle) ? foot : ride);
 
 export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) / 2 });

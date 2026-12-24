@@ -8,6 +8,7 @@ urlpatterns = [
     path("me/onboarding/completion", views.MyOnboardingCompletionView.as_view()),
     path("me/items", views.MyItemsView.as_view()),
     path("me/drink-orders", views.MyDrinkOrdersView.as_view()),
+    path("me/drink-effects", views.MyDrinkEffectsView.as_view()),
     path("me/gacha", views.MyGachaView.as_view()),
     path("me/gacha/pulls", views.MyGachaPullsView.as_view()),
     path("realtime/tickets", views.RealtimeTicketView.as_view()),

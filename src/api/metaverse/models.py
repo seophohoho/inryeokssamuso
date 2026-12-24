@@ -74,8 +74,15 @@ class StudySession(UUIDModel):
 
 
 class DrinkOrder(UUIDModel, CreatedModel):
+    class Effect(models.TextChoices):
+        SPEED = "SPEED"
+        STUDY = "STUDY"
+
     user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="drink_orders")
     drink_key = models.CharField(max_length=50)
+    effect = models.CharField(max_length=20, choices=Effect.choices, null=True, blank=True)
+    effect_starts_at = models.DateTimeField(null=True, blank=True)
+    effect_ends_at = models.DateTimeField(null=True, blank=True)
 
     class Meta:
         db_table = "drink_orders"

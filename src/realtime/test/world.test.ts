@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
+import { MAX_STEP_MS, buildRoom, footSpeed, stride, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -168,6 +168,73 @@ test("탈것을 타면 탈것 속도까지 받고 뛴다고 알려도 더 받지
   report(a, { x: far.x, y: far.y, moving: true, run: true, sent_at: start + 450 });
   await until(() => a.me().epoch === 1);
   assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+async function drink(player: Player, ms: number) {
+  const until_ = Date.now() + ms;
+  drunk.speed_until = new Date(until_).toISOString();
+  player.room.send("character_changed", {});
+  await until(() => onServer(player).speed_until === until_);
+}
+
+const OPEN = { solids: [], grounded: () => true } as unknown as Room;
+
+function reaches(speed: number, { run = false, vehicle = null as string | null, speedUntil = 0 } = {}) {
+  const now = Date.now();
+  const body = { epoch: 0, x: speed, y: 0, direction: "E", heading: "E", moving: true, run, sent_at: now } as const;
+  return judge(OPEN, { x: 0, y: 0 }, { at: now - 1000, moving: true, run, spare: -16 }, body, now, vehicle, rooms.half, speedUntil) !== null;
+}
+
+test("속도 음료를 마시면 걷기와 뛰기가 그만큼 빨라진다", () => {
+  const boost = drinksConfig.speed_multiplier;
+  const speedUntil = Date.now() + 60_000;
+  for (const [run, speed] of [[false, realtimeConfig.move_speed_px_per_s], [true, realtimeConfig.run_speed_px_per_s]] as const) {
+    assert.ok(reaches(speed, { run }));
+    assert.ok(!reaches(speed + 1, { run }));
+    assert.ok(reaches(speed * boost, { run, speedUntil }));
+    assert.ok(!reaches(speed * boost + 1, { run, speedUntil }));
+    assert.ok(!reaches(speed + 1, { run, speedUntil: Date.now() - 2000 }));
+  }
+});
+
+test("음료 효과가 끝나면 원래 속도로 돌아간다", () => {
+  assert.equal(footSpeed(100, 5000, 4999, 1.2), 120);
+  assert.equal(footSpeed(100, 5000, 5000, 1.2), 100);
+  assert.equal(footSpeed(100, 0, 1, 1.2), 100);
+});
+
+test("음료 효과는 탈것에 붙지 않는다", () => {
+  const speedUntil = Date.now() + 60_000;
+  for (const [vehicle, speed] of Object.entries(realtimeConfig.ride_speeds_px_per_s)) {
+    assert.ok(reaches(speed, { vehicle, speedUntil }), vehicle);
+    assert.ok(!reaches(speed + 1, { vehicle, speedUntil }), vehicle);
+  }
+});
+
+test("음료를 샀다고 알리면 Django에 물어 효과를 룸 상태에 싣는다", async () => {
+  const watcher = await join();
+  const a = await join();
+  await drink(a, 60_000);
+  await until(() => watcher.map().players.get(a.userId).speed_until === Date.parse(drunk.speed_until!));
+  drunk.speed_until = null;
+  a.room.send("character_changed", {});
+  await until(() => a.me().speed_until === 0);
+});
+
+test("입장권에 실린 음료 효과가 들어올 때부터 있고 맵을 옮겨도 남는다", async () => {
+  const speed_until = new Date(Date.now() + 60_000).toISOString();
+  const a = await join({ speed_until });
+  assert.equal(a.me().speed_until, Date.parse(speed_until));
+  a.room.send("map_travel", { map_key: "cafe" });
+  await until(() => a.map("cafe")?.players.get(a.userId));
+  assert.equal(a.me().speed_until, Date.parse(speed_until));
+  const b = await join();
+  assert.equal(b.me().speed_until, 0);
+});
+
+test("음료를 마시고 뛰어도 한 걸음에 얇은 벽을 넘지 못한다", () => {
+  const step = (realtimeConfig.run_speed_px_per_s * drinksConfig.speed_multiplier * MAX_STEP_MS) / 1000;
+  assert.ok(step <= rooms.half * 2, String(step));
 });
 
 test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {

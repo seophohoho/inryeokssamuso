@@ -17,7 +17,7 @@
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
-| `schemas/cafe.json` | 카페 음료 주문 | api |
+| `schemas/cafe.json` | 카페 음료 주문과 효과 | api, client |
 | `schemas/gacha.json` | 가챠 뽑기와 결과, 티켓 지급, 상품 등급 | api, client |
 | `schemas/agent.json` | Agent 대화와 스트림 이벤트 | api, client |
 | `schemas/activity-log.json` | 활동 로그 파일의 한 줄 | api, pipeline |
@@ -38,7 +38,7 @@
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
 | `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 가챠 등급(`grade`), 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
 | `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트 | api, client |
-| `config/drinks.json` | 카페 음료 목록, 이름, 가격 | api |
+| `config/drinks.json` | 카페 음료 목록, 이름, 가격, 효과 | api, client, realtime |
 | `config/gacha.json` | 가챠 한 장의 값, 매일 주는 티켓 수, 티켓 이벤트(키, 이름, 장수), 등급별 이름과 확률(%) | api, client |
 | `config/seats.json` | 맵마다 앉을 수 있는 좌석 ID | realtime |
 | `config/affiliations.json` | 캠퍼스, 기수, 반 선택지 | api, client |
@@ -59,7 +59,10 @@
 - `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜, 장난감 말, 동물)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
 - 탄 사람의 충돌 크기는 `logic/room.ts`의 `bodyHalf` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
 - `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
-- `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
+- `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎고, 화면은 같은 파일로 메뉴를 그린다.
+- 음료의 `effect`는 `SPEED`(걷기와 뛰기 속도)와 `STUDY`(공부 포인트) 중 하나다. `minutes`는 효과 시간(분)이다. 세기는 효과마다 하나로, `speed_multiplier`(배)와 `study_bonus_per_minute`(1분마다 더 주는 포인트)에 적는다.
+- 음료를 마신 사람의 걷기와 뛰기 속도는 `logic/room.ts`의 `footSpeed` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다. 탈것에는 붙지 않는다.
+- `speed_multiplier`를 올릴 때는 뛰기 속도와 곱한 값이 240을 넘지 않게 한다. 넘으면 얇은 벽을 지나칠 수 있다.
 - 이동 속도와 가격은 임시값이다. 해당 기능을 만들 때 바꾼다.
 - `rooms.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다.
 - `seats.json`은 손으로 고치지 않는다. 맵을 내보낼 때(`arts/guild_hall/src/export.py`) 다시 만든다. `map_key`는 Tiled 맵 파일 이름이다.
@@ -114,7 +117,7 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
 | 화면 → 실시간 | `seat_take` | 의자 가까이에서 앉을 때 |
 | 화면 → 실시간 | `seat_leave` | 일어날 때 |
-| 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤 |
+| 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤, 이동 속도 음료를 산 뒤 |
 | 화면 → 실시간 | `time_sync_request` | 서버와 시계 차이를 잴 때 |
 | 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널 전체에 |
 | 실시간 → 화면 | `chat_failed` | 저장이나 검사에 실패. 보낸 사람에게만 |
@@ -141,6 +144,7 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 - `sent_at`은 그 위치에 있던 시각이다. 화면 시계가 아니라 `time_sync_result`로 맞춘 서버 시각(ms)으로 적는다. 걷는 프레임의 보고에는 그 프레임에서 움직이기 전의 위치와 시각을 적는다.
 - 속도 검사: 지난 보고와의 `sent_at` 차이에 속도를 곱한 거리보다 멀면 거절한다. 속도는 지난 보고의 `run`에 따라 `config/realtime.json`에서 읽는다. 지난 보고가 멈춤이면 그 시간은 세지 않는다.
   - 룸 상태의 옷차림에 탈것(`outfit.vehicle`)이 있으면 `run`을 보지 않고 `ride_speeds_px_per_s`의 그 탈것 속도로 검사한다. 화면은 탄 동안 `run`을 false로 보낸다.
+  - 룸 상태의 `speed_until`이 지나지 않았으면 걷기와 뛰기 속도에 `drinks.json`의 `speed_multiplier`를 곱해 검사한다. 화면도 자기와 남의 속도를 룸 상태의 `speed_until`로 정한다.
   - `sent_at`은 서버 시계에서 `report_timeout_ms` 전부터 200ms 뒤까지만 인정하고, 뒤로 가지 못한다.
   - 오차 몫으로 32px까지 봐준다. 쓴 만큼은 1초에 16px씩 다시 찬다.
 - 벽 검사: 지난 위치에서 보고한 위치까지 곧게 이은 길이 충돌 영역이나 바닥 밖을 지나면 거절한다. 충돌 영역과 0.5px 겹치는 것과 바닥 가장자리 3px는 봐준다.

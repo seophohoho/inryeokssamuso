@@ -15,6 +15,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
+import { Cafe } from "../windows/cafe";
 import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
@@ -140,7 +141,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
-    this.status.show(this.hall.roomName, this.world.points);
+    this.status.show(this.hall.roomName, this.world.points, this.world.effects);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
     this.guide();
@@ -154,6 +155,7 @@ export class HudScene extends Phaser.Scene {
     if (facility === "wardrobe") this.show(new Wardrobe(this.world));
     else if (facility === "reception") this.show(new Reception());
     else if (facility === "gacha") this.show(new Gacha(this.world));
+    else if (facility === "cafe") this.show(new Cafe(this.world));
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }

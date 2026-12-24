@@ -1,6 +1,20 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "drink_effect": {
+      "type": "string",
+      "enum": ["SPEED", "STUDY"],
+      "examples": ["SPEED"]
+    },
+    "active_effects": {
+      "type": "object",
+      "properties": {
+        "speed_until": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] },
+        "study_until": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] }
+      },
+      "required": ["speed_until", "study_until"],
+      "examples": [{ "speed_until": "2026-12-24T17:30:00+09:00", "study_until": null }]
+    },
     "drink_order": {
       "type": "object",
       "properties": {
@@ -15,10 +29,11 @@
         "id": { "$ref": "common.json#/$defs/uuid" },
         "drink_key": { "type": "string", "maxLength": 50 },
         "price": { "type": "integer", "minimum": 0 },
-        "points": { "type": "integer" }
+        "points": { "type": "integer" },
+        "effects": { "$ref": "#/$defs/active_effects" }
       },
-      "required": ["id", "drink_key", "price", "points"],
-      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "americano", "price": 5, "points": 55 }]
+      "required": ["id", "drink_key", "price", "points", "effects"],
+      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "americano", "price": 5, "points": 55, "effects": { "speed_until": "2026-12-24T17:30:00+09:00", "study_until": null } }]
     }
   }
 }

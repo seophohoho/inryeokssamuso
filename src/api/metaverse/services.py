@@ -2,6 +2,7 @@ import logging
 import secrets
 import time
 import uuid
+from datetime import timedelta
 
 import jwt
 from django.conf import settings
@@ -137,7 +138,15 @@ def order_drink(user_id, drink_key):
         User.objects.select_for_update(no_key=True).get(pk=user_id)
         if selectors.get_point_balance(user_id) < drink["price"]:
             raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
-        order = DrinkOrder.objects.create(user_id=user_id, drink_key=drink_key)
+        now = timezone.now()
+        starts_at = max(now, selectors.get_effect_end(user_id, drink["effect"]) or now)
+        order = DrinkOrder.objects.create(
+            user_id=user_id,
+            drink_key=drink_key,
+            effect=drink["effect"],
+            effect_starts_at=starts_at,
+            effect_ends_at=starts_at + timedelta(minutes=drink["minutes"]),
+        )
         PointTransaction.objects.create(
             user_id=user_id,
             kind=PointTransaction.Kind.ORDER,
@@ -149,6 +158,7 @@ def order_drink(user_id, drink_key):
             "drink_key": drink_key,
             "price": drink["price"],
             "points": selectors.get_point_balance(user_id),
+            "effects": selectors.get_active_effects(user_id),
         }
 
 
@@ -284,7 +294,8 @@ def end_study(user_id, session_id):
         if ended == 0:
             raise ApiError("STUDY_ALREADY_ENDED", "이미 끝난 공부 기록입니다.", 409)
         minutes = int((now - session.started_at).total_seconds() // 60)
-        earned = minutes * catalog.points()["study_points_per_minute"]
+        bonus = selectors.get_boosted_minutes(user_id, session.started_at, now) * catalog.study_bonus_per_minute()
+        earned = minutes * catalog.points()["study_points_per_minute"] + bonus
         if earned > 0:
             PointTransaction.objects.create(
                 user_id=user_id,
@@ -298,6 +309,7 @@ def end_study(user_id, session_id):
             "ended_at": timezone.localtime(now).isoformat(),
             "minutes": minutes,
             "earned_points": earned,
+            "bonus_points": bonus,
             "points": selectors.get_point_balance(user_id),
         }
 
@@ -315,6 +327,7 @@ def issue_ticket(user):
         "skin_color": character.skin_color,
         "outfit": catalog.full_outfit(character.outfit),
         "position": position and {name: getattr(position, name) for name in ("map_key", "x", "y", "direction")},
+        "speed_until": selectors.get_active_effects(user.pk)["speed_until"],
         "iat": now,
         "exp": now + TICKET_SECONDS,
     }
