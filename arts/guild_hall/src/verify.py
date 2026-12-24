@@ -290,14 +290,20 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
 
 def check_vehicles(m):
     ride, inks, paint = m["ride"], set(PALETTE.values()), {PALETTE[t] for t in vehicles.PAINT}
-    w, h, turns, phases = ride["frame_width"], ride["frame_height"], ride["directions"], ride["phases"]
+    turns = ride["directions"]
     wrong = sorted({f.name for f in (ROOT / "out/characters/vehicle").glob("*.png")} ^ {Path(v["file"]).name for v in m["vehicles"]})
     seen = {}
     for v in m["vehicles"]:
-        sheet = load(v["file"])
-        if sheet.size != (w * phases * 2, h * len(turns)):
+        sheet, alive = load(v["file"]), v["name"] in vehicles.ANIMALS
+        shape = m["steed"] if v["steed"] else ride
+        w, h, steps = shape["frame_width"], shape["frame_height"], shape["rest"] + shape["phases"]
+        if sheet.size != (w * steps * 2, h * len(turns)):
             wrong.append("%s sheet is %s" % (v["name"], sheet.size))
             continue
+        if alive != v["steed"]:
+            wrong.append(v["name"] + " is cut like the wrong kind of ride")
+        if v["slim"] and v["mid"]:
+            wrong.append(v["name"] + " has two sizes")
         if set(v["bodies"]) != {c["name"] for c in m["characters"]}:
             wrong.append(v["name"] + " does not fit every body")
         if any("%s_%s" % (v["pose"], d) not in c["animations"] for c in m["characters"] for d in turns):
@@ -309,20 +315,19 @@ def check_vehicles(m):
         if sheet.tobytes() in seen:
             wrong.append("%s equals %s" % (v["name"], seen[sheet.tobytes()]))
         seen[sheet.tobytes()] = v["name"]
-        alive = v["name"] in vehicles.ANIMALS
         for j, d in enumerate(turns):
-            cells = [sheet.crop((i * w, j * h, i * w + w, j * h + h)) for i in range(phases * 2)]
+            cells = [sheet.crop((i * w, j * h, i * w + w, j * h + h)) for i in range(steps * 2)]
             cut = [opaque(cell) for cell in cells]
             name = "%s %s" % (v["name"], d)
             if not all(cut):
                 wrong.append(name + " has an empty layer")
-            if any(cut[k * 2] & cut[k * 2 + 1] for k in range(phases)):
+            if any(cut[k * 2] & cut[k * 2 + 1] for k in range(steps)):
                 wrong.append(name + " layers overlap")
-            if alive != any(cut[k * 2] | cut[k * 2 + 1] != cut[0] | cut[1] for k in range(phases)):
+            if alive != any(cut[k * 2] | cut[k * 2 + 1] != cut[0] | cut[1] for k in range(steps)):
                 wrong.append(name + (" keeps its legs still" if alive else " changes its outline as the wheels turn"))
             if any(x in (0, w - 1) or y in (0, h - 1) for x, y in set().union(*cut)):
                 wrong.append(name + " touches the frame edge")
-            if len({cells[k * 2].tobytes() + cells[k * 2 + 1].tobytes() for k in range(phases)}) != phases:
+            if len({cells[k * 2].tobytes() + cells[k * 2 + 1].tobytes() for k in range(steps)}) != steps:
                 wrong.append(name + " wheels do not turn")
             if any(opaque(cell) != opaque(other) or any((cell.getpixel(q)[:3] in paint) != (cell.getpixel(q) != other.getpixel(q)) for q in opaque(cell))
                    for cell, other in zip(cells, vehicles.frames(v["name"], d, vehicles.PROBE))):

@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ClosetFile, VehicleItem } from "../character/closet";
+import { cutOf, type ClosetFile, type VehicleItem } from "../character/closet";
 import { rideOf, type Look } from "../character/look";
 import { bringSheets, dropSheets, rideKey, sheetKeys } from "../character/sheets";
 import { Button } from "../ui/button";
@@ -70,17 +70,19 @@ export class Stage {
     dropSheets(shell, closet, [...this.worn(), this.look], true);
   }
 
-  private ride(file: string, { lift, pose }: VehicleItem) {
+  private ride(file: string, item: VehicleItem) {
     const { shell, closet } = this;
     const { anchor, animations, directions, ride, frame_width: w, frame_height: h } = closet.shape;
+    const cut = cutOf(closet, item);
+    const scale = Math.min(RIDE.scale, Math.floor(STAGE.w / cut.frame_width));
     const facing = directions[this.side];
-    const at = ride.directions.indexOf(facing);
+    const first = ride.directions.indexOf(facing) * (cut.rest + cut.phases) * 2;
     const x = anchor.x * SCALE;
     const y = anchor.y * SCALE - RIDE.up;
-    const car = (frame: number) => new Phaser.GameObjects.Image(shell, x, y, file, frame).setOrigin(ride.anchor.x / ride.frame_width, ride.anchor.y / ride.frame_height).setScale(RIDE.scale);
-    const seated = animations[`${pose}_${facing}`].frames[0];
-    const rider = sheetKeys(shell, closet, this.look).map((key) => new Phaser.GameObjects.Image(shell, x, y - lift * RIDE.scale, key, seated).setOrigin(anchor.x / w, anchor.y / h).setScale(RIDE.scale));
-    this.glass.add([car(at * ride.phases * 2), ...rider, car(at * ride.phases * 2 + 1)]);
+    const car = (frame: number) => new Phaser.GameObjects.Image(shell, x, y, file, frame).setOrigin(cut.anchor.x / cut.frame_width, cut.anchor.y / cut.frame_height).setScale(scale);
+    const seated = animations[`${item.pose}_${facing}`].frames[0];
+    const rider = sheetKeys(shell, closet, this.look).map((key) => new Phaser.GameObjects.Image(shell, x, y - item.lift * scale, key, seated).setOrigin(anchor.x / w, anchor.y / h).setScale(scale));
+    this.glass.add([car(first), ...rider, car(first + 1)]);
   }
 
   shut() {

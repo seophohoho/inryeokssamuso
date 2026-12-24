@@ -10,11 +10,8 @@ from iso import Iso
 from palette import PALETTE, shift
 
 ROOT = Path(__file__).resolve().parent.parent
-W, H = 64, 56
-SPOT = (32, 40)
 FACINGS = character.DIRECTIONS
-PHASES = 2
-FPS = 8
+TAU = 2 * math.pi
 EDGE = 2
 RIM = 0.4
 STEEP = 1
@@ -35,16 +32,30 @@ MATS = {
     "bay": ("W4", "W3", "W2"),
     "white": ("L3", "L2", "L1"),
     "cream": ("E3", "E2", "E1"),
+    "snow": ("L3", "C2", "L2"),
+    "pearl": ("L3", "L3", "C2"),
     "violet": ("U2", "U2", "U1"),
     "gold": ("F3", "G3", "G2"),
     "red": ("R3", "R2", "R1"),
 }
 
 
+class Cut:
+    def __init__(self, w, h, spot, rest, phases, fps):
+        self.w, self.h, self.spot, self.rest, self.phases, self.fps, self.steps = w, h, spot, rest, phases, fps, rest + phases
+
+    def shape(self):
+        return {"frame_width": self.w, "frame_height": self.h, "anchor": {"x": self.spot[0], "y": self.spot[1]}, "rest": self.rest, "phases": self.phases, "fps": self.fps}
+
+
+WHEELS = Cut(64, 56, (32, 40), 0, 2, 8)
+STEEDS = Cut(88, 80, (44, 63), 1, 8, 20)
+
+
 class Canvas(Iso):
-    def __init__(self):
-        Iso.__init__(self, W, H, *SPOT)
-        self.tag = [False] * (W * H)
+    def __init__(self, cut):
+        Iso.__init__(self, cut.w, cut.h, *cut.spot)
+        self.tag = [False] * (cut.w * cut.h)
 
     def set(self, x, y, c, z, near):
         i = y * self.w + x
@@ -153,11 +164,12 @@ class Hub:
 
 
 class Car:
-    def __init__(self, facing, phase, paint=PAINT):
+    def __init__(self, facing, step, paint=PAINT, cut=WHEELS):
         turn = math.radians(45 * (FACINGS.index(facing) + 1))
         self.cos, self.sin = round(math.cos(turn), 9), round(math.sin(turn), 9)
         self.du, self.dv = self.cos + self.sin, self.cos - self.sin
-        self.phase = phase
+        self.cut, self.phase = cut, step
+        self.beat = None if step < cut.rest else (step - cut.rest) / cut.phases
         self.mats = {**MATS, "paint": paint}
         self.parts = []
 
@@ -189,30 +201,32 @@ class Car:
             self.parts.append(Hub(at, side * wide / 2, r, rim, self.phase, near))
 
     def frame(self, part):
-        spots = [(SPOT[0] + a - b, SPOT[1] + (a + b) / 2 - z) for a, b, z in ((*self.floor(u, v), z) for u, v, z in part.corners)]
+        w, h, spot = self.cut.w, self.cut.h, self.cut.spot
+        spots = [(spot[0] + a - b, spot[1] + (a + b) / 2 - z) for a, b, z in ((*self.floor(u, v), z) for u, v, z in part.corners)]
         xs, ys = [x for x, _ in spots], [y for _, y in spots]
-        return max(0, math.floor(min(xs)) - 1), min(W - 1, math.ceil(max(xs)) + 1), max(0, math.floor(min(ys)) - 1), min(H - 1, math.ceil(max(ys)) + 1)
+        return max(0, math.floor(min(xs)) - 1), min(w - 1, math.ceil(max(xs)) + 1), max(0, math.floor(min(ys)) - 1), min(h - 1, math.ceil(max(ys)) + 1)
 
     def finish(self):
-        c = Canvas()
+        w, h, spot = self.cut.w, self.cut.h, self.cut.spot
+        c = Canvas(self.cut)
         for part in self.parts:
             x0, x1, y0, y1 = self.frame(part)
             for y in range(y0, y1 + 1):
-                down = y + 0.5 - SPOT[1]
+                down = y + 0.5 - spot[1]
                 for x in range(x0, x1 + 1):
-                    across = (x + 0.5 - SPOT[0]) / 2
+                    across = (x + 0.5 - spot[0]) / 2
                     a, b = down + across, down - across
                     got = part.hit(self, a * self.cos + b * self.sin, b * self.cos - a * self.sin)
                     if got:
                         c.set(x, y, got[1], got[0], part.near)
         c.crease(4, -1)
         c.outline("OUT")
-        back, front = Image.new("RGBA", (W, H), (0, 0, 0, 0)), Image.new("RGBA", (W, H), (0, 0, 0, 0))
+        back, front = Image.new("RGBA", (w, h), (0, 0, 0, 0)), Image.new("RGBA", (w, h), (0, 0, 0, 0))
         whole = c.image()
-        for y in range(H):
-            for x in range(W):
-                if c.col[y * W + x] is not None:
-                    (front if c.tag[y * W + x] else back).putpixel((x, y), whole.getpixel((x, y)))
+        for y in range(h):
+            for x in range(w):
+                if c.col[y * w + x] is not None:
+                    (front if c.tag[y * w + x] else back).putpixel((x, y), whole.getpixel((x, y)))
         return back, front
 
 
@@ -866,51 +880,159 @@ def superbike(car):
     car.single(15, 4.5, "F3", 3)
 
 
-GAIT = ((1, 3.5), (-1, -3), (1, -3.5), (-1, 3))
+GRAND = 1.35
+GALLOP = {"front": (0.4, 0.5), "hind": (0, 0.1), "duty": 0.35, "reach": (4.5, 5.5), "lift": 3.5, "bend": 2.2, "hock": 0.8}
+PACE = {"front": (0, 0.5), "hind": (0.06, 0.56), "duty": 0.45, "reach": (3.5, 4), "lift": 3, "bend": 2, "hock": 0.5}
 
 
-def legs(car, front, hind, half, tall, mat, hoof, thick=2.5):
+def stride(beat, duty, reach, lift):
+    if beat < duty:
+        return reach * (1 - 2 * beat / duty), 0, 0
+    swing = math.pi * (beat - duty) / (1 - duty)
+    return -reach * math.cos(swing), lift * math.sin(swing), math.sin(swing)
+
+
+def legs(car, front, hind, half, tall, mat, hoof, thick=2.5, gait=GALLOP, q=lambda x: x, size=1):
     def foot(a, k):
-        return hoof if k < 2 else None
+        return hoof if k < round(2 * size) else None
 
-    for at, pair in ((front, GAIT[:2]), (hind, GAIT[2:])):
-        for side, sway in pair:
-            v = tuple(sorted((side * half, side * (half - 2))))
-            car.box((at, at + thick), v, (0, tall + 1), mat, side=foot, front=foot, rear=foot, sway=sway * car.phase)
+    top = q(tall) + 1
+    for n, (name, at, way) in enumerate((("front", front, 1), ("hind", hind, -1))):
+        for side, late in zip((1, -1), gait[name]):
+            u, v = (q(at), q(at) + q(thick)), tuple(sorted((side * q(half), side * q(half - 2))))
+            if car.beat is None:
+                car.box(u, v, (0, top), mat, side=foot, front=foot, rear=foot)
+                continue
+            reach, rise, bent = stride((car.beat - late) % 1, gait["duty"], gait["reach"][n] * size, gait["lift"] * size)
+            knee = rise + (top - rise) / 2
+            lean = reach / 2 + way * gait["bend"] * size * bent - (gait["hock"] * size if way < 0 else 0)
+            car.box(u, v, (knee, top), mat, sway=lean)
+            car.box((u[0] + lean, u[1] + lean), v, (rise, knee), mat, side=foot, front=foot, rear=foot, sway=reach - lean)
 
 
-def steed(car, coat, hair, tack, hoof="black", horn=False, wings=False, blaze=None):
+def spire(car, at, base, tall, lean=0.25):
+    def twist(a, k):
+        return "F4" if k % 3 == 1 else None
+
+    low = round(tall * 0.4)
+    z = base
+    for half, rise in ((1.5, low), (1.1, tall - low - 2), (0.5, 2)):
+        mid = at + lean * (z + rise - base)
+        car.box((mid - half, mid + half), (-half, half), (z, z + rise), "gold", side=twist, front=twist, rear=twist, sway=-lean * rise)
+        z += rise
+
+
+PLUME = ((2.2, 0, 3.5), (2.2, 0.8, 5.5), (2.2, 1.2, 7.5), (2.2, 0.6, 9), (2, -0.8, 9.8), (1.6, -2.8, 8.5), (1.2, -5, 6.5), (1, -7.5, 4))
+TUCK = ((13, 15, 2, 6, 0), (15, 17, 0, 8.5, 0.5), (17, 19, -2, 10, 1), (19, 21, -5, 9, 1), (21, 22.5, -9, 6, 0.5))
+SPAN = 1.2
+LOCKS = (1, 2, 2, 4, 3, 5, 4, 4, 5, 5, 4, 3, 3, 2, 2, 2)
+
+
+def quill(car, side, u, v, z, row=None, steep=True):
+    shaded = steep and side * car.dv < -1e-6
+    body, edge = ("L2", "L1") if shaded else ("L3", "L2")
+    mark = None if row is None else math.floor((u[1] - u[0]) * row)
+
+    def feather(i, k):
+        return edge if i < 2 or i == mark else body
+
+    car.box(u, tuple(sorted((side * v[0], side * v[1]))), z, "white", side=feather, top=feather, rear=lambda j, k: edge if k == 0 else body)
+
+
+def plumes(car, size):
+    for side in (-1, 1):
+        if car.beat is None:
+            for low, high, lead, chord, out in TUCK:
+                low, high, lead, chord = 13 + (low - 13) * SPAN, 13 + (high - 13) * SPAN, 2 + (lead - 2) * SPAN, chord * SPAN
+                quill(car, side, ((lead - chord) * size, lead * size), ((3 + out) * size, (4.5 + out) * size), (low * size, high * size))
+            continue
+        theta, bend = 50 + 22 * math.cos(TAU * car.beat), 1 - 5 * math.sin(TAU * car.beat)
+        v, z = 3 * size, 14.5 * size
+        for n, (step, lead, chord) in enumerate(PLUME):
+            step, lead, chord = step * SPAN, lead * SPAN, chord * SPAN
+            turn = math.radians(theta + bend * n)
+            v1, z1 = v + step * size * math.cos(turn), z + step * size * math.sin(turn)
+            low_v, low_z, front = min(v, v1), min(z, z1), (lead + 1) * size
+            quill(car, side, (front - chord * size, front), (low_v, max(v, v1, low_v + 2)), (low_z, max(z, z1, low_z + 1.6)), 0.42 if chord * size >= 9 else None, theta > 45)
+            v, z = v1, z1
+
+
+def hem(i, k):
+    return "L2" if k == 0 else None
+
+
+def tresses(car, q, nod, coat, hair):
+    run = car.beat is not None
+    top, low = q(22) - nod, q(11)
+    lean = (q(-5) - nod) / (top - low)
+    tall = top + 0.5 - (low + q(1))
+    flow = (0.6 + 0.3 * math.sin(TAU * car.beat)) * q(1) if run else 0
+
+    def lock(i, k):
+        wide = LOCKS[min(k, len(LOCKS) - 1)]
+        return None if i < wide else "L2" if i == wide else coat
+
+    car.box((q(6) + nod, q(8) + nod), (q(-1.5), q(1.5)), (q(13), q(24) - nod), hair, sway=q(-5) - nod, side=hem, rear=hem)
+    for side in (-1, 1):
+        car.box((q(8) + nod - 0.5, q(8) + nod + q(4.5)), tuple(sorted((side * q(2.5), side * q(3.25)))), (low + q(1), top + 0.5), hair, sway=lean * tall - flow * 3,
+                side=lock, rear=lock, front=lambda j, k: coat)
+    car.box((q(11.5) + nod, q(14.5) + nod), (q(-1.25), q(1.25)), (q(24.5) - nod, q(26) - nod), hair)
+
+
+def brush(car, q, hair):
+    if car.beat is None:
+        car.box((q(-15.5), q(-12.5)), (q(-2), q(2)), (q(2.5), q(15.5)), hair, sway=q(-2), side=hem, rear=hem)
+        car.box((q(-14.5), q(-12.5)), (q(-1.25), q(1.25)), (q(13), q(17)), hair, sway=q(-1))
+        return
+    wave = math.sin(TAU * car.beat)
+    car.box((q(-15.5), q(-12.5)), (q(-2), q(2)), (q(8.5) + wave, q(15.5)), hair, sway=q(-5.5) - 1.5 * wave, side=hem, rear=hem)
+    car.box((q(-14.5), q(-12.5)), (q(-1.25), q(1.25)), (q(13), q(17)), hair, sway=q(-2.5) - wave)
+
+
+def steed(car, coat, hair, tack, hoof="black", horn=0, wings=False, blaze=None, size=1, flowing=False):
+    def q(x):
+        return x if size == 1 else round(x * size * 2) / 2
+
+    eye, nostril, snout = (int(4.6 * size), int(2.5 * size)), round(size), math.ceil(q(2) * 2)
+
     def face(i, k):
-        return "OUT" if (i, k) == (4, 2) else None
+        return "OUT" if (i, k) == eye else None
 
     def nose(j, k):
-        return "OUT" if k == 1 and j in (0, 3) else blaze if j in (1, 2) else None
+        return "OUT" if k == nostril and j in (0, snout - 1) else blaze if j in (1, 2) else None
 
-    legs(car, 4.5, -12, 3.5, 8, coat, hoof, 3)
-    car.box((-13, 8), (-3.5, 3.5), (8, 15), coat, near=False)
-    car.box((-13.5, -9), (-3, 3), (10, 15.5), coat, near=False)
-    car.box((8, 13), (-2.5, 2.5), (11, 22), coat, sway=-5)
-    car.box((6.5, 8), (-1.25, 1.25), (14, 23.5), hair, sway=-5)
-    car.box((9.5, 15.5), (-2.5, 2.5), (20, 24.5), coat, side=face, front=lambda j, k: blaze if j in (2, 3) else None, top=lambda i, j: blaze if i > 2 and j in (2, 3) else None)
-    car.box((15.5, 18.5), (-2, 2), (18.5, 22.5), coat, front=nose, top=lambda i, j: blaze if j in (1, 2) else None)
-    for v in ((-2.5, -1), (1, 2.5)):
-        car.box((10, 11.5), v, (24.5, 26.5), coat)
-    car.box((11.5, 14), (-1, 1), (24.5, 25.5), hair)
-    car.box((-15.5, -13), (-1.5, 1.5), (4, 14.5), hair, sway=-1.5 - 2 * car.phase)
-    car.box((-4.5, 3.5), (-4, 4), (15, 16), tack, near=False)
-    car.box((-4.5, -3), (-3, 3), (16, 17.5), tack, near=False)
-    for v in ((-4, -3.5), (3.5, 4)):
-        car.box((-3, 2), v, (11, 15), tack, near=False)
+    run = car.beat is not None
+    nod = round(math.cos(TAU * (car.beat - 0.45))) if run else 0
+    legs(car, 4.5, -12, 3.5, 8, coat, hoof, 3, GALLOP, q, size)
+    car.box((q(-13), q(8)), (q(-3.5), q(3.5)), (q(8), q(15)), coat, near=False)
+    car.box((q(-13.5), q(-9)), (q(-3), q(3)), (q(10), q(15.5)), coat, near=False)
+    car.box((q(8) + nod, q(13) + nod), (q(-2.5), q(2.5)), (q(11), q(22) - nod), coat, sway=q(-5) - nod)
+    if flowing:
+        tresses(car, q, nod, coat, hair)
+    else:
+        car.box((q(6.5) + nod, q(8) + nod), (q(-1.25), q(1.25)), (q(14), q(23.5) - nod), hair, sway=q(-5) - nod)
+    car.box((q(9.5) + nod, q(15.5) + nod), (q(-2.5), q(2.5)), (q(20) - nod, q(24.5) - nod), coat, side=face,
+            front=lambda j, k: blaze if j in (2, 3) else None, top=lambda i, j: blaze if i > 2 and j in (2, 3) else None)
+    car.box((q(15.5) + nod, q(18.5) + nod), (q(-2), q(2)), (q(18.5) - nod, q(22.5) - nod), coat, front=nose, top=lambda i, j: blaze if j in (1, 2) else None)
+    for v in ((q(-2.5), q(-1)), (q(1), q(2.5))):
+        car.box((q(10) + nod, q(11.5) + nod), v, (q(24.5) - nod, q(26.5) - nod), coat)
+    if not flowing:
+        car.box((q(11.5) + nod, q(14) + nod), (q(-1), q(1)), (q(24.5) - nod, q(25.5) - nod), hair)
+    if flowing:
+        brush(car, q, hair)
+    elif run:
+        wave = math.sin(TAU * car.beat)
+        car.box((q(-15.5), q(-13)), (q(-1.5), q(1.5)), (q(7) + wave, q(14.5)), hair, sway=q(-5.5) - 1.5 * wave)
+    else:
+        car.box((q(-15.5), q(-13)), (q(-1.5), q(1.5)), (q(4), q(14.5)), hair, sway=q(-1.5))
+    car.box((q(-4.5), q(3.5)), (q(-4), q(4)), (q(15), q(16)), tack, near=False)
+    car.box((q(-4.5), q(-3)), (q(-3), q(3)), (q(16), q(17.5)), tack, near=False)
+    for v in ((q(-4), q(-3.5)), (q(3.5), q(4))):
+        car.box((q(-3), q(2)), v, (q(11), q(15)), tack, near=False)
     if horn:
-        car.box((12, 14), (-1, 1), (24.5, 27.5), "gold", sway=-1)
+        spire(car, q(14) + nod, q(24.5) - nod, horn)
     if wings:
-        def feather(i, j):
-            return "L2" if i % 3 == 2 else None
-
-        for side in (-1, 1):
-            for n, (lo, hi) in enumerate(((3.5, 6.5), (6.5, 9), (9, 11))):
-                low = 14 + n * (-1 if car.phase else 1.5)
-                car.box((-8 - 2 * n, 3 - 2 * n), tuple(sorted((side * lo, side * hi))), (low, low + 1.5), "white", top=feather, rear=lambda j, k: "L2")
+        plumes(car, size)
 
 
 def horse(car):
@@ -918,11 +1040,11 @@ def horse(car):
 
 
 def unicorn(car):
-    steed(car, "white", "violet", "violet", "gold", horn=True)
+    steed(car, "white", "violet", "violet", "gold", horn=13, size=GRAND)
 
 
 def pegasus(car):
-    steed(car, "cream", "gold", "glass", "gold", wings=True)
+    steed(car, "snow", "pearl", "glass", "gold", wings=True, size=GRAND, flowing=True)
 
 
 def camel(car):
@@ -935,7 +1057,9 @@ def camel(car):
     def tuft(i, j):
         return "leather"
 
-    legs(car, 4, -11, 3.5, 10, "tan", "leather", 3)
+    run = car.beat is not None
+    nod = round(math.cos(TAU * (car.beat - 0.3))) if run else 0
+    legs(car, 4, -11, 3.5, 10, "tan", "leather", 3, PACE)
     car.box((-12, 8), (-3.5, 3.5), (10, 16), "tan", near=False)
     car.box((-10.5, -4.5), (-3, 3), (16, 20.5), "tan")
     car.box((-9.5, -5.5), (-2, 2), (20.5, 22), "tan", top=tuft)
@@ -945,12 +1069,12 @@ def camel(car):
     for v in ((-4, -3.5), (3.5, 4)):
         car.box((-4.5, 3.5), v, (11.5, 16), "red", side=fringe, near=False)
     car.box((8, 11), (-2, 2), (10.5, 15), "tan")
-    car.box((10, 13.5), (-2, 2), (12, 24), "tan", sway=-3)
-    car.box((10, 16), (-2, 2), (22, 25.5), "tan", side=face)
-    car.box((16, 18.5), (-1.75, 1.75), (21.5, 24), "tan", front=lambda j, k: "OUT" if k == 1 and j in (0, 2) else None)
+    car.box((10 + nod, 13.5 + nod), (-2, 2), (12, 24 - nod), "tan", sway=-3 - nod)
+    car.box((10 + nod, 16 + nod), (-2, 2), (22 - nod, 25.5 - nod), "tan", side=face)
+    car.box((16 + nod, 18.5 + nod), (-1.75, 1.75), (21.5 - nod, 24 - nod), "tan", front=lambda j, k: "OUT" if k == 1 and j in (0, 2) else None)
     for v in ((-2, -1), (1, 2)):
-        car.box((10.5, 12), v, (25.5, 27), "tan")
-    car.box((-13.5, -12), (-1, 1), (8, 15), "leather", sway=-1 - 1.5 * car.phase)
+        car.box((10.5 + nod, 12 + nod), v, (25.5 - nod, 27 - nod), "tan")
+    car.box((-13.5, -12), (-1, 1), (8, 15), "leather", sway=-2 - 1.5 * math.sin(TAU * car.beat) if run else -1)
 
 
 def sled(car):
@@ -1002,45 +1126,51 @@ KINDS = {
     "cabrio": (cabrio, -3),
     "superbike": (superbike, 4),
     "formula": (formula, -3),
-    "unicorn": (unicorn, 9),
+    "unicorn": (unicorn, 14),
     "supercar": (supercar, -3),
     "spider": (spider, -3),
-    "pegasus": (pegasus, 9),
+    "pegasus": (pegasus, 14),
     "speedster": (speedster, -3),
 }
 SLIM = {"kickboard": (11, 4, 0), "toy_horse": (10, 4.5, 0), "bicycle": (14, 4, 3), "scooter": (14, 4.5, 4), "camel": (12, 5, 0), "horse": (12, 5, 0),
-        "motorcycle": (15.5, 4.5, 4), "superbike": (15.5, 4.5, 4), "unicorn": (12, 5, 0), "pegasus": (12, 5, 0)}
+        "motorcycle": (15.5, 4.5, 4), "superbike": (15.5, 4.5, 4)}
+MID = {"unicorn": (16, 7, 0), "pegasus": (16, 7, 0)}
 POSES = {"kickboard": "grip"}
 QUIET = ("kickboard", "toy_horse", "bicycle", "sled", "camel", "horse", "unicorn", "pegasus")
 ANIMALS = ("camel", "horse", "unicorn", "pegasus")
 
 
+def cut_of(kind):
+    return STEEDS if kind in ANIMALS else WHEELS
+
+
 def frames(kind, facing, paint=PAINT):
     out = []
-    for phase in range(PHASES):
-        car = Car(facing, phase, paint)
+    for step in range(cut_of(kind).steps):
+        car = Car(facing, step, paint, cut_of(kind))
         KINDS[kind][0](car)
         out += car.finish()
     return out
 
 
 def sheet(kind):
-    img = Image.new("RGBA", (W * PHASES * 2, H * len(FACINGS)), (0, 0, 0, 0))
+    cut = cut_of(kind)
+    img = Image.new("RGBA", (cut.w * cut.steps * 2, cut.h * len(FACINGS)), (0, 0, 0, 0))
     for j, facing in enumerate(FACINGS):
         for i, frame in enumerate(frames(kind, facing)):
-            img.paste(frame, (i * W, j * H))
+            img.paste(frame, (i * cut.w, j * cut.h))
     return img
 
 
 def shape():
-    return {"frame_width": W, "frame_height": H, "anchor": {"x": SPOT[0], "y": SPOT[1]}, "directions": list(FACINGS), "phases": PHASES, "fps": FPS,
-            "paint": ["#%02x%02x%02x" % PALETTE[name] for name in reversed(PAINT)], "smoke": exhaust.shape()}
+    return {**WHEELS.shape(), "directions": list(FACINGS), "paint": ["#%02x%02x%02x" % PALETTE[name] for name in reversed(PAINT)], "smoke": exhaust.shape()}
 
 
 def meta(kind):
-    long, wide, ahead = SLIM.get(kind, SHADOW)
+    long, wide, ahead = SLIM.get(kind) or MID.get(kind) or SHADOW
     return {"name": kind, "file": "out/characters/vehicle/%s.png" % kind, "bodies": [figure["name"] for figure in character.FIGURES], "lift": KINDS[kind][1],
-            "pose": POSES.get(kind, "sit"), "slim": kind in SLIM, "smoke": kind not in QUIET, "shadow": {"long": long, "wide": wide, "ahead": ahead}}
+            "pose": POSES.get(kind, "sit"), "steed": kind in ANIMALS, "slim": kind in SLIM, "mid": kind in MID, "smoke": kind not in QUIET,
+            "shadow": {"long": long, "wide": wide, "ahead": ahead}}
 
 
 def build():
@@ -1064,6 +1194,7 @@ def main():
     path = ROOT / "manifest.json"
     manifest = json.loads(path.read_text(encoding="utf-8"))
     manifest["ride"] = shape()
+    manifest["steed"] = STEEDS.shape()
     manifest["vehicles"] = save()
     path.write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

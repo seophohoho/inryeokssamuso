@@ -315,8 +315,8 @@ export class HallScene extends Phaser.Scene {
     return figure;
   }
 
-  private over({ spot }: Figure) {
-    return this.view.toScreen({ x: spot.x, y: spot.y - HEAD });
+  private over({ spot, rise }: Figure) {
+    return this.view.toScreen({ x: spot.x, y: spot.y - HEAD - rise });
   }
 
   private mapState() {

@@ -35,7 +35,9 @@
     "speedster": 288
   },
   "ride_half_px": 11,
-  "ride_slim_vehicles": ["kickboard", "toy_horse", "bicycle", "scooter", "camel", "horse", "motorcycle", "superbike", "unicorn", "pegasus"],
+  "ride_slim_vehicles": ["kickboard", "toy_horse", "bicycle", "scooter", "camel", "horse", "motorcycle", "superbike"],
+  "ride_mid_half_px": 9,
+  "ride_mid_vehicles": ["unicorn", "pegasus"],
   "player_size_px": 32,
   "position_save_interval_ms": 10000,
   "chat_max_length": 500,
