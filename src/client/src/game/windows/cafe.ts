@@ -4,7 +4,7 @@ import { closetFile } from "../assets";
 import { DRINKS, EFFECTS, effectWords, type Drink } from "../character/drinks";
 import { clock } from "../hud/overhead";
 import { Button } from "../ui/button";
-import { icon, paper, text, trouble, waiting } from "../ui/flow";
+import { Flow, icon, paper, text, trouble, waiting } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { ACCENT, SIZE, SOFT } from "../ui/theme";
 import { LINE, MAIN, SHUT, type App, type WindowScene } from "../ui/window";
@@ -17,6 +17,7 @@ const KEEPER = { picture: "cafe_cashier", scale: 4, floor: 24 };
 const COLUMNS = 2;
 const GAP = 12;
 const PAD = 21;
+const PICTURE = { w: 72, h: 96, space: 15 };
 const TICK = 500;
 
 export class Cafe implements App {
@@ -86,9 +87,13 @@ export class Cafe implements App {
     const { shell, world } = this;
     const short = drink.price - world.points;
     return paper(shell, "card", wide, PAD, (flow) => {
-      flow.text(drink.name, { bold: true });
-      flow.text(effectWords(drink), { size: SIZE.small, color: SOFT }, 6);
-      flow.text(short > 0 ? `${short}포인트가 모자랍니다.` : `${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
+      const top = flow.y;
+      flow.box.add(icon(shell, `drink_${drink.drink_key}`).setPosition(flow.x, top));
+      const words = new Flow(shell, flow.box, flow.x + PICTURE.w + PICTURE.space, top + 3, flow.width - PICTURE.w - PICTURE.space);
+      words.text(drink.name, { bold: true });
+      words.text(effectWords(drink), { size: SIZE.small, color: SOFT }, 6);
+      words.text(short > 0 ? `${short}포인트 모자람` : `${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
+      flow.y = Math.max(top + PICTURE.h, words.y);
       flow.put(new Button(shell, `${drink.price}포인트`, () => void this.order(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 15);
     }).box;
   }
