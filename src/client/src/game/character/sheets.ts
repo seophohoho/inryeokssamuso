@@ -54,7 +54,7 @@ export const sheetKeys = (scene: Phaser.Scene, closet: ClosetFile, look: Look) =
 export function rideKey(scene: Phaser.Scene, closet: ClosetFile, look: Look) {
   const car = rideOf(closet, look);
   if (!car || !scene.textures.exists(car.file)) return null;
-  const tint = paintOf(look);
+  const tint = car.steed ? null : paintOf(look);
   return tint ? dyed(scene, cutOf(closet, car), car.file, tint) : car.file;
 }
 

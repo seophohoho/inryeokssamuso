@@ -147,11 +147,12 @@ export class Figure {
     const y = Math.round(spot.y);
     const from = this.spot;
     this.fade();
-    this.clock = action === this.action ? this.clock + ms : 0;
-    this.action = action;
     const [pose, facing] = action.split("_");
-    const { animations, ride } = this.closet.shape;
     const riding = this.car !== null && pose !== "sit";
+    const kept = action === this.action || (riding && this.action.startsWith(pose + "_"));
+    this.clock = kept ? this.clock + ms : 0;
+    this.action = action;
+    const { animations, ride } = this.closet.shape;
     if (riding !== this.riding) this.mount(riding);
     this.shadow.setPosition(x, y).setVisible(pose !== "sit");
     if (!riding) {
