@@ -89,11 +89,11 @@ export class World {
     return (["SPEED", "STUDY"] as const).map((effect) => ({ effect, left: this.ends[effect] - now })).filter(({ left }) => left > 0);
   }
 
-  async drink({ drink_key, effect }: Drink) {
+  async drink({ drink_key, effects: given }: Drink) {
     const { points, effects } = await orderDrink(drink_key);
     this.points = points;
     this.brew(effects);
-    if (effect === "SPEED") this.link.send("character_changed");
+    if (given.includes("SPEED")) this.link.send("character_changed");
   }
 
   async loadGacha() {

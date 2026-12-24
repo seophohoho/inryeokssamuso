@@ -788,7 +788,7 @@ export interface DrinksConfig {
     drink_key: string;
     name: string;
     price: number;
-    effect: DrinkEffect;
+    effects: DrinkEffect[];
     minutes: number;
   }[];
 }

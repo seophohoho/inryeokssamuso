@@ -139,14 +139,15 @@ def order_drink(user_id, drink_key):
         if selectors.get_point_balance(user_id) < drink["price"]:
             raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
         now = timezone.now()
-        starts_at = max(now, selectors.get_effect_end(user_id, drink["effect"]) or now)
-        order = DrinkOrder.objects.create(
-            user_id=user_id,
-            drink_key=drink_key,
-            effect=drink["effect"],
-            effect_starts_at=starts_at,
-            effect_ends_at=starts_at + timedelta(minutes=drink["minutes"]),
-        )
+        ends = selectors.get_effect_ends(user_id)
+        order = DrinkOrder(user_id=user_id, drink_key=drink_key)
+        if "SPEED" in drink["effects"]:
+            order.speed_starts_at = max(now, ends["SPEED"] or now)
+            order.speed_ends_at = order.speed_starts_at + timedelta(minutes=drink["minutes"])
+        if "STUDY" in drink["effects"]:
+            order.study_starts_at = max(now, ends["STUDY"] or now)
+            order.study_ends_at = order.study_starts_at + timedelta(minutes=drink["minutes"])
+        order.save()
         PointTransaction.objects.create(
             user_id=user_id,
             kind=PointTransaction.Kind.ORDER,

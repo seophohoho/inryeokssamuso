@@ -167,7 +167,23 @@ def matcha_latte():
     return cup
 
 
-DRINKS = (americano, cold_brew, lemon_ade, cafe_latte, vanilla_latte, matcha_latte)
+def energy_drink():
+    cup = Cup()
+    metal = lit(("L3", "L2", "L1"))
+    cup.stack(28, 1, 5, 1.6, lambda nx, z: metal(nx))
+    cup.stack(27, 19, lambda z: 6.4 if 0 < z < 18 else 5.8, 2, layered(((2, ("L3", "L2", "L1")), (17, ("U2", "U1", "B0")), (19, ("L3", "L2", "L1")))))
+    cup.disc(8, 5.4, 1.9, "L3")
+    cup.disc(8.2, 4.4, 1.3, lambda nx, ny: "L1" if ny < 0 else "L2")
+    cup.line([(11, 8), (12, 8)], "S2")
+    cup.line([(11, 7), (12, 7)], "L3")
+    cup.rows(8, 13, {"a": "F4", "b": "F3", "c": "F2"}, ["....abb", "...abb.", "..abb..", ".abbbbc", "...bbc.", "..bbc..", "..bc...", ".bc....", ".c....."])
+    cup.line([(7, y) for y in range(12, 24)], "C1")
+    for x, y in ((7, 25), (16, 12), (15, 22)):
+        cup.put(x, y, "L2")
+    return cup
+
+
+DRINKS = (americano, cold_brew, lemon_ade, cafe_latte, vanilla_latte, matcha_latte, energy_drink)
 
 
 def build():

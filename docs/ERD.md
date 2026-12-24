@@ -380,9 +380,10 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
 | drink_key | varchar(50) | | | 주문한 음료의 설정 키 |
-| effect | varchar(20) | | O | `SPEED`(이동 속도), `STUDY`(공부 포인트). 효과가 생기기 전 주문은 비어 있다 |
-| effect_starts_at | timestamptz | | O | 효과 시작. 같은 효과가 남아 있으면 그 효과가 끝나는 때 |
-| effect_ends_at | timestamptz | | O | 효과 끝 |
+| speed_starts_at | timestamptz | | O | 이동 속도 효과의 시작. 같은 효과가 남아 있으면 그 효과가 끝나는 때. 이 효과가 없는 음료는 비어 있다 |
+| speed_ends_at | timestamptz | | O | 이동 속도 효과의 끝 |
+| study_starts_at | timestamptz | | O | 공부 포인트 효과의 시작. 정하는 방법은 `speed_starts_at`과 같다 |
+| study_ends_at | timestamptz | | O | 공부 포인트 효과의 끝 |
 | created_at | timestamptz | | | |
 
 #### gacha_ticket_grants

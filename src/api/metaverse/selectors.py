@@ -32,24 +32,22 @@ def get_my_items(user_id):
     return {"points": get_point_balance(user_id), "item_keys": get_owned_item_keys(user_id)}
 
 
-def get_effect_end(user_id, effect):
-    return DrinkOrder.objects.filter(user_id=user_id, effect=effect).aggregate(end=Max("effect_ends_at"))["end"]
+def get_effect_ends(user_id):
+    return DrinkOrder.objects.filter(user_id=user_id).aggregate(SPEED=Max("speed_ends_at"), STUDY=Max("study_ends_at"))
 
 
 def get_active_effects(user_id):
-    rows = DrinkOrder.objects.filter(user_id=user_id, effect_ends_at__gt=timezone.now())
-    ends = dict(rows.values("effect").annotate(end=Max("effect_ends_at")).values_list("effect", "end"))
+    ends = get_effect_ends(user_id)
+    now = timezone.now()
     return {
-        name: ends.get(effect) and timezone.localtime(ends[effect]).isoformat()
-        for name, effect in (("speed_until", DrinkOrder.Effect.SPEED), ("study_until", DrinkOrder.Effect.STUDY))
+        name: timezone.localtime(ends[effect]).isoformat() if ends[effect] and ends[effect] > now else None
+        for name, effect in (("speed_until", "SPEED"), ("study_until", "STUDY"))
     }
 
 
 def get_boosted_minutes(user_id, started_at, ended_at):
-    orders = DrinkOrder.objects.filter(
-        user_id=user_id, effect=DrinkOrder.Effect.STUDY, effect_starts_at__lt=ended_at, effect_ends_at__gt=started_at
-    )
-    spans = (min(order.effect_ends_at, ended_at) - max(order.effect_starts_at, started_at) for order in orders)
+    orders = DrinkOrder.objects.filter(user_id=user_id, study_starts_at__lt=ended_at, study_ends_at__gt=started_at)
+    spans = (min(order.study_ends_at, ended_at) - max(order.study_starts_at, started_at) for order in orders)
     return int(sum(spans, timedelta()).total_seconds() // 60)
 
 

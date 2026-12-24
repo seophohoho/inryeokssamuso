@@ -69,12 +69,13 @@ export class Cafe implements App {
         body: (flow) => {
           const wide = Math.floor((flow.width - GAP * (COLUMNS - 1)) / COLUMNS);
           const cards = DRINKS.map((drink) => this.card(drink, wide));
-          const tall = Math.max(...cards.map(({ height }) => height));
-          cards.forEach((card, i) => {
-            card.setPosition(flow.x + (i % COLUMNS) * (wide + GAP), flow.y + Math.floor(i / COLUMNS) * (tall + GAP));
-            flow.box.add(card);
-          });
-          flow.y += Math.ceil(cards.length / COLUMNS) * (tall + GAP) - GAP;
+          for (let i = 0; i < cards.length; i += COLUMNS) {
+            const row = cards.slice(i, i + COLUMNS);
+            row.forEach((card, k) => card.setPosition(flow.x + k * (wide + GAP), flow.y));
+            flow.box.add(row);
+            flow.y += Math.max(...row.map(({ height }) => height)) + GAP;
+          }
+          flow.y -= GAP;
         },
       },
       at,
@@ -91,7 +92,7 @@ export class Cafe implements App {
       flow.box.add(icon(shell, `drink_${drink.drink_key}`).setPosition(flow.x, top));
       const words = new Flow(shell, flow.box, flow.x + PICTURE.w + PICTURE.space, top + 3, flow.width - PICTURE.w - PICTURE.space);
       words.text(drink.name, { bold: true });
-      words.text(effectWords(drink), { size: SIZE.small, color: SOFT }, 6);
+      effectWords(drink).forEach((line, i) => words.text(line, { size: SIZE.small, color: SOFT }, i ? 3 : 6));
       words.text(short > 0 ? `${short}포인트 모자람` : `${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
       flow.y = Math.max(top + PICTURE.h, words.y);
       flow.put(new Button(shell, `${drink.price}포인트`, () => void this.order(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 15);
@@ -123,7 +124,7 @@ export class Cafe implements App {
     const { shell, world } = this;
     this.isBusy = true;
     this.draw(shell.at);
-    let words = `${drink.name}: ${drink.minutes}분 동안 ${effectWords(drink)}`;
+    let words = `${drink.name}: ${drink.minutes}분 동안 ${effectWords(drink).join(", ")}`;
     try {
       await world.drink(drink);
     } catch (error) {

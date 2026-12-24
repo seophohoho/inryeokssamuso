@@ -10,17 +10,22 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name='drinkorder',
-            name='effect',
-            field=models.CharField(blank=True, choices=[('SPEED', 'Speed'), ('STUDY', 'Study')], max_length=20, null=True),
-        ),
-        migrations.AddField(
-            model_name='drinkorder',
-            name='effect_ends_at',
+            name='speed_ends_at',
             field=models.DateTimeField(blank=True, null=True),
         ),
         migrations.AddField(
             model_name='drinkorder',
-            name='effect_starts_at',
+            name='speed_starts_at',
+            field=models.DateTimeField(blank=True, null=True),
+        ),
+        migrations.AddField(
+            model_name='drinkorder',
+            name='study_ends_at',
+            field=models.DateTimeField(blank=True, null=True),
+        ),
+        migrations.AddField(
+            model_name='drinkorder',
+            name='study_starts_at',
             field=models.DateTimeField(blank=True, null=True),
         ),
     ]

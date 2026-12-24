@@ -13,4 +13,4 @@ export const EFFECTS: Record<DrinkEffect, { title: string; words: string }> = {
   STUDY: { title: "공부 포인트", words: `공부 1분에 ${study_bonus_per_minute}포인트 더` },
 };
 
-export const effectWords = ({ effect }: Drink) => EFFECTS[effect].words;
+export const effectWords = ({ effects }: Drink) => effects.map((effect) => EFFECTS[effect].words);
