@@ -35,14 +35,14 @@ export function text(scene: Phaser.Scene, words: string, { size = SIZE.body, col
   return made;
 }
 
-export function outline(made: Phaser.GameObjects.Text) {
+export function outline(made: Phaser.GameObjects.Text, color: string = EDGE) {
   const { style } = made;
   const sync = style.syncStyle.bind(style);
   style.syncStyle = (canvas, context) => {
     sync(canvas, context);
     context.lineJoin = "miter";
   };
-  return made.setStroke(EDGE, STROKE);
+  return made.setStroke(color, STROKE);
 }
 
 export function clip(made: Phaser.GameObjects.Text, width: number) {
