@@ -1,6 +1,7 @@
 import "../phaserGlobal";
 import * as Phaser from "phaser";
 import CanvasInput from "phaser3-rex-plugins/plugins/canvasinput.js";
+import { Caret, LINE, plain, SLACK } from "./caret";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
 import { BARK, CREAM, fontOf, INK, SIZE, ceil3 } from "./theme";
@@ -29,6 +30,7 @@ export const closeField = () => active?.close();
 
 export class Field extends Phaser.GameObjects.Container {
   private readonly editor: CanvasInput;
+  private readonly caret: Caret;
   private readonly skin: Skin;
   private readonly hint: Phaser.GameObjects.Text;
   private readonly area: boolean;
@@ -41,7 +43,8 @@ export class Field extends Phaser.GameObjects.Container {
     private readonly options: FieldLook,
   ) {
     super(scene);
-    const { area = false, hint = "", max, value = "", center = false } = options;
+    const { area = false, hint = "", max, center = false } = options;
+    const value = plain(options.value ?? "");
     const width = ceil3(options.width);
     const height = ceil3(options.height ?? (area ? 168 : 57));
     const sign = options.icon ? icon(scene, options.icon) : null;
@@ -53,24 +56,26 @@ export class Field extends Phaser.GameObjects.Container {
     this.skin = new Skin(scene, "field", width, height);
     this.hint = text(scene, hint, { color: BARK, width: area ? inner : undefined });
     if (!area) clip(this.hint, inner);
-    this.hint.setPosition(left, area ? PAD : Math.round((height - this.hint.height) / 2));
-    this.editor = new CanvasInput(scene, left, area ? PAD - 4 : 0, inner, height - (area ? PAD * 2 - 8 : 12), {
+    this.hint.setPosition(left, area ? PAD - 6 : Math.round((height - this.hint.height) / 2));
+    const top = area ? PAD - 13 : 0;
+    const tall = area ? Math.floor((height - PAD) / LINE) * LINE + SLACK : height - 12;
+    this.editor = new CanvasInput(scene, left, top, inner, tall, {
       textArea: area,
       text: value,
       maxLength: max,
       style: { fontFamily: fontOf(SIZE.body), fontSize: `${SIZE.body}px`, color: INK, backgroundColor: null },
-      cursorStyle: { backgroundColor: INK, color: CREAM },
-      wrap: { lineHeight: Math.round(SIZE.body * 1.4), hAlign: center ? "center" : "left" },
+      rangeStyle: { backgroundColor: INK, color: CREAM },
+      wrap: { lineHeight: LINE, maxLines: area ? 0 : 1, hAlign: center ? "center" : "left" },
       edit: { enterClose: false },
       onOpen: () => this.opened(),
       onClose: () => this.closed(),
       onUpdate: (next: string) => this.changed(next),
     } as unknown as CanvasInput.IConfig);
     this.editor.setOrigin(0);
+    this.caret = new Caret(scene, this.editor, area);
     sign?.setPosition(PAD, Math.round((height - sign.displayHeight) / 2));
-    this.add([this.skin, ...(sign ? [sign] : []), this.hint, this.editor]).setSize(width, height);
-    this.skin.setInteractive({ cursor: "text" }).on("pointerup", () => this.open());
-    if (this.editor.input) this.editor.input.cursor = "text";
+    this.add([this.skin, ...(sign ? [sign] : []), this.hint, this.editor, this.caret]).setSize(width, height);
+    Object.assign(this.editor.input!, { cursor: "text", customHitArea: true, hitArea: new Phaser.Geom.Rectangle(-left, -top, width, height) });
     this.hint.setVisible(!value);
   }
 
@@ -93,8 +98,8 @@ export class Field extends Phaser.GameObjects.Container {
   }
 
   setValue(value: string) {
-    this.words = value;
-    this.editor.setText(value);
+    this.words = plain(value);
+    this.editor.setText(this.words);
     this.hint.setVisible(!value && !this.isOpen);
     return this;
   }
@@ -122,6 +127,7 @@ export class Field extends Phaser.GameObjects.Container {
 
   private opened() {
     active = this;
+    this.caret.start();
     this.hint.setVisible(false);
     this.dress();
     this.options.onOpen?.();
@@ -129,6 +135,7 @@ export class Field extends Phaser.GameObjects.Container {
 
   private closed() {
     if (active === this) active = null;
+    if (this.caret.scene) this.caret.stop();
     if (!this.skin.scene) return;
     this.hint.setVisible(!this.words);
     this.dress();
