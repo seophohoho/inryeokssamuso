@@ -105,6 +105,7 @@ export class Shop implements App {
             names: goods.map(({ name }) => name),
             tall: MAIN.y + MAIN.h - TOP,
             large: slot in SHOWING,
+            graded: true,
             chosen: () => this.picked,
             pick: (name) => {
               this.picked = name;

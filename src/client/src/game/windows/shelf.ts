@@ -1,11 +1,13 @@
 import * as Phaser from "phaser";
+import { gradeOf } from "../character/catalog";
 import type { Slot } from "../character/closet";
 import { dyeOnto, HAIR, PAINT, type Shades } from "../character/dye";
-import { icon, text, type Flow, type Node } from "../ui/flow";
+import { icon, outline, text, type Flow, type Node } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { onTap } from "../ui/tap";
-import { INK, SIZE, SOFT } from "../ui/theme";
+import { INK, PAPER, SIZE, SOFT } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
+import { gradeText } from "./grade";
 
 const DYED = { hair: { from: "shelf_hair", onto: "shelf_hair_dyed", shades: HAIR }, vehicle: { from: "shelf_vehicle", onto: "shelf_vehicle_dyed", shades: PAINT } } satisfies Partial<
   Record<Slot, { from: string; onto: string; shades: Shades }>
@@ -14,6 +16,7 @@ const SMALL = { box: 108, picture: 96, columns: 6 };
 const LARGE = { box: 222, picture: 192, columns: 3 };
 const PRICE = 30;
 const GAP = 6;
+const CORNER = 6;
 
 interface Goods {
   shell: WindowScene;
@@ -26,6 +29,7 @@ interface Goods {
   tip: (flow: Flow, name: string | null) => void;
   price?: (name: string) => { words: string; owned: boolean };
   large?: boolean;
+  graded?: boolean;
 }
 
 export function dyeShelf({ textures }: Phaser.Scene, slot: keyof typeof DYED, color: string | null) {
@@ -48,7 +52,7 @@ export function picturesOf(slot: Slot, body: string, name: string | null) {
   return [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
 }
 
-export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large }: Goods) {
+export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large, graded }: Goods) {
   const { box, scene } = flow;
   const { box: size, picture: side, columns } = large ? LARGE : SMALL;
   const tall = size + (price ? PRICE : 0);
@@ -61,6 +65,8 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
       const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
       box.add(picture.setScale(side / picture.width));
     }
+    const grade = graded && name ? gradeOf(slot, name) : undefined;
+    if (grade) box.add(outline(gradeText(scene, grade), PAPER).setPosition(x + CORNER, y + CORNER));
     if (name && price) {
       const { words, owned } = price(name);
       const line: Node[] = [icon(scene, owned ? "tick" : "coin"), text(scene, words, { size: SIZE.small, bold: true, color: owned ? SOFT : INK })];

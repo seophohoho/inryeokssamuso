@@ -6,6 +6,7 @@ export const BARK = "#6e4a30";
 export const LINEN = "#dbcdb8";
 export const FADED = "#8a6f52";
 export const CREAM = "#f2f4f0";
+export const PAPER = "#fcf7ee";
 export const EDGE = "#141414";
 export const ACCENT = "#1c3296";
 export const WINE = "#61202b";
