@@ -1,6 +1,6 @@
 # 인력싸무소 배포 시나리오 및 단계별 실행 계획서
 
-작성일: 2026-12-21  
+작성일: 2026-12-21 (수정: 2026-12-24)  
 대상 프로젝트: 인력싸무소 (`final-pjt`)  
 메인 GitHub 저장소: `https://github.com/seophohoho/inryeokssamuso` (`Public`, 개발 브랜치 `dev` / 배포 브랜치 `main`)  
 미러 GitLab 저장소: `https://lab.ssafy.com/seop0937/final-pjt`
@@ -65,7 +65,7 @@ flowchart LR
 
   AF -->|"6시간마다 pg_dump 업로드"| Bucket[("OCI Object Storage (20 GB 무료)")]
   API -->|"슬래시 인증·알림"| MM["SSAFY Mattermost"]
-  API -->|"OAuth·AI 추천"| Ext["GitHub OAuth / SSAFY LLM"]
+  API -->|"OAuth·AI 추천"| Ext["GitHub OAuth / Claude · OpenAI"]
 ```
 
 ### 전체 실행 순서 로드맵
@@ -76,7 +76,7 @@ flowchart LR
 | **Phase 2** | Oracle Cloud 가입 + 오사카 리전 AMD x86_64 서버 생성 + 고정 IP + 방화벽             |      30분 | 해외 결제 가능 카드 (인증용, 청구 없음) |
 | **Phase 3** | Namecheap 도메인 구매 + Cloudflare 연결 + A 레코드 등록                             |      20분 | Phase 2 (서버 고정 IP)                  |
 | **Phase 4** | Oracle 서버 초기 세팅 (Swap, Docker, ES 설정, `.env`, 백업 버킷)                    |      30분 | Phase 2, Phase 3                        |
-| **Phase 5** | 외부 서비스 연동 (GitHub OAuth App, PAT, Mattermost 슬래시 커맨드, LLM 확인)        |      20분 | Phase 3 (도메인 확정)                   |
+| **Phase 5** | 외부 서비스 연동 (GitHub OAuth App, PAT, Mattermost 슬래시 커맨드, AI 키)        |      20분 | Phase 3 (도메인 확정)                   |
 | **Phase 6** | 코드 준비 + GitHub Actions(미러/CI/배포) + Self-Hosted Runner 설치                  |      30분 | Phase 1, Phase 4                        |
 | **Phase 7** | 첫 자동 배포 + SSL 인증서 발급 + ES 색인 + 관리자 생성 + 백업 테스트                |      25분 | Phase 5, Phase 6                        |
 | **Phase 8** | 최종 동작 검증 + Cloudflare 프록시 전환(선택) + 운영·롤백 가이드                    |      15분 | Phase 7                                 |
@@ -86,6 +86,8 @@ flowchart LR
 ## 사전 체크: 지금 저장소에 이미 있는 것 vs 바꿔야 할 것
 
 이 프로젝트를 바로 배포하기 전에, 현재 로컬 저장소 상태를 먼저 알고 가면 작업이 훨씬 빨라집니다.
+
+> **2026-12-24 기준**: 아래 2번과 3번, 그리고 Phase 6-1은 모두 `dev`에 반영됐습니다. AI 키 이름은 이후 `LLM_*`에서 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY`로 바뀌었습니다(D644).
 
 1. **현재 `dev` 브랜치에 이미 있는 운영 인프라 파일**
    - `docker-compose.prod.yml`, `scripts/deploy/build-images.sh`, `scripts/deploy/deploy.sh`, `scripts/deploy/init-cert.sh`
@@ -633,17 +635,19 @@ Airflow가 교육생 GitHub 잔디·저장소 정보를 수집할 때 API 호출
 2. **수신 웹훅 (팀 연락 DM 알림용)**:
    - SSAFY Mattermost **`통합(Integrations)`** → **`수신 웹훅(Incoming Webhooks)`**에서 기존 웹훅 URL 또는 새 웹훅 URL 복사 → `.env`의 `MATTERMOST_WEBHOOK_URL`에 사용.
 
-### 5-4. Oracle 오사카 서버에서 SSAFY LLM 프록시 접속 가능 여부 미리 확인하기
+### 5-4. AI API 키 준비하기
 
-Oracle 서버 SSH 터미널에서 아래 명령어를 실행해 SSAFY GMS LLM 주소가 오사카 서버에서 정상 도달하는지 확인합니다.
+| 키                  | 쓰는 곳                              | 발급                                                                             |
+| ------------------- | ------------------------------------ | -------------------------------------------------------------------------------- |
+| `ANTHROPIC_API_KEY` | 공고 분류, 추천 이유, 안내원         | [platform.claude.com](https://platform.claude.com/settings/keys)                 |
+| `OPENAI_API_KEY`    | 임베딩(추천·검색), 안내원 위험 점수  | [platform.openai.com](https://platform.openai.com/api-keys)                      |
+
+Oracle 서버 SSH 터미널에서 두 키를 확인합니다. 둘 다 `200`이면 됩니다.
 
 ```sh
-curl -i -s --max-time 10 https://gms.ssafy.io/gmsapi/api.openai.com/v1/models \
-  -H "Authorization: Bearer <내_LLM_API_KEY>" | head -n 15
+curl -s -o /dev/null -w "%{http_code}\n" https://api.anthropic.com/v1/models -H "x-api-key: <내_ANTHROPIC_API_KEY>" -H "anthropic-version: 2023-06-01"
+curl -s -o /dev/null -w "%{http_code}\n" https://api.openai.com/v1/models -H "Authorization: Bearer <내_OPENAI_API_KEY>"
 ```
-
-- `HTTP/2 200` 또는 정상 JSON이 나오면 그대로 `.env`에 SSAFY `LLM_API_KEY`를 넣으면 됩니다.
-- 만약 타임아웃이나 `403 Forbidden`이 뜬다면 SSAFY GMS가 외부 클라우드 IP를 제한하는 경우이므로, 대안으로 OpenAI 공식 API 키를 발급받아 `.env`에 `LLM_BASE_URL=https://api.openai.com/v1`, `LLM_MODEL=gpt-4o-mini`(또는 호환 모델)로 설정하면 AI 기능이 정상 동작합니다.
 
 ### 5-5. Oracle 서버에 운영 `.env` 파일 만들기
 
@@ -679,9 +683,12 @@ MATTERMOST_WEBHOOK_URL=여기에_5-3_웹훅URL_입력
 MATTERMOST_SLASH_TOKEN=여기에_5-3_슬래시토큰_입력
 MATTERMOST_SLASH_COMMAND=/인력싸무소
 
-LLM_API_KEY=여기에_LLM_API_KEY_입력
-LLM_BASE_URL=https://gms.ssafy.io/gmsapi/api.openai.com/v1
-LLM_MODEL=gpt-5.4-nano
+ANTHROPIC_API_KEY=여기에_5-4_Anthropic_키_입력
+OPENAI_API_KEY=여기에_5-4_OpenAI_키_입력
+
+GRAFANA_DB_PASSWORD=$(openssl rand -hex 32)
+TELEGRAM_BOT_TOKEN=여기에_텔레그램_봇토큰_입력
+TELEGRAM_CHAT_ID=여기에_텔레그램_대화방번호_입력
 
 BACKUP_S3_ENDPOINT=https://여기에_네임스페이스.compat.objectstorage.ap-osaka-1.oraclecloud.com
 BACKUP_S3_REGION=ap-osaka-1
@@ -698,6 +705,8 @@ EOF
 ```sh
 sudo -u deployer nano /srv/insa/.env
 ```
+
+> 텔레그램 값 2개는 [ALERT_SETUP.md](ALERT_SETUP.md) 1~2번대로 얻습니다. 텔레그램 값이나 `GRAFANA_DB_PASSWORD`가 비어 있으면 배포가 멈춥니다.
 
 > **매우 중요 — `.env` 백업하기!**  
 > `/srv/insa/.env`는 Git에도 올라가지 않고 DB 백업 버킷에도 올라가지 않습니다. 특히 `GITHUB_TOKEN_ENCRYPTION_KEY`와 `POSTGRES_PASSWORD`를 잃어버리면 백업 파일을 복원해도 암호화된 토큰을 풀 수 없습니다. 작성 완료 후 `.env` 사본을 본인 PC의 비밀번호 관리자나 암호화 메모에 따로 보관해 두세요!
@@ -902,7 +911,7 @@ sudo -u deployer nano /srv/insa/.env
            run: docker logout ghcr.io
    ```
 
-6. **`AGENTS.md`, `docs/DEPLOY.md`, `docs/ARCHITECTURE.md` 갱신**:
+6. **`AGENTS.md` 갱신**:
    - GitHub(`seophohoho/inryeokssamuso`, Public)가 메인 저장소이고, GitHub Actions가 SSAFY GitLab으로 자동 미러링한다는 규칙으로 업데이트.
    - `main`에는 직접 push 금지, 오직 GitHub에서 `dev → main` PR 머지로만 운영 배포한다는 규칙 명시.
 
@@ -1043,7 +1052,7 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
 
 1. 맥북 터미널 #1에서 SSH 터널 열기:
    ```sh
-   ssh -i ~/.ssh/inryeokssamuso-oci.key -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 ubuntu@<서버_고정_IP>
+   ssh -i ~/.ssh/inryeokssamuso-oci.key -N -L 9200:127.0.0.1:9200 -L 8090:127.0.0.1:8090 -L 15432:127.0.0.1:15432 -L 3000:127.0.0.1:3000 ubuntu@<서버_고정_IP>
    ```
 2. 맥북 터미널 #2에서 인덱스 생성 스크립트 실행:
 
@@ -1054,7 +1063,9 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
 
    - `created ...` (이미 있으면 `skip ...`) 메시지가 출력되면 완료!
 
-3. 터널이 열려 있는 동안 브라우저에서 `http://localhost:8090`을 열면 운영 **Airflow 관리 화면**도 바로 볼 수 있습니다!
+3. 터널이 열려 있는 동안 브라우저에서 관리 화면도 볼 수 있습니다.
+   - **Grafana (모니터링)**: `http://localhost:3000` (로그인 없음)
+   - **Airflow**: `http://localhost:8090`
 
 ### 7-4. Django 관리자 계정 만들기 & DB 백업 1회 테스트
 
@@ -1091,6 +1102,9 @@ sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-sched
   - `nc -vz -w 3 <서버_고정_IP> 9200` (차단)
   - `nc -vz -w 3 <서버_고정_IP> 8090` (차단)
   - `nc -vz -w 3 <서버_고정_IP> 15432` (차단)
+  - `nc -vz -w 3 <서버_고정_IP> 3000` (차단)
+- [ ] **모니터링**: SSH 터널을 열고 `http://localhost:3000`에서 Grafana 화면 확인
+- [ ] **텔레그램 알림**: [ALERT_SETUP.md](ALERT_SETUP.md) 4번대로 시험 메시지 수신 확인
 - [ ] **Mattermost 회원가입 인증**: 회원가입 화면에서 코드 발급 → SSAFY Mattermost에 `/인력싸무소 <코드>` 입력 → 웹 화면 자동 인증 완료 확인
 - [ ] **GitHub OAuth 연동**: 프로필 설정에서 GitHub 계정 연동 팝업 → `/github/connected` 정상 복귀 확인
 - [ ] **메타버스 실시간 WebSocket**: 메타버스 입장, 캐릭터 이동, 실시간 채팅, 다른 브라우저(시크릿 창)에서 실시간 동기화 확인
@@ -1102,21 +1116,26 @@ sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-sched
 
 Phase 8-1까지 **회색 구름(`DNS only`)**으로 모든 기능이 완벽히 동작하는 것을 확인한 뒤, 두 가지 운영 모드 중 선택합니다.
 
+> **현재: 모드 B 사용 중** (2026-12-24, D667)
+
 | 항목      | 모드 A: 회색 구름 유지 (`DNS only`)                                                                       | 모드 B: 주황 구름 켜기 (`Proxied`)                                                        |
 | --------- | --------------------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------- |
 | 장점      | 설정 변경 없음, Colyseus WebSocket 직접 연결(초저지연·타임아웃 간섭 없음), Certbot HTTP-01 갱신 100% 보장 | Oracle 서버 IP 숨김, Cloudflare 무료 DDoS 방어·WAF·정적 자산 CDN 캐시 활용                |
 | 단점      | DNS 조회 시 Oracle 서버 IP 노출, Cloudflare WAF/DDoS 미적용                                               | 설정을 잘못하면 무한 리다이렉트·인증서 갱신 실패 가능, 유휴 WebSocket 간섭 여부 확인 필요 |
 | 추천 상황 | **SSAFY 시연·발표 기간 안정성 최우선**                                                                    | **외부 공개 운영·보안 강화 원할 때**                                                      |
 
-#### 모드 B(주황 구름 🟠)로 전환하고 싶다면 — **반드시 아래 3가지를 먼저 설정한 뒤 구름을 켜세요!**
+#### 모드 B(주황 구름 🟠)로 전환하고 싶다면 — **반드시 아래 4가지를 먼저 설정한 뒤 구름을 켜세요!**
 
 1. Cloudflare 대시보드 → 왼쪽 **`SSL/TLS`** → **`Overview`** → Encryption mode를 **`Configure`** 클릭 후 반드시 **`Full (strict)`** 선택!
    - **절대 `Flexible`로 두지 마세요!** (`Flexible`은 Cloudflare가 Nginx 80포트로 요청을 보내는데, Nginx 80포트가 다시 `https://`로 301 리다이렉트를 돌려보내 **무한 리다이렉트 루프**가 발생합니다.)
 2. Cloudflare 왼쪽 **`SSL/TLS`** → **`Edge Certificates`** → **`Always Use HTTPS`** 토글을 **`OFF`**로 둡니다.
    - 이유: Nginx가 이미 일반 경로는 301로 HTTPS 리다이렉트하면서, Let's Encrypt 갱신 경로(`/.well-known/acme-challenge/`)만 HTTP로 열어 두도록 설정되어 있습니다. Cloudflare가 `Always Use HTTPS`를 켜면 90일 뒤 자동 갱신이 막힐 수 있습니다.
 3. Cloudflare 왼쪽 **`Network`** → **`WebSockets`** 토글이 **`ON`**인지 확인합니다. (기본값 ON — 메타버스 Colyseus 필수)
-4. 이제 왼쪽 **`DNS` → `Records`**에서 `A` 레코드의 **`Edit`** → **Proxy status**를 **`Proxied (주황 구름 🟠)`**으로 켜고 **`Save`**!
-5. 전환 직후 브라우저에서 `https://<내_도메인>` 접속 및 **메타버스 2~3분 유지·채팅 테스트**를 확인합니다. 만약 메타버스 연결이 자주 끊긴다면 즉시 회색 구름으로 되돌리면 1분 안에 원복됩니다.
+4. Cloudflare 왼쪽 **`Caching`** → **`Configuration`** → **`Browser Cache TTL`**을 **`Respect Existing Headers`**로 바꿉니다.
+5. 이제 왼쪽 **`DNS` → `Records`**에서 `A` 레코드의 **`Edit`** → **Proxy status**를 **`Proxied (주황 구름 🟠)`**으로 켜고 **`Save`**!
+6. 전환 직후 브라우저에서 `https://<내_도메인>` 접속 및 **메타버스 2~3분 유지·채팅 테스트**를 확인합니다. 만약 메타버스 연결이 자주 끊긴다면 즉시 회색 구름으로 되돌리면 1분 안에 원복됩니다.
+
+> 게임 그림을 바꿔 배포한 뒤에는 **`Caching` → `Configuration` → `Purge Everything`**을 누릅니다. 누르지 않으면 옛 그림이 한동안 남습니다.
 
 ---
 
@@ -1168,10 +1187,10 @@ OCI Object Storage `inryeokssamuso-db-backups` 버킷에서 원하는 시점의 
 
 ```sh
 cd /srv/insa
-APP="api realtime airflow airflow-scheduler airflow-dag-processor airflow-triggerer"
+APP="api realtime airflow airflow-scheduler airflow-dag-processor airflow-triggerer grafana"
 sudo -u deployer docker compose -f docker-compose.prod.yml stop $APP
 sudo -u deployer docker compose -f docker-compose.prod.yml exec -T postgres createdb -U app app_restore
-sudo -u deployer docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U app -d app_restore --no-owner --exit-on-error < /srv/insa/backup.dump
+sudo -u deployer docker compose -f docker-compose.prod.yml exec -T postgres pg_restore -U app -d app_restore --no-owner --no-privileges --exit-on-error < /srv/insa/backup.dump
 sudo -u deployer docker compose -f docker-compose.prod.yml exec -T postgres psql -U app -d postgres -c 'ALTER DATABASE app RENAME TO app_old' -c 'ALTER DATABASE app_restore RENAME TO app'
 sudo -u deployer docker compose -f docker-compose.prod.yml up -d
 ```
@@ -1191,7 +1210,7 @@ sudo -u deployer docker compose -f docker-compose.prod.yml exec -T postgres drop
 | `init-cert.sh` 인증서 발급 실패                                           | Cloudflare 주황 구름 + `Always Use HTTPS` ON, 또는 DNS 전파 전                          | Cloudflare DNS를 **회색 구름(`DNS only`)**으로 두고 `dig +short <도메인>` 확인 후 재시도                                                                                |
 | `mirror-to-gitlab` 워크플로 실패 (`pre-receive hook declined`)            | SSAFY GitLab에 `master`/`main`/`dev` 브랜치 보호가 걸려 있거나 기본 브랜치가 `master`임 | `lab.ssafy.com/seop0937/final-pjt` → `Settings → Repository`에서 기본 브랜치를 `dev`로 맞추고 `Protected branches`에서 `Unprotect` (또는 `Allowed to force push` 켜기)  |
 | 로그인·회원가입 시 `403 CSRF_FAILED`                                      | `.env`의 `DOMAIN` 값과 실제 접속 도메인이 다름 (`www.` 포함 여부 등)                    | `.env`의 `DOMAIN`을 실제 접속 도메인과 정확히 일치시키고 `api` 재시작                                                                                                   |
-| AI 추천·자연어 탐색이 응답하지 않음                                       | `docker-compose.prod.yml`에 `LLM_API_KEY` 누락 또는 SSAFY GMS 외부 IP 차단              | Phase 5-4 `curl` 테스트로 확인. 차단 시 OpenAI API 키 + `LLM_BASE_URL` 교체                                                                                             |
+| AI 추천·자연어 탐색이 응답하지 않음                                       | `.env`의 `ANTHROPIC_API_KEY`, `OPENAI_API_KEY` 누락·만료 또는 사용 한도 소진            | Phase 5-4 `curl`로 확인한 뒤 키를 바꾸고 `docker compose -f docker-compose.prod.yml up -d`                                                                                                                   |
 | Oracle 무료 서버 생성 시 `Out of host capacity`                           | 오사카 리전 무료 재고 일시 부족                                                         | 새벽 시간대 재시도 또는 Pay-As-You-Go 전환(Always Free 한도 내 0원 + $1 예산 알림 설정)                                                                                 |
 | Oracle 서버에서 `elasticsearch` 컨테이너가 자꾸 재시작됨                  | `vm.max_map_count` 미설정 또는 메모리 부족                                              | `sysctl vm.max_map_count`가 `262144`인지 확인, `free -h`로 Swap 4 GB 활성화 확인                                                                                        |
 | GitLab 미러가 어느 날 갑자기 인증 실패                                    | 발급한 GitLab Access Token 만료일 도래                                                  | SSAFY GitLab에서 새 토큰 발급 → GitHub `Settings → Secrets → GITLAB_MIRROR_TOKEN` 갱신                                                                                  |
