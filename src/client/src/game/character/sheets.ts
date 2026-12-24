@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
 import { assetUrl } from "../assets";
-import type { ClosetFile } from "./closet";
+import { cutOf, type ClosetFile } from "./closet";
 import { dyeOnto, type Tint } from "./dye";
 import { layersOf, paintOf, rideOf, type Look } from "./look";
 
@@ -11,7 +11,8 @@ export function queueSheets(scene: Phaser.Scene, closet: ClosetFile, look: Look)
   const car = rideOf(closet, look);
   const sheets = layersOf(closet, look).map(({ file }) => ({ file, frameWidth, frameHeight }));
   if (car) {
-    sheets.push({ file: car.file, frameWidth: ride.frame_width, frameHeight: ride.frame_height });
+    const cut = cutOf(closet, car);
+    sheets.push({ file: car.file, frameWidth: cut.frame_width, frameHeight: cut.frame_height });
     sheets.push({ file: ride.smoke.file, frameWidth: ride.smoke.frame_width, frameHeight: ride.smoke.frame_height });
   }
   const missing = sheets.filter(({ file }) => !scene.textures.exists(file));
@@ -53,8 +54,8 @@ export const sheetKeys = (scene: Phaser.Scene, closet: ClosetFile, look: Look) =
 export function rideKey(scene: Phaser.Scene, closet: ClosetFile, look: Look) {
   const car = rideOf(closet, look);
   if (!car || !scene.textures.exists(car.file)) return null;
-  const tint = paintOf(look);
-  return tint ? dyed(scene, closet.shape.ride, car.file, tint) : car.file;
+  const tint = car.steed ? null : paintOf(look);
+  return tint ? dyed(scene, cutOf(closet, car), car.file, tint) : car.file;
 }
 
 export function dropSheets(scene: Phaser.Scene, closet: ClosetFile, looks: Look[], onlyDyed = false) {
