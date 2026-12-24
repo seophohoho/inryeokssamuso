@@ -812,6 +812,8 @@ export interface RealtimeConfig {
   };
   ride_half_px: number;
   ride_slim_vehicles: string[];
+  ride_mid_half_px: number;
+  ride_mid_vehicles: string[];
   player_size_px: number;
   position_save_interval_ms: number;
   chat_max_length: number;

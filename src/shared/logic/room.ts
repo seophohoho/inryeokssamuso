@@ -13,6 +13,8 @@ export interface Sizes {
   foot: number;
   ride: number;
   slim: readonly string[];
+  mid: number;
+  mids: readonly string[];
 }
 
 export interface LaptopFrames {
@@ -111,7 +113,7 @@ export const rideSpeed = (vehicle: string | null | undefined, speeds: Readonly<R
 
 export const footSpeed = (onFoot: number, speedUntil: number, at: number, multiplier: number) => (at < speedUntil ? onFoot * multiplier : onFoot);
 
-export const bodyHalf = (vehicle: string | null | undefined, { foot, ride, slim }: Sizes) => (!vehicle || slim.includes(vehicle) ? foot : ride);
+export const bodyHalf = (vehicle: string | null | undefined, { foot, ride, slim, mid, mids }: Sizes) => (!vehicle || slim.includes(vehicle) ? foot : mids.includes(vehicle) ? mid : ride);
 
 export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) / 2 });
 export const unproject = (x: number, y: number): Spot => ({ x: y + x / 2, y: y - x / 2 });

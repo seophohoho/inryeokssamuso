@@ -308,6 +308,23 @@ test("좁은 탈것을 타면 걷는 사람 크기로 벽에 닿는 데까지 �
   assert.deepEqual([a.me().x, a.me().y], [thin.x, thin.y]);
 });
 
+test("가운데 크기 탈것을 타면 그 크기로 벽에 닿는 데까지만 받는다", async () => {
+  const a = await join();
+  await ride(a, realtimeConfig.ride_mid_vehicles[0]);
+  const wall = walked(-1, 0, 5000, 96, realtimeConfig.ride_mid_half_px);
+  const thin = walked(-1, 0, 5000);
+  const wide = walked(-1, 0, 5000, 96, realtimeConfig.ride_half_px);
+  assert.ok(wall.x > thin.x && wall.x < wide.x);
+  const start = Date.now() - 1000;
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
+  report(a, { x: wall.x, y: wall.y, direction: "W", heading: "W", sent_at: start + 300 });
+  await until(() => a.me().x === wall.x);
+  assert.equal(a.me().epoch, 0);
+  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 400 });
+  await until(() => a.me().epoch === 1);
+  assert.deepEqual([a.me().x, a.me().y], [wall.x, wall.y]);
+});
+
 test("벽에 닿는 데까지는 받고 벽 너머는 되돌린다", async () => {
   const a = await join();
   const wall = walked(-1, 0, 5000);

@@ -14812,6 +14812,9 @@
       "x": 32,
       "y": 40
     },
+    "rest": 0,
+    "phases": 2,
+    "fps": 8,
     "directions": [
       "S",
       "SW",
@@ -14822,8 +14825,6 @@
       "E",
       "SE"
     ],
-    "phases": 2,
-    "fps": 8,
     "paint": [
       "#1c3296",
       "#2f5bea",
@@ -14853,7 +14854,9 @@
       ],
       "lift": 4,
       "pose": "grip",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 11,
@@ -14870,7 +14873,9 @@
       ],
       "lift": 6,
       "pose": "sit",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 10,
@@ -14887,7 +14892,9 @@
       ],
       "lift": -2,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -14904,7 +14911,9 @@
       ],
       "lift": 7,
       "pose": "sit",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 14,
@@ -14921,7 +14930,9 @@
       ],
       "lift": 4,
       "pose": "sit",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 14,
@@ -14938,7 +14949,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -14955,7 +14968,9 @@
       ],
       "lift": 0,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 15,
@@ -14972,7 +14987,9 @@
       ],
       "lift": 1,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -14989,7 +15006,9 @@
       ],
       "lift": 10,
       "pose": "sit",
+      "steed": true,
       "slim": true,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 12,
@@ -15006,7 +15025,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15023,7 +15044,9 @@
       ],
       "lift": 2,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15040,7 +15063,9 @@
       ],
       "lift": 9,
       "pose": "sit",
+      "steed": true,
       "slim": true,
+      "mid": false,
       "smoke": false,
       "shadow": {
         "long": 12,
@@ -15057,7 +15082,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15074,7 +15101,9 @@
       ],
       "lift": 4,
       "pose": "sit",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15.5,
@@ -15091,7 +15120,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15108,7 +15139,9 @@
       ],
       "lift": -1,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15125,7 +15158,9 @@
       ],
       "lift": 1,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15142,7 +15177,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15159,7 +15196,9 @@
       ],
       "lift": 4,
       "pose": "sit",
+      "steed": false,
       "slim": true,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15.5,
@@ -15176,7 +15215,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15191,13 +15232,15 @@
         "base",
         "base_female"
       ],
-      "lift": 9,
+      "lift": 14,
       "pose": "sit",
-      "slim": true,
+      "steed": true,
+      "slim": false,
+      "mid": true,
       "smoke": false,
       "shadow": {
-        "long": 12,
-        "wide": 5,
+        "long": 16,
+        "wide": 7,
         "ahead": 0
       }
     },
@@ -15210,7 +15253,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15227,7 +15272,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15242,13 +15289,15 @@
         "base",
         "base_female"
       ],
-      "lift": 9,
+      "lift": 14,
       "pose": "sit",
-      "slim": true,
+      "steed": true,
+      "slim": false,
+      "mid": true,
       "smoke": false,
       "shadow": {
-        "long": 12,
-        "wide": 5,
+        "long": 16,
+        "wide": 7,
         "ahead": 0
       }
     },
@@ -15261,7 +15310,9 @@
       ],
       "lift": -3,
       "pose": "sit",
+      "steed": false,
       "slim": false,
+      "mid": false,
       "smoke": true,
       "shadow": {
         "long": 15,
@@ -15269,5 +15320,16 @@
         "ahead": 0
       }
     }
-  ]
+  ],
+  "steed": {
+    "frame_width": 88,
+    "frame_height": 80,
+    "anchor": {
+      "x": 44,
+      "y": 63
+    },
+    "rest": 1,
+    "phases": 8,
+    "fps": 20
+  }
 }

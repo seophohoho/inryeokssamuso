@@ -12,7 +12,7 @@ const SPARE_PX_PER_S = 16;
 const INSIDE = 0.5;
 const EDGE = 3;
 const AROUND = [[0, 0], [EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]];
-const SIZES = { foot: roomsFile.half, ride: realtimeConfig.ride_half_px, slim: realtimeConfig.ride_slim_vehicles };
+const SIZES = { foot: roomsFile.half, ride: realtimeConfig.ride_half_px, slim: realtimeConfig.ride_slim_vehicles, mid: realtimeConfig.ride_mid_half_px, mids: realtimeConfig.ride_mid_vehicles };
 
 export interface Pace {
   at: number;

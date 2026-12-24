@@ -235,7 +235,7 @@ def export_closet(manifest):
     ride = {**manifest["ride"], "smoke": {**smoke, "file": stem(smoke["file"])}}
     closet = {
         "shape": {"frame_width": shape["frame_width"], "frame_height": shape["frame_height"], "anchor": shape["anchor"], "directions": shape["directions"],
-                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride},
+                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride, "steed": manifest["steed"]},
         "items": {},
     }
     bodies = [c["name"] for c in manifest["characters"]]
@@ -244,7 +244,7 @@ def export_closet(manifest):
             "name": item["name"],
             "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
             **{key: stem(item[key]) for key in ("file", "hat_file") if key in item},
-            **{key: item[key] for key in ("lift", "pose", "slim", "smoke", "shadow") if key in item},
+            **{key: item[key] for key in ("lift", "pose", "steed", "slim", "mid", "smoke", "shadow") if key in item},
         } for item in manifest[name]]
     folder = CLIENT / "characters"
     shutil.rmtree(folder, ignore_errors=True)
@@ -272,8 +272,9 @@ def export_closet(manifest):
         out.alpha_composite(img, ((side - img.width) // 2, (side - img.height) // 2))
         return out
 
-    def parked(img):
-        w, h = manifest["ride"]["frame_width"], manifest["ride"]["frame_height"]
+    def parked(img, steed):
+        cut = manifest["steed" if steed else "ride"]
+        w, h = cut["frame_width"], cut["frame_height"]
         top = manifest["ride"]["directions"].index(PARKED_FACING) * h
         car = img.crop((0, top, w, top + h))
         car.alpha_composite(img.crop((w, top, w * 2, top + h)))
@@ -289,7 +290,7 @@ def export_closet(manifest):
                 continue
             img = load(OUT / (item["file"] + ".png"))
             if slot == "vehicle":
-                cars["%s/%s" % (slot, item["name"])] = parked(img)
+                cars["%s/%s" % (slot, item["name"])] = parked(img, item["steed"])
                 continue
             if slot == "body":
                 for part in STARTER:
@@ -319,10 +320,11 @@ def check_drinks():
 
 def check_rides(vehicles):
     rules = json.loads(REALTIME.read_text(encoding="utf-8"))
-    listed, paced = rules["ride_slim_vehicles"], sorted(rules["ride_speeds_px_per_s"])
-    drawn = [item["name"] for item in vehicles if item["slim"]]
-    if sorted(listed) != sorted(drawn):
-        raise SystemExit("realtime.json does not list the slim vehicles: %s is not %s" % (listed, drawn))
+    paced = sorted(rules["ride_speeds_px_per_s"])
+    for size in ("slim", "mid"):
+        listed, drawn = rules["ride_%s_vehicles" % size], [item["name"] for item in vehicles if item[size]]
+        if sorted(listed) != sorted(drawn):
+            raise SystemExit("realtime.json does not list the %s vehicles: %s is not %s" % (size, listed, drawn))
     if paced != sorted(item["name"] for item in vehicles):
         raise SystemExit("realtime.json does not give every vehicle a speed: %s" % paced)
 
