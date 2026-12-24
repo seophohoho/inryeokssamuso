@@ -13,7 +13,7 @@ import type { Board, Draw, Wrong } from "./board";
 import { activity, CAMPUSES, CLASSES, COHORTS, consentCard, entry, isCollecting, nameplate, placeOf, tagBox, techNames, techOptions, warn, works } from "./parts";
 import { allChoices, optionsOf, Picker } from "./picker";
 
-const TITLE = "설정";
+const TITLE = "프로필";
 const LABEL = 162;
 const MOST = 10;
 const FACE = 120;
