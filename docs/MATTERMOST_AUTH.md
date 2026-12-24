@@ -1,6 +1,6 @@
 # Mattermost 슬래시 커맨드 인증
 
-회원가입과 비밀번호 재설정은 서버가 먼저 DM을 보내지 않고, 사용자가 SSAFY Mattermost에서 슬래시 커맨드를 직접 입력해 본인 계정을 확인한다(D461~D463). 팀 연락 DM(M10)은 기존 수신 웹훅(`MATTERMOST_WEBHOOK_URL`)을 그대로 쓴다.
+회원가입과 비밀번호 재설정은 서버가 먼저 DM을 보내지 않고, 사용자가 SSAFY Mattermost에서 슬래시 커맨드를 직접 입력해 본인 계정을 확인한다(D461~D463). 팀 연락 DM(M07)은 기존 수신 웹훅(`MATTERMOST_WEBHOOK_URL`)을 그대로 쓴다.
 
 ## 1. SSAFY Mattermost에서 슬래시 커맨드 만들기
 

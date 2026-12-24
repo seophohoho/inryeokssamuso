@@ -2,7 +2,7 @@
 
 정의 파일: `infra/elasticsearch/indices/*.json`. 생성: `infra/elasticsearch/create-indices.sh`.
 
-동기화 규칙(1분 배치, `updated_at`, `deleted_at`)은 [API.md](API.md)의 "읽는 저장소와 최신성"과 [ERD.md](ERD.md)의 공통 규칙을 따른다. 여기서 되풀이하지 않는다.
+동기화 규칙(1분 배치, `updated_at`, `deleted_at`)은 [ERD.md](ERD.md#공통-규칙)의 공통 규칙을 따른다. 여기서 되풀이하지 않는다.
 
 화면의 게시판 조회는 PostgreSQL에서 읽는다. 색인은 에이전트(검색 도구와 추천)만 읽는다(D419). 공모전 목록도 PostgreSQL에서 읽는다(D464). 색인의 공모전은 에이전트 검색 도구와 추천만 읽는다.
 

@@ -123,6 +123,7 @@ export class Wardrobe implements App {
       names: [...(BARE[slot] ? [null] : []), ...owned.map(({ name }) => name)],
       tall: this.room,
       large: slot in SHOWING,
+      graded: true,
       chosen: () => this.trying[slot],
       pick: (name) => {
         this.trying[slot] = name;

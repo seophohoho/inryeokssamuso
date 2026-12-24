@@ -9,16 +9,15 @@ import { HEIGHT, PX, WIDTH } from "../size";
 import type { SoundName, Speaker } from "../sounds";
 import { clip, outline, text } from "../ui/flow";
 import { Skin } from "../ui/skin";
-import { ACCENT, BARK, ceil3, CREAM, FADED, SIZE, SOFT, WINE } from "../ui/theme";
+import { ceil3, CREAM, FADED, SIZE, SOFT, WINE } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
+import { gradeText } from "./grade";
 import { picturesOf } from "./shelf";
 
 export const SHOW = "gacha_show";
 
 const MIDDLE = WIDTH / 2;
 const RANKS = config.grades.map(({ grade }) => grade as string);
-const GRADES = new Map(config.grades.map((each) => [each.grade as string, each.name]));
-const COLORS: Record<string, string> = { COMMON: BARK, RARE: ACCENT, EPIC: "#5c3880", LEGENDARY: WINE };
 const FRAME = { top: 36, bottom: 1044, head: 72, rim: 15 };
 const INSIDE = { top: FRAME.top + FRAME.head, bottom: FRAME.bottom - FRAME.rim };
 const GROUND = 972;
@@ -472,7 +471,7 @@ export class Fanfare {
     const isOne = plan === ONE;
     const size = isOne ? SIZE.body : SIZE.small;
     const name = clip(text(shell, words, { size: isOne ? SIZE.title : SIZE.body, bold: true, ...(is_duplicate ? { color: FADED } : {}) }), plan.name);
-    const rank = text(shell, GRADES.get(grade) ?? grade, { size, color: COLORS[grade] });
+    const rank = gradeText(shell, grade, size);
     const state = text(shell, !is_duplicate ? "새 상품" : isOne ? "꽝! 이미 가진 상품" : "꽝", { size, color: is_duplicate ? WINE : SOFT });
     const row = rank.width + TAG.gap + state.width;
     const wide = ceil3(Math.max(name.width, row) + TAG.pad * 2);
