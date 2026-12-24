@@ -28,7 +28,7 @@
 - 모노레포(monorepo). 서비스 단위로 나누고, 서비스 안은 기능 중심(feature-first)으로 나눈다.
 - 계약 우선(contract-first). 서비스 간 형식을 먼저 정한다.
 - Django: 서비스·셀렉터 패턴. 로직은 `services`, 조회는 `selectors`, `views`는 HTTP 처리만 한다.
-- Realtime: 서버 권위(server-authoritative).
+- Realtime: 서버 권위(server-authoritative). 이동만 예외로, 좌표는 화면이 정하고 서버는 속도와 벽을 검사한다.
 - Pipeline: 오케스트레이션(DAG)과 로직 분리.
 
 ## 규칙

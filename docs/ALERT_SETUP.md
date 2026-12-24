@@ -269,4 +269,4 @@ sudo -u deployer docker compose -f docker-compose.prod.yml logs --since 10m graf
 
 이 출력에는 토큰이 섞일 수 있으니 그대로 남에게 보내지 않는다.
 
-알림이 오는 기준은 [DEPLOY.md](DEPLOY.md#텔레그램-알림)에 있다.
+알림이 오는 기준은 [README](../README.md#모니터링)에 있다.

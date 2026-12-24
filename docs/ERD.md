@@ -1,18 +1,20 @@
 # ERD
 
-PostgreSQL 스키마의 설계 문서다. 결정 이유는 [DECISIONS.md](DECISIONS.md)에 있다.
+결정 기록: [DECISIONS.md](DECISIONS.md)
 
 ## 공통 규칙
 
-- 모든 테이블의 PK는 `id uuid`이고 DB 기본값 `gen_random_uuid()`(UUIDv4)로 만든다. 데이터를 넣는 쪽은 `id`를 보내지 않는다. 아래 컬럼 표에서는 `id`를 생략한다.
-- 시각은 모두 `timestamptz`다.
-- 상태값은 `varchar`에 저장한다. 허용 값 검증은 애플리케이션이 하고 DB `CHECK`는 두지 않는다.
-- 삭제는 soft delete다. `deleted_at`이 있는 테이블은 행을 지우지 않는다. 조회할 때 `deleted_at IS NULL` 조건을 붙인다.
-- 검색 색인 배치는 `updated_at`으로 바뀐 행을 찾는다. 연결 행이나 하위 항목이 바뀌면 부모 행의 `updated_at`을 갱신한다.
-- 팀 테이블은 없다. 누가 팀원이 되었는지는 저장하지 않는다. 작성자와 교육생이 Mattermost로 직접 정한다(D196).
-- 임베딩 벡터는 Elasticsearch에만 둔다.
-- 스키마는 Django Migration으로만 바꾼다. Django 내장 테이블은 이 문서에서 뺀다.
-- NULL 열의 `O`는 NULL 허용, 빈칸은 NOT NULL이다.
+| 항목 | 규칙 |
+|---|---|
+| PK | `id uuid`, 기본값 `gen_random_uuid()`. 아래 표에서는 생략 |
+| 시각 | `timestamptz` |
+| 상태값 | `varchar`. 검증은 애플리케이션, DB `CHECK` 없음 |
+| 삭제 | soft delete(`deleted_at`). 연결 테이블은 행 삭제 |
+| 색인 동기화 | 1분 배치, `updated_at` 기준. 하위 항목이 바뀌면 부모 행도 갱신. `deleted_at` 행은 색인에서 삭제 |
+| 벡터 | Elasticsearch에만 저장 |
+| 팀 테이블 | 없음(D196) |
+| 스키마 변경 | Django Migration |
+| NULL 열 | `O` 허용, 빈칸 NOT NULL |
 
 ## 데이터 구분
 
@@ -38,6 +40,7 @@ erDiagram
         uuid id PK
         varchar login_id UK
         varchar nickname UK
+        varchar mattermost_user_id UK
         varchar mattermost_username UK
     }
     refresh_tokens {
@@ -48,10 +51,12 @@ erDiagram
     mattermost_verifications {
         uuid id PK
         varchar mattermost_user_id
+        varchar session_token_hash UK
     }
     profiles {
         uuid id PK
         uuid user_id FK, UK
+        uuid photo_key UK
     }
     profile_projects {
         uuid id PK
@@ -80,17 +85,17 @@ erDiagram
 | login_id | varchar(50) | UK | | 로그인 아이디 |
 | password | varchar(128) | | | Django 비밀번호 해시 |
 | nickname | varchar(30) | UK | | 화면 표시 이름 |
-| mattermost_user_id | varchar(26) | UK | O | 슬래시 커맨드 인증 시 Mattermost가 넘겨준 고유 ID. 이전 가입 계정은 비어 있다가 재설정 시 채운다 |
+| mattermost_user_id | varchar(26) | UK | O | 슬래시 커맨드 인증 시 Mattermost가 넘겨준 고유 ID. 이전 가입 계정은 재설정 전까지 NULL |
 | mattermost_username | varchar(64) | UK | | DM 대상이자 교육생 식별 |
 | mattermost_verified_at | timestamptz | | | 인증 시각 |
 | privacy_consented_at | timestamptz | | | 개인정보 수집에 동의한 시각 |
 | is_staff | boolean | | | 관리자 여부 |
 | last_login | timestamptz | | O | |
 | failed_login_count | smallint | | | 연속으로 틀린 횟수. 기본값 0 |
-| locked_until | timestamptz | | O | 이 시각까지 로그인을 막는다 |
+| locked_until | timestamptz | | O | 로그인 차단 종료 시각 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
-| deleted_at | timestamptz | | O | 탈퇴 시각. 재가입하면 비우고 같은 행을 다시 쓴다 |
+| deleted_at | timestamptz | | O | 탈퇴 시각. 재가입 시 같은 행 재사용 |
 
 #### refresh_tokens
 
@@ -99,7 +104,7 @@ erDiagram
 | user_id | uuid | FK | | users |
 | token_hash | varchar(128) | UK | | 재발급 토큰의 해시 |
 | expires_at | timestamptz | | | |
-| revoked_at | timestamptz | | O | 교체, 로그아웃, 탈퇴, 비밀번호 재설정 때 채운다 |
+| revoked_at | timestamptz | | O | 폐기 시각(교체, 로그아웃, 탈퇴, 비밀번호 재설정) |
 | created_at | timestamptz | | | |
 
 #### mattermost_verifications
@@ -107,7 +112,7 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | mattermost_user_id | varchar(26) | | O | 슬래시 커맨드로 인증된 Mattermost 사용자 ID |
-| mattermost_username | varchar(64) | | O | 슬래시 커맨드로 인증된 Mattermost 아이디. 인증 전에는 비운다 |
+| mattermost_username | varchar(64) | | O | 슬래시 커맨드로 인증된 Mattermost 아이디. 인증 전 NULL |
 | code_hash | varchar(128) | IDX | | 화면에 띄운 6자리 코드의 해시 |
 | session_token_hash | varchar(128) | UK | O | 인증을 요청한 브라우저 세션 토큰의 해시 |
 | purpose | varchar(20) | | | `SIGNUP`, `PASSWORD_RESET` |
@@ -129,8 +134,8 @@ erDiagram
 | class_no | smallint | | O | 반. 1~6. 본인이 입력 |
 | onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
 | photo_key | uuid | UK | O | 프로필 사진 파일 이름. 파일은 볼륨 `profile-photos`의 `<photo_key>.webp`. 비면 사진 없음 |
-| desired_roles | text[] | | | 희망 직무. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
-| interest_domains | text[] | | | 관심 분야. 온보딩은 `config/choices.json`에서 고른다. 프로필 저장 API는 문자열을 그대로 받는다 |
+| desired_roles | text[] | | | 희망 직무. 선택지는 `config/choices.json`, API는 자유 문자열 |
+| interest_domains | text[] | | | 관심 분야. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -170,8 +175,6 @@ erDiagram
 | profile_id | uuid | FK, UK | | (profile_id, technology_id) 유일 |
 | technology_id | uuid | FK, UK | | technologies |
 
-사용자가 고른 기술과 GitHub 수집이 더한 기술이 함께 들어간다. 출처는 구별하지 않는다(D403).
-
 ### A-2. 모집·알림
 
 ```mermaid
@@ -207,8 +210,8 @@ erDiagram
 |---|---|---|---|---|
 | author_id | uuid | FK | | users |
 | contest_id | uuid | FK | O | 공모전·해커톤 모집글이 고른 대회 |
-| external_url | text | | O | 작성자가 직접 적은 대회 주소. `contest_id`와 함께 두지 않는다 |
-| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘만 `contest_id`나 `external_url` 가운데 하나가 있다 |
+| external_url | text | | O | 직접 입력한 대회 주소. `contest_id`와 배타 |
+| kind | varchar(20) | | | `CONTEST`, `HACKATHON`, `PROJECT`, `OTHER`. 앞의 둘은 `contest_id`나 `external_url` 중 하나 필수 |
 | title | varchar(100) | | | |
 | description | text | | | 프로젝트 내용 |
 | roles | text[] | | | 필요한 직무. 자유 입력 |
@@ -239,14 +242,14 @@ erDiagram
 | attempt_count | smallint | | | |
 | error_message | text | | O | |
 | sent_at | timestamptz | | O | |
-| receipt_status | varchar(20) | | O | 보낸 사람에게 보낸 확인 DM의 결과. `SENT`, `FAILED`. 보내지 않았거나 결과를 적지 못했으면 비운다 |
+| receipt_status | varchar(20) | | O | 확인 DM 결과. `SENT`, `FAILED`, 미발송·미기록 NULL |
 | receipt_error_message | text | | O | 확인 DM이 실패한 이유 |
 | created_at | timestamptz | | | |
 
-부분 유니크: `kind = 'CONTACT'`이고 `status`가 `FAILED`가 아닌 행만.
+부분 UNIQUE (`kind = 'CONTACT'`, `status <> 'FAILED'`)
 
-- (sender_id, recruitment_post_id)
-- (sender_id, recipient_id), `recruitment_post_id`가 `NULL`인 행만
+- `(sender_id, recruitment_post_id)`
+- `(sender_id, recipient_id)`: `recruitment_post_id IS NULL`
 
 ### A-3. 메타버스
 
@@ -293,7 +296,9 @@ erDiagram
     }
     gacha_ticket_grants {
         uuid id PK
-        uuid user_id FK
+        uuid user_id FK, UK
+        varchar kind UK
+        varchar grant_key UK
     }
     gacha_pulls {
         uuid id PK
@@ -301,7 +306,8 @@ erDiagram
     }
     gacha_draws {
         uuid id PK
-        uuid pull_id FK
+        uuid pull_id FK, UK
+        smallint position UK
     }
 ```
 
@@ -312,8 +318,8 @@ erDiagram
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
 | skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
-| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`). 기본값 `{}`. `laptop`이 없는 옛 행은 기본 노트북으로, `vehicle`이 없는 옛 행은 타지 않은 것으로, `vehicle_color`가 없는 옛 행은 원래 색으로 읽는다 |
-| pending_guides | jsonb | | | 아직 닫지 않은 튜토리얼 이름 목록. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`. 캐릭터를 처음 만들 때 셋을 모두 넣는다 |
+| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색 |
+| pending_guides | jsonb | | | 남은 튜토리얼. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`, 캐릭터 생성 시 셋 모두 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 
@@ -350,7 +356,7 @@ erDiagram
 | ended_at | timestamptz | | O | 정상으로 끝난 시각 |
 | discarded_at | timestamptz | | O | 끝 신호 없이 새로 시작해서 버린 시각 |
 
-`ended_at`과 `discarded_at`이 둘 다 NULL인 행은 사용자당 1건이다(부분 UNIQUE).
+부분 UNIQUE: `(user_id)`, `ended_at IS NULL AND discarded_at IS NULL`
 
 #### point_transactions
 
@@ -365,12 +371,10 @@ erDiagram
 | gacha_pull_id | uuid | FK, UK | O | 가챠(`GACHA`)의 근거 |
 | created_at | timestamptz | | | |
 
-- 잔액 컬럼은 없다. 잔액은 `amount`의 합이다.
-- `item_key`가 있는 행은 사용자와 상품마다 1건이다(부분 UNIQUE). 이 행이 곧 소유 기록이다.
+- 잔액: `amount`의 합
+- 부분 UNIQUE: `(user_id, item_key)`, `item_key IS NOT NULL`
 
 #### drink_orders
-
-카페 음료 주문 1건이 1행이다.
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
@@ -379,8 +383,6 @@ erDiagram
 | created_at | timestamptz | | | |
 
 #### gacha_ticket_grants
-
-받은 가챠 티켓 한 묶음이 1행이다. 이벤트로 100장을 받아도 1행이다.
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
@@ -391,26 +393,19 @@ erDiagram
 | remaining | smallint | | | 남은 장수. 0 이상, `ticket_count` 이하(CHECK) |
 | created_at | timestamptz | | | |
 
-- `(user_id, kind, grant_key)`는 UNIQUE다. 같은 티켓을 두 번 받지 않는다.
-- 먼저 받은 묶음부터 쓴다. 기한은 없다.
+UNIQUE: `(user_id, kind, grant_key)`
 
 #### gacha_pulls
 
-뽑기 버튼을 누른 한 번이 1행이다. 10장 뽑기도 1행이다.
-
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
-| id | uuid | PK | | 화면이 만든 값이다 |
+| id | uuid | PK | | 화면에서 생성 |
 | user_id | uuid | FK | | users |
 | draw_count | smallint | | | 뽑은 장수. 1 또는 10 |
 | paid_with | varchar(20) | | | 낸 것. `TICKET`, `POINT` |
 | created_at | timestamptz | | | |
 
-- `POINT`면 낸 포인트가 `point_transactions`에 `GACHA` 행으로 있다. `TICKET`이면 `gacha_ticket_grants`의 `remaining`이 줄어 있다.
-
 #### gacha_draws
-
-나온 상품 1장이 1행이다.
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
@@ -420,7 +415,7 @@ erDiagram
 | item_key | varchar(80) | | | 나온 상품. `config/items.json`의 키 |
 | is_duplicate | boolean | | | 이미 가진 상품이라 꽝인지 |
 
-- `(pull_id, position)`은 UNIQUE다.
+UNIQUE: `(pull_id, position)`
 
 ### A-4. AI 추천·Agent
 
@@ -478,11 +473,11 @@ erDiagram
 |---|---|---|---|---|
 | request_id | uuid | FK, UK | | (request_id, rank) 유일 |
 | rank | smallint | UK | | |
-| match_type | varchar(10) | | O | 팀원 추천만 쓴다. `EXACT`(조건 일치), `SIMILAR`(유사) |
+| match_type | varchar(10) | | O | 팀원 추천 전용. `EXACT`(조건 일치), `SIMILAR`(유사) |
 | score | double precision | | | |
 | reason | text | | | 추천 이유 |
 | evidence | jsonb | | | 근거(출처 종류, 출처 ID, 발췌) |
-| target_user_id | uuid | FK | O | 셋 중 하나만 채운다. 앱이 검사한다 |
+| target_user_id | uuid | FK | O | 셋 중 하나만. 앱에서 검증 |
 | target_post_id | uuid | FK | O | |
 | target_contest_id | uuid | FK | O | |
 | created_at | timestamptz | | | |
@@ -510,8 +505,6 @@ erDiagram
 
 ### A-5. 활동 로그
 
-운영자 통계에 쓰는 행동 기록이다. 모든 행동을 테이블 하나에 담는다(D509).
-
 ```mermaid
 erDiagram
     users ||--o{ activity_events : ""
@@ -525,29 +518,28 @@ erDiagram
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
-| id | uuid | PK | | 이벤트 ID. Django가 파일에 적을 때 만든다 |
+| id | uuid | PK | | 이벤트 ID. Django에서 생성 |
 | user_id | uuid | FK | | users |
 | kind | varchar(20) | | | 아래 표 |
 | mode | varchar(20) | | | `WEB`, `METAVERSE` |
 | occurred_at | timestamptz | | | 발생 시각 |
-| target_id | uuid | | O | 조회한 대상. 가리키는 테이블이 `kind`마다 달라 FK가 없다 |
+| target_id | uuid | | O | 조회한 대상. `kind`별 대상이 달라 FK 없음 |
 | keyword | varchar(100) | | O | 검색어 |
 | result_count | integer | | O | 검색 결과 수 |
 
 | kind | 기록하는 때 | 채우는 컬럼 |
 |---|---|---|
-| `LOGIN` | 아이디와 비밀번호로 로그인했을 때. 가입 직후의 자동 로그인과 토큰 재발급은 적지 않는다 | |
+| `LOGIN` | 아이디·비밀번호 로그인. 자동 로그인, 토큰 재발급 제외 | |
 | `CONTEST_VIEW`, `POST_VIEW`, `STUDENT_VIEW` | 상세 조회가 성공했을 때 | target_id |
-| `CONTEST_SEARCH`, `POST_SEARCH`, `STUDENT_SEARCH` | 검색어가 있는 목록 조회가 성공했을 때. 검색어 없이 조건만 고른 것은 적지 않는다 | keyword, result_count |
+| `CONTEST_SEARCH`, `POST_SEARCH`, `STUDENT_SEARCH` | 검색어가 있는 목록 조회 성공. 조건만 고른 조회 제외 | keyword, result_count |
 
 - 인덱스: `(kind, occurred_at)`
-- 같은 사람이 같은 게시판에서 같은 검색어로 다시 찾으면, 남긴 검색부터 30초까지는 버린다(D513).
-- 7일이 지난 행은 지운다(D515).
-- 구매, 공부, 채팅, 연락, AI 추천, Agent 대화는 각자의 테이블이 원본이라 여기에 적지 않는다(D510).
+- 중복 검색: 30초 이내 제외(D513)
+- 보관: 7일(D515)
 
 ## B. 외부 원천(raw)
 
-원본 응답을 JSONB에 통째로 담는다. 같은 항목을 다시 받으면 같은 행을 덮어쓴다(upsert). 예전 내용은 남지 않는다.
+원본 응답 JSONB, 재수집 시 덮어쓰기(upsert)
 
 ```mermaid
 erDiagram
@@ -587,14 +579,12 @@ erDiagram
 
 #### github_accounts
 
-사용자가 직접 연동하는 값이라 원천은 아니지만, 수집의 기준이라 여기에 둔다.
-
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK, UK | | users |
 | login | varchar(39) | | | 인증한 GitHub 아이디 |
-| github_user_id | bigint | UK | O | 연동을 확정할 때 채운다. 연동을 해제하면 비운다 |
-| access_token_encrypted | text | | O | 암호화한 접근 토큰. 연동을 해제하면 비운다 |
+| github_user_id | bigint | UK | O | 연동 확정 시 저장, 해제 시 NULL |
+| access_token_encrypted | text | | O | 암호화한 접근 토큰(D456). 해제 시 NULL |
 | consented_at | timestamptz | | | 수집 동의 시각 |
 | last_synced_at | timestamptz | | O | 마지막 수집 성공 |
 | created_at | timestamptz | | | |
@@ -603,7 +593,7 @@ erDiagram
 
 #### github_authorizations
 
-GitHub 인증을 마치고 저장을 기다리는 값이다(D453). 확정하거나 만료되면 행을 바로 지운다(soft delete 없음).
+확정·만료 시 행 삭제(D453)
 
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
@@ -728,19 +718,19 @@ erDiagram
 |---|---|---|---|---|
 | raw_item_id | uuid | FK, UK | | contest_raw_items |
 | source_title | text | | | RSS `title` |
-| source_url | text | | | RSS `link`. 주최기관 공고 URL과 다르다 |
+| source_url | text | | | RSS `link`. 주최기관 공고 URL 아님 |
 | source_category | varchar(100) | | O | RSS `category` |
-| source_description | text | | O | RSS `description`. 발췌문일 수 있다 |
+| source_description | text | | O | RSS `description`. 발췌문 가능 |
 | source_published_at | timestamptz | | O | RSS `pubDate` |
 | kind | varchar(20) | | O | 분류 결과. `CONTEST`, `HACKATHON`, `EVENT`, `OTHER` |
 | is_dev_related | boolean | | O | 개발 관련 여부 |
 | summary | text | | O | 요약 |
-| organizer | text | | O | 주최. RSS에 없어 추출한다 |
+| organizer | text | | O | 주최. `description`에서 추출 |
 | apply_starts_on | date | | O | 접수 시작일 |
 | apply_ends_on | date | | O | 접수 마감일 |
 | eligibility | text[] | | | 참가 대상. `누구나`, `일반인`, `대학생`, `대학원생`, `고등학생`, `중학생`, `청소년`, `기타`. 기본 빈 배열 |
 | field_raw | text | | O | 분야 원문(공모아뷰 표기) |
-| field | text[] | | | 분야. `웹`, `모바일`, `AI/데이터`, `게임`, `기타`. 규칙으로 분류한다. 기본 빈 배열 |
+| field | text[] | | | 분야. `웹`, `모바일`, `AI/데이터`, `게임`, `기타`. 규칙 기반 분류. 기본 빈 배열 |
 | region_raw | text | | O | 지역 원문 |
 | region | text | | O | 시·도 17곳 짧은 이름 또는 `전국`. 모르면 NULL |
 | activity_period | text | | O | 활동 기간. 원문 그대로 |
@@ -759,7 +749,7 @@ erDiagram
 
 ### C-2. 일별 집계
 
-지표마다 테이블을 둔다. 같은 날짜를 다시 집계하면 같은 행을 덮어쓰도록 설계했다. **집계 작업은 아직 없어서 테이블이 비어 있다.**
+집계 작업 미구현, 빈 테이블. 날짜는 한국 시간 기준
 
 ```mermaid
 erDiagram
@@ -806,7 +796,7 @@ erDiagram
 | M04 모집글 | recruitment_posts, recruitment_post_technologies |
 | M05 팀 탐색 | recruitment_posts, recruitment_post_technologies |
 | M06 교육생 탐색 | users, profiles, profile_technologies |
-| M07 Mattermost 연동 | users, notification_logs |
+| M07 Mattermost 연락·알림 | users, notification_logs |
 | M08 공모전 수집 | contest_raw_items, collection_runs |
 | M09 데이터 가공 | contests, contest_technologies |
 | M10 GitHub 연동 | github_accounts, github_authorizations, github_raw_items, github_repositories, github_repository_technologies, github_daily_contributions, collection_runs |
@@ -816,29 +806,17 @@ erDiagram
 | M14 탐색 Agent | agent_conversations, agent_messages, recommendation_requests |
 | M15 실시간 처리 | chat_messages, character_positions |
 | M16 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
-| M17 일반 웹 | 전용 테이블 없음. 웹 화면은 인증과 공모전만 |
-| S01 메타버스 | characters, character_positions |
-| S02 캐릭터 | characters, character_positions |
-| 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
-| 공부 모드 | study_sessions, point_transactions |
-| 카페 음료 주문 | drink_orders, point_transactions |
-| 가챠 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters. 확률과 뽑는 값, 상품 등급은 정적 설정 |
-| S03 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
-| S04 시설 상호작용 | 시설 목록은 정적 설정 |
+| M17 랜딩 페이지 | 전용 테이블 없음 |
+| M18 메타버스 | characters, character_positions |
+| M19 캐릭터 | characters, character_positions |
+| M20 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
+| M21 시설 상호작용 | 시설 목록은 정적 설정 |
 | S05 사용자 상호작용 | profiles, notification_logs, activity_events |
 | S06 실시간 채팅 | chat_messages |
 | S07 팀 추천 | recommendation_requests, recommendation_items |
 | S08 공모전 추천 | recommendation_requests, recommendation_items |
-| S09 Mattermost 알림 | notification_logs |
-
-## 가정
-
-결정 질문 없이 채운 항목이다. 틀리면 고친다.
-
-1. 희망 직무, 관심 분야, 모집 직무는 자유 입력 문자열을 여러 개 담는 `text[]`다.
-2. 연결 테이블(`*_technologies`, `technology_aliases`)은 soft delete 대상이 아니다. 목록을 고치면 행을 지우고 다시 넣는다.
-3. 사용자당 GitHub 계정은 1개다. OAuth로 인증한 계정의 공개 정보만 수집한다. 접근 토큰은 암호화해 저장한다(D456).
-4. RSS 최신 목록에서 빠진 공모전은 지우지 않는다.
-5. 채팅은 같은 채널에만 보인다. 맵은 가리지 않는다. 1:1 대화는 없다.
-6. 활동 로그 종류는 로그인, 그리고 공모전·모집글·교육생의 조회와 검색이다.
-7. 일별 집계의 날짜는 한국 시간 기준이다.
+| C04 공부 모드·포인트 | study_sessions, point_transactions |
+| C05 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
+| C06 뽑기 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters. 확률과 뽑는 값, 상품 등급은 정적 설정 |
+| C07 온보딩·튜토리얼 | profiles, characters |
+| 카페 음료 주문 | drink_orders, point_transactions |
