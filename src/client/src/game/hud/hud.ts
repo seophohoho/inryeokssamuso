@@ -37,7 +37,8 @@ const SPACE = 12;
 const CAP = 18;
 const MENU_LEFT = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
 const MENU_AREA = { x: MENU_LEFT, y: HEIGHT - EDGE - BUTTON - CAP, wide: WIDTH - EDGE - MENU_LEFT, tall: BUTTON + CAP };
-const TALK = { x: 618, w: 762 };
+const TALK_LEFT = 618;
+const TALK = { x: TALK_LEFT, w: MENU_LEFT - EDGE - TALK_LEFT };
 
 const TOAST = 4000;
 const CHAT_FAILS: Record<string, string> = {
@@ -343,6 +344,7 @@ export class HudScene extends Phaser.Scene {
     const { world } = this;
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
+    else if (action === "profile") this.show(world.profile);
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
     else if (action === "home") this.confirmReturn();

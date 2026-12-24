@@ -57,7 +57,7 @@ export class World {
       contest_board: new Board("공모전 게시판", contestList, guild),
       student_board: new Board("교육생 목록 게시판", studentList, guild),
     };
-    this.profile = new Board("설정", profilePage(me), guild);
+    this.profile = new Board("프로필", profilePage(me), guild);
   }
 
   async load(closet: ClosetFile) {

@@ -1,4 +1,3 @@
-import type { Shell } from "../board/board";
 import { Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
@@ -13,7 +12,8 @@ import { GUIDE_KEYS, GUIDES, openGuide } from "./guide";
 const SPACE = 36;
 const COLUMNS = 3;
 const KEY = 132;
-const ROW = 39;
+const ROW = 36;
+const ROW_GAP = 3;
 const SAMPLE = "land_common";
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
 const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
@@ -23,7 +23,6 @@ const WRONG = "그 키는 등록할 수 없습니다.";
 
 const TABS = [
   { key: "keys", title: "키 입력", icon: "tab_keys" },
-  { key: "profile", title: "프로필", icon: "tab_profile" },
   { key: "account", title: "계정", icon: "tab_account" },
   { key: "display", title: "디스플레이", icon: "tab_display" },
   { key: "sound", title: "소리", icon: "tab_sound" },
@@ -37,7 +36,6 @@ const CALM: Record<string, string> = {
 
 export class Settings implements App {
   private shell!: WindowScene;
-  private framed!: Shell;
   private speaker!: Speaker;
   private tab = "keys";
   private waiting: Action | null = null;
@@ -47,20 +45,11 @@ export class Settings implements App {
   open(shell: WindowScene) {
     this.shell = shell;
     this.speaker = new Speaker(shell, this.world.options);
-    this.framed = {
-      show: (page, at) => shell.show({ ...page, tabs: this.tabs() }, at),
-      say: (words) => shell.say(words),
-      place: shell.place,
-      get at() {
-        return shell.at;
-      },
-    };
     this.draw();
   }
 
   shut() {
     this.hush();
-    this.world.profile.shut();
   }
 
   private hush() {
@@ -71,7 +60,6 @@ export class Settings implements App {
   private tabs(): Tabs {
     const pick = (key: string) => {
       this.hush();
-      this.world.profile.shut();
       this.tab = key;
       this.draw();
     };
@@ -79,7 +67,6 @@ export class Settings implements App {
   }
 
   private draw(at = 0) {
-    if (this.tab === "profile") return this.world.profile.open(this.framed);
     const bodies: Record<string, (flow: Flow) => void> = {
       keys: (flow) => this.keys(flow),
       account: (flow) => this.account(flow),
@@ -120,7 +107,7 @@ export class Settings implements App {
 
   private key(flow: Flow, action: Action) {
     const { scene } = flow;
-    const top = flow.y + 6;
+    const top = flow.y + ROW_GAP;
     const on = this.waiting === action;
     const name = text(scene, ACTIONS[action].title);
     const button = new Button(scene, on ? "누르세요" : this.world.keys.name(action), () => this.listen(action), { width: KEY, height: ROW, on, size: SIZE.small });
