@@ -1,7 +1,7 @@
 import "../phaserGlobal";
 import * as Phaser from "phaser";
 import CanvasInput from "phaser3-rex-plugins/plugins/canvasinput.js";
-import { Caret, LINE, SLACK } from "./caret";
+import { Caret, LINE, plain, SLACK } from "./caret";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
 import { BARK, CREAM, fontOf, INK, SIZE, ceil3 } from "./theme";
@@ -43,7 +43,8 @@ export class Field extends Phaser.GameObjects.Container {
     private readonly options: FieldLook,
   ) {
     super(scene);
-    const { area = false, hint = "", max, value = "", center = false } = options;
+    const { area = false, hint = "", max, center = false } = options;
+    const value = plain(options.value ?? "");
     const width = ceil3(options.width);
     const height = ceil3(options.height ?? (area ? 168 : 57));
     const sign = options.icon ? icon(scene, options.icon) : null;
@@ -97,8 +98,8 @@ export class Field extends Phaser.GameObjects.Container {
   }
 
   setValue(value: string) {
-    this.words = value;
-    this.editor.setText(value);
+    this.words = plain(value);
+    this.editor.setText(this.words);
     this.hint.setVisible(!value && !this.isOpen);
     return this;
   }

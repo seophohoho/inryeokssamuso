@@ -9,6 +9,8 @@ export const SLACK = 6;
 const RISE = 22;
 const BLINK = 530;
 
+export const plain = (words: string) => words.replaceAll("\f", " ");
+
 type Char = ReturnType<CanvasInput["getCharChildren"]>[number] & { readonly text: string };
 
 interface Row {
@@ -37,6 +39,7 @@ export class Caret extends Phaser.GameObjects.Rectangle {
   private rows: Row[] = [];
   private spot: Spot = { index: -1, tail: false };
   private goal: number | null = null;
+  private top = 0;
   private since = 0;
   private gripped = -1;
 
@@ -64,17 +67,24 @@ export class Caret extends Phaser.GameObjects.Rectangle {
       .on("cursorout", (char: Char) => this.editor.emit("rangeout", char));
     if (!area) return;
     this.editor
-      .on("textchange", () => this.scrollTo(-this.editor.textOY))
+      .on("textchange", () => this.scrollTo(this.top))
       .on("wheel", (pointer: Phaser.Input.Pointer, _dx: number, dy: number, _dz: number, event: Phaser.Types.Input.EventData) => {
-        const before = this.editor.textOY;
-        this.scrollTo((dy * (pointer.event as WheelEvent).deltaMode * 32 || dy) - before);
-        if (this.editor.textOY !== before) event.stopPropagation();
+        const before = this.top;
+        this.scrollTo(before + (dy * (pointer.event as WheelEvent).deltaMode * 32 || dy));
+        if (this.top !== before) event.stopPropagation();
       });
   }
 
   start() {
     this.spot = { index: -1, tail: false };
-    this.editor.textEdit.node?.addEventListener("keydown", (event) => this.press(event as KeyboardEvent));
+    const node = this.editor.textEdit.node!;
+    node.addEventListener("keydown", (event) => this.press(event as KeyboardEvent));
+    node.addEventListener("input", () => {
+      const { value, selectionStart, selectionEnd } = node;
+      if (plain(value) === value) return;
+      node.value = plain(value);
+      node.setSelectionRange(selectionStart, selectionEnd);
+    });
     this.scene.events.on("postupdate", this.follow, this);
   }
 
@@ -144,10 +154,9 @@ export class Caret extends Phaser.GameObjects.Rectangle {
   private under(x: number, y: number) {
     if (this.editor.isOpened) this.editor.updateEditor();
     this.lay();
-    const { textOX, textOY } = this.editor;
-    const at = Phaser.Math.Clamp(Math.floor((y - textOY - SLACK) / LINE), 0, this.rows.length - 1);
+    const at = Phaser.Math.Clamp(Math.floor((y + this.top - SLACK) / LINE), 0, this.rows.length - 1);
     this.goal = null;
-    return this.spotAt(at, x - textOX);
+    return this.spotAt(at, x - this.editor.textOX);
   }
 
   private press(event: KeyboardEvent) {
@@ -162,7 +171,8 @@ export class Caret extends Phaser.GameObjects.Rectangle {
     this.editor.updateEditor();
     this.read();
     const { selectionStart, selectionEnd } = this.editor.textEdit.node!;
-    const from = shiftKey || selectionStart === selectionEnd ? this.spot : { index: (start || up ? selectionStart : selectionEnd)!, tail: false };
+    const edge = shiftKey ? this.spot.index : (start || up ? selectionStart : selectionEnd)!;
+    const from = edge === this.spot.index ? this.spot : { index: edge, tail: edge === selectionEnd };
     const at = this.rowOf(from);
     const row = this.rows[at];
     if (start || end) {
@@ -180,6 +190,7 @@ export class Caret extends Phaser.GameObjects.Rectangle {
   private follow() {
     if (!this.editor.isOpened) return;
     if (this.read()) this.show();
+    if (this.area) this.scrollTo(this.top);
     this.draw();
   }
 
@@ -189,7 +200,7 @@ export class Caret extends Phaser.GameObjects.Rectangle {
     const at = this.rowOf(this.spot);
     if (this.area) {
       const most = at * LINE;
-      return this.scrollTo(Phaser.Math.Clamp(-this.editor.textOY, most + LINE + SLACK - this.editor.height, most));
+      return this.scrollTo(Phaser.Math.Clamp(this.top, most + LINE + SLACK - this.editor.height, most));
     }
     const x = this.xOf(this.spot, this.rows[at]);
     this.editor.textOX = Phaser.Math.Clamp(this.editor.textOX, -x, this.editor.width - x);
@@ -197,9 +208,9 @@ export class Caret extends Phaser.GameObjects.Rectangle {
 
   private scrollTo(y: number) {
     const most = Math.max(0, this.editor.linesCount * LINE + SLACK - this.editor.height);
-    const next = -Phaser.Math.Clamp(y, 0, most);
-    if (next === this.editor.textOY) return;
-    this.editor.textOY = next;
+    this.top = Phaser.Math.Clamp(y, 0, most);
+    if (this.editor.textOY === -this.top) return;
+    this.editor.textOY = -this.top;
     this.editor.dirty = true;
   }
 
