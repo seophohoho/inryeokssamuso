@@ -267,6 +267,17 @@ class PostContactTest(ContactCase):
         self.assertFalse(NotificationLog.objects.exists())
 
 
+class NamelessContactTest(ContactCase):
+    def test_people_without_a_nickname_can_contact_and_be_contacted(self):
+        type(self.sender).objects.update(nickname=None)
+        self.sender.refresh_from_db()
+        for send in (self.contact_post, self.contact_student):
+            self.assertEqual(send().status_code, 201)
+            contact, receipt = self.send.call_args_list[-2:]
+            self.assertIn("`이름 없음`(@sender)", contact.args[1])
+            self.assertIn("`이름 없음`(@receiver)", receipt.args[1])
+
+
 class StudentContactTest(ContactCase):
     def test_student_gets_one_message_apart_from_posts(self):
         self.contact_post()

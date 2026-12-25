@@ -8,7 +8,7 @@ from django.db.models import Case, DateTimeField, F, Q, Value, When
 from django.utils import timezone
 
 from accounts import selectors
-from accounts.models import NICKNAME_MAX_LENGTH, MattermostVerification, RefreshToken, User
+from accounts.models import NICKNAME_CHANGE_LIMIT, MattermostVerification, RefreshToken, User
 from accounts.tokens import (
     hash_refresh_token,
     hash_verification_code,
@@ -222,7 +222,6 @@ def sign_up(*, verification_token, login_id, password, affiliation, photo=None):
     now = timezone.now()
     username = verification.mattermost_username
     mm_user_id = verification.mattermost_user_id
-    nickname = username[:NICKNAME_MAX_LENGTH]
     try:
         with photos.stored(photo) as photo_key, transaction.atomic():
             _consume_code(verification, now)
@@ -234,14 +233,12 @@ def sign_up(*, verification_token, login_id, password, affiliation, photo=None):
                 raise ApiError("ALREADY_REGISTERED", "이미 가입한 Mattermost 계정입니다.", 409)
             if selectors.exists_other_user_with_login_id(login_id, previous_id):
                 raise ApiError("LOGIN_ID_TAKEN", "이미 사용 중인 아이디입니다.", 409)
-            if selectors.exists_other_user_with_nickname(nickname, previous_id):
-                raise ApiError("NICKNAME_TAKEN", "이미 사용 중인 닉네임입니다.", 409)
             user = previous if previous is not None else User(mattermost_username=username)
             user.mattermost_username = username
             if mm_user_id:
                 user.mattermost_user_id = mm_user_id
             user.login_id = login_id
-            user.nickname = nickname
+            user.nickname = None
             user.deleted_at = None
             user.mattermost_verified_at = now
             user.privacy_consented_at = now
@@ -262,8 +259,6 @@ def _conflict_from_integrity_error(error):
     message = str(error)
     if "login_id" in message:
         return ApiError("LOGIN_ID_TAKEN", "이미 사용 중인 아이디입니다.", 409)
-    if "nickname" in message:
-        return ApiError("NICKNAME_TAKEN", "이미 사용 중인 닉네임입니다.", 409)
     return ApiError("ALREADY_REGISTERED", "이미 가입한 Mattermost 계정입니다.", 409)
 
 
@@ -357,6 +352,8 @@ def reset_password(*, verification_token, new_password):
 def change_nickname(user, nickname):
     if user.nickname == nickname:
         return
+    if selectors.is_mattermost_username_of_other(nickname, user.pk):
+        raise ApiError("NICKNAME_TAKEN", "이미 사용 중인 닉네임입니다.", 409)
     user.nickname = nickname
     try:
         with transaction.atomic():
@@ -366,6 +363,20 @@ def change_nickname(user, nickname):
     now = timezone.now()
     profile_services.mark_updated(user.pk, now)
     RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
+
+
+def use_nickname_change(user_id, nickname):
+    with transaction.atomic():
+        user = User.objects.select_for_update(no_key=True).get(pk=user_id)
+        if user.nickname == nickname:
+            return user
+        if user.nickname is not None:
+            if user.nickname_change_count >= NICKNAME_CHANGE_LIMIT:
+                raise ApiError("NICKNAME_CHANGES_USED_UP", "닉네임을 바꿀 기회를 모두 썼습니다.", 409)
+            user.nickname_change_count += 1
+            user.save(update_fields=["nickname_change_count"])
+        change_nickname(user, nickname)
+    return user
 
 
 def withdraw(user, password):

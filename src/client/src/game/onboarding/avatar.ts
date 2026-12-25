@@ -119,7 +119,7 @@ export class AvatarForm implements App {
     );
     this.making = new Button(shell, "아바타 생성", () => void this.make(), { look: "main", width: MAKE, off: this.isSaving }).setPosition((WIDTH - MAKE) / 2, MIDDLE_FOOT);
     box.add([...genders, this.making]);
-    this.field = this.world.me.has_character ? undefined : this.drawName(box);
+    this.field = this.world.isNaming ? this.drawName(box) : undefined;
     let y = this.skins.draw(box, RACK.x, TOP) + 15;
     if (this.tab === "hair") y = this.dyes.draw(box, RACK.x, y) + 15;
     else this.dyes.clear();
@@ -149,8 +149,10 @@ export class AvatarForm implements App {
   }
 
   private drawChoices(flow: Flow) {
-    const { tab, closet, trying } = this;
-    const names = fitting(closet, tab, trying.body).map(({ name }) => name);
+    const { tab, closet, trying, world } = this;
+    const names = fitting(closet, tab, trying.body)
+      .map(({ name }) => name)
+      .filter((name) => !world.me.has_character || world.owns(tab, name));
     this.refresh = drawShelf(flow, {
       shell: this.shell,
       slot: tab,

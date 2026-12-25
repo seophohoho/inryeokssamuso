@@ -78,7 +78,7 @@ def finish_guide(user_id, guide_key):
 
 
 def _apply_nickname(user, saved, nickname):
-    if saved is None:
+    if saved is None or user.nickname is None:
         if nickname is None:
             raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 400)
         account_services.change_nickname(user, nickname)
@@ -328,6 +328,8 @@ def issue_ticket(user):
     character = selectors.get_character(user.pk)
     if character is None:
         raise ApiError("CHARACTER_REQUIRED", "캐릭터를 먼저 만들어 주세요.", 409)
+    if user.nickname is None:
+        raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 409)
     position = selectors.get_position(user.pk)
     now = int(time.time())
     claims = {

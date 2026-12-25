@@ -100,7 +100,7 @@ export class HudScene extends Phaser.Scene {
     this.beacons = new Beacons(this, this.frame);
     this.others = new Phaser.GameObjects.Container(this);
     this.frame.add(this.others);
-    this.overhead = new Overhead(this, this.frame, me.nickname, () => this.hall.since, true);
+    this.overhead = new Overhead(this, this.frame, this.world.nickname, () => this.hall.since, true);
     this.status = new Status(this, this.frame);
     this.buffs = new Buffs(this, this.frame);
     this.menu();
@@ -122,7 +122,8 @@ export class HudScene extends Phaser.Scene {
       this.chat.invite(this.world.keys.name("chat"));
     };
     mark();
-    events.on("say", say).on("keys", mark);
+    const rename = () => this.overhead.rename(this.world.nickname);
+    events.on("say", say).on("keys", mark).on("renamed", rename);
     const heard = {
       state: (state: LinkState) => this.block(state),
       entered: () => this.arrive(),
@@ -141,7 +142,7 @@ export class HudScene extends Phaser.Scene {
     };
     for (const [name, handler] of Object.entries(heard)) link.events.on(name, handler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      events.off("say", say).off("keys", mark);
+      events.off("say", say).off("keys", mark).off("renamed", rename);
       for (const [name, handler] of Object.entries(heard)) link.events.off(name, handler);
     });
     this.setMenu(link);
