@@ -3,10 +3,11 @@ import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@sha
 import { openSite } from "../board/parts";
 import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
+import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { closeField, openedField, steerField } from "../ui/field";
-import { paper, text } from "../ui/flow";
+import { icon, paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
 import { openPopup, type PopupScene } from "../ui/popup";
@@ -47,6 +48,7 @@ const SITES = [
 ];
 const SITES_WIDE = SITES.length * (BUTTON + SPACE) - SPACE;
 const SITES_AREA = { x: WIDTH - EDGE - SITES_WIDE, y: MENU_AREA.y - SPACE - BUTTON, wide: SITES_WIDE, tall: BUTTON };
+const BADGE = 3;
 const TALK_LEFT = 618;
 const TALK = { x: TALK_LEFT, w: MENU_LEFT - EDGE - TALK_LEFT };
 
@@ -75,6 +77,7 @@ export class HudScene extends Phaser.Scene {
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
+  private news!: Phaser.GameObjects.Image;
   private toast: Phaser.GameObjects.Container | null = null;
   private chat!: Chat;
   private window!: WindowScene;
@@ -165,6 +168,7 @@ export class HudScene extends Phaser.Scene {
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
+    this.news.setVisible(hasNews());
     this.guide();
   }
 
@@ -356,15 +360,18 @@ export class HudScene extends Phaser.Scene {
   }
 
   private sites() {
-    SITES.forEach(({ icon, title, more, url }, i) => {
+    SITES.forEach(({ icon: name, title, more, url }, i) => {
       const done = () => {
         this.hall.rest();
+        if (url === PATCH_NOTES) seeNews();
         openSite(url);
       };
-      const button = new Button(this, "", done, { icon, scale: ICON, width: BUTTON, height: BUTTON });
+      const button = new Button(this, "", done, { icon: name, scale: ICON, width: BUTTON, height: BUTTON });
       this.frame.add(button.setPosition(SITES_AREA.x + i * (BUTTON + SPACE), SITES_AREA.y));
       hintOver(button.skin, this.frame, title, { more });
     });
+    this.news = icon(this, "badge_new", ICON);
+    this.frame.add(this.news.setPosition(SITES_AREA.x + SITES_AREA.wide - this.news.displayWidth + BADGE, SITES_AREA.y - BADGE));
   }
 
   private mark() {

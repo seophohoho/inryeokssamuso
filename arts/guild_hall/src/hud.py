@@ -445,6 +445,23 @@ MENU = {
     ]),
 }
 
+BADGES = {
+    "badge_new": ({"h": "F2", "a": "F1", "d": "R2", "w": "L3"}, [
+        "...oooooo...",
+        ".oohhhhhaoo.",
+        ".ohaawwaaao.",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaaaaaaado",
+        "oaaaawwaaado",
+        ".oaaawwaado.",
+        ".ooadddddoo.",
+        "...oooooo...",
+    ]),
+}
+
 
 class Plate:
     def __init__(self, w, h):
@@ -510,6 +527,8 @@ def build():
         stamp(name, 16, key, rows)
     for name, (key, rows) in MENU.items():
         stamp(name, 20, key, rows)
+    for name, (key, rows) in BADGES.items():
+        stamp(name, 12, key, rows)
     gear()
 
 

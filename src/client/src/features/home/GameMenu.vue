@@ -2,6 +2,7 @@
 import { nextTick, ref, useTemplateRef } from "vue";
 import { PATCH_NOTES } from "@/game/links";
 import type { Link } from "@/game/net/link";
+import { hasNews, seeNews } from "@/game/notes";
 import { appVersion } from "@/game/version";
 import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
 import { useCityTime } from "@/features/accounts/cityTime";
@@ -15,12 +16,18 @@ const splash = splashes.length ? splashes[Math.floor(Math.random() * splashes.le
 const time = useCityTime();
 const picking = ref(false);
 const leaving = ref(false);
+const isNew = ref(hasNews());
 const play = useTemplateRef<HTMLButtonElement>("play");
 
 async function back() {
   picking.value = false;
   await nextTick();
   play.value?.focus();
+}
+
+function readNotes() {
+  seeNews();
+  isNew.value = false;
 }
 
 function logout() {
@@ -67,12 +74,21 @@ function logout() {
         :href="PATCH_NOTES"
         target="_blank"
         rel="noopener noreferrer"
-        aria-label="패치노트 (새 탭에서 열림)"
+        :aria-label="isNew ? '패치노트, 새 버전 있음 (새 탭에서 열림)' : '패치노트 (새 탭에서 열림)'"
+        @click="readNotes"
+        @auxclick.middle="readNotes"
       >
         <svg width="22" height="26" viewBox="0 0 11 13" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true">
           <path d="M0 0h8v1h1v1h1v1h1v10H0zM2 3h4v1H2zM2 6h7v1H2zM2 9h7v1H2z" />
         </svg>
         <span>패치노트</span>
+        <svg v-if="isNew" class="badge" viewBox="0 0 12 12" shape-rendering="crispEdges" aria-hidden="true">
+          <path fill="#14192d" d="M3 0h6v1h2v2h1v6h-1v2H9v1H3v-1H1V9H0V3h1V1h2z" />
+          <path fill="#cc602c" d="M3 1h6v1h1v1h1v6h-1v1H9v1H3v-1H2V9H1V3h1V2h1z" />
+          <path fill="#824034" d="M10 3h1v6h-1zM9 9h1v1H9zM4 10h5v1H4z" />
+          <path fill="#f09e3e" d="M3 1h5v1H3zM2 2h1v1H2zM1 3h1v5H1z" />
+          <path fill="white" d="M5 2h2v5H5zM5 8h2v2H5z" />
+        </svg>
       </a>
     </div>
   </main>
@@ -232,12 +248,21 @@ button, .link {
 }
 
 .link {
+  position: relative;
   flex: none;
   gap: 10px;
   height: 52px;
   padding-inline: 12px;
   font-size: 20px;
   text-decoration: none;
+}
+
+.badge {
+  position: absolute;
+  top: -14px;
+  right: -16px;
+  width: 24px;
+  height: 24px;
 }
 
 button svg {
