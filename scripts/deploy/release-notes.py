@@ -11,26 +11,23 @@ def extract_notes(body: str) -> str:
     lines = [line.rstrip() for line in text.split("\n")]
     if NOTES_TITLE not in lines:
         raise ValueError(f"배포 PR 본문에 '{NOTES_TITLE}' 구역이 없습니다")
-    notes = []
-    for line in lines[lines.index(NOTES_TITLE) + 1 :]:
-        if line.startswith("# "):
-            break
-        notes.append(line)
-    return re.sub(r"\n{3,}", "\n\n", "\n".join(notes)).strip()
+    notes = "\n".join(lines[lines.index(NOTES_TITLE) + 1 :])
+    return re.sub(r"\n{3,}", "\n\n", notes).strip()
 
 
 def check_notes(notes: str) -> None:
     if not notes:
         raise ValueError("패치노트 구역이 비어 있습니다")
+    for line in notes.split("\n"):
+        if line.lstrip().startswith("#") and line not in SECTIONS:
+            raise ValueError(f"'{line}'은 쓸 수 없는 제목입니다. 쓸 수 있는 제목: {', '.join(SECTIONS)}")
     summary, *sections = re.split(r"^(?=## )", notes, flags=re.MULTILINE)
-    if not summary.strip() or summary.lstrip().startswith(("- ", "#")):
+    if not summary.strip() or summary.startswith("- "):
         raise ValueError("패치노트는 한두 문장의 요약으로 시작해야 합니다")
     if not sections:
         raise ValueError(f"섹션이 하나도 없습니다. 쓸 수 있는 섹션: {', '.join(SECTIONS)}")
     for section in sections:
         title, *items = section.strip().split("\n")
-        if title not in SECTIONS:
-            raise ValueError(f"'{title}'은 쓸 수 없는 섹션입니다. 쓸 수 있는 섹션: {', '.join(SECTIONS)}")
         if not any(re.match(r"- \S", item) for item in items):
             raise ValueError(f"'{title}' 섹션에 '- '로 시작하는 항목이 없습니다")
 
