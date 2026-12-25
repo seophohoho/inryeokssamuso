@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
+import { fetchMe } from "@/shared/auth/api";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
@@ -160,8 +161,18 @@ export class World {
   }
 
   async rename(wanted: string) {
-    const { nickname, nickname_changes_left } = await changeNickname(wanted);
+    try {
+      this.takeName(await changeNickname(wanted));
+    } catch (error) {
+      await fetchMe().then(({ data }) => this.takeName(data)).catch(() => {});
+      if (this.me.nickname !== wanted) throw error;
+    }
+  }
+
+  private takeName({ nickname, nickname_changes_left }: Pick<Me, "nickname" | "nickname_changes_left">) {
+    const isNew = nickname !== this.me.nickname;
     Object.assign(this.me, { nickname, nickname_changes_left });
+    if (!isNew) return;
     this.events.emit("renamed");
     this.report();
   }

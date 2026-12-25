@@ -35,6 +35,7 @@ export function openRename(scene: Phaser.Scene, world: World, done: (words: stri
         const wanted = field.value.trim();
         if (!wanted) return tell("닉네임을 적어 주세요.", true);
         if (wanted === me.nickname) return tell("지금 쓰는 닉네임입니다.", true);
+        const { nickname, nickname_changes_left: left } = me;
         isSaving = true;
         yes.setOff(true);
         try {
@@ -42,9 +43,13 @@ export function openRename(scene: Phaser.Scene, world: World, done: (words: stri
         } catch (error) {
           isSaving = false;
           const { message } = describeError(error);
-          if (!field.scene) return done(message);
-          yes.setOff(false);
-          return tell(message, true);
+          const isStale = me.nickname !== nickname || me.nickname_changes_left !== left;
+          if (field.scene && !isStale) {
+            yes.setOff(false);
+            return tell(message, true);
+          }
+          if (field.scene) popup.close();
+          return done(message);
         }
         if (field.scene) popup.close();
         done("닉네임을 바꿨습니다.");
