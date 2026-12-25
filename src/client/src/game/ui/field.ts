@@ -4,7 +4,7 @@ import CanvasInput from "phaser3-rex-plugins/plugins/canvasinput.js";
 import { Caret, LINE, plain, SLACK } from "./caret";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
-import { BARK, CREAM, fontOf, INK, SIZE, ceil3 } from "./theme";
+import { BARK, fontOf, INK, SIZE, ceil3 } from "./theme";
 
 export interface FieldLook {
   width: number;
@@ -27,6 +27,18 @@ let active: Field | null = null;
 
 export const openedField = () => active;
 export const closeField = () => active?.close();
+
+export function steerField(event: KeyboardEvent, closing: boolean, sending: boolean) {
+  const field = active;
+  if (!field) return false;
+  if (closing) field.close();
+  else if (!(sending && field.enter()) && !(event.code === "Tab" && field.hop(event.shiftKey ? -1 : 1))) return true;
+  event.preventDefault();
+  return true;
+}
+
+const fieldsIn = (box: Phaser.GameObjects.Container): Field[] =>
+  box.list.flatMap((one) => (one instanceof Field ? [one] : one instanceof Phaser.GameObjects.Container ? fieldsIn(one) : []));
 
 export class Field extends Phaser.GameObjects.Container {
   private readonly editor: CanvasInput;
@@ -64,7 +76,6 @@ export class Field extends Phaser.GameObjects.Container {
       text: value,
       maxLength: max,
       style: { fontFamily: fontOf(SIZE.body), fontSize: `${SIZE.body}px`, color: INK, backgroundColor: null },
-      rangeStyle: { backgroundColor: INK, color: CREAM },
       wrap: { lineHeight: LINE, maxLines: area ? 0 : 1, hAlign: center ? "center" : "left" },
       edit: { enterClose: false },
       onOpen: () => this.opened(),
@@ -74,7 +85,7 @@ export class Field extends Phaser.GameObjects.Container {
     this.editor.setOrigin(0);
     this.caret = new Caret(scene, this.editor, area);
     sign?.setPosition(PAD, Math.round((height - sign.displayHeight) / 2));
-    this.add([this.skin, ...(sign ? [sign] : []), this.hint, this.editor, this.caret]).setSize(width, height);
+    this.add([this.skin, ...(sign ? [sign] : []), this.hint, this.caret.shade, this.editor, this.caret]).setSize(width, height);
     Object.assign(this.editor.input!, { cursor: "text", customHitArea: true, hitArea: new Phaser.Geom.Rectangle(-left, -top, width, height) });
     this.hint.setVisible(!value);
   }
@@ -104,6 +115,13 @@ export class Field extends Phaser.GameObjects.Container {
     return this;
   }
 
+  giveBack(words: string) {
+    if (this.caret.isComposing) this.caret.afterComposing(() => this.giveBack(words));
+    else if (this.isOpen) this.caret.prepend(words);
+    else this.setValue([words, this.words].filter(Boolean).join(" "));
+    return this;
+  }
+
   setHint(hint: string) {
     this.hint.setText(hint);
     if (!this.area) clip(this.hint, this.inner);
@@ -117,8 +135,23 @@ export class Field extends Phaser.GameObjects.Container {
   }
 
   enter() {
-    if (!this.area) this.options.onEnter?.(this.words);
-    return !this.area;
+    if (this.area) return false;
+    this.caret.flush();
+    this.options.onEnter?.(this.words);
+    return true;
+  }
+
+  hop(step: 1 | -1) {
+    let top = this.parentContainer;
+    while (top.parentContainer) top = top.parentContainer;
+    const fields = fieldsIn(top);
+    if (fields.length > 1) {
+      this.caret.flush();
+      this.close();
+      const next = fieldsIn(top).at((fields.indexOf(this) + step) % fields.length)?.open();
+      if (next) top.emit("reveal", next);
+    }
+    return true;
   }
 
   private dress() {
