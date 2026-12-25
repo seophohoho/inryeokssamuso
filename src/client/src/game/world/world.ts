@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchMe } from "@/shared/auth/api";
 import { Board } from "../board/board";
@@ -46,6 +47,8 @@ export class World {
   private orders = 0;
   private settled = 0;
   private unreported = false;
+  private saving: Promise<void> | null = null;
+  private mounting: Promise<void> | null = null;
   private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
@@ -60,6 +63,7 @@ export class World {
     );
     this.link.events
       .on("entered", () => {
+        this.isLoaded = false;
         this.report(this.unreported);
         this.recount().catch(() => {});
       })
@@ -75,11 +79,18 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
+    await this.mounting;
+    await this.saving?.catch(() => {});
+    await this.read(closet);
+  }
+
+  private async read(closet: ClosetFile) {
+    const before = this.look;
     const [character] = await Promise.all([fetchCharacter(), this.recount()]);
     this.isLoaded = true;
     if (character) this.remind(character);
     const look = lookOf(closet, character);
-    if (sameLook(look, this.look)) return;
+    if (this.look !== before || sameLook(look, this.look)) return;
     this.look = look;
     this.events.emit("wear");
   }
@@ -146,10 +157,45 @@ export class World {
     }
   }
 
-  async wear(look: Look) {
-    await saveCharacter(outfitOf(look));
-    this.dress(look);
-    this.report();
+  get isChanging() {
+    return this.saving !== null || this.mounting !== null;
+  }
+
+  wear(look: Look) {
+    const saving = this.save(look).finally(() => {
+      if (this.saving === saving) this.saving = null;
+    });
+    this.saving = saving;
+    return saving;
+  }
+
+  private async save(look: Look) {
+    try {
+      await saveCharacter(outfitOf(look));
+      this.dress(look);
+    } catch (error) {
+      this.isLoaded = false;
+      throw error;
+    } finally {
+      this.report();
+    }
+  }
+
+  toggleRide(closet: ClosetFile) {
+    if (this.isChanging || this.link.wishedSeat) return;
+    this.mounting = this.mount(closet, !this.look.riding).finally(() => (this.mounting = null));
+  }
+
+  private async mount(closet: ClosetFile, riding: boolean) {
+    try {
+      if (!this.isLoaded) await this.read(closet);
+      if (this.link.wishedSeat || this.look.riding === riding) return;
+      if (this.look.vehicle) await this.wear({ ...this.look, riding });
+      else this.events.emit("say", "옷장에서 탈것을 먼저 골라 주세요.");
+    } catch (error) {
+      await this.read(closet).catch(() => {});
+      if (this.look.riding !== riding) this.events.emit("say", describeError(error).message);
+    }
   }
 
   get nickname() {

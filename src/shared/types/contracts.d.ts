@@ -215,6 +215,7 @@ export interface Outfit {
   laptop?: string;
   vehicle?: string | null;
   vehicle_color?: string | null;
+  riding?: boolean;
 }
 export interface CharacterSave {
   avatar_key: string;

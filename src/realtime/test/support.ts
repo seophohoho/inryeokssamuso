@@ -22,7 +22,7 @@ export const slow = new Map<string, number>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
 export const drunk = { active_drink: { drink_key: null, until: null } as ActiveDrink };
 export const renamed = { nickname: "처음 이름" };
-export const newOutfit: Record<string, string | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
+export const newOutfit: Record<string, string | boolean | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
   let raw = "";
@@ -156,6 +156,11 @@ export function onServer(player: Player) {
   return [...state.maps.values()].map((map: any) => map.players.get(player.userId)).find(Boolean);
 }
 
+export function endSwap(player: Player) {
+  const { members } = matchMaker.getLocalRoomById(player.room.roomId) as any;
+  delete members.get(player.room.sessionId).pace.swap;
+}
+
 function serverSide(player: Player) {
   return matchMaker.getLocalRoomById(player.room.roomId).clients.getById(player.room.sessionId)!.ref as any;
 }
@@ -187,6 +192,7 @@ export async function leaveAll() {
   drunk.active_drink = { drink_key: null, until: null };
   delete newOutfit.vehicle;
   delete newOutfit.vehicle_color;
+  delete newOutfit.riding;
   await until(async () => true);
   for (let i = 0; i < 100 && (await channelList()).some((item) => item.user_count); i++) await sleep(20);
   calls.length = 0;

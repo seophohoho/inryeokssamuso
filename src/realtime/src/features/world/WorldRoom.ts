@@ -1,12 +1,12 @@
 import { CloseCode, Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
-import { COMPASS, type Sip } from "../../../../shared/logic/room.js";
+import { COMPASS, ridden, type Sip } from "../../../../shared/logic/room.js";
 import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
 import { Chat } from "../chat/chat.js";
-import { doorTo, halt, move, remember, rest, rested } from "../movement/movement.js";
+import { doorTo, halt, move, remember, rest, rested, swapMount } from "../movement/movement.js";
 import { recallPosition, savePositions } from "../movement/positions.js";
 import { Seating } from "../study/study.js";
 import { ENTRANCE, maps } from "./maps.js";
@@ -188,7 +188,9 @@ export class WorldRoom extends Room<{ state: WorldState }> {
         member.player.nickname = nickname;
         member.player.avatar_key = avatar_key;
         member.player.skin_color = skin_color;
+        const from = ridden(member.player.outfit);
         member.player.outfit = toOutfit(outfit);
+        if (from !== ridden(member.player.outfit)) swapMount(member, from, Date.now());
         Object.assign(member.player, sipOf(active_drink));
       } catch (error) {
         recordError("캐릭터 조회 실패", error, member.userId);

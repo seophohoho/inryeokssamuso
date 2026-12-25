@@ -111,6 +111,13 @@ function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: nu
   return { id, ...move(spot), facing: flip ? MIRROR[facing] : facing, laptop: { ...laptop, ...move(laptop) } };
 }
 
+export interface Mount {
+  vehicle?: string | null;
+  riding?: boolean;
+}
+
+export const ridden = ({ vehicle, riding = true }: Mount) => (vehicle && riding ? vehicle : null);
+
 export const rideSpeed = (vehicle: string | null | undefined, speeds: Readonly<Record<string, number>>, onFoot: number) => (vehicle && speeds[vehicle]) || onFoot;
 
 export interface Sip {

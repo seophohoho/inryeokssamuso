@@ -27,7 +27,7 @@
       },
       "required": ["sub", "nickname", "avatar_key", "skin_color", "outfit", "position", "active_drink", "iat", "exp"],
       "examples": [
-        { "sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null }, "position": { "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N" }, "active_drink": { "drink_key": null, "until": null }, "iat": 1797312600, "exp": 1797312660 }
+        { "sub": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null, "riding": false }, "position": { "map_key": "guild_hall_example", "x": 288.0, "y": 480.0, "direction": "N" }, "active_drink": { "drink_key": null, "until": null }, "iat": 1797312600, "exp": 1797312660 }
       ]
     },
     "ticket_result": {

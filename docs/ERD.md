@@ -321,7 +321,7 @@ erDiagram
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
 | skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
-| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색 |
+| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`), 타는 중인지(`riding`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색. `riding`이 없으면 탈것이 있을 때 타는 중 |
 | pending_guides | jsonb | | | 남은 튜토리얼. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`, 캐릭터 생성 시 셋 모두 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |

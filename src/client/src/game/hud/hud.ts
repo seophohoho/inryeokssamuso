@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
+import { closetFile } from "../assets";
 import { openSite } from "../board/parts";
 import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
@@ -167,6 +168,7 @@ export class HudScene extends Phaser.Scene {
     this.status.show(this.hall.roomName, this.world.points);
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
+    this.buttons.get("ride")!.setOn(this.world.look.riding).setOff(this.world.link.wishedSeat !== null);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
     this.news.setVisible(hasNews());
     this.guide();
@@ -386,6 +388,7 @@ export class HudScene extends Phaser.Scene {
     const { world } = this;
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
+    else if (action === "ride") world.toggleRide(closetFile(this));
     else if (action === "profile") this.show(world.profile);
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
