@@ -15482,6 +15482,56 @@
       "file": "out/characters/shoe/male_mule.png"
     },
     {
+      "name": "male_boat",
+      "body": "base",
+      "file": "out/characters/shoe/male_boat.png"
+    },
+    {
+      "name": "male_desert",
+      "body": "base",
+      "file": "out/characters/shoe/male_desert.png"
+    },
+    {
+      "name": "male_hiking",
+      "body": "base",
+      "file": "out/characters/shoe/male_hiking.png"
+    },
+    {
+      "name": "male_padded",
+      "body": "base",
+      "file": "out/characters/shoe/male_padded.png"
+    },
+    {
+      "name": "male_flipflops",
+      "body": "base",
+      "file": "out/characters/shoe/male_flipflops.png"
+    },
+    {
+      "name": "male_monk",
+      "body": "base",
+      "file": "out/characters/shoe/male_monk.png"
+    },
+    {
+      "name": "male_retro",
+      "body": "base",
+      "file": "out/characters/shoe/male_retro.png"
+    },
+    {
+      "name": "male_gomusin",
+      "body": "base",
+      "file": "out/characters/shoe/male_gomusin.png"
+    },
+    {
+      "name": "male_santa",
+      "body": "base",
+      "file": "out/characters/shoe/male_santa.png"
+    },
+    {
+      "name": "male_socks",
+      "body": "base",
+      "file": "out/characters/shoe/male_socks.png"
+    },
+    {
       "name": "female_sneakers",
       "body": "base_female",
       "file": "out/characters/shoe/female_sneakers.png"
@@ -15600,6 +15650,56 @@
       "name": "female_mule",
       "body": "base_female",
       "file": "out/characters/shoe/female_mule.png"
+    },
+    {
+      "name": "female_kkotsin",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_kkotsin.png"
+    },
+    {
+      "name": "female_ballet",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_ballet.png"
+    },
+    {
+      "name": "female_gladiator",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_gladiator.png"
+    },
+    {
+      "name": "female_wedge",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_wedge.png"
+    },
+    {
+      "name": "female_pumps",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_pumps.png"
+    },
+    {
+      "name": "female_laceup",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_laceup.png"
+    },
+    {
+      "name": "female_padded",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_padded.png"
+    },
+    {
+      "name": "female_bunny",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_bunny.png"
+    },
+    {
+      "name": "female_santa",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_santa.png"
+    },
+    {
+      "name": "female_retro",
+      "body": "base_female",
+      "file": "out/characters/shoe/female_retro.png"
     }
   ],
   "hats": [

@@ -1,7 +1,7 @@
 import math
 
-from modern import BLACK, CAMEL, CREAM, GRAY, PINK, WHITE
-from shoes_male import canvas, clog, laced, mule, panda, sole, suede
+from modern import BLACK, CAMEL, CREAM, GRAY, LIGHT, PINK, WHITE, hue
+from shoes_male import canvas, clog, down, laced, mule, padded, panda, retro, santa, sole, suede
 from wear import Shoe
 
 
@@ -149,6 +149,70 @@ def warmers(s):
     return ("white", 0) if s.rise < -0.8 else ("navy", 1)
 
 
+def kkotsin(s):
+    if not s.foot or s.rise > 0.6 and s.fore < 0.6:
+        return None
+    if s.rise < -0.8:
+        return "white", 0
+    if s.fore > 2.8 and s.rise > 0 or s.fore < -1.6:
+        return "leaf", 1
+    return ("gold", 1) if abs(s.fore - 0.8) < 0.6 and abs(s.out) > 1.2 else ("red", 1)
+
+
+def ballet(s):
+    if not s.foot:
+        return PINK if 0.74 < down(s) < 0.82 or down(s) > 0.92 else None
+    if s.rise > 0.4 and s.fore < 1.3:
+        return None
+    return hue(PINK, -1) if s.rise < -1.1 else PINK
+
+
+def gladiator(s):
+    if not s.foot:
+        return ("leather", 1) if int(down(s) * 12.5) % 2 == 0 or abs(s.out) < 0.6 and s.fore > 0 else None
+    if s.rise < -0.9:
+        return "leather", -1
+    if 1 < s.fore < 1.9 or s.fore < -1.6 or abs(s.out) < 0.5 and s.fore > 0:
+        return "leather", 1
+    return None
+
+
+def wedge(s):
+    if not s.foot:
+        return WHITE if down(s) < 0.92 else None
+    if s.rise < -0.2:
+        return "mustard", 0 if int(s.rise * 2.5 + 9) % 2 else 1
+    return WHITE if 0.8 < s.fore else None
+
+
+def pumps(color):
+    def paint(s):
+        if not s.foot:
+            return color if down(s) < 0.92 else None
+        if s.rise < -1.1:
+            return hue(color, -2)
+        return color if s.fore > 1.6 or s.fore < -1.5 else None
+    return paint
+
+
+def laceup(s):
+    if s.foot and s.rise < -0.8:
+        return "camel", -1
+    return laced(s, ("white", 0), "bark", 0.56)
+
+
+def bunny(s):
+    if not s.foot:
+        return None
+    if s.along > 1:
+        return PINK if s.fore > 0.2 and abs(s.out) < 0.3 else WHITE
+    if s.rise > 0.5 and s.fore < 0.2:
+        return None
+    if s.rise < -1.3:
+        return PINK
+    return WHITE
+
+
 SHOES = (
     Shoe("female_sneakers", sneakers, 0.82, 0.4),
     Shoe("female_maryjanes", maryjanes, 0.65, 0.3),
@@ -174,4 +238,14 @@ SHOES = (
     Shoe("female_clog", clog(WHITE), 0.95, 0.55),
     Shoe("female_clog_pink", clog(PINK), 0.95, 0.55),
     Shoe("female_mule", mule(CAMEL, CREAM), 0.95, 0.5),
+    Shoe("female_kkotsin", kkotsin, 0.95, 0.35),
+    Shoe("female_ballet", ballet, 0.7, 0.3),
+    Shoe("female_gladiator", gladiator, 0.6, 0.3),
+    Shoe("female_wedge", wedge, 0.84, 0.6),
+    Shoe("female_pumps", pumps(("red", 1)), 0.84, 0.3),
+    Shoe("female_laceup", laceup, 0.54, 0.4, 0.2),
+    Shoe("female_padded", padded(LIGHT, WHITE), 0.6, 0.6, 0.3),
+    Shoe("female_bunny", bunny, 0.7, 0.6, toe=(((-0.9, 1.4, 2.2), (0.8, 0.8, 1.5)), ((0.9, 1.4, 2.2), (0.8, 0.8, 1.5)))),
+    Shoe("female_santa", santa(("red", 1), BLACK), 0.6, 0.45, 0.6),
+    Shoe("female_retro", retro(("violet", 1), WHITE, ("gold", 1)), 0.88, 0.45),
 )
