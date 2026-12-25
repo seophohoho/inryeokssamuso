@@ -120,8 +120,6 @@ jobs:
           if gh release view "$RELEASE_TAG" --repo "$GITHUB_REPOSITORY" >/dev/null 2>&1; then
             exit 0
           fi
-          PR_BODY="$(gh api "repos/${GITHUB_REPOSITORY}/commits/${GITHUB_SHA}/pulls" --jq "[.[] | select(.merge_commit_sha == \"${GITHUB_SHA}\")][0].body // \"\"" || true)"
-          export PR_BODY
           if python3 scripts/deploy/release-notes.py /tmp/release-notes.md; then
             gh release create "$RELEASE_TAG" \
               --repo "$GITHUB_REPOSITORY" \
