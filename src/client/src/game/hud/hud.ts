@@ -186,7 +186,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
-    const placed = this.signs.show(signs, this.world.keys.name("use"));
+    const placed = this.signs.show(signs, this.world.keys.name("use"), [SITES_AREA]);
     this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
   }
 
