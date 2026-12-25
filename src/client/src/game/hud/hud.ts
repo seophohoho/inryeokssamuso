@@ -3,7 +3,7 @@ import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@sha
 import type { Link, LinkState } from "../net/link";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
-import { closeField, openedField } from "../ui/field";
+import { closeField, openedField, steerField } from "../ui/field";
 import { paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
@@ -108,7 +108,11 @@ export class HudScene extends Phaser.Scene {
       this,
       this.frame,
       me.user_id,
-      (words) => link.send("chat_send", { client_message_id: String(++this.sent), content: words }),
+      (words) => {
+        const id = String(++this.sent);
+        link.send("chat_send", { client_message_id: id, content: words });
+        return id;
+      },
       () => this.hall.rest(),
       () => this.say("지난 채팅을 불러오지 못했습니다."),
     );
@@ -128,7 +132,10 @@ export class HudScene extends Phaser.Scene {
         this.chat.enter(link.channel);
       },
       chat_message: (message: ChatMessage) => this.hear(message),
-      chat_failed: ({ code }: ChatFailed) => this.say(CHAT_FAILS[code] ?? CHAT_FAILS.SAVE_FAILED),
+      chat_failed: ({ client_message_id, code }: ChatFailed) => {
+        this.say(CHAT_FAILS[code] ?? CHAT_FAILS.SAVE_FAILED);
+        this.chat.giveBack(client_message_id);
+      },
       seat_failed: ({ code }: SeatFailed) => this.say(SEAT_FAILS[code] ?? SEAT_FAILS.STUDY_FAILED),
       travel_failed: () => this.say("이동하지 못했습니다."),
     };
@@ -378,12 +385,7 @@ export class HudScene extends Phaser.Scene {
     }
     const closing = keys.is("close", event.code);
     const sending = keys.is("send", event.code);
-    const field = openedField();
-    if (field) {
-      if (closing) field.close();
-      if (closing || (sending && field.enter())) event.preventDefault();
-      return;
-    }
+    if (steerField(event, closing, sending)) return;
     if (this.chat.isOpen) {
       if (!closing) return;
       event.preventDefault();

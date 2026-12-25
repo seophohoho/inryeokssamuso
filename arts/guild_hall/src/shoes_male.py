@@ -1,11 +1,17 @@
 import math
 
-from modern import BLACK, CAMEL, CREAM, GRAY, NAVY, WHITE, hue
+from modern import BLACK, CAMEL, CHARCOAL, CREAM, GRAY, NAVY, ORANGE, WHITE, hue
 from wear import Shoe
+
+LEG = 12.4
 
 
 def sole(s, cloth, shift=0, high=-0.9):
     return (cloth, shift) if s.foot and s.rise < high else None
+
+
+def down(s):
+    return s.along - s.rise / LEG
 
 
 def sneakers(s):
@@ -202,6 +208,107 @@ def mule(color, fur):
     return paint
 
 
+def boat(s):
+    if not s.foot or s.rise > 0.6 and s.fore < 0.2:
+        return None
+    if s.rise < -0.6:
+        return "white", 0
+    if s.rise > 0 and 0.2 < s.fore < 1.9 and abs(s.out) < 1.2:
+        return "leather", 1
+    return "navy", 1
+
+
+def desert(s):
+    if s.foot and s.rise < -0.9:
+        return "linen", -1
+    return laced(s, ("camel", 0), "bark", 0.84)
+
+
+def hiking(s):
+    if s.foot:
+        if s.rise < -0.7:
+            return "coal", 0
+        if s.fore > 2.1:
+            return "bark", 0
+    elif down(s) < 0.78:
+        return "green", 1
+    return laced(s, ("leather", 0), "red", 0.76)
+
+
+def padded(color, trim):
+    def paint(s):
+        if s.foot:
+            return trim if s.rise < -0.8 else color
+        if down(s) < 0.68:
+            return trim
+        return hue(color, -1 if int(s.along * 16) % 2 else 0)
+    return paint
+
+
+def flipflops(color, strap):
+    def paint(s):
+        if not s.foot:
+            return None
+        if s.rise < (-0.2 if s.fore > 0 else 0.4):
+            return color
+        if 0.2 < s.fore < 2.6 and abs(abs(s.out) - (2.6 - s.fore) * 0.8) < 0.8:
+            return strap
+        return None
+    return paint
+
+
+def monk(s):
+    if not s.foot:
+        return "leather", -1
+    if s.rise < -0.8:
+        return "coal", 0
+    if s.rise > 0 and 0.4 < s.fore < 1.5:
+        return ("gold", 1) if s.out > 0.6 else ("leather", -1)
+    return "leather", 1 if s.fore > 2 else 0
+
+
+def retro(color, stripe, tab):
+    def paint(s):
+        if not s.foot:
+            return hue(color, -1)
+        if s.rise < -1.1:
+            return "camel", 0
+        if s.rise < -0.5:
+            return WHITE
+        if s.fore < -1.7:
+            return tab
+        if abs(s.out) > 0.9 and abs(s.fore - s.rise * 0.8) < 0.6:
+            return stripe
+        return color
+    return paint
+
+
+def gomusin(color):
+    def paint(s):
+        if not s.foot or s.rise > 0.6 and s.fore < 0.6:
+            return None
+        return hue(color, 1) if s.fore > 1.8 and s.rise > 0 else color
+    return paint
+
+
+def santa(color, sole):
+    def paint(s):
+        if s.foot:
+            return sole if s.rise < -0.9 else color
+        return WHITE if down(s) < 0.72 else color
+    return paint
+
+
+def socks(s):
+    if not s.foot:
+        return ("red", 1) if 0.78 < down(s) < 0.86 else WHITE
+    if s.rise < -0.3:
+        return "coal", 0
+    if 1 < s.fore < 2.6 or s.fore < -1.7:
+        return "coal", 1
+    return WHITE
+
+
 SHOES = (
     Shoe("male_sneakers", sneakers, 0.8, 0.4),
     Shoe("male_hightops", hightops, 0.75, 0.4),
@@ -226,4 +333,14 @@ SHOES = (
     Shoe("male_clog", clog(CREAM), 0.95, 0.6),
     Shoe("male_clog_black", clog(BLACK), 0.95, 0.6),
     Shoe("male_mule", mule(CAMEL, CREAM), 0.95, 0.55),
+    Shoe("male_boat", boat, 0.95, 0.35),
+    Shoe("male_desert", desert, 0.82, 0.4),
+    Shoe("male_hiking", hiking, 0.7, 0.5, 0.2),
+    Shoe("male_padded", padded(NAVY, BLACK), 0.6, 0.6, 0.3),
+    Shoe("male_flipflops", flipflops(("cobalt", 1), WHITE), 0.85, 0.5),
+    Shoe("male_monk", monk, 0.9, 0.3),
+    Shoe("male_retro", retro(GRAY, NAVY, ORANGE), 0.88, 0.5),
+    Shoe("male_gomusin", gomusin(BLACK), 0.95, 0.35),
+    Shoe("male_santa", santa(BLACK, CHARCOAL), 0.6, 0.45, 0.6),
+    Shoe("male_socks", socks, 0.74, 0.4),
 )
