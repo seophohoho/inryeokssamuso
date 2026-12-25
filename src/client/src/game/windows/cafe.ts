@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
+import { ApiRequestError } from "@/shared/api/request";
 import { closetFile } from "../assets";
 import { DRINKS, drinkIcon, type Drink } from "../character/drinks";
 import { explainDrink } from "../hud/buff";
@@ -17,6 +18,7 @@ import { LEFT, RACK, STAGE, TOP, UNDER } from "./stage";
 
 const TITLE = "카페";
 const CALM = "";
+const UNSURE = "응답을 받지 못했습니다. 포인트와 남은 시간을 확인해 주세요.";
 const KEEPER = { picture: "cafe_cashier", scale: 5, lift: 24 };
 const SCENE = UNDER - TOP - 18;
 const ASK = { w: 600, button: 192, tall: 60 };
@@ -27,20 +29,21 @@ export class Cafe implements App {
   private shell!: WindowScene;
   private purse!: Phaser.GameObjects.Container;
   private label!: Phaser.GameObjects.Container;
-  private deal!: Button;
+  private deal?: Button;
   private picked: Drink | null = null;
-  private isBusy = false;
   private isShut = false;
 
   constructor(private readonly world: World) {}
 
   open(shell: WindowScene) {
     this.shell = shell;
+    this.world.events.on("ordered", this.reflect, this);
     void this.load();
   }
 
   shut() {
     this.isShut = true;
+    this.world.events.off("ordered", this.reflect, this);
   }
 
   private async load() {
@@ -97,14 +100,15 @@ export class Cafe implements App {
   }
 
   private reflect() {
-    const { shell, world, picked } = this;
+    const { shell, world, picked, deal } = this;
+    if (!deal) return;
     this.purse.removeAll(true);
     const amount = text(shell, `${world.points}포인트`, { bold: true });
     const right = SHUT - 18;
     this.purse.add([icon(shell, "coin").setOrigin(0, 0.5).setPosition(right - amount.width - 36, LINE), amount.setOrigin(0, 0.5).setPosition(right - amount.width, LINE)]);
 
     this.label.removeAll(true);
-    this.deal.setOff(this.isBusy || !picked || picked.price > world.points);
+    deal.setOff(world.ordering || !picked || picked.price > world.points);
     const name = text(shell, picked?.name ?? "음료를 골라 보세요", { bold: true, width: STAGE.w });
     this.label.add(name);
     if (!picked) return;
@@ -116,7 +120,7 @@ export class Cafe implements App {
   private buy() {
     const { picked: drink } = this;
     const now = this.world.drinking;
-    if (!drink || this.isBusy) return;
+    if (!drink || this.world.ordering) return;
     if (!now || now.drink === drink) return void this.order(drink, null);
     openPopup(this.shell, (popup) => {
       const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
@@ -137,20 +141,15 @@ export class Cafe implements App {
 
   private async order(drink: Drink, replacesUntil: string | null) {
     const { shell, world } = this;
-    this.isBusy = true;
+    const ordered = world.drink(drink, replacesUntil);
     this.reflect();
     shell.say("");
-    let failure = "";
     try {
-      await world.drink(drink, replacesUntil);
+      await ordered;
     } catch (error) {
-      failure = describeError(error).message;
-      await world.load(closetFile(shell)).catch(() => {});
+      const words = error instanceof ApiRequestError && error.status < 500 ? describeError(error).message : UNSURE;
+      if (this.isShut) world.events.emit("say", words);
+      else shell.say(words);
     }
-    this.isBusy = false;
-    if (!this.isShut) this.reflect();
-    if (!failure) return;
-    if (this.isShut) world.events.emit("say", failure);
-    else shell.say(failure);
   }
 }

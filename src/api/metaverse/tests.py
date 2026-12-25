@@ -1319,6 +1319,12 @@ class InternalStudyTest(InternalCase):
         self.drink(30, 25, drink_key="hot_coffee")
         self.assert_bonus(60, 10 * 2 + 20 * 3 + 5)
 
+    def test_a_study_under_a_minute_gives_no_bonus(self):
+        self.drink(20, -10, drink_key=OTHER_DRINK)
+        data = self.end(self.studied(0.9)).data["data"]
+        self.assertEqual((data["minutes"], data["bonus_points"], data["earned_points"]), (0, 0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
     def test_half_minutes_of_two_drinks_make_whole_points(self):
         self.drink(30, 29.5, drink_key="ice_americano")
         self.drink(29.5, 29, drink_key="hot_coffee")

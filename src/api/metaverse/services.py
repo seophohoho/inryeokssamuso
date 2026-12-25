@@ -304,7 +304,7 @@ def end_study(user_id, session_id):
         if ended == 0:
             raise ApiError("STUDY_ALREADY_ENDED", "이미 끝난 공부 기록입니다.", 409)
         minutes = int((now - session.started_at).total_seconds() // 60)
-        bonus = selectors.get_drink_bonus(user_id, session.started_at, now)
+        bonus = selectors.get_drink_bonus(user_id, session.started_at, now) if minutes else 0
         earned = minutes * catalog.points()["study_points_per_minute"] + bonus
         if earned > 0:
             PointTransaction.objects.create(

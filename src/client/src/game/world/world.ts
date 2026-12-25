@@ -40,7 +40,10 @@ export class World {
   readonly guides = new Set<GuideKey>();
   private readonly finished = new Set<GuideKey>();
   private readonly owned = new Set<string>();
+  ordering = false;
   private sip: ActiveDrink = { drink_key: null, until: null };
+  private orders = 0;
+  private unreported = false;
   private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
@@ -53,6 +56,13 @@ export class World {
       (words) => this.events.emit("say", words),
       (points) => (this.points = points),
     );
+    this.link.events
+      .on("entered", () => {
+        this.report(this.unreported);
+        const until = this.sip.until ? Date.parse(this.sip.until) : 0;
+        if (this.link.place?.player.drink_until !== until) this.recount().catch(() => {});
+      })
+      .on("resumed", () => this.report(this.unreported));
     const guild = createGuild(me.user_id);
     this.boards = {
       recruitment_board: new Board("팀원 모집 게시판", postList, guild),
@@ -64,9 +74,8 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
-    const [character, items, sip] = await Promise.all([fetchCharacter(), fetchItems(), fetchActiveDrink()]);
-    this.keep(items);
-    this.sip = sip;
+    const [character] = await Promise.all([fetchCharacter(), this.recount()]);
+    this.isLoaded = true;
     if (character) this.remind(character);
     const look = lookOf(closet, character);
     if (sameLook(look, this.look)) return;
@@ -92,10 +101,20 @@ export class World {
   }
 
   async drink({ drink_key }: Drink, replacesUntil: string | null) {
-    const { points, active_drink } = await orderDrink(drink_key, replacesUntil);
-    this.points = points;
-    this.sip = active_drink;
-    this.link.send("character_changed");
+    this.ordering = true;
+    try {
+      const { points, active_drink } = await orderDrink(drink_key, replacesUntil);
+      this.orders++;
+      this.points = points;
+      this.sip = active_drink;
+    } catch (error) {
+      await this.recount().catch(() => {});
+      throw error;
+    } finally {
+      this.ordering = false;
+      this.report();
+      this.events.emit("ordered");
+    }
   }
 
   async loadGacha() {
@@ -129,7 +148,7 @@ export class World {
   async wear(look: Look) {
     await saveCharacter(outfitOf(look));
     this.dress(look);
-    this.link.send("character_changed");
+    this.report();
   }
 
   async finishOnboarding(answers: OnboardingInput, look: Look, nickname?: string) {
@@ -138,7 +157,10 @@ export class World {
     this.remind(character);
     this.isLoaded = false;
     this.dress(look);
-    await fetchItems().then((items) => this.keep(items), () => {});
+    await fetchItems().then((items) => {
+      this.keep(items);
+      this.isLoaded = true;
+    }, () => {});
   }
 
   async finishGuide(key: GuideKey) {
@@ -151,10 +173,23 @@ export class World {
     for (const key of pending_guides) if (!this.finished.has(key)) this.guides.add(key);
   }
 
+  private report(changed = true) {
+    if (!changed) return;
+    this.unreported = this.link.state !== "joined";
+    this.link.send("character_changed");
+  }
+
+  private async recount() {
+    const { orders } = this;
+    const [items, sip] = await Promise.all([fetchItems(), fetchActiveDrink().catch(() => this.sip)]);
+    if (orders !== this.orders) return this.keep({ ...items, points: this.points });
+    this.keep(items);
+    this.sip = sip;
+  }
+
   private keep({ points, item_keys }: MyItems) {
     this.points = points;
     for (const key of item_keys) this.owned.add(key);
-    this.isLoaded = true;
   }
 
   private dress(look: Look) {
