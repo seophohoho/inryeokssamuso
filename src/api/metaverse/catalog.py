@@ -63,4 +63,5 @@ def item_key_of(slot, name):
 def full_outfit(outfit):
     filled = {name: outfit.get(name) for name in (*SLOTS, "hair_color", "vehicle_color")}
     filled["laptop"] = filled["laptop"] or default_laptop()
+    filled["riding"] = filled["vehicle"] is not None and outfit.get("riding", True)
     return filled

@@ -2,6 +2,7 @@ from django.db.models import Exists, F, OuterRef, Prefetch, Q
 from django.utils import timezone
 
 from accounts import selectors as account_selectors
+from accounts.models import NAMELESS_NICKNAME
 from common import selectors as common_selectors
 from github_data import selectors as github_selectors
 from github_data.models import GithubAccount
@@ -87,7 +88,7 @@ def get_student_detail(user_id):
         return None
     return {
         "user_id": str(user.pk),
-        "nickname": user.nickname,
+        "nickname": user.shown_nickname,
         "mattermost_username": user.mattermost_username,
         **{field: profile[field] for field in PROFILE_FIELDS},
         "github": _github_summary(user.pk),
@@ -97,7 +98,7 @@ def get_student_detail(user_id):
 def _summary(profile):
     return {
         "user_id": str(profile.user_id),
-        "nickname": profile.nickname,
+        "nickname": profile.nickname or NAMELESS_NICKNAME,
         "photo_url": photos.url_of(profile.photo_key),
         "participation_status": profile.participation_status,
         "campus": profile.campus,

@@ -84,7 +84,8 @@ erDiagram
 |---|---|---|---|---|
 | login_id | varchar(50) | UK | | 로그인 아이디 |
 | password | varchar(128) | | | Django 비밀번호 해시 |
-| nickname | varchar(30) | UK | | 화면 표시 이름 |
+| nickname | varchar(30) | UK | O | 화면 표시 이름. 가입하거나 다시 가입하면 NULL이고 아바타 생성 화면에서 정한다 |
+| nickname_change_count | smallint | | | 닉네임을 바꾼 횟수. 아바타를 만들 때 정한 것은 세지 않는다. 기본값 0 |
 | mattermost_user_id | varchar(26) | UK | O | 슬래시 커맨드 인증 시 Mattermost가 넘겨준 고유 ID. 이전 가입 계정은 재설정 전까지 NULL |
 | mattermost_username | varchar(64) | UK | | DM 대상이자 교육생 식별 |
 | mattermost_verified_at | timestamptz | | | 인증 시각 |
@@ -93,6 +94,7 @@ erDiagram
 | last_login | timestamptz | | O | |
 | failed_login_count | smallint | | | 연속으로 틀린 횟수. 기본값 0 |
 | locked_until | timestamptz | | O | 로그인 차단 종료 시각 |
+| session_id | uuid | | O | 지금 유효한 로그인의 번호. 로그인하거나 가입할 때마다 바뀐다. 이 컬럼이 생긴 뒤 로그인한 적이 없으면 NULL |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | 탈퇴 시각. 재가입 시 같은 행 재사용 |
@@ -102,9 +104,10 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
+| session_id | uuid | | O | 이 토큰이 나온 로그인의 번호. 재발급해도 같다. `users.session_id`와 다르면 밀려난 로그인이다 |
 | token_hash | varchar(128) | UK | | 재발급 토큰의 해시 |
 | expires_at | timestamptz | | | |
-| revoked_at | timestamptz | | O | 폐기 시각(교체, 로그아웃, 탈퇴, 비밀번호 재설정) |
+| revoked_at | timestamptz | | O | 폐기 시각(교체, 로그아웃, 새 로그인, 탈퇴, 비밀번호 재설정) |
 | created_at | timestamptz | | | |
 
 #### mattermost_verifications
@@ -318,7 +321,7 @@ erDiagram
 | user_id | uuid | FK, UK | | users |
 | avatar_key | varchar(50) | | | 캐릭터 리소스 이름 |
 | skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
-| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색 |
+| outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`), 타는 중인지(`riding`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색. `riding`이 없으면 탈것이 있을 때 타는 중 |
 | pending_guides | jsonb | | | 남은 튜토리얼. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`, 캐릭터 생성 시 셋 모두 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
@@ -380,6 +383,8 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
 | drink_key | varchar(50) | | | 주문한 음료의 설정 키 |
+| effect_starts_at | timestamptz | | O | 효과 시작. 같은 음료가 남아 있으면 그 음료가 끝나는 때. 효과가 생기기 전 주문은 비어 있다 |
+| effect_ends_at | timestamptz | | O | 효과 끝. 다른 음료로 바꾸면 바꾼 때로 당긴다 |
 | created_at | timestamptz | | | |
 
 #### gacha_ticket_grants

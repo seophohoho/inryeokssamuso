@@ -153,7 +153,7 @@ TOKEN=$(docker compose exec -T api python manage.py issue_dev_token seed_bulk_00
 curl -b "access_token=$TOKEN" http://localhost:8000/api/v1/students
 ```
 
-- 토큰은 5분 뒤 만료된다.
+- 토큰은 5분 뒤 만료된다. 그 계정으로 새로 로그인하면 바로 무효가 된다.
 - `issue_dev_token`은 어떤 계정의 토큰이든 만든다. `DJANGO_DEBUG=true`가 아니면 실행을 거부한다.
 
 ## 새 worktree에서 시작하기
@@ -181,7 +181,7 @@ cp ../final-pjt/.env .env
 
 ## 끝난 worktree 정리하기
 
-MR이 `dev`에 merge된 뒤 정리한다. 컨테이너는 그 worktree 폴더에서 내린다.
+PR이 `dev`에 merge된 뒤 정리한다. 컨테이너는 그 worktree 폴더에서 내린다.
 
 ```sh
 cd ../final-pjt-<작업>
@@ -210,7 +210,7 @@ git branch -d <브랜치>
 아래는 고치기 전에 팀에 알리고, 작은 PR로 먼저 합친다.
 
 - `docker-compose.yml`, `.env.example`, `infra/`
-- `src/shared/`, `docs/`
+- `src/shared/`
 - `src/api/config/`, `src/api/common/`
 - 모델과 마이그레이션. 같은 앱의 마이그레이션을 두 브랜치에서 만들면 번호가 겹친다.
 - `src/client/src/`의 `main.ts`, `router.ts`, `App.vue`, `shared/`
@@ -224,7 +224,7 @@ git branch -d <브랜치>
 - 응답은 `common.responses`의 `success`, `failure`를 쓴다.
 - 명세의 오류 코드는 `common.exceptions.ApiError(code, message, status_code)`를 던진다.
 - 경로는 앱의 `urls.py`에 `api/v1/` 뒷부분만 적는다. 내부 API는 `metaverse/internal_urls.py`에 적는다.
-- 로그인 인증은 자리만 있다(`accounts/authentication.py`). 구현 전에는 로그인이 필요한 API가 `401`이다.
+- 로그인 인증은 `access_token` 쿠키로 한다(`accounts/authentication.py`). 모든 API는 기본이 로그인 필수라 쿠키가 없거나 만료되면 `401`이다. 로그인 없이 여는 API에만 `AllowAny`를 적는다.
 
 ### 삭제
 

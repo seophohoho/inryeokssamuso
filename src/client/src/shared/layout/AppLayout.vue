@@ -34,7 +34,7 @@ async function logout() {
         <RouterLink v-for="item in menu" :key="item.path" :to="item.path">{{ item.label }}</RouterLink>
       </nav>
       <div class="app-user" v-if="auth.me">
-        <span>{{ auth.me.nickname }}</span>
+        <span>{{ auth.me.nickname ?? "이름 없음" }}</span>
         <button type="button" class="button-quiet" :disabled="leaving" @click="logout">로그아웃</button>
       </div>
     </header>

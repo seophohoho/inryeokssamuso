@@ -12,10 +12,11 @@ ACCESS_TOKEN_TYPE = "access"
 JWT_ALGORITHM = "HS256"
 
 
-def issue_access_token(user_id):
+def issue_access_token(user_id, session_id):
     now = timezone.now()
     payload = {
         "sub": str(user_id),
+        "sid": session_id and str(session_id),
         "typ": ACCESS_TOKEN_TYPE,
         "iat": int(now.timestamp()),
         "exp": int((now + timedelta(seconds=settings.AUTH_ACCESS_TOKEN_SECONDS)).timestamp()),
@@ -33,7 +34,8 @@ def read_access_token(token):
         )
         if payload.get("typ") != ACCESS_TOKEN_TYPE:
             return None
-        return uuid.UUID(payload["sub"])
+        session_id = payload.get("sid")
+        return uuid.UUID(payload["sub"]), session_id and uuid.UUID(session_id)
     except (jwt.PyJWTError, ValueError, TypeError):
         return None
 

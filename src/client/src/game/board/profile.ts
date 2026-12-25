@@ -35,7 +35,7 @@ export const profilePage =
       poll: isCollecting(link) ? { done: async () => !isCollecting(await board.guild.github()), every: POLL_EVERY, limit: POLL_LIMIT } : undefined,
       body: (flow) => {
         const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
-          nameplate(inner, me.nickname, profile?.photo_url ?? null, link?.login ?? null);
+          nameplate(inner, me.nickname ?? "", profile?.photo_url ?? null, link?.login ?? null);
           if (profile) mine(inner, board, me, profile, state);
           else inner.text("아직 등록한 프로필이 없습니다.", {}, 30);
           if (github) activity(inner, board, github, shelf, link);
@@ -189,7 +189,7 @@ const profileForm =
       const buttons = [new Button(scene, face ? "사진 바꾸기" : "사진 고르기", () => void pick())];
       if (face) buttons.push(new Button(scene, "사진 지우기", () => wear(null, null)));
       flow.text("프로필 사진", { bold: true }, 24);
-      flow.row([new Portrait(scene, me.nickname, face, FACE), ...buttons], { gap: 6, space: 24 });
+      flow.row([new Portrait(scene, me.nickname ?? "", face, FACE), ...buttons], { gap: 6, space: 24 });
       flow.text(PHOTO_HINT, { size: SIZE.small, color: SOFT }, 6);
       warn(flow, wrong.photo);
     };

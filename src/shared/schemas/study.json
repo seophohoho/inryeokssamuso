@@ -26,11 +26,12 @@
         "ended_at": { "$ref": "common.json#/$defs/timestamp" },
         "minutes": { "type": "integer", "minimum": 0 },
         "earned_points": { "type": "integer", "minimum": 0 },
+        "bonus_points": { "type": "integer", "minimum": 0 },
         "points": { "type": "integer" }
       },
-      "required": ["id", "started_at", "ended_at", "minutes", "earned_points", "points"],
+      "required": ["id", "started_at", "ended_at", "minutes", "earned_points", "bonus_points", "points"],
       "examples": [
-        { "id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 25, "points": 145 }
+        { "id": "0d9c8b7a-6f5e-4d3c-8b2a-1f0e9d8c7b6a", "started_at": "2026-12-17T13:00:00+09:00", "ended_at": "2026-12-17T13:25:10+09:00", "minutes": 25, "earned_points": 35, "bonus_points": 10, "points": 155 }
       ]
     }
   }

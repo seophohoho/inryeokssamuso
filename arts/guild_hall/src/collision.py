@@ -1,7 +1,7 @@
 HALF = 6
 TOUCH = 4
 NEAR = 16
-NEAR_OVER_BAR = {"innkeeper": 68, "receptionist": 60}
+NEAR_OVER_BAR = {"innkeeper": 68, "receptionist": 60, "cafe_cashier": 44}
 EDGES = {"NE": [(-32, -32, 0, -28)], "NW": [(-32, -32, -28, 0)], "SW": [(-32, -6, 0, 0)], "SE": [(-6, -32, 0, 0)]}
 EDGES.update({"CORNER": EDGES["NW"] + EDGES["NE"], "FRONT": EDGES["SW"] + EDGES["SE"]})
 

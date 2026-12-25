@@ -160,6 +160,7 @@ export const FACILITIES: Record<string, string> = {
   reception: "안내원",
   wardrobe: "옷장",
   gacha: "뽑기기계",
+  cafe: "음료 주문",
 };
 
 export const BEACONS = new Set(["recruitment_board", "contest_board", "student_board", "reception"]);

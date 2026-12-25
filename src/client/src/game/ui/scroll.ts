@@ -5,6 +5,7 @@ import { TRACK, ceil3 } from "./theme";
 
 const BAR = 18;
 const LEAST = 48;
+const ROOM = 48;
 
 export interface Area {
   x: number;
@@ -53,6 +54,7 @@ export class ScrollArea {
     scene.input.on("wheel", (pointer: Phaser.Input.Pointer, _over: unknown, _dx: number, dy: number) => {
       if (this.holds(pointer)) this.by(dy * (pointer.event as WheelEvent).deltaMode * 32 || dy);
     });
+    this.box.on("reveal", (node: Phaser.GameObjects.Container) => this.reveal(node));
     this.place(area);
   }
 
@@ -97,6 +99,11 @@ export class ScrollArea {
   toScreen(node: Phaser.GameObjects.Components.Transform) {
     const { tx, ty } = node.getWorldTransformMatrix();
     return { x: tx + this.area.x, y: ty - this.at + this.area.y };
+  }
+
+  private reveal(node: Phaser.GameObjects.Container) {
+    const { ty } = node.getWorldTransformMatrix();
+    this.scrollTo(Phaser.Math.Clamp(this.at, ty + node.displayHeight + ROOM - this.area.h, ty - ROOM));
   }
 
   private holds({ x, y }: Phaser.Input.Pointer) {

@@ -1,10 +1,14 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
+import { closetFile } from "../assets";
+import { openSite } from "../board/parts";
+import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
+import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
-import { closeField, openedField } from "../ui/field";
-import { paper, text } from "../ui/flow";
+import { closeField, openedField, steerField } from "../ui/field";
+import { icon, paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
 import { openPopup, type PopupScene } from "../ui/popup";
@@ -15,6 +19,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
+import { Cafe } from "../windows/cafe";
 import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
@@ -22,6 +27,7 @@ import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
 import { Wardrobe } from "../windows/wardrobe";
 import { Beacons, type Beacon } from "./beacons";
+import { Buffs } from "./buff";
 import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
@@ -37,6 +43,13 @@ const SPACE = 12;
 const CAP = 18;
 const MENU_LEFT = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
 const MENU_AREA = { x: MENU_LEFT, y: HEIGHT - EDGE - BUTTON - CAP, wide: WIDTH - EDGE - MENU_LEFT, tall: BUTTON + CAP };
+const SITES = [
+  { icon: "menu_github", title: "GitHub", more: REPOSITORY_INVITE, url: REPOSITORY },
+  { icon: "menu_notes", title: "패치노트", more: "버전마다 바뀐 내용을 볼 수 있습니다", url: PATCH_NOTES },
+];
+const SITES_WIDE = SITES.length * (BUTTON + SPACE) - SPACE;
+const SITES_AREA = { x: WIDTH - EDGE - SITES_WIDE, y: MENU_AREA.y - SPACE - BUTTON, wide: SITES_WIDE, tall: BUTTON };
+const BADGE = 3;
 const TALK_LEFT = 618;
 const TALK = { x: TALK_LEFT, w: MENU_LEFT - EDGE - TALK_LEFT };
 
@@ -61,9 +74,11 @@ export class HudScene extends Phaser.Scene {
   private overhead!: Overhead;
   private others!: Phaser.GameObjects.Container;
   private status!: Status;
+  private buffs!: Buffs;
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
+  private news!: Phaser.GameObjects.Image;
   private toast: Phaser.GameObjects.Container | null = null;
   private chat!: Chat;
   private window!: WindowScene;
@@ -97,14 +112,20 @@ export class HudScene extends Phaser.Scene {
     this.beacons = new Beacons(this, this.frame);
     this.others = new Phaser.GameObjects.Container(this);
     this.frame.add(this.others);
-    this.overhead = new Overhead(this, this.frame, me.nickname, () => this.hall.since, true);
+    this.overhead = new Overhead(this, this.frame, this.world.nickname, () => this.hall.since, true);
     this.status = new Status(this, this.frame);
+    this.buffs = new Buffs(this, this.frame);
     this.menu();
+    this.sites();
     this.chat = new Chat(
       this,
       this.frame,
       me.user_id,
-      (words) => link.send("chat_send", { client_message_id: String(++this.sent), content: words }),
+      (words) => {
+        const id = String(++this.sent);
+        link.send("chat_send", { client_message_id: id, content: words });
+        return id;
+      },
       () => this.hall.rest(),
       () => this.say("지난 채팅을 불러오지 못했습니다."),
     );
@@ -114,7 +135,8 @@ export class HudScene extends Phaser.Scene {
       this.chat.invite(this.world.keys.name("chat"));
     };
     mark();
-    events.on("say", say).on("keys", mark);
+    const rename = () => this.overhead.rename(this.world.nickname);
+    events.on("say", say).on("keys", mark).on("renamed", rename);
     const heard = {
       state: (state: LinkState) => this.block(state),
       entered: () => this.arrive(),
@@ -124,13 +146,16 @@ export class HudScene extends Phaser.Scene {
         this.chat.enter(link.channel);
       },
       chat_message: (message: ChatMessage) => this.hear(message),
-      chat_failed: ({ code }: ChatFailed) => this.say(CHAT_FAILS[code] ?? CHAT_FAILS.SAVE_FAILED),
+      chat_failed: ({ client_message_id, code }: ChatFailed) => {
+        this.say(CHAT_FAILS[code] ?? CHAT_FAILS.SAVE_FAILED);
+        this.chat.giveBack(client_message_id);
+      },
       seat_failed: ({ code }: SeatFailed) => this.say(SEAT_FAILS[code] ?? SEAT_FAILS.STUDY_FAILED),
       travel_failed: () => this.say("이동하지 못했습니다."),
     };
     for (const [name, handler] of Object.entries(heard)) link.events.on(name, handler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      events.off("say", say).off("keys", mark);
+      events.off("say", say).off("keys", mark).off("renamed", rename);
       for (const [name, handler] of Object.entries(heard)) link.events.off(name, handler);
     });
     this.setMenu(link);
@@ -141,8 +166,11 @@ export class HudScene extends Phaser.Scene {
   follow(spot: Spot) {
     this.overhead.follow(spot);
     this.status.show(this.hall.roomName, this.world.points);
+    this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
+    this.buttons.get("ride")!.setOn(this.world.look.riding).setOff(this.world.link.wishedSeat !== null);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
+    this.news.setVisible(hasNews());
     this.guide();
   }
 
@@ -154,6 +182,7 @@ export class HudScene extends Phaser.Scene {
     if (facility === "wardrobe") this.show(new Wardrobe(this.world));
     else if (facility === "reception") this.show(new Reception());
     else if (facility === "gacha") this.show(new Gacha(this.world));
+    else if (facility === "cafe") this.show(new Cafe(this.world));
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
@@ -163,8 +192,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
-    const placed = this.signs.show(signs, this.world.keys.name("use"));
-    this.beacons.show(beacons, [this.status.area, CHAT_AREA, MENU_AREA, ...placed], dragging);
+    const placed = this.signs.show(signs, this.world.keys.name("use"), [SITES_AREA]);
+    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
   }
 
   private show(app: App) {
@@ -284,7 +313,7 @@ export class HudScene extends Phaser.Scene {
     this.hall.rest();
     if (state === "joining") this.curtain.show(this, { words: "들어가는 중..." });
     else if (state === "reconnecting") this.curtain.show(this, { words: "재연결중..." });
-    else if (state === "replaced") this.curtain.show(this, { words: "다른 곳에서 접속했습니다.", button: { label: "여기서 다시 접속", done: () => void link.enter(link.channel) } });
+    else if (state === "replaced") this.curtain.show(this, { words: "다른 곳에서 접속해 로그아웃합니다." });
     else if (state === "lost") this.curtain.show(this, { words: "서버와 연결이 끊겼습니다.", button: { label: "다시 들어가기", done: () => this.pick() } });
     else {
       this.curtain.show(this, {});
@@ -326,10 +355,25 @@ export class HudScene extends Phaser.Scene {
       if (action === "chat") button.skin.on("pointerdown", () => (chatting = this.chat.isOpen));
       this.buttons.set(action, button);
       this.frame.add(button.setPosition(MENU_LEFT + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
-      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, CAP + SPACE);
+      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, { gap: CAP + SPACE });
     });
     this.caps = new Phaser.GameObjects.Container(this);
     this.frame.add(this.caps);
+  }
+
+  private sites() {
+    SITES.forEach(({ icon: name, title, more, url }, i) => {
+      const done = () => {
+        this.hall.rest();
+        if (url === PATCH_NOTES) seeNews();
+        openSite(url);
+      };
+      const button = new Button(this, "", done, { icon: name, scale: ICON, width: BUTTON, height: BUTTON });
+      this.frame.add(button.setPosition(SITES_AREA.x + i * (BUTTON + SPACE), SITES_AREA.y));
+      hintOver(button.skin, this.frame, title, { more });
+    });
+    this.news = icon(this, "badge_new", ICON);
+    this.frame.add(this.news.setPosition(SITES_AREA.x + SITES_AREA.wide - this.news.displayWidth + BADGE, SITES_AREA.y - BADGE));
   }
 
   private mark() {
@@ -344,6 +388,7 @@ export class HudScene extends Phaser.Scene {
     const { world } = this;
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
+    else if (action === "ride") world.toggleRide(closetFile(this));
     else if (action === "profile") this.show(world.profile);
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
@@ -372,12 +417,7 @@ export class HudScene extends Phaser.Scene {
     }
     const closing = keys.is("close", event.code);
     const sending = keys.is("send", event.code);
-    const field = openedField();
-    if (field) {
-      if (closing) field.close();
-      if (closing || (sending && field.enter())) event.preventDefault();
-      return;
-    }
+    if (steerField(event, closing, sending)) return;
     if (this.chat.isOpen) {
       if (!closing) return;
       event.preventDefault();

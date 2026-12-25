@@ -318,6 +318,25 @@ class StudentListApiTest(APITestCase):
             self.assertEqual(response.data["error"]["code"], "AUTH_REQUIRED")
 
 
+class NamelessStudentTest(APITestCase):
+    def setUp(self):
+        self.client.force_authenticate(make_user("viewer"))
+        self.nameless = make_user("nameless")
+        User.objects.filter(pk=self.nameless.pk).update(nickname=None)
+
+    def test_list_and_detail_show_a_name_instead_of_null(self):
+        items = self.client.get(LIST_URL).data["data"]["items"]
+        self.assertEqual([item["nickname"] for item in items], ["이름 없음"])
+        detail = self.client.get(f"{LIST_URL}/{self.nameless.pk}").data["data"]
+        self.assertEqual(detail["nickname"], "이름 없음")
+
+    def test_keyword_search_does_not_break(self):
+        self.assertEqual(self.client.get(LIST_URL, {"keyword": "없는말"}).data["data"]["items"], [])
+
+    def test_search_index_result_shows_a_name_instead_of_null(self):
+        self.assertEqual(student_search.to_item({"user_id": "u1", "nickname": None})["nickname"], "이름 없음")
+
+
 class StudentDetailApiTest(APITestCase):
     def setUp(self):
         self.client = APIClient()

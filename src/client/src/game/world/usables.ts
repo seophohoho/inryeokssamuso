@@ -12,7 +12,7 @@ const ENTRIES: Entry[] = [
   { on: true, pictures: ["display_blue"] },
   { on: true, pictures: ["receptionist"] },
   { on: true, pictures: ["gacha_machine", "gacha_machine_back"] },
-  { on: false, pictures: ["cafe_cashier"] },
+  { on: true, pictures: ["cafe_cashier"] },
   { on: true, pictures: ["wall_glass_door"] },
   { on: true, pictures: ["front_glass_door"], under: true },
   { on: true, pictures: ["wall_cafe_door"] },

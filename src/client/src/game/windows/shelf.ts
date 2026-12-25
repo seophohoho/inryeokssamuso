@@ -19,10 +19,8 @@ const GAP = 6;
 const CORNER = { plain: 6, rimmed: 15 };
 const LIFT = { plain: 6, rimmed: 12 };
 
-interface Goods {
+interface Tiles {
   shell: WindowScene;
-  slot: Slot;
-  body: string;
   names: (string | null)[];
   tall: number;
   chosen: () => string | null;
@@ -30,6 +28,13 @@ interface Goods {
   tip: (flow: Flow, name: string | null) => void;
   price?: (name: string) => { words: string; owned: boolean };
   large?: boolean;
+  pictures: (name: string | null) => string[][];
+  grade?: (name: string) => string | undefined;
+}
+
+interface Goods extends Omit<Tiles, "pictures" | "grade"> {
+  slot: Slot;
+  body: string;
   graded?: boolean;
 }
 
@@ -53,7 +58,11 @@ export function picturesOf(slot: Slot, body: string, name: string | null) {
   return [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
 }
 
-export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large, graded }: Goods) {
+export function drawShelf(flow: Flow, { slot, body, graded, ...tiles }: Goods) {
+  return drawTiles(flow, { ...tiles, pictures: (name) => picturesOf(slot, body, name), grade: graded ? (name) => gradeOf(slot, name) : undefined });
+}
+
+export function drawTiles(flow: Flow, { shell, names, tall: room, chosen, pick, tip, price, large, pictures, grade: gradeFor }: Tiles) {
   const { box, scene } = flow;
   const { box: size, picture: side, columns } = large ? LARGE : SMALL;
   const tall = size + (price ? PRICE : 0);
@@ -62,12 +71,13 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     const { x, y } = spot(i);
     const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
-    const grade = graded && name ? gradeOf(slot, name) : undefined;
+    const grade = name ? gradeFor?.(name) : undefined;
     const rimmed = grade !== undefined && isRimmed(grade);
     if (rimmed) box.add(gradeRim(scene, grade, size, tall).setPosition(x, y));
-    for (const [atlas, frame] of picturesOf(slot, body, name)) {
-      const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
-      box.add(picture.setScale(side / picture.width));
+    for (const [atlas, frame] of pictures(name)) {
+      const picture = new Phaser.GameObjects.Image(scene, 0, 0, atlas, frame).setOrigin(0);
+      picture.setScale(side / Math.max(picture.width, picture.height));
+      box.add(picture.setPosition(x + (size - picture.displayWidth) / 2, y + (size - picture.displayHeight) / 2));
     }
     if (grade) {
       const corner = rimmed ? CORNER.rimmed : CORNER.plain;

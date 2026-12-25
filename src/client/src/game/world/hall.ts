@@ -1,19 +1,20 @@
 import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
-import type { Player, SeatFailed } from "@shared/types/contracts";
+import type { Player } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
+import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
-import { REVERSE, STEER, behind, veer } from "./drive";
+import { TURN_MS, veer } from "./drive";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
 import { Remote } from "./remote";
-import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, project, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
@@ -96,7 +97,6 @@ export class HallScene extends Phaser.Scene {
   private walking = false;
   private target: Thing | null = null;
   private seated: Seated | null = null;
-  private asked: Perch | null = null;
   private readonly remotes = new Map<string, Remote>();
   private readonly sitters = new Map<string, Seated>();
   private chairs = new Map<string, Perch>();
@@ -111,8 +111,9 @@ export class HallScene extends Phaser.Scene {
   private traveling = false;
   private facing = "N";
   private turning = 0;
-  private steered = 0;
-  private steerIn = 0;
+  private course = "";
+  private coasting = false;
+  private turnIn = 0;
   private cursor = "";
   private at!: Walker;
   private riding = false;
@@ -135,7 +136,6 @@ export class HallScene extends Phaser.Scene {
     this.usables = [];
     this.target = null;
     this.seated = null;
-    this.asked = null;
     this.remotes.clear();
     this.sitters.clear();
     this.world.crowd.clear();
@@ -145,7 +145,9 @@ export class HallScene extends Phaser.Scene {
     this.dragging = this.grabbing = this.walking = false;
     this.facing = this.trip.facing;
     this.riding = false;
-    this.steered = 0;
+    this.course = "";
+    this.coasting = false;
+    this.turnIn = 0;
     this.cursor = "";
     this.held.clear();
   }
@@ -199,9 +201,6 @@ export class HallScene extends Phaser.Scene {
       this.stop();
     };
     const sync = () => this.sync();
-    const refused = ({ seat_id }: SeatFailed) => {
-      if (this.asked?.seat.id === seat_id) this.asked = null;
-    };
     const settled = () => (this.traveling = false);
     const resumed = () => {
       this.traveling = false;
@@ -213,11 +212,11 @@ export class HallScene extends Phaser.Scene {
     };
     const { link } = this.world;
     this.world.events.on("option", change).on("wear", wear);
-    link.events.on("patch", sync).on("seat_failed", refused).on("travel_failed", settled).on("resumed", resumed).on("entered", quit);
+    link.events.on("patch", sync).on("travel_failed", settled).on("resumed", resumed).on("entered", quit);
     this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.world.events.off("option", change).off("wear", wear);
-      link.events.off("patch", sync).off("seat_failed", refused).off("travel_failed", settled).off("resumed", resumed).off("entered", quit);
+      link.events.off("patch", sync).off("travel_failed", settled).off("resumed", resumed).off("entered", quit);
       this.unbind();
       this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur);
       for (const remote of this.remotes.values()) remote.overhead.destroy();
@@ -229,9 +228,9 @@ export class HallScene extends Phaser.Scene {
   press(action: Action, { code, repeat }: KeyboardEvent) {
     if (this.leaving || this.traveling) return;
     const way = WAYS[action];
-    if (way && !(repeat && (this.seated || this.asked))) this.held.set(code, way);
+    if (way && !(repeat && this.isSitting)) this.held.set(code, way);
     if (action !== "use" || repeat) return;
-    if (this.seated || this.asked) this.rise();
+    if (this.isSitting) this.rise();
     else if (this.target) this.use(this.target);
   }
 
@@ -289,7 +288,7 @@ export class HallScene extends Phaser.Scene {
 
   private mount() {
     const me = this.mapState()?.players.get(this.world.me.user_id);
-    const vehicle = me ? me.outfit.vehicle : this.world.look.vehicle;
+    const vehicle = ridden(me ? me.outfit : this.world.look);
     const half = bodyHalf(vehicle, sizes(closetFile(this).shape.half));
     this.pace = rideSpeed(vehicle, realtime.ride_speeds_px_per_s, WALK);
     if (!!vehicle === this.riding && half === this.at.half) return;
@@ -382,6 +381,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private show(remote: Remote, player: Player) {
+    remote.overhead.rename(player.nickname);
     void remote.dress(closetFile(this), player)?.then(() => {
       if (this.scene.isActive()) this.sweep();
     });
@@ -398,9 +398,10 @@ export class HallScene extends Phaser.Scene {
 
   private take(userId: string, seatId: string) {
     if (userId === this.world.me.user_id) {
-      if (this.asked?.seat.id !== seatId) return;
-      this.seated = this.sitDown(this.asked, this.world.look.laptop);
-      this.asked = null;
+      const perch = this.chairs.get(seatId);
+      if (!perch || this.world.link.wishedSeat !== seatId) return;
+      this.getUp();
+      this.seated = this.sitDown(perch, this.world.look.laptop);
       return;
     }
     const perch = this.chairs.get(seatId);
@@ -428,7 +429,7 @@ export class HallScene extends Phaser.Scene {
         continue;
       }
       const { x, y, direction, moving, run } = remote.view(now);
-      remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && run && !remote.isRiding ? (ms * RUN) / WALK : ms);
+      remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && !remote.isRiding ? (ms * remote.onFootSpeed(run, now)) / WALK : ms);
     }
   }
 
@@ -606,27 +607,29 @@ export class HallScene extends Phaser.Scene {
     this.sitters.delete(userId);
   }
 
+  private get isSitting() {
+    return this.world.link.wishedSeat !== null;
+  }
+
   private getUp() {
     this.seated?.laptop.destroy();
     this.seated = null;
   }
 
   private rise() {
-    if (!this.seated && !this.asked) return;
+    if (!this.isSitting) return;
     this.getUp();
-    this.asked = null;
-    this.world.link.send("seat_leave");
+    this.world.link.rise();
   }
 
   private ask(chair: Thing) {
-    if (this.asked || this.mySeat()) return;
+    if (this.isSitting || this.mySeat()) return;
     const taken = this.mapState()?.seats;
     const far = ({ x, y }: Seat) => Math.hypot(x - this.at.x, y - this.at.y);
     const open = chair.seats.filter(({ id }) => !taken?.get(id));
     const seat = (open.length ? open : chair.seats).reduce((a, b) => (far(b) < far(a) ? b : a));
-    this.asked = { chair, seat };
     this.stop();
-    this.world.link.send("seat_take", { seat_id: seat.id });
+    this.world.link.sit(seat.id);
   }
 
   private isSolid(image: Picture, x: number, y: number) {
@@ -685,8 +688,8 @@ export class HallScene extends Phaser.Scene {
   }
 
   private walk(x: number, y: number, ms: number): [string | null, number] {
-    const speed = this.world.running ? RUN : WALK;
-    this.steered = 0;
+    const me = this.mapState()?.players.get(this.world.me.user_id);
+    const speed = footSpeed(this.world.running ? RUN : WALK, me, this.world.link.now(), BOOSTS);
     if (!x && !y) {
       this.turning = 0;
       return [null, speed];
@@ -698,19 +701,28 @@ export class HallScene extends Phaser.Scene {
 
   private drive(x: number, y: number, ms: number): [string | null, number] {
     this.turning = 0;
-    if (x !== this.steered) {
-      this.steered = x;
-      this.steerIn = STEER.first;
-      this.facing = veer(this.facing, x);
-    } else if (x) {
-      for (this.steerIn -= ms; this.steerIn <= 0; this.steerIn += STEER.next) this.facing = veer(this.facing, x);
+    const way = x || y ? compass(x, y) : "";
+    if (way !== this.course) {
+      this.coasting = !!way && this.facing === this.course && this.isReleasing(way);
+      if (this.coasting) this.turnIn = TURN_MS;
+      this.course = way;
     }
-    if (y > 0) return [behind(this.facing), REVERSE];
-    return [y ? this.facing : null, this.pace];
+    if (way && way !== this.facing && this.turnIn <= 0) {
+      this.facing = veer(this.facing, way);
+      this.turnIn += TURN_MS;
+      this.coasting = false;
+    }
+    this.turnIn -= Math.min(ms, MAX_STEP_MS);
+    if (!way || way === this.facing) this.turnIn = Math.max(0, this.turnIn);
+    return [way === this.facing || this.coasting ? this.facing : null, this.pace];
+  }
+
+  private isReleasing(next: string) {
+    return next.length < this.facing.length && this.facing.includes(next);
   }
 
   private turn(next: string, ms: number) {
-    const releasing = next.length < this.facing.length && this.facing.includes(next);
+    const releasing = this.isReleasing(next);
     this.turning = releasing ? this.turning + ms : 0;
     if (releasing && this.turning < RELEASE) return;
     this.facing = next;

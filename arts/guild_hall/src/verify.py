@@ -69,6 +69,7 @@ def drawn(direction, frame):
 
 EMPTY, LOBBY, STUDY, CAFE = "guild_hall_empty", "guild_hall_example", "reading_room", "cafe"
 ENTRANCE = (288, 480)
+CAFE_DOOR = (440, 224)
 SEATING = {LOBBY: ("lobby", 12, ("grand_table", "lounge_table", "low_tea_table")), STUDY: ("reading room", 60, "reading_desk"), CAFE: ("cafe", 42, ("cafe_table", "cafe_bar"))}
 GAME = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
@@ -506,6 +507,14 @@ def check_tiled(m):
     used = sorted(q["value"] for layer in example.values() for o in layer.get("objects", []) for q in o.get("properties", []) if q["name"] == "facility")
     needed = {"contest_board", "recruitment_board", "student_board", "reception", "gacha"}
     check("each facility stands in the room exactly once", [] if len(set(used)) == len(used) and needed <= set(used) <= needed | {"wardrobe"} else used or ["none"])
+    cafe = Room(maps[CAFE], sets)
+    bar = [box for n, box in cafe.things if n.startswith("cafe_counter_one")]
+    cashiers = [box for n, box in cafe.things if n == "cafe_cashier"]
+    orders = [o["name"] for layer in maps[CAFE]["layers"] for o in layer.get("objects", []) for q in o.get("properties", []) if q["name"] == "facility"]
+    front = [box for box in bar for c in cashiers if box[0] == c[0] and box[1] == c[3]]
+    stands = [q for q in cafe.walk(*CAFE_DOOR) if any(touches(*q, box, 4) for box in front)]
+    unlit = [q for q in stands if not any(touches(*q, box, near["cafe_cashier"]) for box in cashiers)]
+    check("the cashier takes orders in front of the counter", unlit if orders == ["cafe_cashier"] and stands else orders or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
     check_travel(m, maps, sets)
 

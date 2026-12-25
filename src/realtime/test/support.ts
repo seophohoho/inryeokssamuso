@@ -6,6 +6,7 @@ import { matchMaker } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { SignJWT } from "jose";
 import { buildRoom, touches, type RoomsFile } from "../../shared/logic/room.js";
+import type { ActiveDrink } from "../../shared/types/contracts.js";
 
 export interface Call {
   method: string;
@@ -19,7 +20,9 @@ export const calls: Call[] = [];
 export const failing = new Set<string>();
 export const slow = new Map<string, number>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
-export const newOutfit: Record<string, string | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
+export const drunk = { active_drink: { drink_key: null, until: null } as ActiveDrink };
+export const renamed = { nickname: "처음 이름" };
+export const newOutfit: Record<string, string | boolean | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
   let raw = "";
@@ -38,10 +41,10 @@ const fake = createServer(async (request, response) => {
   const now = new Date().toISOString();
   const data = {
     "PUT /positions": () => ({ saved_count: call.body.positions.length, failed: [] }),
-    "GET /characters": () => ({ avatar_key: "cat_02", skin_color: "#3a2b1c", outfit: newOutfit, updated_at: now }),
+    "GET /characters": () => ({ avatar_key: "cat_02", skin_color: "#3a2b1c", outfit: newOutfit, updated_at: now, ...renamed, ...drunk }),
     "POST /chat-messages": () => ({ id: randomUUID() }),
     "POST /study-sessions": () => ({ id: randomUUID(), started_at: now }),
-    "PATCH /study-sessions": () => ({ id: path.split("/")[2], started_at: now, ended_at: now, minutes: 1, earned_points: 1, points: 11 }),
+    "PATCH /study-sessions": () => ({ id: path.split("/")[2], started_at: now, ended_at: now, minutes: 1, earned_points: 1, bonus_points: 0, points: 11 }),
   }[kind]!();
   response.end(JSON.stringify({ data, error: null, meta: {} }));
 });
@@ -52,7 +55,8 @@ process.env.INTERNAL_API_KEY = "test-internal-key";
 process.env.REALTIME_TICKET_SECRET = "test-ticket-secret-0123456789abcdef";
 
 const { startServer } = await import("../src/server.js");
-export const { realtimeConfig } = await import("../src/config.js");
+export const { drinksConfig, realtimeConfig } = await import("../src/config.js");
+export const { judge } = await import("../src/features/movement/movement.js");
 export const { startMetrics } = await import("../src/features/metrics/metrics.js");
 export const { forgetPositions, recallPosition } = await import("../src/features/movement/positions.js");
 const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
@@ -81,8 +85,8 @@ export function sdk() {
   return new Client(`ws://127.0.0.1:${PORT}`);
 }
 
-export async function ticket(userId: string, position: object | null = null, claims: { expires?: string; secret?: string } = {}) {
-  return new SignJWT({ nickname: `n-${userId.slice(0, 8)}`, avatar_key: "cat_01", skin_color: "#dea57c", outfit, position })
+export async function ticket(userId: string, position: object | null = null, claims: { expires?: string; secret?: string; active_drink?: ActiveDrink } = {}) {
+  return new SignJWT({ nickname: `n-${userId.slice(0, 8)}`, avatar_key: "cat_01", skin_color: "#dea57c", outfit, position, active_drink: claims.active_drink ?? { drink_key: null, until: null } })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -107,9 +111,9 @@ export interface Spot {
   direction: string;
 }
 
-export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null } = {}): Promise<Player> {
+export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null, active_drink = undefined as ActiveDrink | undefined, tab_id = undefined as string | undefined, resume = false } = {}): Promise<Player> {
   const { room_id } = (await channelList()).find((item) => item.channel_no === channel)!;
-  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position) });
+  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position, { active_drink }), tab_id, resume });
   room.reconnection.enabled = false;
   const player: Player = {
     userId,
@@ -131,17 +135,17 @@ export async function join({ userId = randomUUID() as string, channel = 1, posit
   return player;
 }
 
-export function beside(seatId: string, mapKey = "reading_room"): Spot {
+export function beside(seatId: string, mapKey = "reading_room", half = rooms.half, gap = -1): Spot {
   const room = buildRoom(rooms, mapKey);
   const chair = room.layers.flatMap(({ things }) => things).find((thing) => thing.seats.some((seat) => seat.id === seatId))!;
   const [x0, y0, x1, y1] = chair.boxes[0]!;
   const near = chair.piece.near ?? 0;
-  const reach = rooms.half + near;
+  const reach = half + near;
   for (let x = Math.floor(x0 - reach); x <= x1 + reach; x++) {
     for (let y = Math.floor(y0 - reach); y <= y1 + reach; y++) {
-      const at = { x, y, half: rooms.half };
+      const at = { x, y, half };
       const free = room.grounded(x, y) && !room.solids.some((box) => touches(at, box));
-      if (free && touches(at, chair.boxes[0]!, near - 1)) return { map_key: mapKey, x, y, direction: "S" };
+      if (free && touches(at, chair.boxes[0]!, near + gap)) return { map_key: mapKey, x, y, direction: "S" };
     }
   }
   throw new Error(`좌석 ${seatId} 옆에 설 곳이 없다`);
@@ -150,6 +154,11 @@ export function beside(seatId: string, mapKey = "reading_room"): Spot {
 export function onServer(player: Player) {
   const { state } = matchMaker.getLocalRoomById(player.room.roomId) as any;
   return [...state.maps.values()].map((map: any) => map.players.get(player.userId)).find(Boolean);
+}
+
+export function endSwap(player: Player) {
+  const { members } = matchMaker.getLocalRoomById(player.room.roomId) as any;
+  delete members.get(player.room.sessionId).pace.swap;
 }
 
 function serverSide(player: Player) {
@@ -180,8 +189,10 @@ export async function leaveAll() {
   for (const { roomId } of await matchMaker.query({})) (matchMaker.getLocalRoomById(roomId) as any)._rejectPendingReconnections("test");
   failing.clear();
   slow.clear();
+  drunk.active_drink = { drink_key: null, until: null };
   delete newOutfit.vehicle;
   delete newOutfit.vehicle_color;
+  delete newOutfit.riding;
   await until(async () => true);
   for (let i = 0; i < 100 && (await channelList()).some((item) => item.user_count); i++) await sleep(20);
   calls.length = 0;

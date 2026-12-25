@@ -1,4 +1,4 @@
-from accounts.models import MattermostVerification, RefreshToken, User
+from accounts.models import NICKNAME_CHANGE_LIMIT, MattermostVerification, RefreshToken, User
 from metaverse.models import Character
 from profiles.models import Profile
 
@@ -49,6 +49,16 @@ def exists_other_user_with_nickname(nickname, except_user_id=None):
     return queryset.exists()
 
 
+def is_nickname_available(nickname, user_id):
+    return not (
+        exists_other_user_with_nickname(nickname, user_id) or is_mattermost_username_of_other(nickname, user_id)
+    )
+
+
+def is_mattermost_username_of_other(nickname, user_id):
+    return User.all_objects.filter(mattermost_username__iexact=nickname).exclude(pk=user_id).exists()
+
+
 def exists_other_user_with_mattermost_username(username, except_user_id=None):
     queryset = User.all_objects.filter(mattermost_username=username)
     if except_user_id is not None:
@@ -76,16 +86,12 @@ def get_verification_by_session_token_hash(token_hash):
     return MattermostVerification.objects.filter(session_token_hash=token_hash).first()
 
 
-def get_refresh_token_owner_if_revoked(token_hash):
-    return (
-        RefreshToken.objects.filter(token_hash=token_hash, revoked_at__isnull=False)
-        .values_list("user_id", flat=True)
-        .first()
-    )
+def get_refresh_token(token_hash):
+    return RefreshToken.objects.filter(token_hash=token_hash).first()
 
 
-def get_refresh_token_owner(token_hash):
-    return RefreshToken.objects.filter(token_hash=token_hash).values_list("user_id", flat=True).first()
+def get_nickname_changes_left(user):
+    return max(0, NICKNAME_CHANGE_LIMIT - user.nickname_change_count)
 
 
 def get_me(user):
@@ -94,6 +100,8 @@ def get_me(user):
         "user_id": str(user.pk),
         "login_id": user.login_id,
         "nickname": user.nickname,
+        "nickname_changes_left": get_nickname_changes_left(user),
+        "nickname_change_limit": NICKNAME_CHANGE_LIMIT,
         "mattermost_username": user.mattermost_username,
         "is_staff": user.is_staff,
         "has_profile": bool(onboarded),
