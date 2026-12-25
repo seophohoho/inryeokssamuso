@@ -43,6 +43,7 @@ export class World {
   ordering = false;
   private sip: ActiveDrink = { drink_key: null, until: null };
   private orders = 0;
+  private settled = 0;
   private unreported = false;
   private readonly pulls = new Map<string, GachaPull>();
 
@@ -54,13 +55,12 @@ export class World {
     watchStudy(
       this.link,
       (words) => this.events.emit("say", words),
-      (points) => (this.points = points),
+      (points) => this.settle(points),
     );
     this.link.events
       .on("entered", () => {
         this.report(this.unreported);
-        const until = this.sip.until ? Date.parse(this.sip.until) : 0;
-        if (this.link.place?.player.drink_until !== until) this.recount().catch(() => {});
+        this.recount().catch(() => {});
       })
       .on("resumed", () => this.report(this.unreported));
     const guild = createGuild(me.user_id);
@@ -90,7 +90,7 @@ export class World {
   async buy(slot: Slot, name: string) {
     const { item_key, points } = await buyItem(itemKey(slot, name));
     this.owned.add(item_key);
-    this.points = points;
+    this.settle(points);
   }
 
   get drinking() {
@@ -105,7 +105,7 @@ export class World {
     try {
       const { points, active_drink } = await orderDrink(drink_key, replacesUntil);
       this.orders++;
-      this.points = points;
+      this.settle(points);
       this.sip = active_drink;
     } catch (error) {
       await this.recount().catch(() => {});
@@ -135,7 +135,7 @@ export class World {
       const { draws, points, tickets, duplicate_percent } = await pullGacha(pull);
       this.pulls.delete(key);
       for (const { item_key } of draws) this.owned.add(item_key);
-      this.points = points;
+      this.settle(points);
       this.tickets = tickets;
       this.duplicatePercent = duplicate_percent;
       return draws;
@@ -180,11 +180,15 @@ export class World {
   }
 
   private async recount() {
-    const { orders } = this;
+    const { orders, settled } = this;
     const [items, sip] = await Promise.all([fetchItems(), fetchActiveDrink().catch(() => this.sip)]);
-    if (orders !== this.orders) return this.keep({ ...items, points: this.points });
-    this.keep(items);
-    this.sip = sip;
+    this.keep(settled === this.settled ? items : { ...items, points: this.points });
+    if (orders === this.orders) this.sip = sip;
+  }
+
+  private settle(points: number) {
+    this.settled++;
+    this.points = points;
   }
 
   private keep({ points, item_keys }: MyItems) {
