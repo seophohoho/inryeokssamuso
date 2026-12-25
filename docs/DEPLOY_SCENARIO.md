@@ -1157,6 +1157,8 @@ Phase 8-1까지 **회색 구름(`DNS only`)**으로 모든 기능이 완벽히 �
    → 자동으로 SSAFY GitLab의 `dev`도 동일하게 갱신!
 
 4. 운영 서버에 반영하고 싶을 때: GitHub에서 `dev → main` Pull Request 생성 & 머지
+   → 본문은 `.github/PULL_REQUEST_TEMPLATE/release.md` 틀로 작성 (`gh pr create --base main --head dev --template release.md`)
+   → `# 패치노트` 아래에 적은 글이 배포 뒤 GitHub 릴리스에 그대로 올라감. 비었거나 형식이 다르면 `release-notes` 검사 실패
    → `ci` 검사 → x86_64 이미지 5개 빌드 → GHCR 업로드 → Oracle 서버 자동 무중단 교체!
    → 동시에 SSAFY GitLab의 `main`도 자동 갱신!
 ```
