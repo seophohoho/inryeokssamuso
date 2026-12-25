@@ -270,6 +270,37 @@ test("빠른 탈것이 모서리를 스쳐도 화면이 간 길을 서버가 받
   assert.deepEqual(refused, []);
 });
 
+test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버가 받는다", () => {
+  const { ride_half_px: ride, move_speed_px_per_s: walk, ride_speeds_px_per_s: speeds } = realtimeConfig;
+  const wrong: string[] = [];
+  let tried = 0;
+  for (const [vehicle, half, speed] of [[null, rooms.half, walk], ["kart", ride, speeds.kart], ["speedster", ride, speeds.speedster]] as const) {
+    for (const key of Object.keys(rooms.rooms)) {
+      const room = buildRoom(rooms, key);
+      for (const [x0, y0, x1, y1] of room.solids) {
+        for (const lap of [0.05, 0.45]) {
+          const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+          for (const [x, y] of [[x1 + half - lap, cy], [x0 - half + lap, cy], [cx, y1 + half - lap], [cx, y0 - half + lap]]) {
+            if (!room.grounded(x, y)) continue;
+            for (const [heading, way] of Object.entries(COMPASS)) {
+              for (const ms of [1000 / 144, 1000 / 60]) {
+                const to = stride(room, { x, y, half }, ...way, speed, ms);
+                const now = 1_000_000;
+                const report = { epoch: 0, x: to.x, y: to.y, direction: heading, heading, moving: true, run: false, sent_at: now } as Parameters<typeof judge>[3];
+                const taken = judge(room, { x, y }, { at: now - ms, moving: true, run: false, spare: 32 }, report, now, vehicle, half);
+                tried++;
+                if (!taken || Math.hypot(to.x - x, to.y - y) > (speed * ms) / 1000 + 1) wrong.push(`${vehicle} ${key} ${x},${y} ${heading}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(tried > 1000);
+  assert.equal(wrong.length, 0, wrong.slice(0, 5).join(" / "));
+});
+
 test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {
   const a = await join();
   newOutfit.vehicle_color = "#ffd67a";

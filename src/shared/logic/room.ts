@@ -103,6 +103,7 @@ export const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1
 export const compass = (x: number, y: number) => Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
 
 const INSIDE = 0.5;
+const BEHIND = 1;
 const MIRROR: Record<string, string> = { SE: "SW", SW: "SE", NE: "NW", NW: "NE" };
 
 function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: number, y: number, flip: boolean): Seat {
@@ -173,6 +174,7 @@ export function advance(room: Room, from: Walker, dx: number, dy: number): Walke
   const first = room.solids
     .filter((box) => touches(to, box) && !touches(from, box, -INSIDE))
     .map((box) => contact(from, dx, dy, box))
+    .filter(({ x, y }) => (from.x - x) * Math.sign(dx) <= BEHIND && (from.y - y) * Math.sign(dy) <= BEHIND)
     .sort((a, b) => a.time - b.time)[0];
   const at = first ? { ...from, x: first.x, y: first.y } : to;
   return room.grounded(at.x, at.y) ? at : from;
