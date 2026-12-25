@@ -5,11 +5,11 @@ from modern import (BLACK, CAMEL, CHARCOAL, GOLD, NAVY, ORANGE, RED, STONE, WHIT
 from street import BUTTER, daisy, print_height
 
 
-def labcoat(inner, knot=None):
+def labcoat(inner, knot=None, bare=True):
     def paint(s):
         if s.arm:
             return hue(WHITE, -1 if s.along > 0.86 else 0)
-        if s.notch(24.6, 0.5):
+        if bare and s.notch(24.6, 0.5):
             return None
         found = knot and s.z > 19.8 and tie(s, knot, 20)
         if found:
@@ -28,12 +28,12 @@ def labcoat(inner, knot=None):
     return paint
 
 
-def scrubs(color):
+def scrubs(color, inner=None):
     def paint(s):
         if s.arm:
             return hue(color, -1 if s.along > 0.44 else 0)
         if s.notch(22.4, 0.62):
-            return None
+            return None if inner is None or skin(s) else inner
         if s.notch(21.2, 0.62) or s.collar(1.9):
             return hue(color, -1)
         if s.front and 1.6 < s.x < 4 and s.band(19.4, 21.4):
@@ -58,7 +58,7 @@ def chef(color, stud, scarf=RED):
     return paint
 
 
-def apron(shirt, color, mark=WHITE):
+def apron(shirt, color, mark=WHITE, bare=True):
     def paint(s):
         if s.arm:
             return hue(shirt, -1 if s.along > 0.86 else 0)
@@ -70,7 +70,7 @@ def apron(shirt, color, mark=WHITE):
             return None
         if s.band(17.6, 18.6) or s.front and s.z >= 22.4 and abs(abs(s.x) - 2.3) < 0.6:
             return hue(color, -1)
-        if s.notch(24.4, 0.5):
+        if bare and s.notch(24.4, 0.5):
             return None
         return hue(shirt, 1 if s.notch(22.8, 0.75) or s.collar(1.7) else 0)
     return paint
@@ -109,7 +109,7 @@ def attendant(color, scarf):
     return paint
 
 
-def dobok(color, sash, trim=None):
+def dobok(color, sash, trim=None, inner=False):
     edge = trim or hue(color, -1)
 
     def paint(s):
@@ -121,7 +121,9 @@ def dobok(color, sash, trim=None):
             return sash
         gap = (s.z - 18.6) * 0.46
         if s.front and abs(s.x) < gap + 0.2:
-            return edge if abs(s.x) > gap - 0.9 else None if s.z > 22.6 else WHITE
+            if abs(s.x) > gap - 0.9:
+                return edge
+            return None if (skin(s) if inner else s.z > 22.6) else WHITE
         if s.collar(1.9):
             return edge
         return hue(color, -1 if s.z < 13.6 else 0)
@@ -148,9 +150,9 @@ def tank(color, trim, mark=WHITE):
 def cheer(color, trim, mark=WHITE):
     def paint(s):
         hole = 4 - (s.z - 23.4) * 0.3
-        if s.notch(23.2, 0.6) or skin(s, 1.0, 1.0) or s.z > 23.4 and abs(s.x) > hole:
+        if skin(s, 1.0, 1.0) or s.z > 23.4 and abs(s.x) > hole:
             return None
-        if s.notch(22, 0.6) or s.collar(2.2) or s.z > 22.8 and abs(s.x) > hole - 0.8:
+        if s.notch(22.6, 0.6) and not s.notch(23.8, 0.6) or s.collar(2.2) or s.z > 22.8 and abs(s.x) > hole - 0.8:
             return trim
         if s.z < 17.8:
             return trim
@@ -199,9 +201,9 @@ def jeogori(color, trim, ribbon):
             return hue(ribbon, -1 if s.z > 19 else 0)
         if s.arm:
             return trim if s.along > 0.8 else color
-        gap = (s.z - 20.4) * 0.5
+        gap = (s.z - 22.2) * 0.55
         if s.front and abs(s.x) < gap:
-            return WHITE if abs(s.x) > gap - 0.9 else None
+            return WHITE if abs(s.x) > gap - 0.9 or not skin(s) else None
         if s.collar(1.6):
             return WHITE
         if s.front and 0.2 < s.x < 2.4 and s.z < 21:
@@ -230,9 +232,10 @@ def tuxedo(color, satin, bow=BLACK):
 
 def gown(color, sash):
     def paint(s):
-        if s.z > 23.2 and (not s.front and s.z > 24.2 or abs(abs(s.x) - 2.6) > 0.75):
+        hole = 4 - (s.z - 23.4) * 0.3
+        if skin(s, 1.0, 1.0) or s.z > 23.4 and abs(s.x) > hole:
             return None
-        if s.band(18.2, 19.4):
+        if s.band(18.2, 19.4) or s.collar(2.2):
             return sash
         if s.z < 18.2:
             shine = (s.px * 5 + int(s.z * 0.8) * 7) % 19 == 0
@@ -265,13 +268,13 @@ def rudolph(color, trim, face=CAMEL):
     return paint
 
 
-def raincoat(color, snap=WHITE):
+def raincoat(color, snap=WHITE, bare=True):
     def paint(s):
         if s.part == "hood":
             return hue(color, -1 if s.y > 1 and abs(s.x) < 2.4 else 0)
         if s.arm:
             return hue(color, -1 if s.along > 0.84 else 0)
-        if s.notch(24.8, 0.5):
+        if bare and s.notch(24.8, 0.5):
             return None
         if s.line():
             return snap if s.z % 3 < 1 else hue(color, -1)
@@ -311,10 +314,10 @@ def floral(color, petal, sash):
     def paint(s):
         if s.arm:
             return hue(color, -1 if s.along > 0.38 else 0)
-        if s.front and abs(s.x) < 2.4 and s.z > 23.4 or skin(s, 0.8, 0.8):
+        if skin(s, 0.8, 0.8):
             return None
-        if s.front and abs(s.x) < 3.2 and s.z > 22.6 or s.collar(1.9):
-            return hue(color, -1)
+        if s.collar(2.1):
+            return sash
         if s.band(18.4, 19.4):
             return sash
         return daisy(s.turn * 6.4 - 0.5, print_height(s) - 1.5, color, petal)
