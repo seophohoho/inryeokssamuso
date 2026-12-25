@@ -48,7 +48,7 @@ export class Signs {
     frame.add(this.box);
   }
 
-  show(signs: Sign[], letter: string) {
+  show(signs: Sign[], letter: string, taken: Rect[]) {
     while (this.slots.length < signs.length) {
       const tag = new Phaser.GameObjects.Container(this.scene);
       this.box.add(tag);
@@ -70,7 +70,7 @@ export class Signs {
         rect.x = Phaser.Math.Clamp(rect.x, EDGE, WIDTH - wide - EDGE);
         rect.y = Phaser.Math.Clamp(rect.y, EDGE, HEIGHT - tall - EDGE);
       }
-      const blocker = () => placed.find((other) => overlaps(rect, other));
+      const blocker = () => [...taken, ...placed].find((other) => overlaps(rect, other));
       for (let hit = blocker(); hit; hit = blocker()) rect.y = hit.y - tall - GAP;
       placed.push(rect);
       slot.tag.setPosition(rect.x, rect.y);

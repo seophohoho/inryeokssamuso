@@ -1,10 +1,13 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
+import { openSite } from "../board/parts";
+import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
+import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { closeField, openedField, steerField } from "../ui/field";
-import { paper, text } from "../ui/flow";
+import { icon, paper, text } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Keycap } from "../ui/keycap";
 import { openPopup, type PopupScene } from "../ui/popup";
@@ -39,6 +42,13 @@ const SPACE = 12;
 const CAP = 18;
 const MENU_LEFT = WIDTH - EDGE - MENU_KEYS.length * (BUTTON + SPACE) + SPACE;
 const MENU_AREA = { x: MENU_LEFT, y: HEIGHT - EDGE - BUTTON - CAP, wide: WIDTH - EDGE - MENU_LEFT, tall: BUTTON + CAP };
+const SITES = [
+  { icon: "menu_github", title: "GitHub", more: REPOSITORY_INVITE, url: REPOSITORY },
+  { icon: "menu_notes", title: "패치노트", more: "버전마다 바뀐 내용을 볼 수 있습니다", url: PATCH_NOTES },
+];
+const SITES_WIDE = SITES.length * (BUTTON + SPACE) - SPACE;
+const SITES_AREA = { x: WIDTH - EDGE - SITES_WIDE, y: MENU_AREA.y - SPACE - BUTTON, wide: SITES_WIDE, tall: BUTTON };
+const BADGE = 3;
 const TALK_LEFT = 618;
 const TALK = { x: TALK_LEFT, w: MENU_LEFT - EDGE - TALK_LEFT };
 
@@ -67,6 +77,7 @@ export class HudScene extends Phaser.Scene {
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
+  private news!: Phaser.GameObjects.Image;
   private toast: Phaser.GameObjects.Container | null = null;
   private chat!: Chat;
   private window!: WindowScene;
@@ -104,6 +115,7 @@ export class HudScene extends Phaser.Scene {
     this.status = new Status(this, this.frame);
     this.buffs = new Buffs(this, this.frame);
     this.menu();
+    this.sites();
     this.chat = new Chat(
       this,
       this.frame,
@@ -156,6 +168,7 @@ export class HudScene extends Phaser.Scene {
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
+    this.news.setVisible(hasNews());
     this.guide();
   }
 
@@ -177,8 +190,8 @@ export class HudScene extends Phaser.Scene {
   }
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
-    const placed = this.signs.show(signs, this.world.keys.name("use"));
-    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, ...placed], dragging);
+    const placed = this.signs.show(signs, this.world.keys.name("use"), [SITES_AREA]);
+    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
   }
 
   private show(app: App) {
@@ -340,10 +353,25 @@ export class HudScene extends Phaser.Scene {
       if (action === "chat") button.skin.on("pointerdown", () => (chatting = this.chat.isOpen));
       this.buttons.set(action, button);
       this.frame.add(button.setPosition(MENU_LEFT + i * (BUTTON + SPACE), HEIGHT - EDGE - BUTTON));
-      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, CAP + SPACE);
+      hintOver(button.skin, this.frame, action === "home" ? "메인 화면으로 돌아가기" : ACTIONS[action].title, { gap: CAP + SPACE });
     });
     this.caps = new Phaser.GameObjects.Container(this);
     this.frame.add(this.caps);
+  }
+
+  private sites() {
+    SITES.forEach(({ icon: name, title, more, url }, i) => {
+      const done = () => {
+        this.hall.rest();
+        if (url === PATCH_NOTES) seeNews();
+        openSite(url);
+      };
+      const button = new Button(this, "", done, { icon: name, scale: ICON, width: BUTTON, height: BUTTON });
+      this.frame.add(button.setPosition(SITES_AREA.x + i * (BUTTON + SPACE), SITES_AREA.y));
+      hintOver(button.skin, this.frame, title, { more });
+    });
+    this.news = icon(this, "badge_new", ICON);
+    this.frame.add(this.news.setPosition(SITES_AREA.x + SITES_AREA.wide - this.news.displayWidth + BADGE, SITES_AREA.y - BADGE));
   }
 
   private mark() {

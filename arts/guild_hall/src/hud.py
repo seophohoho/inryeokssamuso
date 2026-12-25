@@ -377,6 +377,50 @@ MENU = {
         ".okkkkkobbbbokkkkko.",
         ".oooooooooooooooooo.",
     ]),
+    "menu_notes": ({"a": "E3", "b": "E2", "r": "P2", "R": "P3", "d": "T5", "l": "C1", "s": "A2"}, [
+        "....................",
+        "..oooooooooooooooo..",
+        ".oRRRRRRRRRRRRRRRRo.",
+        "oRrrrrrrrrrrrrrrrrdo",
+        "ordddddddddddddddddo",
+        ".oooooooooooooooooo.",
+        "..oaaaaaaaaaaaaabo..",
+        "..oasssssaaaaaaabo..",
+        "..oasssssaallllabo..",
+        "..oaaaaaaaaaaaaabo..",
+        "..oallallllllllabo..",
+        "..oaaaaaaaaaaaaabo..",
+        "..oallallllllaaabo..",
+        "..oaaaaaaaaaaaaabo..",
+        "..obbbbbbbbbbbbbbo..",
+        ".oooooooooooooooooo.",
+        "oRRRRRRRRRRRRRRRRRdo",
+        "orrrrrrrrrrrrrrrrrdo",
+        ".oddddddddddddddddo.",
+        "..oooooooooooooooo..",
+    ]),
+    "menu_github": ({"w": "L3", "m": "C2"}, [
+        "......oooooooo......",
+        "....oooooooooooo....",
+        "...oooooooooooooo...",
+        "..oooooooooooooooo..",
+        ".ooowwoooooooowwooo.",
+        ".ooowwwwwwwwwwwwooo.",
+        "oooowwwwwwwwwwwwoooo",
+        "ooowwwwwwwwwwwwwwooo",
+        "ooowwwwwwwwwwwwwwooo",
+        "ooowwwwwwwwwwwwwwooo",
+        "ooowwwwwwwwwwwwwwooo",
+        "ooomwwwwwwwwwwwwmooo",
+        "oooommwwwwwwwwmmoooo",
+        "oooooommmmmmmmoooooo",
+        ".oowwoowwwwwwoooooo.",
+        "..ooowwwwwwwwooooo..",
+        "..oooomwwwwwwooooo..",
+        "...oooowwwwwwoooo...",
+        "....ooowwwwwwooo....",
+        "......owwwwwwo......",
+    ]),
     "menu_wardrobe": ({"a": "E3", "b": "P3", "c": "O1", "d": "T5", "e": "W5", "g": "S4", "G": "S2"}, [
         "..oooooooooooooooo..",
         ".oaaaaaaaaaaaaaabbo.",
@@ -398,6 +442,23 @@ MENU = {
         ".oddddddddddddddeeo.",
         ".oooooooooooooooooo.",
         "..oo............oo..",
+    ]),
+}
+
+BADGES = {
+    "badge_new": ({"h": "F2", "a": "F1", "d": "R2", "w": "L3"}, [
+        "...oooooo...",
+        ".oohhhhhaoo.",
+        ".ohaawwaaao.",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaawwaaado",
+        "ohaaaaaaaado",
+        "oaaaawwaaado",
+        ".oaaawwaado.",
+        ".ooadddddoo.",
+        "...oooooo...",
     ]),
 }
 
@@ -466,6 +527,8 @@ def build():
         stamp(name, 16, key, rows)
     for name, (key, rows) in MENU.items():
         stamp(name, 20, key, rows)
+    for name, (key, rows) in BADGES.items():
+        stamp(name, 12, key, rows)
     gear()
 
 
