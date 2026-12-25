@@ -20,9 +20,9 @@ const COLUMNS = 2;
 const GAP = 12;
 const PAD = 12;
 const TALL = MAIN.y + MAIN.h - TOP;
-const SCENE = TALL - 12;
+const TAIL = 12;
+const BUY = 48;
 const ASK = { w: 600, button: 192, tall: 60 };
-const LINES = Math.max(...DRINKS.map((drink) => effectWords(drink).length));
 
 export class Cafe implements App {
   private shell!: WindowScene;
@@ -59,21 +59,22 @@ export class Cafe implements App {
         title: TITLE,
         calm: CALM,
         fixed: (box) => {
-          const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + SCENE - KEEPER.floor, "hall", KEEPER.picture);
+          const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + TALL - KEEPER.floor, "hall", KEEPER.picture);
           this.purse = new Phaser.GameObjects.Container(shell);
-          box.add([new Skin(shell, "stage", STAGE.w, SCENE).setPosition(LEFT, TOP), keeper.setOrigin(0.5, 1).setScale(KEEPER.scale), this.purse]);
+          box.add([new Skin(shell, "stage", STAGE.w, TALL).setPosition(LEFT, TOP), keeper.setOrigin(0.5, 1).setScale(KEEPER.scale), this.purse]);
           return { x: RACK.x, y: TOP, w: RACK.w, h: TALL };
         },
         body: (flow) => {
           const wide = Math.floor((flow.width - GAP * (COLUMNS - 1)) / COLUMNS);
-          const cards = DRINKS.map((drink) => this.card(drink, wide));
-          for (let i = 0; i < cards.length; i += COLUMNS) {
-            const row = cards.slice(i, i + COLUMNS);
+          for (let i = 0; i < DRINKS.length; i += COLUMNS) {
+            const drinks = DRINKS.slice(i, i + COLUMNS);
+            const lines = Math.max(...drinks.map((drink) => effectWords(drink).length));
+            const row = drinks.map((drink) => this.card(drink, wide, lines));
             row.forEach((card, k) => card.setPosition(flow.x + k * (wide + GAP), flow.y));
             flow.box.add(row);
             flow.y += Math.max(...row.map(({ height }) => height)) + GAP;
           }
-          flow.y -= GAP;
+          flow.y -= GAP + TAIL;
         },
       },
       at,
@@ -81,17 +82,18 @@ export class Cafe implements App {
     this.count();
   }
 
-  private card(drink: Drink, wide: number) {
+  private card(drink: Drink, wide: number, lines: number) {
     const { shell, world } = this;
     const short = drink.price - world.points;
     const [first, ...rest] = effectWords(drink);
-    const lines = [`${drink.minutes}분 동안 ${first}`, ...rest];
+    const effects = [`${drink.minutes}분 동안 ${first}`, ...rest];
     return paper(shell, "card", wide, PAD, (flow) => {
       flow.middle(icon(shell, drinkIcon(drink)));
       flow.text(drink.name, { align: "center", bold: true }, 3);
-      for (let i = 0; i < LINES; i++) flow.text(lines[i] ?? "", { align: "center", size: SIZE.small, color: SOFT });
-      const words = short > 0 ? `${drink.price}포인트 (${short} 모자람)` : `${drink.price}포인트 구매하기`;
-      flow.put(new Button(shell, words, () => this.choose(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 9);
+      for (let i = 0; i < lines; i++) flow.text(effects[i] ?? "", { align: "center", size: SIZE.small, color: SOFT });
+      flow.put(new Button(shell, "구매하기", () => this.choose(drink), { look: "main", width: flow.width, height: BUY, off: this.isBusy || short > 0 }), 9);
+      flow.text(short > 0 ? `${drink.price}포인트 (${short} 모자람)` : `${drink.price}포인트`, { align: "center", size: SIZE.small, color: SOFT }, 3);
+      flow.y -= 3;
     }).box;
   }
 
