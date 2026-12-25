@@ -76,6 +76,7 @@ function logout() {
         rel="noopener noreferrer"
         :aria-label="isNew ? '패치노트, 새 버전 있음 (새 탭에서 열림)' : '패치노트 (새 탭에서 열림)'"
         @click="readNotes"
+        @auxclick.middle="readNotes"
       >
         <svg width="22" height="26" viewBox="0 0 11 13" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true">
           <path d="M0 0h8v1h1v1h1v1h1v10H0zM2 3h4v1H2zM2 6h7v1H2zM2 9h7v1H2z" />

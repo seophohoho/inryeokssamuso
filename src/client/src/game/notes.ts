@@ -22,6 +22,7 @@ export const hasNews = () => !(rank(seen) >= rank(appVersion));
 export function seeNews() {
   if (!hasNews()) return;
   seen = appVersion;
+  if (rank(recall()) >= rank(seen)) return;
   try {
     localStorage.setItem(KEY, seen);
   } catch {
