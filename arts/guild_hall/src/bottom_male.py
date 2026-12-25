@@ -1,5 +1,6 @@
+import costume
 import street
-from modern import (BEIGE, BLACK, BLUE, BROWN, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, STONE, WHITE,
+from modern import (BEIGE, BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GOLD, GRAY, KHAKI, LIGHT, NAVY, ORANGE, RED, STONE, WHITE, WINE,
                     camo, cargo, chino, corduroy, denim, hue, jogger, parachute, santapants, shorts, slacks, track)
 from wear import Bottom
 
@@ -13,6 +14,8 @@ BALLOON = {"cuff": ((0, 0.7), (0.5, 1.5), (0.82, 1.4), (0.9, 0.5), (0.94, 0.5))}
 SHORTS = {"leg": 0.56, "cuff": ((0, 0.6), (0.56, 1.4))}
 BERMUDA = {"leg": 0.68, "cuff": ((0, 0.6), (0.68, 1.5))}
 SANTA = {"cuff": ((0, 0.6), (0.72, 1.0), (0.76, 1.6), (0.94, 1.6))}
+APRON = {**STRAIGHT, "skirt": ((8.6, 6.0, 5.0), (13, 5.9, 4.9), (18.2, 5.5, 4.6))}
+RUNNER = {"cuff": ((0, 0.6), (0.4, 1.3), (0.45, 0.3), (0.94, 0.25))}
 
 GARMENTS = (
     Bottom("male_jeans", denim(BLUE), **STRAIGHT),
@@ -64,4 +67,34 @@ GARMENTS = (
     Bottom("male_summit", street.summit, **CARGO),
     Bottom("male_skater", street.turnup(CHARCOAL, GRAY, 0.55), **BERMUDA),
     Bottom("male_windowpane", street.windowpane, **STRAIGHT),
+    Bottom("male_scrubs", costume.scrubpants(street.LEAF), **TRACK),
+    Bottom("male_scrubs_blue", costume.scrubpants(LIGHT), **TRACK),
+    Bottom("male_chef", costume.chefpants(BLACK, WHITE), **STRAIGHT),
+    Bottom("male_chef_gray", costume.chefpants(STONE, WHITE), **STRAIGHT),
+    Bottom("male_apron", costume.apronpants(BLACK, BROWN), **APRON),
+    Bottom("male_apron_green", costume.apronpants(BEIGE, KHAKI), **APRON),
+    Bottom("male_pilot", costume.uniform(NAVY, hue(GOLD, 1)), **STRAIGHT),
+    Bottom("male_pilot_white", costume.uniform(WHITE, NAVY), **STRAIGHT),
+    Bottom("male_dobok", costume.dobokpants(WHITE), **WIDE),
+    Bottom("male_dobok_blue", costume.dobokpants(BLUE), **WIDE),
+    Bottom("male_mesh", costume.mesh(ORANGE, NAVY), **BERMUDA),
+    Bottom("male_mesh_purple", costume.mesh(street.VIOLET, street.BUTTER), **BERMUDA),
+    Bottom("male_runner", costume.runner(street.COBALT), **RUNNER),
+    Bottom("male_runner_orange", costume.runner(ORANGE), **RUNNER),
+    Bottom("male_hanbok", costume.hanbokpants(WHITE, NAVY), **BALLOON),
+    Bottom("male_hanbok_cream", costume.hanbokpants(CREAM, WINE), **BALLOON),
+    Bottom("male_pajama", costume.pajama(WINE, NAVY), **TRACK),
+    Bottom("male_pajama_green", costume.pajama(street.LEAF, NAVY), **TRACK),
+    Bottom("male_snow", costume.snow(ORANGE), **CARGO),
+    Bottom("male_snow_blue", costume.snow(street.COBALT), **CARGO),
+    Bottom("male_board", costume.board(street.COBALT, WHITE), **BERMUDA),
+    Bottom("male_board_red", costume.board(RED, WHITE), **BERMUDA),
+    Bottom("male_pinstripe", costume.pinstripe(CHARCOAL, GRAY), **STRAIGHT),
+    Bottom("male_pinstripe_navy", costume.pinstripe(NAVY, LIGHT), **STRAIGHT),
+    Bottom("male_twotone", costume.twotone(BLUE, LIGHT), **WIDE),
+    Bottom("male_twotone_black", costume.twotone(BLACK, GRAY), **WIDE),
+    Bottom("male_patchwork", costume.patchwork(BLUE, LIGHT, NAVY), **STRAIGHT),
+    Bottom("male_patchwork_brown", costume.patchwork(BROWN, CAMEL, CREAM), **STRAIGHT),
+    Bottom("male_flame", costume.flame(BLACK), **WIDE),
+    Bottom("male_flame_blue", costume.flame(NAVY, street.COBALT, WHITE), **WIDE),
 )

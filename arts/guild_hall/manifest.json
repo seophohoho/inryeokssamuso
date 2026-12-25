@@ -13240,6 +13240,156 @@
       "file": "out/characters/top/male_duffle.png"
     },
     {
+      "name": "male_labcoat",
+      "body": "base",
+      "file": "out/characters/top/male_labcoat.png"
+    },
+    {
+      "name": "male_scrubs",
+      "body": "base",
+      "file": "out/characters/top/male_scrubs.png"
+    },
+    {
+      "name": "male_scrubs_blue",
+      "body": "base",
+      "file": "out/characters/top/male_scrubs_blue.png"
+    },
+    {
+      "name": "male_chef",
+      "body": "base",
+      "file": "out/characters/top/male_chef.png"
+    },
+    {
+      "name": "male_chef_black",
+      "body": "base",
+      "file": "out/characters/top/male_chef_black.png"
+    },
+    {
+      "name": "male_apron",
+      "body": "base",
+      "file": "out/characters/top/male_apron.png"
+    },
+    {
+      "name": "male_apron_green",
+      "body": "base",
+      "file": "out/characters/top/male_apron_green.png"
+    },
+    {
+      "name": "male_pilot",
+      "body": "base",
+      "file": "out/characters/top/male_pilot.png"
+    },
+    {
+      "name": "male_pilot_white",
+      "body": "base",
+      "file": "out/characters/top/male_pilot_white.png"
+    },
+    {
+      "name": "male_dobok",
+      "body": "base",
+      "file": "out/characters/top/male_dobok.png"
+    },
+    {
+      "name": "male_dobok_blue",
+      "body": "base",
+      "file": "out/characters/top/male_dobok_blue.png"
+    },
+    {
+      "name": "male_tank",
+      "body": "base",
+      "file": "out/characters/top/male_tank.png"
+    },
+    {
+      "name": "male_tank_purple",
+      "body": "base",
+      "file": "out/characters/top/male_tank_purple.png"
+    },
+    {
+      "name": "male_rashguard",
+      "body": "base",
+      "file": "out/characters/top/male_rashguard.png"
+    },
+    {
+      "name": "male_rashguard_black",
+      "body": "base",
+      "file": "out/characters/top/male_rashguard_black.png"
+    },
+    {
+      "name": "male_hanbok",
+      "body": "base",
+      "file": "out/characters/top/male_hanbok.png"
+    },
+    {
+      "name": "male_hanbok_wine",
+      "body": "base",
+      "file": "out/characters/top/male_hanbok_wine.png"
+    },
+    {
+      "name": "male_tuxedo",
+      "body": "base",
+      "file": "out/characters/top/male_tuxedo.png"
+    },
+    {
+      "name": "male_tuxedo_white",
+      "body": "base",
+      "file": "out/characters/top/male_tuxedo_white.png"
+    },
+    {
+      "name": "male_rudolph",
+      "body": "base",
+      "file": "out/characters/top/male_rudolph.png"
+    },
+    {
+      "name": "male_rudolph_red",
+      "body": "base",
+      "file": "out/characters/top/male_rudolph_red.png"
+    },
+    {
+      "name": "male_raincoat",
+      "body": "base",
+      "file": "out/characters/top/male_raincoat.png"
+    },
+    {
+      "name": "male_raincoat_blue",
+      "body": "base",
+      "file": "out/characters/top/male_raincoat_blue.png"
+    },
+    {
+      "name": "male_turtleneck",
+      "body": "base",
+      "file": "out/characters/top/male_turtleneck.png"
+    },
+    {
+      "name": "male_turtleneck_cream",
+      "body": "base",
+      "file": "out/characters/top/male_turtleneck_cream.png"
+    },
+    {
+      "name": "male_turtleneck_wine",
+      "body": "base",
+      "file": "out/characters/top/male_turtleneck_wine.png"
+    },
+    {
+      "name": "male_bowling",
+      "body": "base",
+      "file": "out/characters/top/male_bowling.png"
+    },
+    {
+      "name": "male_bowling_black",
+      "body": "base",
+      "file": "out/characters/top/male_bowling_black.png"
+    },
+    {
+      "name": "male_tiedye",
+      "body": "base",
+      "file": "out/characters/top/male_tiedye.png"
+    },
+    {
+      "name": "male_tiedye_blue",
+      "body": "base",
+      "file": "out/characters/top/male_tiedye_blue.png"
+    },
+    {
       "name": "female_tee",
       "body": "base_female",
       "file": "out/characters/top/female_tee.png"
@@ -13608,6 +13758,156 @@
       "name": "female_bowtie",
       "body": "base_female",
       "file": "out/characters/top/female_bowtie.png"
+    },
+    {
+      "name": "female_labcoat",
+      "body": "base_female",
+      "file": "out/characters/top/female_labcoat.png"
+    },
+    {
+      "name": "female_scrubs",
+      "body": "base_female",
+      "file": "out/characters/top/female_scrubs.png"
+    },
+    {
+      "name": "female_scrubs_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_scrubs_blue.png"
+    },
+    {
+      "name": "female_chef",
+      "body": "base_female",
+      "file": "out/characters/top/female_chef.png"
+    },
+    {
+      "name": "female_chef_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_chef_black.png"
+    },
+    {
+      "name": "female_apron",
+      "body": "base_female",
+      "file": "out/characters/top/female_apron.png"
+    },
+    {
+      "name": "female_apron_green",
+      "body": "base_female",
+      "file": "out/characters/top/female_apron_green.png"
+    },
+    {
+      "name": "female_attendant",
+      "body": "base_female",
+      "file": "out/characters/top/female_attendant.png"
+    },
+    {
+      "name": "female_attendant_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_attendant_blue.png"
+    },
+    {
+      "name": "female_dobok",
+      "body": "base_female",
+      "file": "out/characters/top/female_dobok.png"
+    },
+    {
+      "name": "female_dobok_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_dobok_blue.png"
+    },
+    {
+      "name": "female_cheer",
+      "body": "base_female",
+      "file": "out/characters/top/female_cheer.png"
+    },
+    {
+      "name": "female_cheer_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_cheer_blue.png"
+    },
+    {
+      "name": "female_rashguard",
+      "body": "base_female",
+      "file": "out/characters/top/female_rashguard.png"
+    },
+    {
+      "name": "female_rashguard_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_rashguard_black.png"
+    },
+    {
+      "name": "female_hanbok",
+      "body": "base_female",
+      "file": "out/characters/top/female_hanbok.png"
+    },
+    {
+      "name": "female_hanbok_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_hanbok_pink.png"
+    },
+    {
+      "name": "female_gown",
+      "body": "base_female",
+      "file": "out/characters/top/female_gown.png"
+    },
+    {
+      "name": "female_gown_wine",
+      "body": "base_female",
+      "file": "out/characters/top/female_gown_wine.png"
+    },
+    {
+      "name": "female_rudolph",
+      "body": "base_female",
+      "file": "out/characters/top/female_rudolph.png"
+    },
+    {
+      "name": "female_rudolph_red",
+      "body": "base_female",
+      "file": "out/characters/top/female_rudolph_red.png"
+    },
+    {
+      "name": "female_raincoat",
+      "body": "base_female",
+      "file": "out/characters/top/female_raincoat.png"
+    },
+    {
+      "name": "female_raincoat_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_raincoat_pink.png"
+    },
+    {
+      "name": "female_turtleneck",
+      "body": "base_female",
+      "file": "out/characters/top/female_turtleneck.png"
+    },
+    {
+      "name": "female_turtleneck_cream",
+      "body": "base_female",
+      "file": "out/characters/top/female_turtleneck_cream.png"
+    },
+    {
+      "name": "female_turtleneck_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_turtleneck_pink.png"
+    },
+    {
+      "name": "female_floral",
+      "body": "base_female",
+      "file": "out/characters/top/female_floral.png"
+    },
+    {
+      "name": "female_floral_navy",
+      "body": "base_female",
+      "file": "out/characters/top/female_floral_navy.png"
+    },
+    {
+      "name": "female_tiedye",
+      "body": "base_female",
+      "file": "out/characters/top/female_tiedye.png"
+    },
+    {
+      "name": "female_tiedye_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_tiedye_blue.png"
     }
   ],
   "bottoms": [
@@ -13855,6 +14155,156 @@
       "name": "male_windowpane",
       "body": "base",
       "file": "out/characters/bottom/male_windowpane.png"
+    },
+    {
+      "name": "male_scrubs",
+      "body": "base",
+      "file": "out/characters/bottom/male_scrubs.png"
+    },
+    {
+      "name": "male_scrubs_blue",
+      "body": "base",
+      "file": "out/characters/bottom/male_scrubs_blue.png"
+    },
+    {
+      "name": "male_chef",
+      "body": "base",
+      "file": "out/characters/bottom/male_chef.png"
+    },
+    {
+      "name": "male_chef_gray",
+      "body": "base",
+      "file": "out/characters/bottom/male_chef_gray.png"
+    },
+    {
+      "name": "male_apron",
+      "body": "base",
+      "file": "out/characters/bottom/male_apron.png"
+    },
+    {
+      "name": "male_apron_green",
+      "body": "base",
+      "file": "out/characters/bottom/male_apron_green.png"
+    },
+    {
+      "name": "male_pilot",
+      "body": "base",
+      "file": "out/characters/bottom/male_pilot.png"
+    },
+    {
+      "name": "male_pilot_white",
+      "body": "base",
+      "file": "out/characters/bottom/male_pilot_white.png"
+    },
+    {
+      "name": "male_dobok",
+      "body": "base",
+      "file": "out/characters/bottom/male_dobok.png"
+    },
+    {
+      "name": "male_dobok_blue",
+      "body": "base",
+      "file": "out/characters/bottom/male_dobok_blue.png"
+    },
+    {
+      "name": "male_mesh",
+      "body": "base",
+      "file": "out/characters/bottom/male_mesh.png"
+    },
+    {
+      "name": "male_mesh_purple",
+      "body": "base",
+      "file": "out/characters/bottom/male_mesh_purple.png"
+    },
+    {
+      "name": "male_runner",
+      "body": "base",
+      "file": "out/characters/bottom/male_runner.png"
+    },
+    {
+      "name": "male_runner_orange",
+      "body": "base",
+      "file": "out/characters/bottom/male_runner_orange.png"
+    },
+    {
+      "name": "male_hanbok",
+      "body": "base",
+      "file": "out/characters/bottom/male_hanbok.png"
+    },
+    {
+      "name": "male_hanbok_cream",
+      "body": "base",
+      "file": "out/characters/bottom/male_hanbok_cream.png"
+    },
+    {
+      "name": "male_pajama",
+      "body": "base",
+      "file": "out/characters/bottom/male_pajama.png"
+    },
+    {
+      "name": "male_pajama_green",
+      "body": "base",
+      "file": "out/characters/bottom/male_pajama_green.png"
+    },
+    {
+      "name": "male_snow",
+      "body": "base",
+      "file": "out/characters/bottom/male_snow.png"
+    },
+    {
+      "name": "male_snow_blue",
+      "body": "base",
+      "file": "out/characters/bottom/male_snow_blue.png"
+    },
+    {
+      "name": "male_board",
+      "body": "base",
+      "file": "out/characters/bottom/male_board.png"
+    },
+    {
+      "name": "male_board_red",
+      "body": "base",
+      "file": "out/characters/bottom/male_board_red.png"
+    },
+    {
+      "name": "male_pinstripe",
+      "body": "base",
+      "file": "out/characters/bottom/male_pinstripe.png"
+    },
+    {
+      "name": "male_pinstripe_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_pinstripe_navy.png"
+    },
+    {
+      "name": "male_twotone",
+      "body": "base",
+      "file": "out/characters/bottom/male_twotone.png"
+    },
+    {
+      "name": "male_twotone_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_twotone_black.png"
+    },
+    {
+      "name": "male_patchwork",
+      "body": "base",
+      "file": "out/characters/bottom/male_patchwork.png"
+    },
+    {
+      "name": "male_patchwork_brown",
+      "body": "base",
+      "file": "out/characters/bottom/male_patchwork_brown.png"
+    },
+    {
+      "name": "male_flame",
+      "body": "base",
+      "file": "out/characters/bottom/male_flame.png"
+    },
+    {
+      "name": "male_flame_blue",
+      "body": "base",
+      "file": "out/characters/bottom/male_flame_blue.png"
     },
     {
       "name": "female_jeans",
@@ -14160,6 +14610,156 @@
       "name": "female_wildflower",
       "body": "base_female",
       "file": "out/characters/bottom/female_wildflower.png"
+    },
+    {
+      "name": "female_scrubs",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_scrubs.png"
+    },
+    {
+      "name": "female_scrubs_blue",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_scrubs_blue.png"
+    },
+    {
+      "name": "female_chef",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_chef.png"
+    },
+    {
+      "name": "female_chef_gray",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_chef_gray.png"
+    },
+    {
+      "name": "female_apron",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_apron.png"
+    },
+    {
+      "name": "female_apron_green",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_apron_green.png"
+    },
+    {
+      "name": "female_attendant",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_attendant.png"
+    },
+    {
+      "name": "female_attendant_blue",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_attendant_blue.png"
+    },
+    {
+      "name": "female_dobok",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_dobok.png"
+    },
+    {
+      "name": "female_dobok_blue",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_dobok_blue.png"
+    },
+    {
+      "name": "female_cheer",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cheer.png"
+    },
+    {
+      "name": "female_cheer_blue",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cheer_blue.png"
+    },
+    {
+      "name": "female_runner",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_runner.png"
+    },
+    {
+      "name": "female_runner_purple",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_runner_purple.png"
+    },
+    {
+      "name": "female_hanbok",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_hanbok.png"
+    },
+    {
+      "name": "female_hanbok_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_hanbok_navy.png"
+    },
+    {
+      "name": "female_tulle",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tulle.png"
+    },
+    {
+      "name": "female_tulle_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tulle_black.png"
+    },
+    {
+      "name": "female_pajama",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pajama.png"
+    },
+    {
+      "name": "female_pajama_green",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pajama_green.png"
+    },
+    {
+      "name": "female_board",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_board.png"
+    },
+    {
+      "name": "female_board_blue",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_board_blue.png"
+    },
+    {
+      "name": "female_pinstripe",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pinstripe.png"
+    },
+    {
+      "name": "female_pinstripe_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pinstripe_navy.png"
+    },
+    {
+      "name": "female_dots",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_dots.png"
+    },
+    {
+      "name": "female_dots_wine",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_dots_wine.png"
+    },
+    {
+      "name": "female_stripes",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_stripes.png"
+    },
+    {
+      "name": "female_stripes_wine",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_stripes_wine.png"
+    },
+    {
+      "name": "female_twotone",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_twotone.png"
+    },
+    {
+      "name": "female_twotone_pink",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_twotone_pink.png"
     }
   ],
   "shoes": [
@@ -14844,6 +15444,17 @@
       "frame_ms": 70
     }
   },
+  "steed": {
+    "frame_width": 88,
+    "frame_height": 80,
+    "anchor": {
+      "x": 44,
+      "y": 63
+    },
+    "rest": 1,
+    "phases": 8,
+    "fps": 20
+  },
   "vehicles": [
     {
       "name": "kickboard",
@@ -15320,16 +15931,5 @@
         "ahead": 0
       }
     }
-  ],
-  "steed": {
-    "frame_width": 88,
-    "frame_height": 80,
-    "anchor": {
-      "x": 44,
-      "y": 63
-    },
-    "rest": 1,
-    "phases": 8,
-    "fps": 20
-  }
+  ]
 }

@@ -1,5 +1,6 @@
+import costume
 import street
-from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, LONG, NAVY, ORANGE, RED, STONE, WHITE, WINE,
+from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GOLD, GRAY, KHAKI, LIGHT, LONG, NAVY, ORANGE, PINK, RED, STONE, WHITE, WINE,
                     bomber, cardigan, check, coat, fleece, football, halfzip, hoodie, hue, jacket, knit, knitvest, lapel, letters, polo, poster, puffer, raglan, rider, santa, shirt, stripe, sweat, tee, tie, tracktop, trench, trucker, varsity, windbreaker, ziphood)
 from wear import Garment
 
@@ -96,6 +97,13 @@ JERSEY = {"grow": 0.8, "sleeve": 0.48, "cuff": ((0, 0.7), (0.48, 1.2)), "hem": (
 SANTA = {"grow": 1.1, "sleeve": LONG, "cuff": ((0, 1.0), (0.76, 1.1), (0.8, 1.6), (0.94, 1.5)), "hem": (10.6, 1.5, 1.6), "extra": NECK}
 BAG = (((-1.3, 5.1, 18.4), (3.8, 1.6, 2.4), "bag"),)
 SCARF = tuple(((2.7, 5.0, z), (1.55, 1.1, 1.4), "scarf") for z in range(17, 27))
+LABCOAT = {"grow": 1.0, "sleeve": LONG, "cuff": ((0, 0.9), (0.94, 0.8)), "hem": (8.8, 1.5, 1.6)}
+APRON = {**SHIRT, "hem": (10.6, 0.9, 0.9)}
+DOBOK = {"grow": 1.0, "sleeve": 0.8, "cuff": ((0, 0.9), (0.8, 1.5)), "hem": (12.4, 1.1, 1.1)}
+TANK = {"grow": 0.8, "sleeve": -1, "hem": (11.8, 0.9, 0.9)}
+HANBOK = {"grow": 1.0, "sleeve": LONG, "cuff": ((0, 1.0), (0.5, 1.6), (0.94, 0.8)), "hem": (12.2, 1.0, 1.0)}
+RAIN = {"grow": 1.1, "sleeve": LONG, "cuff": ((0, 1.0), (0.94, 1.1)), "hem": (8.8, 1.7, 1.9), "extra": HOOD}
+TURTLE = {**SLIM, "extra": NECK}
 
 GARMENTS = (
     Garment("male_tee", tee(WHITE), **TEE),
@@ -169,4 +177,34 @@ GARMENTS = (
     Garment("male_gilet", street.gilet, **HOODIE),
     Garment("male_baseball", street.baseball, **LAYER),
     Garment("male_duffle", street.duffle, **{**TRENCH, "extra": NECK + SCARF}),
+    Garment("male_labcoat", costume.labcoat(LIGHT, NAVY), **LABCOAT),
+    Garment("male_scrubs", costume.scrubs(street.LEAF), **TEE),
+    Garment("male_scrubs_blue", costume.scrubs(LIGHT), **TEE),
+    Garment("male_chef", costume.chef(WHITE, STONE), **JACKET),
+    Garment("male_chef_black", costume.chef(BLACK, WHITE), **JACKET),
+    Garment("male_apron", costume.apron(WHITE, BROWN), **APRON),
+    Garment("male_apron_green", costume.apron(CREAM, KHAKI), **APRON),
+    Garment("male_pilot", costume.pilot(NAVY), **JACKET),
+    Garment("male_pilot_white", costume.pilot(WHITE, LIGHT), **JACKET),
+    Garment("male_dobok", costume.dobok(WHITE, BLACK, BLACK), **DOBOK),
+    Garment("male_dobok_blue", costume.dobok(BLUE, BLACK), **DOBOK),
+    Garment("male_tank", costume.tank(ORANGE, NAVY), **TANK),
+    Garment("male_tank_purple", costume.tank(street.VIOLET, street.BUTTER), **TANK),
+    Garment("male_rashguard", costume.rashguard(NAVY, street.COBALT), **SLIM),
+    Garment("male_rashguard_black", costume.rashguard(BLACK, ORANGE), **SLIM),
+    Garment("male_hanbok", costume.hanbok(LIGHT, NAVY, WINE), **HANBOK),
+    Garment("male_hanbok_wine", costume.hanbok(CREAM, WINE, GOLD), **HANBOK),
+    Garment("male_tuxedo", costume.tuxedo(BLACK, hue(BLACK, 2)), **JACKET),
+    Garment("male_tuxedo_white", costume.tuxedo(CREAM, hue(CREAM, 1)), **JACKET),
+    Garment("male_rudolph", costume.rudolph(street.LEAF, WINE), **SWEAT),
+    Garment("male_rudolph_red", costume.rudolph(WINE, WHITE), **SWEAT),
+    Garment("male_raincoat", costume.raincoat(street.BUTTER), **RAIN),
+    Garment("male_raincoat_blue", costume.raincoat(street.COBALT), **RAIN),
+    Garment("male_turtleneck", costume.turtleneck(BLACK), **TURTLE),
+    Garment("male_turtleneck_cream", costume.turtleneck(CREAM), **TURTLE),
+    Garment("male_turtleneck_wine", costume.turtleneck(WINE), **TURTLE),
+    Garment("male_bowling", costume.bowling(CREAM, WINE), **POLO),
+    Garment("male_bowling_black", costume.bowling(BLACK, street.BUTTER), **POLO),
+    Garment("male_tiedye", costume.tiedye(PINK, street.BUTTER, LIGHT), **TEE),
+    Garment("male_tiedye_blue", costume.tiedye(street.COBALT, WHITE, street.VIOLET), **TEE),
 )

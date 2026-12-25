@@ -1,5 +1,6 @@
+import costume
 import street
-from modern import (BEIGE, BLACK, BLUE, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, PINK, STONE, WHITE, WINE,
+from modern import (BEIGE, BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, ORANGE, PINK, STONE, WHITE, WINE,
                     cargo, cargoskirt, denim, fold, jogger, leggings, office, parachute, plaid, pleats, santaskirt, satin, shorts, skirt, slacks, track)
 from wear import Bottom
 
@@ -31,6 +32,10 @@ PENCIL = {"leg": -1, "skirt": ((6.8, 5.7, 4.6), (12, 6.0, 4.9)) + TOP[1:]}
 SCHOOL = {"leg": -1, "skirt": ((6.6, 7.6, 6.4),) + TOP}
 SANTA = {"leg": -1, "skirt": ((7, 7.9, 6.7), (8.9, 7.7, 6.5)) + TOP}
 TIERS = {"leg": -1, "skirt": ((5, 8.6, 7.2), (8.8, 7.8, 6.6), (12.6, 7.1, 5.9)) + TOP}
+APRON = {**STRAIGHT, "skirt": ((8.6, 6.4, 5.2), (13, 6.4, 5.2), (16, 5.6, 4.5), (18.2, 5.0, 4.2))}
+RUNNER = {"cuff": ((0, 0.5), (0.4, 1.1), (0.45, 0.25), (0.94, 0.2))}
+CHIMA = {"leg": -1, "waist": 20.2, "skirt": ((3.6, 8.2, 7.0), (9, 7.6, 6.4), (13, 6.9, 5.7), (16, 6.0, 5.0), (18.2, 5.2, 4.6), (20.2, 4.8, 4.4))}
+TUTU = {"leg": -1, "skirt": ((9.4, 9.0, 7.8), (11.5, 8.8, 7.6), (14.5, 7.4, 6.2), (16.6, 5.8, 4.8), (18.2, 5.0, 4.2))}
 
 GARMENTS = (
     Bottom("female_jeans", denim(BLUE), **STRAIGHT),
@@ -94,4 +99,34 @@ GARMENTS = (
     Bottom("female_trail", street.trail, leg=-1, skirt=((6, 7.2, 6.3),) + TOP),
     Bottom("female_dungarees", street.turnup(NAVY, LIGHT, 0.75), **WIDE),
     Bottom("female_wildflower", street.wildflower, **MIDI),
+    Bottom("female_scrubs", costume.scrubpants(PINK), **TRACK),
+    Bottom("female_scrubs_blue", costume.scrubpants(LIGHT), **TRACK),
+    Bottom("female_chef", costume.chefpants(BLACK, WHITE), **STRAIGHT),
+    Bottom("female_chef_gray", costume.chefpants(STONE, WHITE), **STRAIGHT),
+    Bottom("female_apron", costume.apronpants(BLACK, BROWN), **APRON),
+    Bottom("female_apron_green", costume.apronpants(BEIGE, KHAKI), **APRON),
+    Bottom("female_attendant", costume.uniformskirt(NAVY, ORANGE), **PENCIL),
+    Bottom("female_attendant_blue", costume.uniformskirt(LIGHT, NAVY), **PENCIL),
+    Bottom("female_dobok", costume.dobokpants(WHITE), **WIDE),
+    Bottom("female_dobok_blue", costume.dobokpants(BLUE), **WIDE),
+    Bottom("female_cheer", costume.cheerskirt(ORANGE, NAVY), **PLEATS),
+    Bottom("female_cheer_blue", costume.cheerskirt(street.COBALT, street.BUTTER), **PLEATS),
+    Bottom("female_runner", costume.runner(PINK), **RUNNER),
+    Bottom("female_runner_purple", costume.runner(street.VIOLET), **RUNNER),
+    Bottom("female_hanbok", costume.chima(WINE), **CHIMA),
+    Bottom("female_hanbok_navy", costume.chima(NAVY), **CHIMA),
+    Bottom("female_tulle", costume.tulle(PINK), **TUTU),
+    Bottom("female_tulle_black", costume.tulle(BLACK), **TUTU),
+    Bottom("female_pajama", costume.pajama(WINE, NAVY), **TRACK),
+    Bottom("female_pajama_green", costume.pajama(street.LEAF, NAVY), **TRACK),
+    Bottom("female_board", costume.board(PINK, WHITE), **SHORTS),
+    Bottom("female_board_blue", costume.board(street.COBALT, WHITE), **SHORTS),
+    Bottom("female_pinstripe", costume.pinstripe(CHARCOAL, GRAY), **WIDE),
+    Bottom("female_pinstripe_navy", costume.pinstripe(NAVY, LIGHT), **WIDE),
+    Bottom("female_dots", costume.dots(NAVY, WHITE), **MIDI),
+    Bottom("female_dots_wine", costume.dots(WINE, WHITE), **MIDI),
+    Bottom("female_stripes", costume.stripeskirt(WHITE, NAVY), **MAXI),
+    Bottom("female_stripes_wine", costume.stripeskirt(CREAM, WINE), **MAXI),
+    Bottom("female_twotone", costume.twotone(BLUE, LIGHT), **WIDE),
+    Bottom("female_twotone_pink", costume.twotone(PINK, WHITE), **WIDE),
 )

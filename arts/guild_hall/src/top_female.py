@@ -1,5 +1,6 @@
+import costume
 import street
-from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, LONG, NAVY, PINK, RED, STONE, WHITE, WINE,
+from modern import (BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, LONG, NAVY, ORANGE, PINK, RED, STONE, WHITE, WINE,
                     blouse, bomber, buttoned, cardigan, check, coat, fleece, football, halfzip, hoodie, hue, jacket, knit, knitvest, lapel, letters, polo, poster, puffer, raglan, rider, santa, shirt, stripe, sweat, tee, tie, tracktop, trench, trucker, tweed, varsity, windbreaker, ziphood)
 from wear import Garment
 
@@ -107,6 +108,17 @@ TWEED = {"grow": 0.7, "sleeve": LONG, "cuff": ((0, 0.7), (0.94, 0.7)), "hem": (1
 RIDER = {"grow": 0.8, "sleeve": LONG, "cuff": ((0, 0.8), (0.94, 0.6)), "hem": (14.6, 0.7, 0.7)}
 JERSEY = {"grow": 0.7, "sleeve": 0.46, "cuff": ((0, 0.6), (0.46, 1.0)), "hem": (13.4, 0.8, 0.8)}
 SANTA = {"grow": 0.9, "sleeve": LONG, "cuff": ((0, 0.8), (0.76, 0.9), (0.8, 1.5), (0.94, 1.4)), "hem": (12.8, 1.4, 1.4), "extra": NECK}
+LABCOAT = {"grow": 0.9, "sleeve": LONG, "cuff": ((0, 0.8), (0.94, 0.8)), "hem": (8.6, 1.7, 1.8)}
+APRON = {**SHIRT, "hem": (10.8, 0.9, 0.9)}
+UNIFORM = {**JACKET, "grow": 0.8, "hem": (13, 0.9, 0.9)}
+DOBOK = {"grow": 0.9, "sleeve": 0.8, "cuff": ((0, 0.8), (0.8, 1.4)), "hem": (12.6, 1.1, 1.1)}
+CHEER = {"grow": 0.6, "sleeve": -1, "hem": (16.6, 0.6, 0.6)}
+GOREUM = tuple(((1.2, 5.3, z), (0.95, 0.7, 1.1), "tie") for z in (14.4, 15.8, 17.2, 18.6, 20))
+JEOGORI = {"grow": 0.8, "sleeve": LONG, "cuff": ((0, 0.8), (0.5, 1.5), (0.94, 0.7)), "hem": (18.6, 0.8, 0.8), "extra": GOREUM}
+GOWN = {"grow": 0.6, "sleeve": -1, "hem": (4.8, 2.6, 2.8)}
+RAIN = {"grow": 1.0, "sleeve": LONG, "cuff": ((0, 0.9), (0.94, 1.0)), "hem": (8.6, 2.0, 2.2), "extra": HOOD}
+TURTLE = {**SLIM, "extra": NECK}
+FLORAL = {**PUFF, "hem": (8.4, 2.0, 2.2)}
 
 GARMENTS = (
     Garment("female_tee", tee(WHITE), **TEE),
@@ -183,4 +195,34 @@ GARMENTS = (
     Garment("female_anorak", street.anorak, **SHELL),
     Garment("female_bib", street.bib, **POLO),
     Garment("female_bowtie", street.bowtie, **{**PUFF, "extra": RIBBON}),
+    Garment("female_labcoat", costume.labcoat(PINK), **LABCOAT),
+    Garment("female_scrubs", costume.scrubs(PINK), **TEE),
+    Garment("female_scrubs_blue", costume.scrubs(LIGHT), **TEE),
+    Garment("female_chef", costume.chef(WHITE, STONE), **JACKET),
+    Garment("female_chef_black", costume.chef(BLACK, WHITE), **JACKET),
+    Garment("female_apron", costume.apron(WHITE, BROWN), **APRON),
+    Garment("female_apron_green", costume.apron(CREAM, KHAKI), **APRON),
+    Garment("female_attendant", costume.attendant(NAVY, ORANGE), **UNIFORM),
+    Garment("female_attendant_blue", costume.attendant(LIGHT, NAVY), **UNIFORM),
+    Garment("female_dobok", costume.dobok(WHITE, BLACK, BLACK), **DOBOK),
+    Garment("female_dobok_blue", costume.dobok(BLUE, BLACK), **DOBOK),
+    Garment("female_cheer", costume.cheer(ORANGE, NAVY), **CHEER),
+    Garment("female_cheer_blue", costume.cheer(street.COBALT, street.BUTTER), **CHEER),
+    Garment("female_rashguard", costume.rashguard(WHITE, PINK, NAVY), **SLIM),
+    Garment("female_rashguard_black", costume.rashguard(BLACK, street.VIOLET), **SLIM),
+    Garment("female_hanbok", costume.jeogori(street.BUTTER, WINE, WINE), **JEOGORI),
+    Garment("female_hanbok_pink", costume.jeogori(PINK, NAVY, NAVY), **JEOGORI),
+    Garment("female_gown", costume.gown(BLACK, hue(BLACK, 2)), **GOWN),
+    Garment("female_gown_wine", costume.gown(WINE, hue(WINE, 2)), **GOWN),
+    Garment("female_rudolph", costume.rudolph(street.LEAF, WINE), **SWEAT),
+    Garment("female_rudolph_red", costume.rudolph(WINE, WHITE), **SWEAT),
+    Garment("female_raincoat", costume.raincoat(street.BUTTER), **RAIN),
+    Garment("female_raincoat_pink", costume.raincoat(PINK), **RAIN),
+    Garment("female_turtleneck", costume.turtleneck(BLACK), **TURTLE),
+    Garment("female_turtleneck_cream", costume.turtleneck(CREAM), **TURTLE),
+    Garment("female_turtleneck_pink", costume.turtleneck(PINK), **TURTLE),
+    Garment("female_floral", costume.floral(CREAM, RED, WINE), **FLORAL),
+    Garment("female_floral_navy", costume.floral(NAVY, WHITE, WHITE), **FLORAL),
+    Garment("female_tiedye", costume.tiedye(PINK, street.BUTTER, LIGHT), **TEE),
+    Garment("female_tiedye_blue", costume.tiedye(street.COBALT, WHITE, street.VIOLET), **TEE),
 )
