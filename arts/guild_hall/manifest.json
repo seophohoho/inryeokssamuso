@@ -13390,6 +13390,156 @@
       "file": "out/characters/top/male_tiedye_blue.png"
     },
     {
+      "name": "male_tee_navy",
+      "body": "base",
+      "file": "out/characters/top/male_tee_navy.png"
+    },
+    {
+      "name": "male_tee_green",
+      "body": "base",
+      "file": "out/characters/top/male_tee_green.png"
+    },
+    {
+      "name": "male_raglan_red",
+      "body": "base",
+      "file": "out/characters/top/male_raglan_red.png"
+    },
+    {
+      "name": "male_polo_green",
+      "body": "base",
+      "file": "out/characters/top/male_polo_green.png"
+    },
+    {
+      "name": "male_shirt_pink",
+      "body": "base",
+      "file": "out/characters/top/male_shirt_pink.png"
+    },
+    {
+      "name": "male_stripe_red",
+      "body": "base",
+      "file": "out/characters/top/male_stripe_red.png"
+    },
+    {
+      "name": "male_check_green",
+      "body": "base",
+      "file": "out/characters/top/male_check_green.png"
+    },
+    {
+      "name": "male_sweat_green",
+      "body": "base",
+      "file": "out/characters/top/male_sweat_green.png"
+    },
+    {
+      "name": "male_hoodie_navy",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_navy.png"
+    },
+    {
+      "name": "male_hoodie_wine",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_wine.png"
+    },
+    {
+      "name": "male_knit_wine",
+      "body": "base",
+      "file": "out/characters/top/male_knit_wine.png"
+    },
+    {
+      "name": "male_cardigan_navy",
+      "body": "base",
+      "file": "out/characters/top/male_cardigan_navy.png"
+    },
+    {
+      "name": "male_varsity_wine",
+      "body": "base",
+      "file": "out/characters/top/male_varsity_wine.png"
+    },
+    {
+      "name": "male_padding_red",
+      "body": "base",
+      "file": "out/characters/top/male_padding_red.png"
+    },
+    {
+      "name": "male_coat_navy",
+      "body": "base",
+      "file": "out/characters/top/male_coat_navy.png"
+    },
+    {
+      "name": "male_tee_star",
+      "body": "base",
+      "file": "out/characters/top/male_tee_star.png"
+    },
+    {
+      "name": "male_tee_stripe",
+      "body": "base",
+      "file": "out/characters/top/male_tee_stripe.png"
+    },
+    {
+      "name": "male_tee_retro",
+      "body": "base",
+      "file": "out/characters/top/male_tee_retro.png"
+    },
+    {
+      "name": "male_shirt_gingham",
+      "body": "base",
+      "file": "out/characters/top/male_shirt_gingham.png"
+    },
+    {
+      "name": "male_shirt_dots",
+      "body": "base",
+      "file": "out/characters/top/male_shirt_dots.png"
+    },
+    {
+      "name": "male_polo_stripe",
+      "body": "base",
+      "file": "out/characters/top/male_polo_stripe.png"
+    },
+    {
+      "name": "male_hoodie_camo",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_camo.png"
+    },
+    {
+      "name": "male_hoodie_dip",
+      "body": "base",
+      "file": "out/characters/top/male_hoodie_dip.png"
+    },
+    {
+      "name": "male_sweat_checker",
+      "body": "base",
+      "file": "out/characters/top/male_sweat_checker.png"
+    },
+    {
+      "name": "male_knit_stripe",
+      "body": "base",
+      "file": "out/characters/top/male_knit_stripe.png"
+    },
+    {
+      "name": "male_knitvest_argyle",
+      "body": "base",
+      "file": "out/characters/top/male_knitvest_argyle.png"
+    },
+    {
+      "name": "male_cardigan_check",
+      "body": "base",
+      "file": "out/characters/top/male_cardigan_check.png"
+    },
+    {
+      "name": "male_padding_camo",
+      "body": "base",
+      "file": "out/characters/top/male_padding_camo.png"
+    },
+    {
+      "name": "male_coat_check",
+      "body": "base",
+      "file": "out/characters/top/male_coat_check.png"
+    },
+    {
+      "name": "male_blazer_check",
+      "body": "base",
+      "file": "out/characters/top/male_blazer_check.png"
+    },
+    {
       "name": "female_tee",
       "body": "base_female",
       "file": "out/characters/top/female_tee.png"
@@ -13908,6 +14058,156 @@
       "name": "female_tiedye_blue",
       "body": "base_female",
       "file": "out/characters/top/female_tiedye_blue.png"
+    },
+    {
+      "name": "female_tee_yellow",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_yellow.png"
+    },
+    {
+      "name": "female_croptee_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_croptee_pink.png"
+    },
+    {
+      "name": "female_raglan_navy",
+      "body": "base_female",
+      "file": "out/characters/top/female_raglan_navy.png"
+    },
+    {
+      "name": "female_polo_green",
+      "body": "base_female",
+      "file": "out/characters/top/female_polo_green.png"
+    },
+    {
+      "name": "female_blouse_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_blouse_pink.png"
+    },
+    {
+      "name": "female_shirt_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_shirt_pink.png"
+    },
+    {
+      "name": "female_sweat_violet",
+      "body": "base_female",
+      "file": "out/characters/top/female_sweat_violet.png"
+    },
+    {
+      "name": "female_hoodie_cream",
+      "body": "base_female",
+      "file": "out/characters/top/female_hoodie_cream.png"
+    },
+    {
+      "name": "female_cropzip_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropzip_pink.png"
+    },
+    {
+      "name": "female_knit_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_knit_blue.png"
+    },
+    {
+      "name": "female_cropcardigan_blue",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropcardigan_blue.png"
+    },
+    {
+      "name": "female_cardigan_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_cardigan_pink.png"
+    },
+    {
+      "name": "female_padding_violet",
+      "body": "base_female",
+      "file": "out/characters/top/female_padding_violet.png"
+    },
+    {
+      "name": "female_coat_pink",
+      "body": "base_female",
+      "file": "out/characters/top/female_coat_pink.png"
+    },
+    {
+      "name": "female_tweed_black",
+      "body": "base_female",
+      "file": "out/characters/top/female_tweed_black.png"
+    },
+    {
+      "name": "female_tee_heart",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_heart.png"
+    },
+    {
+      "name": "female_tee_stripe",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_stripe.png"
+    },
+    {
+      "name": "female_tee_retro",
+      "body": "base_female",
+      "file": "out/characters/top/female_tee_retro.png"
+    },
+    {
+      "name": "female_croptee_checker",
+      "body": "base_female",
+      "file": "out/characters/top/female_croptee_checker.png"
+    },
+    {
+      "name": "female_blouse_dots",
+      "body": "base_female",
+      "file": "out/characters/top/female_blouse_dots.png"
+    },
+    {
+      "name": "female_shirt_gingham",
+      "body": "base_female",
+      "file": "out/characters/top/female_shirt_gingham.png"
+    },
+    {
+      "name": "female_polo_stripe",
+      "body": "base_female",
+      "file": "out/characters/top/female_polo_stripe.png"
+    },
+    {
+      "name": "female_sweat_dip",
+      "body": "base_female",
+      "file": "out/characters/top/female_sweat_dip.png"
+    },
+    {
+      "name": "female_hoodie_camo",
+      "body": "base_female",
+      "file": "out/characters/top/female_hoodie_camo.png"
+    },
+    {
+      "name": "female_knit_stripe",
+      "body": "base_female",
+      "file": "out/characters/top/female_knit_stripe.png"
+    },
+    {
+      "name": "female_knit_zigzag",
+      "body": "base_female",
+      "file": "out/characters/top/female_knit_zigzag.png"
+    },
+    {
+      "name": "female_cropcardigan_dots",
+      "body": "base_female",
+      "file": "out/characters/top/female_cropcardigan_dots.png"
+    },
+    {
+      "name": "female_cardigan_check",
+      "body": "base_female",
+      "file": "out/characters/top/female_cardigan_check.png"
+    },
+    {
+      "name": "female_coat_check",
+      "body": "base_female",
+      "file": "out/characters/top/female_coat_check.png"
+    },
+    {
+      "name": "female_padding_leopard",
+      "body": "base_female",
+      "file": "out/characters/top/female_padding_leopard.png"
     }
   ],
   "bottoms": [
@@ -14305,6 +14605,156 @@
       "name": "male_flame_blue",
       "body": "base",
       "file": "out/characters/bottom/male_flame_blue.png"
+    },
+    {
+      "name": "male_ripped_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_ripped_black.png"
+    },
+    {
+      "name": "male_slacks_brown",
+      "body": "base",
+      "file": "out/characters/bottom/male_slacks_brown.png"
+    },
+    {
+      "name": "male_wideslacks_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_wideslacks_navy.png"
+    },
+    {
+      "name": "male_chino_khaki",
+      "body": "base",
+      "file": "out/characters/bottom/male_chino_khaki.png"
+    },
+    {
+      "name": "male_chino_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_chino_navy.png"
+    },
+    {
+      "name": "male_cargo_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo_navy.png"
+    },
+    {
+      "name": "male_jogger_green",
+      "body": "base",
+      "file": "out/characters/bottom/male_jogger_green.png"
+    },
+    {
+      "name": "male_sweatpants_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_sweatpants_black.png"
+    },
+    {
+      "name": "male_track_red",
+      "body": "base",
+      "file": "out/characters/bottom/male_track_red.png"
+    },
+    {
+      "name": "male_parachute_khaki",
+      "body": "base",
+      "file": "out/characters/bottom/male_parachute_khaki.png"
+    },
+    {
+      "name": "male_corduroy_cream",
+      "body": "base",
+      "file": "out/characters/bottom/male_corduroy_cream.png"
+    },
+    {
+      "name": "male_corduroy_green",
+      "body": "base",
+      "file": "out/characters/bottom/male_corduroy_green.png"
+    },
+    {
+      "name": "male_shorts_navy",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_navy.png"
+    },
+    {
+      "name": "male_hoops_red",
+      "body": "base",
+      "file": "out/characters/bottom/male_hoops_red.png"
+    },
+    {
+      "name": "male_jorts_black",
+      "body": "base",
+      "file": "out/characters/bottom/male_jorts_black.png"
+    },
+    {
+      "name": "male_cargo_city",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo_city.png"
+    },
+    {
+      "name": "male_cargo_desert",
+      "body": "base",
+      "file": "out/characters/bottom/male_cargo_desert.png"
+    },
+    {
+      "name": "male_jeans_bleach",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans_bleach.png"
+    },
+    {
+      "name": "male_jeans_paint",
+      "body": "base",
+      "file": "out/characters/bottom/male_jeans_paint.png"
+    },
+    {
+      "name": "male_wide_stripe",
+      "body": "base",
+      "file": "out/characters/bottom/male_wide_stripe.png"
+    },
+    {
+      "name": "male_slacks_gingham",
+      "body": "base",
+      "file": "out/characters/bottom/male_slacks_gingham.png"
+    },
+    {
+      "name": "male_slacks_houndstooth",
+      "body": "base",
+      "file": "out/characters/bottom/male_slacks_houndstooth.png"
+    },
+    {
+      "name": "male_chino_stripe",
+      "body": "base",
+      "file": "out/characters/bottom/male_chino_stripe.png"
+    },
+    {
+      "name": "male_jogger_dip",
+      "body": "base",
+      "file": "out/characters/bottom/male_jogger_dip.png"
+    },
+    {
+      "name": "male_sweatpants_checker",
+      "body": "base",
+      "file": "out/characters/bottom/male_sweatpants_checker.png"
+    },
+    {
+      "name": "male_shorts_stripe",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_stripe.png"
+    },
+    {
+      "name": "male_shorts_dots",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_dots.png"
+    },
+    {
+      "name": "male_shorts_gingham",
+      "body": "base",
+      "file": "out/characters/bottom/male_shorts_gingham.png"
+    },
+    {
+      "name": "male_bermuda_camo",
+      "body": "base",
+      "file": "out/characters/bottom/male_bermuda_camo.png"
+    },
+    {
+      "name": "male_parachute_dip",
+      "body": "base",
+      "file": "out/characters/bottom/male_parachute_dip.png"
     },
     {
       "name": "female_jeans",
@@ -14760,6 +15210,156 @@
       "name": "female_twotone_pink",
       "body": "base_female",
       "file": "out/characters/bottom/female_twotone_pink.png"
+    },
+    {
+      "name": "female_skinny_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_skinny_black.png"
+    },
+    {
+      "name": "female_bootcut_light",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_bootcut_light.png"
+    },
+    {
+      "name": "female_slacks_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_slacks_navy.png"
+    },
+    {
+      "name": "female_cargo_pink",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargo_pink.png"
+    },
+    {
+      "name": "female_jogger_violet",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jogger_violet.png"
+    },
+    {
+      "name": "female_leggings_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_leggings_navy.png"
+    },
+    {
+      "name": "female_tennis_pink",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_pink.png"
+    },
+    {
+      "name": "female_pleats_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pleats_navy.png"
+    },
+    {
+      "name": "female_pleats_wine",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pleats_wine.png"
+    },
+    {
+      "name": "female_denim_light",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_denim_light.png"
+    },
+    {
+      "name": "female_longdenim_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_longdenim_black.png"
+    },
+    {
+      "name": "female_satin_wine",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_satin_wine.png"
+    },
+    {
+      "name": "female_cargoskirt_black",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargoskirt_black.png"
+    },
+    {
+      "name": "female_pencil_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pencil_navy.png"
+    },
+    {
+      "name": "female_check_navy",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_check_navy.png"
+    },
+    {
+      "name": "female_jeans_bleach",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jeans_bleach.png"
+    },
+    {
+      "name": "female_wide_stripe",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wide_stripe.png"
+    },
+    {
+      "name": "female_slacks_gingham",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_slacks_gingham.png"
+    },
+    {
+      "name": "female_wideslacks_houndstooth",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_wideslacks_houndstooth.png"
+    },
+    {
+      "name": "female_cargo_camo",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_cargo_camo.png"
+    },
+    {
+      "name": "female_jogger_dip",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_jogger_dip.png"
+    },
+    {
+      "name": "female_leggings_camo",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_leggings_camo.png"
+    },
+    {
+      "name": "female_shorts_gingham",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_shorts_gingham.png"
+    },
+    {
+      "name": "female_shorts_dots",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_shorts_dots.png"
+    },
+    {
+      "name": "female_tennis_argyle",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_argyle.png"
+    },
+    {
+      "name": "female_tennis_checker",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_tennis_checker.png"
+    },
+    {
+      "name": "female_pleats_gingham",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pleats_gingham.png"
+    },
+    {
+      "name": "female_satin_leopard",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_satin_leopard.png"
+    },
+    {
+      "name": "female_pencil_houndstooth",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_pencil_houndstooth.png"
+    },
+    {
+      "name": "female_denim_paint",
+      "body": "base_female",
+      "file": "out/characters/bottom/female_denim_paint.png"
     }
   ],
   "shoes": [
