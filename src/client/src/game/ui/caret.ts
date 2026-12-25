@@ -100,7 +100,10 @@ export class Caret extends Phaser.GameObjects.Rectangle {
     const node = this.editor.textEdit.node!;
     node.addEventListener("keydown", (event) => this.press(event as KeyboardEvent));
     node.addEventListener("compositionstart", () => (this.busy = true));
-    node.addEventListener("compositionend", () => (this.busy = false));
+    node.addEventListener("compositionend", () => {
+      this.busy = false;
+      this.emit("composed");
+    });
     node.addEventListener("input", () => {
       const { value, selectionStart, selectionEnd } = node;
       if (plain(value) === value) return;
@@ -126,16 +129,12 @@ export class Caret extends Phaser.GameObjects.Rectangle {
     return this.busy;
   }
 
-  afterComposing(done: () => void) {
-    this.editor.textEdit.node!.addEventListener("compositionend", done, { once: true });
-  }
-
-  prepend(text: string) {
+  refill(text: string) {
     const node = this.editor.textEdit.node!;
     const { value, selectionStart, selectionEnd } = node;
-    const added = value ? `${text} ` : text;
-    node.setRangeText(added, 0, 0);
-    node.setSelectionRange(selectionStart! + added.length, selectionEnd! + added.length);
+    const added = text.length - value.length;
+    node.value = text;
+    node.setSelectionRange(selectionStart! + added, selectionEnd! + added);
     this.flush();
   }
 

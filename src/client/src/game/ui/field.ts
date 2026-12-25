@@ -48,6 +48,8 @@ export class Field extends Phaser.GameObjects.Container {
   private readonly area: boolean;
   private readonly inner: number;
   private words: string;
+  private owed: string[] = [];
+  private returned = "";
   private wrong = false;
 
   constructor(
@@ -83,7 +85,7 @@ export class Field extends Phaser.GameObjects.Container {
       onUpdate: (next: string) => this.changed(next),
     } as unknown as CanvasInput.IConfig);
     this.editor.setOrigin(0);
-    this.caret = new Caret(scene, this.editor, area);
+    this.caret = new Caret(scene, this.editor, area).on("composed", () => this.repay());
     sign?.setPosition(PAD, Math.round((height - sign.displayHeight) / 2));
     this.add([this.skin, ...(sign ? [sign] : []), this.hint, this.caret.shade, this.editor, this.caret]).setSize(width, height);
     Object.assign(this.editor.input!, { cursor: "text", customHitArea: true, hitArea: new Phaser.Geom.Rectangle(-left, -top, width, height) });
@@ -109,6 +111,7 @@ export class Field extends Phaser.GameObjects.Container {
   }
 
   setValue(value: string) {
+    this.returned = "";
     this.words = plain(value);
     this.editor.setText(this.words);
     this.hint.setVisible(!value && !this.isOpen);
@@ -116,9 +119,8 @@ export class Field extends Phaser.GameObjects.Container {
   }
 
   giveBack(words: string) {
-    if (this.caret.isComposing) this.caret.afterComposing(() => this.giveBack(words));
-    else if (this.isOpen) this.caret.prepend(words);
-    else this.setValue([words, this.words].filter(Boolean).join(" "));
+    this.owed.push(words);
+    this.repay();
     return this;
   }
 
@@ -154,6 +156,17 @@ export class Field extends Phaser.GameObjects.Container {
     return true;
   }
 
+  private repay() {
+    if (!this.owed.length || this.caret.isComposing) return;
+    if (this.isOpen) this.caret.flush();
+    const kept = this.words.startsWith(this.returned) ? this.returned : "";
+    const returned = [kept, ...this.owed.splice(0)].filter(Boolean).join(" ");
+    const next = [returned, this.words.slice(kept.length).trimStart()].filter(Boolean).join(" ");
+    if (this.isOpen) this.caret.refill(next);
+    else this.setValue(next);
+    this.returned = returned;
+  }
+
   private dress() {
     this.skin.dress(this.wrong ? "field_wrong" : this.isOpen ? "field_focus" : "field");
   }
@@ -170,6 +183,7 @@ export class Field extends Phaser.GameObjects.Container {
     if (active === this) active = null;
     if (this.caret.scene) this.caret.stop();
     if (!this.skin.scene) return;
+    this.repay();
     this.hint.setVisible(!this.words);
     this.dress();
     this.options.onDone?.(this.words);
