@@ -1,9 +1,9 @@
 import { touches } from "../../../../shared/logic/room.js";
 import type { StudyEndResult, StudySession } from "../../../../shared/types/contracts.js";
-import { seatsConfig } from "../../config.js";
+import { realtimeConfig, seatsConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
-import { halfOf, halt } from "../movement/movement.js";
+import { halt } from "../movement/movement.js";
 import { maps } from "../world/maps.js";
 import { tell, type Member } from "../world/member.js";
 import { tellOnline } from "../world/presence.js";
@@ -16,7 +16,7 @@ const chairs = new Map(
 
 function reaches({ mapKey, player }: Member, seatId: string) {
   const chair = chairs.get(mapKey)?.get(seatId);
-  return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: halfOf(player) }, chair.boxes[0], chair.piece.near ?? 0);
+  return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: realtimeConfig.ride_half_px }, chair.boxes[0], chair.piece.near ?? 0);
 }
 
 const endings = new Map<string, Promise<void>>();

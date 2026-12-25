@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { MAX_STEP_MS, buildRoom, footSpeed, stride, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { MAX_STEP_MS, buildRoom, footSpeed, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
 import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
@@ -588,6 +588,15 @@ for (const channel of [1, 2]) {
     assert.equal(studyCalls("PATCH").length, 1);
   });
 }
+
+test("탈것을 탄 채 닿던 의자에는 탈것을 벗고 다시 들어와도 앉는다", async () => {
+  const edge = beside("28", "reading_room", realtimeConfig.ride_half_px, 0);
+  const chair = buildRoom(rooms, "reading_room").layers.flatMap(({ things }) => things).find(({ seats }) => seats.some(({ id }) => id === "28"))!;
+  assert.ok(!touches({ x: edge.x, y: edge.y, half: rooms.half }, chair.boxes[0]!, chair.piece.near ?? 0));
+  const a = await join({ position: edge });
+  a.room.send("seat_take", { seat_id: "28" });
+  await until(() => a.map("reading_room").seats.get("28")?.user_id === a.userId);
+});
 
 test("앞 공부의 끝을 저장하지 못해도 새 공부는 시작하고 새 연결에 알린다", async () => {
   const { a } = await seated("28");

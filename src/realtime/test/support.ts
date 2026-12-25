@@ -135,17 +135,17 @@ export async function join({ userId = randomUUID() as string, channel = 1, posit
   return player;
 }
 
-export function beside(seatId: string, mapKey = "reading_room"): Spot {
+export function beside(seatId: string, mapKey = "reading_room", half = rooms.half, gap = -1): Spot {
   const room = buildRoom(rooms, mapKey);
   const chair = room.layers.flatMap(({ things }) => things).find((thing) => thing.seats.some((seat) => seat.id === seatId))!;
   const [x0, y0, x1, y1] = chair.boxes[0]!;
   const near = chair.piece.near ?? 0;
-  const reach = rooms.half + near;
+  const reach = half + near;
   for (let x = Math.floor(x0 - reach); x <= x1 + reach; x++) {
     for (let y = Math.floor(y0 - reach); y <= y1 + reach; y++) {
-      const at = { x, y, half: rooms.half };
+      const at = { x, y, half };
       const free = room.grounded(x, y) && !room.solids.some((box) => touches(at, box));
-      if (free && touches(at, chair.boxes[0]!, near - 1)) return { map_key: mapKey, x, y, direction: "S" };
+      if (free && touches(at, chair.boxes[0]!, near + gap)) return { map_key: mapKey, x, y, direction: "S" };
     }
   }
   throw new Error(`좌석 ${seatId} 옆에 설 곳이 없다`);

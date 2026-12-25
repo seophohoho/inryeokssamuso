@@ -279,6 +279,8 @@ export class Link {
       window.clearTimeout(this.timer);
       room.send("time_sync_request", { client_sent: Date.now() });
       this.set("joined");
+      if (this.wish) this.send("seat_take", { seat_id: this.wish.seatId });
+      else this.send("seat_leave");
       this.events.emit("resumed");
       this.events.emit("patch");
     });
