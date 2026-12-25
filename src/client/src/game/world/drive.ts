@@ -2,9 +2,11 @@ import { COMPASS } from "@shared/logic/room";
 
 const TURNS = Object.keys(COMPASS);
 
-export const REVERSE = 96;
-export const STEER = { first: 220, next: 110 };
+export const TURN_MS = 50;
 
-export const veer = (facing: string, way: number) => TURNS[(TURNS.indexOf(facing) + way + TURNS.length) % TURNS.length];
-export const behind = (facing: string) => veer(facing, TURNS.length / 2);
-export const isBacking = (facing: string, heading: string) => heading === behind(facing);
+export function veer(facing: string, way: string) {
+  const from = TURNS.indexOf(facing);
+  const gap = (TURNS.indexOf(way) - from + TURNS.length) % TURNS.length;
+  if (!gap) return facing;
+  return TURNS[(from + (gap <= TURNS.length / 2 ? 1 : -1) + TURNS.length) % TURNS.length];
+}

@@ -9,7 +9,7 @@ import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
-import { REVERSE, STEER, behind, veer } from "./drive";
+import { TURN_MS, veer } from "./drive";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
@@ -112,8 +112,9 @@ export class HallScene extends Phaser.Scene {
   private traveling = false;
   private facing = "N";
   private turning = 0;
-  private steered = 0;
-  private steerIn = 0;
+  private course = "";
+  private coasting = false;
+  private turnIn = 0;
   private cursor = "";
   private at!: Walker;
   private riding = false;
@@ -146,7 +147,9 @@ export class HallScene extends Phaser.Scene {
     this.dragging = this.grabbing = this.walking = false;
     this.facing = this.trip.facing;
     this.riding = false;
-    this.steered = 0;
+    this.course = "";
+    this.coasting = false;
+    this.turnIn = 0;
     this.cursor = "";
     this.held.clear();
   }
@@ -688,7 +691,6 @@ export class HallScene extends Phaser.Scene {
   private walk(x: number, y: number, ms: number): [string | null, number] {
     const me = this.mapState()?.players.get(this.world.me.user_id);
     const speed = footSpeed(this.world.running ? RUN : WALK, me, this.world.link.now(), BOOSTS);
-    this.steered = 0;
     if (!x && !y) {
       this.turning = 0;
       return [null, speed];
@@ -700,19 +702,28 @@ export class HallScene extends Phaser.Scene {
 
   private drive(x: number, y: number, ms: number): [string | null, number] {
     this.turning = 0;
-    if (x !== this.steered) {
-      this.steered = x;
-      this.steerIn = STEER.first;
-      this.facing = veer(this.facing, x);
-    } else if (x) {
-      for (this.steerIn -= ms; this.steerIn <= 0; this.steerIn += STEER.next) this.facing = veer(this.facing, x);
+    const way = x || y ? compass(x, y) : "";
+    if (way !== this.course) {
+      this.coasting = !!way && this.facing === this.course && this.isReleasing(way);
+      if (this.coasting) this.turnIn = TURN_MS;
+      this.course = way;
     }
-    if (y > 0) return [behind(this.facing), REVERSE];
-    return [y ? this.facing : null, this.pace];
+    if (way && way !== this.facing && this.turnIn <= 0) {
+      this.facing = veer(this.facing, way);
+      this.turnIn += TURN_MS;
+      this.coasting = false;
+    }
+    this.turnIn -= Math.min(ms, MAX_STEP_MS);
+    if (!way || way === this.facing) this.turnIn = Math.max(0, this.turnIn);
+    return [way === this.facing || this.coasting ? this.facing : null, this.pace];
+  }
+
+  private isReleasing(next: string) {
+    return next.length < this.facing.length && this.facing.includes(next);
   }
 
   private turn(next: string, ms: number) {
-    const releasing = next.length < this.facing.length && this.facing.includes(next);
+    const releasing = this.isReleasing(next);
     this.turning = releasing ? this.turning + ms : 0;
     if (releasing && this.turning < RELEASE) return;
     this.facing = next;
