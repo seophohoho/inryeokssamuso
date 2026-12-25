@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, ridden, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, endSwap, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -19,16 +19,18 @@ function walked(x: number, y: number, ms: number, speed = 96, half = rooms.half)
   return at;
 }
 
-async function ride(player: Player, vehicle: string | null) {
+async function ride(player: Player, vehicle: string | null, swapping = false) {
   newOutfit.vehicle = vehicle;
   player.room.send("character_changed", {});
   await until(() => (onServer(player).outfit.vehicle ?? null) === vehicle && onServer(player).outfit.hat === "cap_01");
+  if (!swapping) endSwap(player);
 }
 
-async function getOff(player: Player) {
+async function getOff(player: Player, swapping = false) {
   newOutfit.riding = false;
   player.room.send("character_changed", {});
   await until(() => onServer(player).outfit.riding === false);
+  if (!swapping) endSwap(player);
 }
 
 function report(player: Player, body: { x?: number; y?: number; direction?: string; heading?: string; moving?: boolean; run?: boolean; sent_at?: number; epoch?: number }) {
@@ -387,37 +389,47 @@ test("타는 중 값이 없으면 고른 탈것에 탄 것으로 본다", () => 
   assert.equal(ridden({}), null);
 });
 
-test("달리는 중에 내려도 되돌려지지 않는다", async () => {
+test("달리는 중에 내리면 0.3초 동안만 탈것 속도를 봐준다", async () => {
   const pace = realtimeConfig.ride_speeds_px_per_s.speedster;
   const a = await join();
   await ride(a, "speedster");
   const start = Date.now() - 500;
   report(a, { moving: true, sent_at: start });
   await sleep(50);
-  await getOff(a);
-  const { x, y } = walked(1, 0, 250, pace);
-  report(a, { x, y, moving: true, sent_at: start + 250 });
-  await until(() => a.me().x === x || a.me().epoch > 0);
-  assert.equal(a.me().epoch, 0);
-  const far = walked(1, 0, 500, pace);
-  report(a, { x: far.x, y: far.y, moving: true, sent_at: start + 500 });
+  await getOff(a, true);
+  for (const ms of [250, 500]) {
+    const { x, y } = walked(1, 0, ms, pace);
+    report(a, { x, y, moving: true, sent_at: start + ms });
+    await until(() => a.me().x === x || a.me().epoch > 0);
+    assert.equal(a.me().epoch, 0);
+  }
+  await sleep(350);
+  const { x, y } = onServer(a);
+  const later = Date.now();
+  report(a, { direction: "W", heading: "W", moving: true, sent_at: later });
+  await sleep(250);
+  const back = walked(1, 0, 200, pace);
+  assert.ok(Math.hypot(back.x - x, back.y - y) > 96 * 0.25 + 40);
+  report(a, { x: back.x, y: back.y, direction: "W", heading: "W", moving: true, sent_at: later + 250 });
   await until(() => a.me().epoch === 1);
   assert.deepEqual([a.me().x, a.me().y], [x, y]);
 });
 
-test("벽으로 걷는 중에 타도 되돌려지지 않는다", async () => {
+test("벽으로 걷는 중에 타면 0.3초 동안 걷는 크기를 봐준다", async () => {
   const a = await join();
   const thin = walked(-1, 0, 5000);
   const near = walked(-1, 0, 5000, 96, realtimeConfig.ride_half_px);
-  assert.ok(near.x > thin.x);
+  assert.ok(near.x - thin.x > 2);
   const start = Date.now() - 1000;
   report(a, { direction: "W", heading: "W", moving: true, sent_at: start });
   report(a, { x: near.x + 1, y: near.y - 1, direction: "W", heading: "W", moving: true, sent_at: start + 400 });
   await until(() => a.me().x === near.x + 1);
-  await ride(a, "kart");
-  report(a, { x: thin.x, y: thin.y, direction: "W", heading: "W", sent_at: start + 650 });
-  await until(() => a.me().x === thin.x || a.me().epoch > 0);
-  assert.equal(a.me().epoch, 0);
+  await ride(a, "kart", true);
+  for (const [x, y, ms] of [[near.x, near.y, 650], [thin.x, thin.y, 900]] as const) {
+    report(a, { x, y, direction: "W", heading: "W", moving: true, sent_at: start + ms });
+    await until(() => a.me().x === x || a.me().epoch > 0);
+    assert.equal(a.me().epoch, 0);
+  }
 });
 
 test("탈것을 타면 탈것 크기로 벽에 닿는 데까지만 받는다", async () => {

@@ -54,7 +54,7 @@ export class Wardrobe implements App {
   }
 
   private async load() {
-    if (!this.world.isLoaded || this.world.isSaving) {
+    if (!this.world.isLoaded || this.world.isChanging) {
       this.shell.show({ title: TITLE, calm: CALM, body: waiting });
       try {
         await this.world.load(this.closet);

@@ -156,6 +156,11 @@ export function onServer(player: Player) {
   return [...state.maps.values()].map((map: any) => map.players.get(player.userId)).find(Boolean);
 }
 
+export function endSwap(player: Player) {
+  const { members } = matchMaker.getLocalRoomById(player.room.roomId) as any;
+  delete members.get(player.room.sessionId).pace.swap;
+}
+
 function serverSide(player: Player) {
   return matchMaker.getLocalRoomById(player.room.roomId).clients.getById(player.room.sessionId)!.ref as any;
 }

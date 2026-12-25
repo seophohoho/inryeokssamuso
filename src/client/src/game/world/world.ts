@@ -48,7 +48,7 @@ export class World {
   private settled = 0;
   private unreported = false;
   private saving: Promise<void> | null = null;
-  private mounting = false;
+  private mounting: Promise<void> | null = null;
   private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
@@ -63,6 +63,7 @@ export class World {
     );
     this.link.events
       .on("entered", () => {
+        this.isLoaded = false;
         this.report(this.unreported);
         this.recount().catch(() => {});
       })
@@ -78,7 +79,12 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
+    await this.mounting;
     await this.saving?.catch(() => {});
+    await this.read(closet);
+  }
+
+  private async read(closet: ClosetFile) {
     const before = this.look;
     const [character] = await Promise.all([fetchCharacter(), this.recount()]);
     this.isLoaded = true;
@@ -151,8 +157,8 @@ export class World {
     }
   }
 
-  get isSaving() {
-    return this.saving !== null;
+  get isChanging() {
+    return this.saving !== null || this.mounting !== null;
   }
 
   wear(look: Look) {
@@ -164,22 +170,31 @@ export class World {
   }
 
   private async save(look: Look) {
-    await saveCharacter(outfitOf(look));
-    this.dress(look);
-    this.report();
+    try {
+      await saveCharacter(outfitOf(look));
+      this.dress(look);
+    } catch (error) {
+      this.isLoaded = false;
+      throw error;
+    } finally {
+      this.report();
+    }
   }
 
-  async toggleRide(closet: ClosetFile) {
-    if (this.mounting || this.isSaving || this.link.wishedSeat) return;
-    this.mounting = true;
+  toggleRide(closet: ClosetFile) {
+    if (this.isChanging || this.link.wishedSeat) return;
+    this.mounting = this.mount(closet, !this.look.riding).finally(() => (this.mounting = null));
+  }
+
+  private async mount(closet: ClosetFile, riding: boolean) {
     try {
-      if (!this.isLoaded) await this.load(closet);
-      if (this.look.vehicle) await this.wear({ ...this.look, riding: !this.look.riding });
+      if (!this.isLoaded) await this.read(closet);
+      if (this.link.wishedSeat || this.look.riding === riding) return;
+      if (this.look.vehicle) await this.wear({ ...this.look, riding });
       else this.events.emit("say", "옷장에서 탈것을 먼저 골라 주세요.");
     } catch (error) {
-      this.events.emit("say", describeError(error).message);
-    } finally {
-      this.mounting = false;
+      await this.read(closet).catch(() => {});
+      if (this.look.riding !== riding) this.events.emit("say", describeError(error).message);
     }
   }
 

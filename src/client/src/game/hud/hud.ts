@@ -388,7 +388,7 @@ export class HudScene extends Phaser.Scene {
     const { world } = this;
     if (action === "chat") this.chat.open();
     else if (action === "run") world.running = !world.running;
-    else if (action === "ride") void world.toggleRide(closetFile(this));
+    else if (action === "ride") world.toggleRide(closetFile(this));
     else if (action === "profile") this.show(world.profile);
     else if (action === "settings") this.show(new Settings(world));
     else if (action === "shop") this.show(new Shop(world));
