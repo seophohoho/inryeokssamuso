@@ -15,6 +15,7 @@ import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
+import { Cafe } from "../windows/cafe";
 import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
@@ -22,6 +23,7 @@ import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
 import { Wardrobe } from "../windows/wardrobe";
 import { Beacons, type Beacon } from "./beacons";
+import { Buffs } from "./buff";
 import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
@@ -61,6 +63,7 @@ export class HudScene extends Phaser.Scene {
   private overhead!: Overhead;
   private others!: Phaser.GameObjects.Container;
   private status!: Status;
+  private buffs!: Buffs;
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
@@ -99,6 +102,7 @@ export class HudScene extends Phaser.Scene {
     this.frame.add(this.others);
     this.overhead = new Overhead(this, this.frame, me.nickname, () => this.hall.since, true);
     this.status = new Status(this, this.frame);
+    this.buffs = new Buffs(this, this.frame);
     this.menu();
     this.chat = new Chat(
       this,
@@ -148,6 +152,7 @@ export class HudScene extends Phaser.Scene {
   follow(spot: Spot) {
     this.overhead.follow(spot);
     this.status.show(this.hall.roomName, this.world.points);
+    this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
     this.guide();
@@ -161,6 +166,7 @@ export class HudScene extends Phaser.Scene {
     if (facility === "wardrobe") this.show(new Wardrobe(this.world));
     else if (facility === "reception") this.show(new Reception());
     else if (facility === "gacha") this.show(new Gacha(this.world));
+    else if (facility === "cafe") this.show(new Cafe(this.world));
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
@@ -171,7 +177,7 @@ export class HudScene extends Phaser.Scene {
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
     const placed = this.signs.show(signs, this.world.keys.name("use"));
-    this.beacons.show(beacons, [this.status.area, CHAT_AREA, MENU_AREA, ...placed], dragging);
+    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, ...placed], dragging);
   }
 
   private show(app: App) {

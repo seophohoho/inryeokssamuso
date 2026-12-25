@@ -111,6 +111,13 @@ function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: nu
 
 export const rideSpeed = (vehicle: string | null | undefined, speeds: Readonly<Record<string, number>>, onFoot: number) => (vehicle && speeds[vehicle]) || onFoot;
 
+export interface Sip {
+  readonly drink_key: string;
+  readonly drink_until: number;
+}
+
+export const footSpeed = (onFoot: number, sip: Sip | undefined, at: number, boosts: Readonly<Record<string, number>>) => (sip && at < sip.drink_until ? onFoot * (boosts[sip.drink_key] ?? 1) : onFoot);
+
 export const bodyHalf = (vehicle: string | null | undefined, { foot, ride, slim, mid, mids }: Sizes) => (!vehicle || slim.includes(vehicle) ? foot : mids.includes(vehicle) ? mid : ride);
 
 export const project = (x: number, y: number): Spot => ({ x: x - y, y: (x + y) / 2 });

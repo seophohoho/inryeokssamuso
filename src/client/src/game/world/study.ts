@@ -4,9 +4,10 @@ import type { Link } from "../net/link";
 
 export function watchStudy(link: Link, say: (words: string) => void, paid: (points: number) => void) {
   link.events
-    .on("study_ended", ({ minutes, earned_points, points }: StudyEndResult) => {
+    .on("study_ended", ({ minutes, earned_points, bonus_points, points }: StudyEndResult) => {
       paid(points);
-      say(earned_points ? `${minutes}분 공부해서 ${earned_points}포인트를 얻었습니다.` : "공부 모드를 끝냈습니다. 1분부터 포인트를 얻습니다.");
+      const bonus = bonus_points ? ` 그중 ${bonus_points}포인트는 음료 덕분입니다.` : "";
+      say(earned_points ? `${minutes}분 공부해서 ${earned_points}포인트를 얻었습니다.${bonus}` : "공부 모드를 끝냈습니다. 1분부터 포인트를 얻습니다.");
     })
     .on("study_end_failed", () => say("공부 기록을 저장하지 못했습니다."));
 }

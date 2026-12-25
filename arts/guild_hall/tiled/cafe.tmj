@@ -542,6 +542,12 @@
                  "id":45,
                  "name":"cafe_cashier",
                  "opacity":1,
+                 "properties":[
+                        {
+                         "name":"facility",
+                         "type":"string",
+                         "value":"cafe"
+                        }],
                  "rotation":0,
                  "type":"",
                  "visible":true,

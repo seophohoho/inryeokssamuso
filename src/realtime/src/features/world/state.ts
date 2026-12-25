@@ -30,6 +30,8 @@ export class Player extends Schema {
   @type("boolean") run!: boolean;
   @type("float64") moved_at!: number;
   @type("uint32") epoch!: number;
+  @type("string") drink_key!: string;
+  @type("float64") drink_until!: number;
 }
 
 export class Seat extends Schema {

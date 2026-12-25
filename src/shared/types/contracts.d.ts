@@ -43,6 +43,9 @@ export type ContestRegion =
 export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
+export type InternalCharacter = Character & {
+  active_drink: ActiveDrink;
+};
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type MatchType = "EXACT" | "SIMILAR";
@@ -176,14 +179,20 @@ export interface PasswordReset {
 export interface Withdrawal {
   password: string;
 }
+export interface ActiveDrink {
+  drink_key: string | null;
+  until: Timestamp | null;
+}
 export interface DrinkOrder {
   drink_key: string;
+  replaces_until?: Timestamp | null;
 }
 export interface DrinkOrderResult {
   id: Uuid;
   drink_key: string;
   price: number;
   points: number;
+  active_drink: ActiveDrink;
 }
 export interface Outfit {
   hair: string | null;
@@ -522,6 +531,8 @@ export interface Player {
   run: boolean;
   moved_at: number;
   epoch: number;
+  drink_key: string;
+  drink_until: number;
 }
 export interface Seat {
   user_id: Uuid;
@@ -562,6 +573,7 @@ export interface StudyEndResult {
   ended_at: Timestamp;
   minutes: number;
   earned_points: number;
+  bonus_points: number;
   points: number;
 }
 export interface StudyEndFailed {
@@ -588,6 +600,7 @@ export interface TicketClaims {
   skin_color: string;
   outfit: Outfit;
   position: Position | null;
+  active_drink: ActiveDrink;
   iat: number;
   exp: number;
 }
@@ -774,6 +787,9 @@ export interface DrinksConfig {
     drink_key: string;
     name: string;
     price: number;
+    minutes: number;
+    study_bonus_per_minute: number;
+    speed_multiplier: number;
   }[];
 }
 export interface SeatsConfig {

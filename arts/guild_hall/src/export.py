@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import drinks
 import gacha_show
 import hud
 import modern_study
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
+DRINKS = ROOT.parent.parent / "src" / "shared" / "config" / "drinks.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 DYE = ROOT.parent.parent / "src" / "client" / "src" / "game" / "character" / "dye.ts"
 REALTIME = ROOT.parent.parent / "src" / "shared" / "config" / "realtime.json"
@@ -309,6 +311,13 @@ def check_shop(closet):
         raise SystemExit("items.json does not match the clothes: " + ", ".join(wrong))
 
 
+def check_drinks():
+    sold = {"drink_" + drink["drink_key"] for drink in json.loads(DRINKS.read_text(encoding="utf-8"))["drinks"]}
+    drawn = {path.stem for path in (OUT / "drinks").glob("*.png")}
+    if sold != drawn:
+        raise SystemExit("drinks.json does not match the drink pictures: " + ", ".join(sorted(sold ^ drawn)))
+
+
 def check_rides(vehicles):
     rules = json.loads(REALTIME.read_text(encoding="utf-8"))
     paced = sorted(rules["ride_speeds_px_per_s"])
@@ -328,8 +337,9 @@ def check_paint(inks):
 
 
 def export_ui():
+    check_drinks()
     stands = {"%s_%s" % (stuff, body) for stuff in ("wood", "cloth") for body in ("base", "base_female")}
-    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
+    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
     return pack("ui", pictures)
 
 
@@ -337,6 +347,7 @@ def main():
     window.build()
     panel.build()
     hud.build()
+    drinks.build()
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print("hall", export_rooms(manifest))

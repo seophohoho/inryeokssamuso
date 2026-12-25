@@ -40,7 +40,8 @@ STARTER_LAPTOP = "laptop/basic"
 PAID_LAPTOP = "laptop/baekbook"
 VEHICLE = "vehicle/kart"
 STARTER_KEYS = {"hair/male_crop", "top/male_tee", "bottom/male_jeans", "shoes/male_sneakers", STARTER_LAPTOP}
-DRINK = "americano"
+DRINK = "latte"
+OTHER_DRINK = "energy_drink"
 SKIN = "#dea57c"
 
 OUTFIT = {
@@ -86,6 +87,11 @@ class CatalogTest(SimpleTestCase):
         for drink in catalog.drinks().values():
             self.assertTrue(drink["name"])
             self.assertGreater(drink["price"], 0)
+
+    def test_every_drink_has_an_effect_and_a_length(self):
+        for drink in catalog.drinks().values():
+            self.assertGreater(drink["minutes"], 0)
+            self.assertTrue(drink["study_bonus_per_minute"] > 0 or drink["speed_multiplier"] > 1)
 
     def test_every_avatar_can_win_every_grade(self):
         grades = catalog.gacha()["grades"]
@@ -574,8 +580,14 @@ class ShopTest(ApiCase):
 class DrinkOrderTest(ApiCase):
     path = "/api/v1/me/drink-orders"
 
-    def order(self, drink_key=DRINK):
-        return self.client.post(self.path, {"drink_key": drink_key}, format="json")
+    def order(self, drink_key=DRINK, **body):
+        return self.client.post(self.path, {"drink_key": drink_key, **body}, format="json")
+
+    def active(self):
+        return self.client.get("/api/v1/me/active-drink").data["data"]
+
+    def spans(self):
+        return list(DrinkOrder.objects.order_by("created_at").values_list("effect_starts_at", "effect_ends_at"))
 
     def test_ordering_takes_points_and_leaves_a_record(self):
         price = catalog.drinks()[DRINK]["price"]
@@ -583,7 +595,16 @@ class DrinkOrderTest(ApiCase):
         response = self.order()
         self.assertEqual(response.status_code, 201)
         order = DrinkOrder.objects.get(user=self.user)
-        self.assertEqual(response.data["data"], {"id": str(order.pk), "drink_key": DRINK, "price": price, "points": 3})
+        self.assertEqual(
+            response.data["data"],
+            {
+                "id": str(order.pk),
+                "drink_key": DRINK,
+                "price": price,
+                "points": 3,
+                "active_drink": {"drink_key": DRINK, "until": timezone.localtime(order.effect_ends_at).isoformat()},
+            },
+        )
         self.assertEqual(order.drink_key, DRINK)
         self.assertEqual(order.point_transaction.amount, -price)
         self.assertEqual(order.point_transaction.kind, PointTransaction.Kind.ORDER)
@@ -602,6 +623,84 @@ class DrinkOrderTest(ApiCase):
         self.assertEqual(DrinkOrder.objects.count(), 0)
         give_points(self.user, 1)
         self.assertEqual(self.order().status_code, 201)
+
+    def test_a_drink_works_from_now_for_its_minutes(self):
+        give_points(self.user, 1000)
+        before = timezone.now()
+        self.order()
+        [(start, end)] = self.spans()
+        self.assertTrue(before <= start <= timezone.now())
+        self.assertEqual(end - start, timedelta(minutes=catalog.drinks()[DRINK]["minutes"]))
+
+    def test_the_same_drink_lines_up_without_a_limit(self):
+        give_points(self.user, 1000)
+        for _ in range(10):
+            self.assertEqual(self.order().status_code, 201)
+        spans = self.spans()
+        self.assertEqual([end for _, end in spans[:-1]], [start for start, _ in spans[1:]])
+        self.assertEqual(self.active(), {"drink_key": DRINK, "until": timezone.localtime(spans[-1][1]).isoformat()})
+
+    def test_a_finished_drink_does_not_push_the_next_one(self):
+        give_points(self.user, 1000)
+        self.order()
+        past = timezone.now() - timedelta(hours=1)
+        DrinkOrder.objects.update(effect_starts_at=past, effect_ends_at=past + timedelta(minutes=30))
+        before = timezone.now()
+        self.assertEqual(self.order(OTHER_DRINK).status_code, 201)
+        self.assertGreaterEqual(self.spans()[1][0], before)
+
+    def test_another_drink_is_refused_until_the_replacement_is_confirmed(self):
+        give_points(self.user, 1000)
+        first = self.order().data["data"]
+        self.assert_error(self.order(OTHER_DRINK), 409, "OTHER_DRINK_ACTIVE")
+        self.assert_error(self.order(OTHER_DRINK, replaces_until=None), 409, "OTHER_DRINK_ACTIVE")
+        self.assertEqual(self.active(), first["active_drink"])
+        self.assertEqual(DrinkOrder.objects.count(), 1)
+        self.assertEqual(selectors.get_point_balance(self.user.pk), first["points"])
+
+    def test_a_confirmed_replacement_ends_every_waiting_order_now(self):
+        give_points(self.user, 1000)
+        for _ in range(3):
+            until = self.order().data["data"]["active_drink"]["until"]
+        response = self.order(OTHER_DRINK, replaces_until=until)
+        self.assertEqual(response.status_code, 201)
+        *old, (start, end) = self.spans()
+        self.assertTrue(all(old_end == start for _, old_end in old))
+        self.assertTrue(all(old_start <= old_end for old_start, old_end in old))
+        self.assertEqual(end - start, timedelta(minutes=catalog.drinks()[OTHER_DRINK]["minutes"]))
+        self.assertEqual(self.active(), {"drink_key": OTHER_DRINK, "until": timezone.localtime(end).isoformat()})
+
+    def test_a_replacement_confirmed_before_the_time_grew_is_refused(self):
+        give_points(self.user, 1000)
+        seen = self.order().data["data"]["active_drink"]["until"]
+        grown = self.order().data["data"]["active_drink"]
+        self.assert_error(self.order(OTHER_DRINK, replaces_until=seen), 409, "OTHER_DRINK_ACTIVE")
+        self.assertEqual(self.active(), grown)
+
+    def test_a_replacement_goes_through_when_the_old_drink_already_ended(self):
+        give_points(self.user, 1000)
+        until = self.order().data["data"]["active_drink"]["until"]
+        past = timezone.now() - timedelta(minutes=1)
+        DrinkOrder.objects.update(effect_starts_at=past - timedelta(minutes=30), effect_ends_at=past)
+        self.assertEqual(self.order(OTHER_DRINK, replaces_until=until).status_code, 201)
+        self.assertEqual(self.spans()[0][1], past)
+
+    def test_a_replacement_without_enough_points_keeps_the_old_drink(self):
+        give_points(self.user, catalog.drinks()[DRINK]["price"])
+        active = self.order().data["data"]["active_drink"]
+        self.assert_error(self.order(OTHER_DRINK, replaces_until=active["until"]), 409, "NOT_ENOUGH_POINTS")
+        self.assertEqual(self.active(), active)
+
+    def test_finished_old_and_unlisted_orders_give_no_drink(self):
+        now = timezone.now()
+        DrinkOrder.objects.create(user=self.user, drink_key=DRINK)
+        DrinkOrder.objects.create(
+            user=self.user, drink_key=DRINK, effect_starts_at=now - timedelta(minutes=31), effect_ends_at=now - timedelta(minutes=1)
+        )
+        DrinkOrder.objects.create(
+            user=self.user, drink_key="soju", effect_starts_at=now, effect_ends_at=now + timedelta(minutes=30)
+        )
+        self.assertEqual(self.active(), {"drink_key": None, "until": None})
 
     def test_unknown_drink_is_refused(self):
         give_points(self.user, 1000)
@@ -968,6 +1067,23 @@ class RaceTest(TransactionTestCase):
         self.assertEqual(results, ["NOT_ENOUGH_POINTS"] * 2 + ["OK"] * 2)
         self.assertEqual(selectors.get_point_balance(user.pk), 0)
 
+    def test_drinks_ordered_at_once_still_line_up(self):
+        user = make_user()
+        give_points(user, 1000)
+        self.assertEqual(self.race(*[lambda: services.order_drink(user.pk, DRINK)] * 4), ["OK"] * 4)
+        spans = list(DrinkOrder.objects.order_by("effect_starts_at").values_list("effect_starts_at", "effect_ends_at"))
+        self.assertEqual([end for _, end in spans[:-1]], [start for start, _ in spans[1:]])
+
+    def test_two_replacements_at_once_leave_one_drink(self):
+        user = make_user()
+        give_points(user, 1000)
+        services.order_drink(user.pk, DRINK)
+        until = DrinkOrder.objects.get().effect_ends_at
+        keys = ("ice_americano", OTHER_DRINK)
+        results = self.race(*[lambda key=key: services.order_drink(user.pk, key, until) for key in keys])
+        self.assertEqual(sorted(results), ["OK", "OTHER_DRINK_ACTIVE"])
+        self.assertEqual(DrinkOrder.objects.filter(effect_ends_at__gt=timezone.now()).count(), 1)
+
     def test_same_item_bought_at_once_is_sold_once(self):
         user = make_user()
         give_points(user, 1000)
@@ -1095,6 +1211,13 @@ class RealtimeTicketTest(ApiCase):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=outfit)
         self.assertEqual((self.claims()["outfit"]["vehicle"], self.claims()["outfit"]["vehicle_color"]), ("kart", "#ffd67a"))
 
+    def test_carries_the_active_drink(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        self.assertEqual(self.claims()["active_drink"], {"drink_key": None, "until": None})
+        give_points(self.user, 1000)
+        active = services.order_drink(self.user.pk, OTHER_DRINK)["active_drink"]
+        self.assertEqual(self.claims()["active_drink"], active)
+
     def test_carries_the_saved_position(self):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
         saved = {"map_key": "cafe", "x": 440.0, "y": 224.0, "direction": "NW"}
@@ -1157,6 +1280,61 @@ class InternalStudyTest(InternalCase):
     def test_long_study_gives_points_for_every_minute(self):
         data = self.end(self.studied(1500)).data["data"]
         self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (1500, 1500, 1500))
+
+    def drink(self, starts, ends, user=None, drink_key="ice_americano"):
+        now = timezone.now()
+        DrinkOrder.objects.create(
+            user=user or self.user,
+            drink_key=drink_key,
+            effect_starts_at=now - timedelta(minutes=starts),
+            effect_ends_at=now - timedelta(minutes=ends),
+        )
+
+    def assert_bonus(self, minutes, bonus):
+        data = self.end(self.studied(minutes)).data["data"]
+        self.assertEqual((data["minutes"], data["bonus_points"], data["earned_points"]), (minutes, bonus, minutes + bonus))
+        self.assertEqual(data["points"], minutes + bonus)
+        self.assertEqual(PointTransaction.objects.get().amount, minutes + bonus)
+
+    def test_a_drink_over_the_whole_study_doubles_the_points(self):
+        self.drink(20, -10)
+        self.assert_bonus(10, 10)
+
+    def test_only_the_minutes_the_drink_lasted_are_paid(self):
+        self.drink(80, 50)
+        self.assert_bonus(60, 10)
+
+    def test_a_drink_ordered_while_studying_counts_from_then(self):
+        self.drink(10, -20)
+        self.assert_bonus(60, 10)
+
+    def test_drinks_in_a_row_are_added_up(self):
+        self.drink(70, 40)
+        self.drink(40, 10)
+        self.assert_bonus(60, 50)
+
+    def test_each_drink_pays_its_own_bonus(self):
+        self.drink(60, 50, drink_key="latte")
+        self.drink(50, 30, drink_key=OTHER_DRINK)
+        self.drink(30, 25, drink_key="hot_coffee")
+        self.assert_bonus(60, 10 * 2 + 20 * 3 + 5)
+
+    def test_a_study_under_a_minute_gives_no_bonus(self):
+        self.drink(20, -10, drink_key=OTHER_DRINK)
+        data = self.end(self.studied(0.9)).data["data"]
+        self.assertEqual((data["minutes"], data["bonus_points"], data["earned_points"]), (0, 0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_half_minutes_of_two_drinks_make_whole_points(self):
+        self.drink(30, 29.5, drink_key="ice_americano")
+        self.drink(29.5, 29, drink_key="hot_coffee")
+        self.assert_bonus(60, 1)
+
+    def test_other_people_and_finished_drinks_give_no_bonus(self):
+        self.drink(20, -10, user=make_user("other"))
+        self.drink(90, 60)
+        self.drink(20, -10, drink_key="soju")
+        self.assert_bonus(10, 0)
 
     def test_starting_again_discards_the_open_session(self):
         first = self.studied(600)

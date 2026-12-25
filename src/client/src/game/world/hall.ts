@@ -2,6 +2,7 @@ import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
 import type { Player, SeatFailed } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
+import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
@@ -13,7 +14,7 @@ import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
 import { Remote } from "./remote";
-import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, project, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
@@ -428,7 +429,7 @@ export class HallScene extends Phaser.Scene {
         continue;
       }
       const { x, y, direction, moving, run } = remote.view(now);
-      remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && run && !remote.isRiding ? (ms * RUN) / WALK : ms);
+      remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && !remote.isRiding ? (ms * remote.onFootSpeed(run, now)) / WALK : ms);
     }
   }
 
@@ -685,7 +686,8 @@ export class HallScene extends Phaser.Scene {
   }
 
   private walk(x: number, y: number, ms: number): [string | null, number] {
-    const speed = this.world.running ? RUN : WALK;
+    const me = this.mapState()?.players.get(this.world.me.user_id);
+    const speed = footSpeed(this.world.running ? RUN : WALK, me, this.world.link.now(), BOOSTS);
     this.steered = 0;
     if (!x && !y) {
       this.turning = 0;

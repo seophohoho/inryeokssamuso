@@ -148,7 +148,8 @@
 | 튜토리얼 닫기<br>`DELETE /me/pending-guides/{guide_key}` | O | | 200 | 400 `UNKNOWN_GUIDE`<br>404 |
 | 포인트·가진 상품<br>`GET /me/items` | O | | 200 `points:int` `item_keys:[]` | |
 | 상품 구매<br>`POST /me/items` | O | `item_key*` | 201 `item_key` `points:int` | 400 `UNKNOWN_ITEM`<br>409 `ALREADY_OWNED` `NOT_ENOUGH_POINTS` |
-| 음료 주문<br>`POST /me/drink-orders` | O | `drink_key*` | 201 `id` `drink_key` `price:int` `points:int` | 400 `UNKNOWN_DRINK`<br>409 `NOT_ENOUGH_POINTS` |
+| 음료 주문<br>`POST /me/drink-orders` | O | `drink_key*` `replaces_until:datetime` (다른 음료를 버리고 바꿀 때, 버릴 음료의 `until`) | 201 `id` `drink_key` `price:int` `points:int` `active_drink:ActiveDrink` | 400 `UNKNOWN_DRINK`<br>409 `NOT_ENOUGH_POINTS` `OTHER_DRINK_ACTIVE` |
+| 마신 음료<br>`GET /me/active-drink` | O | | 200 **ActiveDrink** (`drink_key` `until:datetime`, 효과가 남은 음료가 없으면 둘 다 null) | |
 | 뽑기 정보<br>`GET /me/gacha` | O | | 200 `tickets:int` `duplicate_percent:float` | |
 | 뽑기<br>`POST /me/gacha/pulls` | O | `id*:uuid` (재시도 때 같은 값) `draw_count*:int` `paid_with*` | 201 `id` `draws:[]` (`item_key` `grade` `is_duplicate:bool`) `points:int` `tickets:int` `duplicate_percent:float` | 409 `NOT_ENOUGH_POINTS` `NOT_ENOUGH_TICKETS` `PULL_ID_TAKEN` `CHARACTER_REQUIRED` |
 
@@ -165,10 +166,10 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | API | 요청 | 응답 | 오류 |
 |---|---|---|---|
 | 위치 저장<br>`PUT /positions` | `positions*:[]` (`user_id*` `map_key*` `x*:float` `y*:float` `direction*` `updated_at*:datetime`) | 200 `saved_count:int` `failed:[]` | |
-| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character** | 404 |
+| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `active_drink:ActiveDrink` | 404 |
 | 채팅 저장<br>`POST /chat-messages` | `sender_id*` `channel_no*:int` `content*` `sent_at*:datetime` | 201 `id` | 404 |
 | 공부 시작<br>`POST /study-sessions` | `user_id*` | 201 `id` `started_at` | 404<br>409 `STUDY_ALREADY_STARTED` |
-| 공부 종료<br>`PATCH /study-sessions/{session_id}` | `status*` | 200 `id` `started_at` `ended_at` `minutes:int` `earned_points:int` `points:int` | 404<br>409 `STUDY_ALREADY_ENDED` |
+| 공부 종료<br>`PATCH /study-sessions/{session_id}` | `status*` | 200 `id` `started_at` `ended_at` `minutes:int` `earned_points:int` (보너스 포함) `bonus_points:int` `points:int` | 404<br>409 `STUDY_ALREADY_ENDED` |
 
 ## API별 조회 데이터
 
@@ -201,21 +202,22 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /recommendations/{recommendation_id}` | `recommendation_requests` `recommendation_items`, ES | 추천 |
 | `GET /agent/conversations`<br>`POST /agent/conversations`<br>`DELETE /agent/conversations/{conversation_id}`<br>`GET /agent/conversations/{conversation_id}/messages` | `agent_conversations` `agent_messages` | 입력 |
 | `POST /agent/conversations/{conversation_id}/messages` | `agent_conversations` `agent_messages`, ES `students` `contests`, 추천과 같음 | 추천과 같음 |
-| `POST /realtime/tickets` | `characters` `character_positions` `gacha_ticket_grants` | 입장할 때 티켓 지급 |
+| `POST /realtime/tickets` | `characters` `character_positions` `gacha_ticket_grants` `drink_orders` | 입장할 때 티켓 지급 |
 | `GET /realtime/channels` | Colyseus 메모리 | 실시간 |
 | `GET /chat-messages` | `chat_messages` `users` | `POST /chat-messages` (내부) |
 | `GET /me/character`<br>`DELETE /me/pending-guides/{guide_key}` | `characters` | 입력 |
 | `PUT /me/character` | `characters` `users` `point_transactions` | 입력 |
 | `GET /me/items`<br>`POST /me/items` | `point_transactions` | 공부 종료 때 적립 |
 | `POST /me/drink-orders` | `drink_orders` `point_transactions` | 입력 |
+| `GET /me/active-drink` | `drink_orders` | 음료 주문 |
 | `GET /me/gacha` | `gacha_ticket_grants` `characters` `point_transactions` | 입장할 때 티켓 지급 |
 | `POST /me/gacha/pulls` | 위와 같음, `gacha_pulls` `gacha_draws` | 입력 |
 | `GET /auth/csrf-token` | 없음 | |
 | `GET /health` | DB 연결 | |
 | `PUT /internal/v1/positions` | `character_positions` `users` | Colyseus |
-| `GET /internal/v1/characters/{user_id}` | `characters` | 캐릭터 저장 |
+| `GET /internal/v1/characters/{user_id}` | `characters` `drink_orders` | 캐릭터 저장, 음료 주문 |
 | `POST /internal/v1/chat-messages` | `chat_messages` `users` | Colyseus |
-| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `users` | Colyseus |
+| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` | Colyseus |
 | 로그인, 교육생·모집글·공모전 검색과 상세 | 활동 로그 파일 → `activity_events` | `activity_log_load` (30분) |
 
 ## 응답 객체

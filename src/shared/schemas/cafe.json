@@ -1,13 +1,26 @@
 {
   "$schema": "https://json-schema.org/draft/2020-12/schema",
   "$defs": {
+    "active_drink": {
+      "type": "object",
+      "properties": {
+        "drink_key": { "anyOf": [{ "type": "string", "maxLength": 50 }, { "type": "null" }] },
+        "until": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] }
+      },
+      "required": ["drink_key", "until"],
+      "examples": [
+        { "drink_key": "latte", "until": "2026-12-25T17:30:00+09:00" },
+        { "drink_key": null, "until": null }
+      ]
+    },
     "drink_order": {
       "type": "object",
       "properties": {
-        "drink_key": { "type": "string", "maxLength": 50 }
+        "drink_key": { "type": "string", "maxLength": 50 },
+        "replaces_until": { "anyOf": [{ "$ref": "common.json#/$defs/timestamp" }, { "type": "null" }] }
       },
       "required": ["drink_key"],
-      "examples": [{ "drink_key": "americano" }]
+      "examples": [{ "drink_key": "latte" }, { "drink_key": "energy_drink", "replaces_until": "2026-12-25T17:30:00+09:00" }]
     },
     "drink_order_result": {
       "type": "object",
@@ -15,10 +28,11 @@
         "id": { "$ref": "common.json#/$defs/uuid" },
         "drink_key": { "type": "string", "maxLength": 50 },
         "price": { "type": "integer", "minimum": 0 },
-        "points": { "type": "integer" }
+        "points": { "type": "integer" },
+        "active_drink": { "$ref": "#/$defs/active_drink" }
       },
-      "required": ["id", "drink_key", "price", "points"],
-      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "americano", "price": 5, "points": 55 }]
+      "required": ["id", "drink_key", "price", "points", "active_drink"],
+      "examples": [{ "id": "5b1e7c2a-9d3f-4a6b-8c0e-2f4a6b8c0d1e", "drink_key": "latte", "price": 7, "points": 53, "active_drink": { "drink_key": "latte", "until": "2026-12-25T17:30:00+09:00" } }]
     }
   }
 }

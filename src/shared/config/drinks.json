@@ -1,10 +1,8 @@
 {
   "drinks": [
-    { "drink_key": "americano", "name": "아메리카노", "price": 5 },
-    { "drink_key": "cafe_latte", "name": "카페라떼", "price": 7 },
-    { "drink_key": "vanilla_latte", "name": "바닐라라떼", "price": 8 },
-    { "drink_key": "cold_brew", "name": "콜드브루", "price": 7 },
-    { "drink_key": "matcha_latte", "name": "말차라떼", "price": 8 },
-    { "drink_key": "lemon_ade", "name": "레몬에이드", "price": 8 }
+    { "drink_key": "ice_americano", "name": "아이스 아메리카노", "price": 5, "minutes": 30, "study_bonus_per_minute": 1, "speed_multiplier": 1 },
+    { "drink_key": "hot_coffee", "name": "따뜻한 커피", "price": 5, "minutes": 30, "study_bonus_per_minute": 1, "speed_multiplier": 1 },
+    { "drink_key": "latte", "name": "라떼", "price": 7, "minutes": 30, "study_bonus_per_minute": 2, "speed_multiplier": 1 },
+    { "drink_key": "energy_drink", "name": "에너지드링크", "price": 10, "minutes": 30, "study_bonus_per_minute": 3, "speed_multiplier": 1.2 }
   ]
 }

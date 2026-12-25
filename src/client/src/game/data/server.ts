@@ -1,4 +1,5 @@
 import type {
+  ActiveDrink,
   Character,
   CharacterSave,
   ChatMessage,
@@ -6,6 +7,7 @@ import type {
   ContactResult,
   ContestDetail,
   ContestSummary,
+  DrinkOrderResult,
   GachaPull,
   GachaPullResult,
   GithubAuthorization,
@@ -129,6 +131,8 @@ export const checkNickname = async (nickname: string) =>
 export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
+export const fetchActiveDrink = async () => (await read<ActiveDrink>("/me/active-drink")).data;
+export const orderDrink = (drink_key: string, replaces_until: string | null) => write<DrinkOrderResult>("POST", "/me/drink-orders", { drink_key, replaces_until });
 export const fetchGacha = async () => (await read<MyGacha>("/me/gacha")).data;
 export const pullGacha = (value: GachaPull) => write<GachaPullResult>("POST", "/me/gacha/pulls", value);
 export const issueTicket = () => write<TicketResult>("POST", "/realtime/tickets");

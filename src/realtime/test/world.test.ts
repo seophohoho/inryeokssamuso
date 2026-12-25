@@ -3,8 +3,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { buildRoom, stride, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, failing, forgetPositions, join, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
+import { MAX_STEP_MS, buildRoom, footSpeed, stride, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -168,6 +168,78 @@ test("탈것을 타면 탈것 속도까지 받고 뛴다고 알려도 더 받지
   report(a, { x: far.x, y: far.y, moving: true, run: true, sent_at: start + 450 });
   await until(() => a.me().epoch === 1);
   assert.deepEqual([a.me().x, a.me().y], [x, y]);
+});
+
+const FAST = drinksConfig.drinks.find(({ speed_multiplier }) => speed_multiplier > 1)!;
+const CALM = drinksConfig.drinks.find(({ speed_multiplier }) => speed_multiplier === 1)!;
+const sipped = ({ drink_key }: { drink_key: string }, ms: number) => ({ drink_key, until: new Date(Date.now() + ms).toISOString() });
+const sipOf = ({ drink_key, drink_until }: { drink_key: string; drink_until: number }) => [drink_key, drink_until];
+
+const OPEN = { solids: [], grounded: () => true } as unknown as Room;
+
+function reaches(speed: number, { run = false, vehicle = null as string | null, drink = FAST, ms = 0 } = {}) {
+  const now = Date.now();
+  const body = { epoch: 0, x: speed, y: 0, direction: "E", heading: "E", moving: true, run, sent_at: now } as const;
+  const sip = { drink_key: drink.drink_key, drink_until: now + ms };
+  return judge(OPEN, { x: 0, y: 0 }, { at: now - 1000, moving: true, run, spare: -16 }, body, now, vehicle, rooms.half, sip) !== null;
+}
+
+test("속도 음료를 마시면 걷기와 뛰기가 그만큼 빨라진다", () => {
+  const boost = FAST.speed_multiplier;
+  for (const [run, speed] of [[false, realtimeConfig.move_speed_px_per_s], [true, realtimeConfig.run_speed_px_per_s]] as const) {
+    assert.ok(reaches(speed * boost, { run, ms: 60_000 }));
+    assert.ok(!reaches(speed * boost + 1, { run, ms: 60_000 }));
+    assert.ok(reaches(speed, { run, ms: -2000 }));
+    assert.ok(!reaches(speed + 1, { run, ms: -2000 }));
+    assert.ok(!reaches(speed + 1, { run, ms: 60_000, drink: CALM }));
+  }
+});
+
+test("음료가 없거나 끝났거나 모르는 음료면 원래 속도다", () => {
+  const boosts = { fast: 1.2 };
+  assert.equal(footSpeed(100, { drink_key: "fast", drink_until: 5000 }, 4999, boosts), 120);
+  assert.equal(footSpeed(100, { drink_key: "fast", drink_until: 5000 }, 5000, boosts), 100);
+  assert.equal(footSpeed(100, { drink_key: "gone", drink_until: 5000 }, 1, boosts), 100);
+  assert.equal(footSpeed(100, undefined, 1, boosts), 100);
+});
+
+test("음료 효과는 탈것에 붙지 않는다", () => {
+  for (const [vehicle, speed] of Object.entries(realtimeConfig.ride_speeds_px_per_s)) {
+    assert.ok(reaches(speed, { vehicle, ms: 60_000 }), vehicle);
+    assert.ok(!reaches(speed + 1, { vehicle, ms: 60_000 }), vehicle);
+  }
+});
+
+test("음료를 샀다고 알리면 Django에 물어 룸 상태에 싣고 바꿔 마시면 따라 바뀐다", async () => {
+  const watcher = await join();
+  const a = await join();
+  for (const drink of [FAST, CALM]) {
+    const active = sipped(drink, 60_000);
+    drunk.active_drink = active;
+    a.room.send("character_changed", {});
+    await until(() => watcher.map().players.get(a.userId)?.drink_key === drink.drink_key);
+    assert.deepEqual(sipOf(watcher.map().players.get(a.userId)), [drink.drink_key, Date.parse(active.until)]);
+  }
+  drunk.active_drink = { drink_key: null, until: null };
+  a.room.send("character_changed", {});
+  await until(() => a.me().drink_key === "" && a.me().drink_until === 0);
+});
+
+test("입장권에 실린 음료가 들어올 때부터 있고 맵을 옮겨도 남는다", async () => {
+  const active_drink = sipped(FAST, 60_000);
+  const expected = [FAST.drink_key, Date.parse(active_drink.until)];
+  const a = await join({ active_drink });
+  assert.deepEqual(sipOf(a.me()), expected);
+  a.room.send("map_travel", { map_key: "cafe" });
+  await until(() => a.map("cafe")?.players.get(a.userId));
+  assert.deepEqual(sipOf(a.me()), expected);
+  assert.deepEqual(sipOf((await join()).me()), ["", 0]);
+});
+
+test("가장 빠른 음료를 마시고 뛰어도 한 걸음에 얇은 벽을 넘지 못한다", () => {
+  const boost = Math.max(...drinksConfig.drinks.map(({ speed_multiplier }) => speed_multiplier));
+  const step = (realtimeConfig.run_speed_px_per_s * boost * MAX_STEP_MS) / 1000;
+  assert.ok(step <= rooms.half * 2, String(step));
 });
 
 test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {

@@ -41,6 +41,7 @@ class ItemPurchaseSerializer(serializers.Serializer):
 
 class DrinkOrderSerializer(serializers.Serializer):
     drink_key = serializers.CharField(max_length=50)
+    replaces_until = serializers.DateTimeField(required=False, allow_null=True)
 
 
 class GachaPullSerializer(serializers.Serializer):

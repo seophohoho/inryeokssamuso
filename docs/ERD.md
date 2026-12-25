@@ -380,6 +380,8 @@ erDiagram
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
 | drink_key | varchar(50) | | | 주문한 음료의 설정 키 |
+| effect_starts_at | timestamptz | | O | 효과 시작. 같은 음료가 남아 있으면 그 음료가 끝나는 때. 효과가 생기기 전 주문은 비어 있다 |
+| effect_ends_at | timestamptz | | O | 효과 끝. 다른 음료로 바꾸면 바꾼 때로 당긴다 |
 | created_at | timestamptz | | | |
 
 #### gacha_ticket_grants

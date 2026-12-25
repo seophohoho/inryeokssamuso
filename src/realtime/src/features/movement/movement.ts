@@ -1,6 +1,6 @@
-import { COMPASS, bodyHalf, rideSpeed, touches, type Room, type Spot } from "../../../../shared/logic/room.js";
+import { COMPASS, bodyHalf, footSpeed, rideSpeed, touches, type Room, type Sip, type Spot } from "../../../../shared/logic/room.js";
 import type { Direction, MoveReport } from "../../../../shared/types/contracts.js";
-import { realtimeConfig, roomsFile } from "../../config.js";
+import { drinkBoosts, realtimeConfig, roomsFile } from "../../config.js";
 import { maps } from "../world/maps.js";
 import type { Member } from "../world/member.js";
 import type { Player } from "../world/state.js";
@@ -46,10 +46,10 @@ function clear(room: Room, from: Spot, to: Spot, half: number) {
   return true;
 }
 
-export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, now: number, vehicle: string | null = null, half = roomsFile.half): Pace | null {
+export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, now: number, vehicle: string | null = null, half = roomsFile.half, sip?: Sip): Pace | null {
   const at = Math.min(Math.max(report.sent_at, pace.at, now - realtimeConfig.report_timeout_ms), now + AHEAD_MS);
   const elapsed = Math.min(at - pace.at, realtimeConfig.report_timeout_ms) / 1000;
-  const onFoot = pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s;
+  const onFoot = footSpeed(pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s, sip, pace.at, drinkBoosts);
   const speed = rideSpeed(vehicle, realtimeConfig.ride_speeds_px_per_s, onFoot);
   const reach = pace.moving ? speed * elapsed : 0;
   const spare = Math.min(SPARE_PX, pace.spare + SPARE_PX_PER_S * elapsed);
@@ -81,7 +81,7 @@ export function move(member: Member, message: unknown, now: number) {
   const report = readReport(message);
   const { player } = member;
   if (!report || report.epoch !== player.epoch || member.sitting) return;
-  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now, player.outfit.vehicle ?? null, halfOf(player));
+  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now, player.outfit.vehicle ?? null, halfOf(player), player);
   if (!pace) {
     halt(member, now);
     player.epoch += 1;

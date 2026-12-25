@@ -120,9 +120,12 @@
             "properties": {
               "drink_key": { "type": "string", "pattern": "^[a-z0-9_]+$", "maxLength": 50 },
               "name": { "type": "string", "maxLength": 20 },
-              "price": { "type": "integer", "minimum": 1 }
+              "price": { "type": "integer", "minimum": 1 },
+              "minutes": { "type": "integer", "minimum": 1 },
+              "study_bonus_per_minute": { "type": "integer", "minimum": 0 },
+              "speed_multiplier": { "type": "number", "minimum": 1 }
             },
-            "required": ["drink_key", "name", "price"]
+            "required": ["drink_key", "name", "price", "minutes", "study_bonus_per_minute", "speed_multiplier"]
           }
         }
       },
