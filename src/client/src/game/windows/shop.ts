@@ -18,7 +18,7 @@ const CALM = "공부 모드를 1분 하면 1포인트를 얻습니다.";
 const WORDS = {
   wear: { ask: "옷을 골라 보세요", use: "입기", used: "갈아입었습니다.", bought: "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다." },
   gear: { ask: "노트북을 골라 보세요", use: "쓰기", used: "노트북을 바꿨습니다.", bought: "샀습니다. 바로 쓰거나 옷장에서 바꿀 수 있습니다." },
-  ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 좌우 키로 돌리고 위아래 키로 갑니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
+  ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 걸을 때와 같은 키로 움직입니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
 };
 const SHOWING: Partial<Record<Slot, Showing>> = { laptop: "gear", vehicle: "ride" };
 

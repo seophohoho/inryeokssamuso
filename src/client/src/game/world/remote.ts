@@ -6,7 +6,6 @@ import { BOOSTS } from "../character/drinks";
 import type { Figure } from "../character/figure";
 import { lookOf, sameLook, type Look } from "../character/look";
 import type { Overhead } from "../hud/overhead";
-import { REVERSE, isBacking } from "./drive";
 
 const DELAY = realtime.patch_rate_ms * 2;
 const AHEAD = realtime.report_repeat_ms * 2;
@@ -92,8 +91,7 @@ export class Remote {
   private reckon(mark: Mark, ms: number) {
     const [x, y] = COMPASS[mark.heading];
     const onFoot = this.onFootSpeed(mark.run, mark.time);
-    const riding = isBacking(mark.direction, mark.heading) ? REVERSE : rideSpeed(this.vehicle, realtime.ride_speeds_px_per_s, onFoot);
-    const speed = this.isRiding ? riding : onFoot;
+    const speed = rideSpeed(this.vehicle, realtime.ride_speeds_px_per_s, onFoot);
     let at = { x: mark.x, y: mark.y, half: this.half };
     for (let left = ms; left > 0; left -= MAX_STEP_MS) at = stride(this.room, at, x, y, speed, left);
     mark.x = at.x;
