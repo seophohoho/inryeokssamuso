@@ -156,6 +156,20 @@ class NicknameChangeTest(APITestCase):
         other.refresh_from_db()
         self.assertEqual((other.nickname, other.nickname_change_count), ("park", 0))
 
+    def test_mattermost_name_of_others_is_refused_in_any_letter_case(self):
+        self.put("하나")
+        self.client.force_authenticate(self.make_user("park"))
+        for name in ("Kim", "KIM", "kIm"):
+            self.assert_refused(self.put(name), 409, "NICKNAME_TAKEN")
+
+    def test_own_mattermost_name_can_be_used_in_any_letter_case(self):
+        self.assertEqual(self.put("Kim").data["data"], {"nickname": "Kim", "nickname_changes_left": 1})
+
+    def test_nicknames_that_differ_only_in_letter_case_are_different(self):
+        self.put("Hana")
+        self.client.force_authenticate(self.make_user("park"))
+        self.assertEqual(self.put("hana").status_code, 200)
+
     def test_own_mattermost_name_can_be_taken_back(self):
         self.put("하나")
         self.assertEqual(self.put("kim").data["data"], {"nickname": "kim", "nickname_changes_left": 0})
@@ -228,6 +242,7 @@ class NicknameAvailabilityTest(APITestCase):
     def test_mattermost_names_of_others_are_taken_even_when_not_in_use(self):
         User.objects.filter(pk=self.other.pk).update(nickname="이")
         self.assertFalse(self.ask("lee").data["data"]["available"])
+        self.assertFalse(self.ask("Lee").data["data"]["available"])
 
     def test_bad_names_are_refused(self):
         self.assertEqual(self.ask(" ").status_code, 400)

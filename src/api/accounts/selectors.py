@@ -51,9 +51,12 @@ def exists_other_user_with_nickname(nickname, except_user_id=None):
 
 def is_nickname_available(nickname, user_id):
     return not (
-        exists_other_user_with_nickname(nickname, user_id)
-        or exists_other_user_with_mattermost_username(nickname, user_id)
+        exists_other_user_with_nickname(nickname, user_id) or is_mattermost_username_of_other(nickname, user_id)
     )
+
+
+def is_mattermost_username_of_other(nickname, user_id):
+    return User.all_objects.filter(mattermost_username__iexact=nickname).exclude(pk=user_id).exists()
 
 
 def exists_other_user_with_mattermost_username(username, except_user_id=None):

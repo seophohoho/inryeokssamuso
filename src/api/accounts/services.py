@@ -352,7 +352,7 @@ def reset_password(*, verification_token, new_password):
 def change_nickname(user, nickname):
     if user.nickname == nickname:
         return
-    if selectors.exists_other_user_with_mattermost_username(nickname, user.pk):
+    if selectors.is_mattermost_username_of_other(nickname, user.pk):
         raise ApiError("NICKNAME_TAKEN", "이미 사용 중인 닉네임입니다.", 409)
     user.nickname = nickname
     try:
