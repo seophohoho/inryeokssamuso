@@ -63,6 +63,8 @@
 - `main`은 운영 배포 브랜치다. 어떤 경우에도 직접 push하지 않는다.
 - `main`을 대상으로 하는 PR은 `dev → main`만 만든다. merge되면 자동으로 배포된다. 이 PR에서는 `dev`를 지우지 않는다.
   - 배포 버전은 이 PR의 라벨로 정해진다. `major`나 `minor` 라벨을 붙이면 그 자리가 오르고, 없으면 patch가 오른다.
+  - 본문은 `.github/PULL_REQUEST_TEMPLATE/release.md` 틀로 쓴다. `# 패치노트` 아래에 적은 글이 GitHub 릴리스에 그대로 올라간다.
+  - 패치노트는 v0.3.0 릴리스처럼 쓴다. 한두 문장의 요약으로 시작하고, 사용자가 느끼는 변화를 `~했습니다`로 적는다. 함수명, 파일 경로, PR 번호는 쓰지 않는다.
 - 원본 저장소는 GitHub(`seophohoho/inryeokssamuso`)다. push와 PR은 GitHub에서만 한다.
 - SSAFY GitLab은 GitHub Actions가 모든 브랜치와 태그를 따라 복사하는 미러다. GitLab에는 push하지 않고 MR도 보내지 않는다.
 - 작업이 끝나 merge된 브랜치는 로컬과 원격에서 모두 지운다.
