@@ -16160,6 +16160,246 @@
       "file": "out/characters/hat/santa.png"
     },
     {
+      "name": "crown",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/crown.png"
+    },
+    {
+      "name": "witch",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/witch.png"
+    },
+    {
+      "name": "viking",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/viking.png"
+    },
+    {
+      "name": "pirate",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/pirate.png"
+    },
+    {
+      "name": "gat",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/gat.png"
+    },
+    {
+      "name": "aviator",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/aviator.png"
+    },
+    {
+      "name": "mushroom",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/mushroom.png"
+    },
+    {
+      "name": "frog",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/frog.png"
+    },
+    {
+      "name": "tangerine",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/tangerine.png"
+    },
+    {
+      "name": "party",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/party.png"
+    },
+    {
+      "name": "cap_duo",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/cap_duo.png"
+    },
+    {
+      "name": "ballcap_pinstripe",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap_pinstripe.png"
+    },
+    {
+      "name": "camp_camo",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/camp_camo.png"
+    },
+    {
+      "name": "backcap_split",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/backcap_split.png"
+    },
+    {
+      "name": "snapback_checker",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/snapback_checker.png"
+    },
+    {
+      "name": "bucket_gingham",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/bucket_gingham.png"
+    },
+    {
+      "name": "fluffy_leopard",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fluffy_leopard.png"
+    },
+    {
+      "name": "beanie_zigzag",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beanie_zigzag.png"
+    },
+    {
+      "name": "watch_stripe",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/watch_stripe.png"
+    },
+    {
+      "name": "headphones_dots",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headphones_dots.png"
+    },
+    {
+      "name": "balaclava_snow",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/balaclava_snow.png"
+    },
+    {
+      "name": "beret_dots",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beret_dots.png"
+    },
+    {
+      "name": "newsboy_check",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/newsboy_check.png"
+    },
+    {
+      "name": "trapper_plaid",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/trapper_plaid.png"
+    },
+    {
+      "name": "straw_ribbon",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/straw_ribbon.png"
+    },
+    {
+      "name": "fedora_diamond",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fedora_diamond.png"
+    },
+    {
+      "name": "helmet_racing",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/helmet_racing.png"
+    },
+    {
+      "name": "hardhat_hazard",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/hardhat_hazard.png"
+    },
+    {
+      "name": "chef_bistro",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/chef_bistro.png"
+    },
+    {
+      "name": "santa_frost",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/santa_frost.png"
+    },
+    {
       "name": "headband_star",
       "bodies": [
         "base",
