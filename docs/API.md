@@ -36,8 +36,8 @@
 | 가입 코드<br>`POST /auth/signup-codes` | X | | 201 **Code** | 503 `MATTERMOST_UNAVAILABLE` `SERVICE_UNAVAILABLE` |
 | 인증 상태<br>`POST /auth/verification-status` | X | `verification_token*` | 200 `status` `mattermost_username` `expires_in:int` | 400 `INVALID_VERIFICATION` |
 | 가입<br>`POST /auth/accounts` | X | `verification_token*` `login_id*` `password*` `privacy_consent*:true` `campus` `cohort:int` `class_no:int` `photo:base64` | 201 **UserSummary** + 쿠키 | 400 `INVALID_VERIFICATION` `VERIFICATION_PENDING` `CODE_EXPIRED`<br>409 `LOGIN_ID_TAKEN` `ALREADY_REGISTERED` |
-| 로그인<br>`POST /auth/sessions` | X | `login_id*` `password*` | 200 **UserSummary** + 쿠키 | 401 `INVALID_CREDENTIALS`<br>429 `TOO_MANY_ATTEMPTS` |
-| 토큰 재발급<br>`POST /auth/tokens` | 쿠키 | | 200 + 쿠키 | 401 `REFRESH_INVALID` |
+| 로그인<br>`POST /auth/sessions`<br>그 계정의 앞선 로그인을 끝낸다 | X | `login_id*` `password*` | 200 **UserSummary** + 쿠키 | 401 `INVALID_CREDENTIALS`<br>429 `TOO_MANY_ATTEMPTS` |
+| 토큰 재발급<br>`POST /auth/tokens` | 쿠키 | | 200 + 쿠키 | 401 `REFRESH_INVALID` `SESSION_REPLACED`(다른 곳에서 로그인함) |
 | 로그아웃<br>`DELETE /auth/sessions/current` | X | | 200 | |
 | 재설정 코드<br>`POST /auth/password-reset-codes` | X | | 201 **Code** | 503 `MATTERMOST_UNAVAILABLE` `SERVICE_UNAVAILABLE` |
 | 비밀번호 재설정<br>`POST /auth/password-resets` | X | `verification_token*` `new_password*` | 200 | 400 `INVALID_VERIFICATION` `VERIFICATION_PENDING` `CODE_EXPIRED` `ACCOUNT_NOT_FOUND` |

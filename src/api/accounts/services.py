@@ -1,4 +1,5 @@
 import re
+import uuid
 from dataclasses import dataclass
 from datetime import timedelta
 
@@ -203,14 +204,15 @@ def _consume_code(verification, now):
         raise ApiError("INVALID_VERIFICATION", "이미 사용했거나 만료된 인증 요청입니다.", 400)
 
 
-def _issue_session(user):
+def _issue_session(user, session_id):
     raw = new_refresh_token()
     RefreshToken.objects.create(
         user=user,
+        session_id=session_id,
         token_hash=hash_refresh_token(raw),
         expires_at=timezone.now() + timedelta(seconds=settings.AUTH_REFRESH_TOKEN_SECONDS),
     )
-    return Session(access_token=issue_access_token(user.pk), refresh_token=raw)
+    return Session(access_token=issue_access_token(user.pk, session_id), refresh_token=raw)
 
 
 def _revoke_all_tokens(user_id, now):
@@ -244,12 +246,13 @@ def sign_up(*, verification_token, login_id, password, affiliation, photo=None):
             user.privacy_consented_at = now
             user.failed_login_count = 0
             user.locked_until = None
+            user.session_id = uuid.uuid4()
             user.set_password(password)
             user.save()
             if previous is not None:
                 RecruitmentPost.objects.filter(author_id=user.pk).update(updated_at=now)
             profile_services.create_for_signup(user, affiliation, photo_key)
-            session = _issue_session(user)
+            session = _issue_session(user, user.session_id)
     except IntegrityError as error:
         raise _conflict_from_integrity_error(error) from error
     return user, session
@@ -272,8 +275,13 @@ def log_in(*, login_id, password):
     if not user.check_password(password):
         _record_failed_login(user.pk, now)
         raise ApiError("INVALID_CREDENTIALS", "아이디 또는 비밀번호가 맞지 않습니다.", 401)
-    User.objects.filter(pk=user.pk).update(failed_login_count=0, locked_until=None, updated_at=now)
-    return user, _issue_session(user)
+    session_id = uuid.uuid4()
+    with transaction.atomic():
+        User.objects.filter(pk=user.pk).update(
+            failed_login_count=0, locked_until=None, session_id=session_id, updated_at=now
+        )
+        _revoke_all_tokens(user.pk, now)
+        return user, _issue_session(user, session_id)
 
 
 def _record_failed_login(user_id, now):
@@ -295,20 +303,21 @@ def rotate_refresh_token(raw):
         raise ApiError("REFRESH_INVALID", "다시 로그인해 주세요.", 401)
     now = timezone.now()
     token_hash = hash_refresh_token(raw)
+    replaced = False
     with transaction.atomic():
-        revoked = RefreshToken.objects.filter(
+        rotated = RefreshToken.objects.filter(
             token_hash=token_hash, revoked_at__isnull=True, expires_at__gt=now
         ).update(revoked_at=now)
-        if revoked:
-            user_id = selectors.get_refresh_token_owner(token_hash)
-            user = selectors.get_active_user(user_id)
-            if user is not None:
-                return _issue_session(user)
-            _revoke_all_tokens(user_id, now)
-        else:
-            reused_owner = selectors.get_refresh_token_owner_if_revoked(token_hash)
-            if reused_owner is not None:
-                _revoke_all_tokens(reused_owner, now)
+        token = selectors.get_refresh_token(token_hash)
+        if token is not None:
+            user = selectors.get_active_user(token.user_id)
+            replaced = user is not None and user.session_id != token.session_id
+            if rotated and user is not None and not replaced:
+                return _issue_session(user, token.session_id)
+            if token.revoked_at is not None and not replaced:
+                _revoke_all_tokens(token.user_id, now)
+    if replaced:
+        raise ApiError("SESSION_REPLACED", "다른 곳에서 로그인해 로그아웃되었습니다.", 401)
     raise ApiError("REFRESH_INVALID", "다시 로그인해 주세요.", 401)
 
 

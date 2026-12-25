@@ -7,16 +7,23 @@ import { deleteSession, fetchMe } from "./api";
 export const useAuthStore = defineStore("auth", () => {
   const me = ref<Me | null>(null);
   const loaded = ref(false);
+  const replaced = ref(false);
   const loggedIn = computed(() => me.value !== null);
   let pending: Promise<void> | null = null;
 
   function setMe(value: Me | null) {
     me.value = value;
     loaded.value = true;
+    if (value) replaced.value = false;
   }
 
   function clear() {
     setMe(null);
+  }
+
+  function endReplaced() {
+    clear();
+    replaced.value = true;
   }
 
   async function reload() {
@@ -44,5 +51,5 @@ export const useAuthStore = defineStore("auth", () => {
     }
   }
 
-  return { me, loaded, loggedIn, setMe, clear, reload, ensureLoaded, logout };
+  return { me, loaded, replaced, loggedIn, setMe, clear, endReplaced, reload, ensureLoaded, logout };
 });

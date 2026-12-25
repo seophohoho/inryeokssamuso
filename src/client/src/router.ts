@@ -35,9 +35,11 @@ router.beforeEach(async (to) => {
   }
 });
 
-onSessionExpired(() => {
+onSessionExpired((replaced) => {
   const auth = useAuthStore();
-  if (!auth.loggedIn) return;
-  auth.clear();
+  const { loggedIn } = auth;
+  if (replaced) auth.endReplaced();
+  if (!loggedIn) return;
+  if (!replaced) auth.clear();
   router.push({ path: "/login", query: { redirect: router.currentRoute.value.fullPath } });
 });

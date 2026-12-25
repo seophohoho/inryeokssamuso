@@ -13,11 +13,13 @@ export class ApiRequestError extends Error {
   }
 }
 
-let csrfToken: string | null = null;
-let refreshing: Promise<boolean> | null = null;
-let sessionExpiredHandler: (() => void) | null = null;
+type Refreshed = "alive" | "expired" | "replaced";
 
-export function onSessionExpired(handler: () => void) {
+let csrfToken: string | null = null;
+let refreshing: Promise<Refreshed> | null = null;
+let sessionExpiredHandler: ((replaced: boolean) => void) | null = null;
+
+export function onSessionExpired(handler: (replaced: boolean) => void) {
   sessionExpiredHandler = handler;
 }
 
@@ -97,9 +99,9 @@ function rotateTokens() {
 function refreshSession() {
   refreshing ??= rotateTokens()
     .then(
-      () => true,
-      (error: unknown) => {
-        if (error instanceof ApiRequestError && error.status === 401) return false;
+      (): Refreshed => "alive",
+      (error: unknown): Refreshed => {
+        if (error instanceof ApiRequestError && error.status === 401) return error.body.code === "SESSION_REPLACED" ? "replaced" : "expired";
         throw error;
       },
     )
@@ -120,8 +122,9 @@ async function withSession<R>(path: string, run: () => Promise<R>) {
       !path.startsWith(`${apiPrefix}/auth/`);
     if (!authRequired) throw error;
 
-    if (!(await refreshSession())) {
-      sessionExpiredHandler?.();
+    const refreshed = await refreshSession();
+    if (refreshed !== "alive") {
+      sessionExpiredHandler?.(refreshed === "replaced");
       throw error;
     }
     return run();
