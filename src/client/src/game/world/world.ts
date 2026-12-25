@@ -11,7 +11,7 @@ import type { ClosetFile, Slot } from "../character/closet";
 import { DRINKS, type Drink } from "../character/drinks";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
+import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
@@ -148,6 +148,21 @@ export class World {
   async wear(look: Look) {
     await saveCharacter(outfitOf(look));
     this.dress(look);
+    this.report();
+  }
+
+  get nickname() {
+    return this.me.nickname ?? "";
+  }
+
+  get isNaming() {
+    return !this.me.has_character || this.me.nickname === null;
+  }
+
+  async rename(wanted: string) {
+    const { nickname, nickname_changes_left } = await changeNickname(wanted);
+    Object.assign(this.me, { nickname, nickname_changes_left });
+    this.events.emit("renamed");
     this.report();
   }
 

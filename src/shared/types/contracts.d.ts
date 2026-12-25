@@ -44,6 +44,7 @@ export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type InternalCharacter = Character & {
+  nickname: string;
   active_drink: ActiveDrink;
 };
 export type StudyEnded = StudyEndResult;
@@ -157,12 +158,14 @@ export interface SessionCreate {
 export interface AuthUser {
   user_id: Uuid;
   login_id: string;
-  nickname: string;
+  nickname: string | null;
 }
 export interface Me {
   user_id: Uuid;
   login_id: string;
-  nickname: string;
+  nickname: string | null;
+  nickname_changes_left: number;
+  nickname_change_limit: number;
   mattermost_username: string;
   is_staff: boolean;
   has_profile: boolean;
@@ -171,6 +174,13 @@ export interface Me {
 }
 export interface NicknameAvailability {
   available: boolean;
+}
+export interface NicknameChange {
+  nickname: string;
+}
+export interface NicknameChangeResult {
+  nickname: string;
+  nickname_changes_left: number;
 }
 export interface PasswordReset {
   verification_token: VerificationToken;

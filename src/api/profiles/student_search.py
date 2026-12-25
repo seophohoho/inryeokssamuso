@@ -1,3 +1,4 @@
+from accounts.models import NAMELESS_NICKNAME
 from common import search
 from technologies import selectors as technology_selectors
 
@@ -79,6 +80,7 @@ def _sort(sort):
 
 def to_item(source):
     item = {name: source.get(name) for name in LIST_FIELDS}
+    item["nickname"] = item["nickname"] or NAMELESS_NICKNAME
     for name in ARRAY_FIELDS:
         item[name] = item[name] or []
     item["technologies"] = technology_selectors.from_document(source.get("technologies"))

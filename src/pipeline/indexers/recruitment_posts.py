@@ -4,6 +4,7 @@ from indexers.sync import IndexSpec
 from indexers.sync import sync as sync_index
 
 WITHDRAWN_NICKNAME = "탈퇴한 사용자"
+NAMELESS_NICKNAME = "이름 없음"
 
 VERSION_QUERY = "SELECT id::text, updated_at FROM recruitment_posts WHERE deleted_at IS NULL"
 
@@ -48,7 +49,7 @@ def build_document(row):
         "description": row[2],
         "status": row[3],
         "roles": row[4],
-        "author": {"user_id": row[5], "nickname": WITHDRAWN_NICKNAME if row[7] else row[6]},
+        "author": {"user_id": row[5], "nickname": WITHDRAWN_NICKNAME if row[7] else row[6] or NAMELESS_NICKNAME},
         "contest_id": row[8],
         "contest_title": row[9],
         "contest_url": row[13],

@@ -27,8 +27,8 @@ def contact_author(user, post_id):
         raise ApiError("POST_CLOSED", "마감된 모집글입니다.", 409)
     if post.author.deleted_at is not None:
         raise ApiError("NOT_FOUND", "작성자가 탈퇴했습니다.", 404)
-    text = messages.post_contact(user.nickname, user.mattermost_username, post.title)
-    receipt = messages.post_receipt(post.author.nickname, post.author.mattermost_username, post.title)
+    text = messages.post_contact(user.shown_nickname, user.mattermost_username, post.title)
+    receipt = messages.post_receipt(post.author.shown_nickname, post.author.mattermost_username, post.title)
     return _contact(user, post.author, text, receipt, "이 모집글의 작성자에게 이미 보냈습니다.", recruitment_post=post)
 
 
@@ -41,8 +41,8 @@ def contact_student(user, student_id):
         raise ApiError("NOT_FOUND", "교육생이 없습니다.", 404)
     if profile.participation_status != Profile.ParticipationStatus.SEEKING:
         raise ApiError("NOT_SEEKING", "팀 제안을 받지 않는 교육생입니다.", 409)
-    text = messages.student_contact(user.nickname, user.mattermost_username)
-    receipt = messages.student_receipt(student.nickname, student.mattermost_username)
+    text = messages.student_contact(user.shown_nickname, user.mattermost_username)
+    receipt = messages.student_receipt(student.shown_nickname, student.mattermost_username)
     return _contact(user, student, text, receipt, "이 교육생에게 이미 보냈습니다.")
 
 

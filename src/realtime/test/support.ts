@@ -21,6 +21,7 @@ export const failing = new Set<string>();
 export const slow = new Map<string, number>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
 export const drunk = { active_drink: { drink_key: null, until: null } as ActiveDrink };
+export const renamed = { nickname: "처음 이름" };
 export const newOutfit: Record<string, string | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
@@ -40,7 +41,7 @@ const fake = createServer(async (request, response) => {
   const now = new Date().toISOString();
   const data = {
     "PUT /positions": () => ({ saved_count: call.body.positions.length, failed: [] }),
-    "GET /characters": () => ({ avatar_key: "cat_02", skin_color: "#3a2b1c", outfit: newOutfit, updated_at: now, ...drunk }),
+    "GET /characters": () => ({ avatar_key: "cat_02", skin_color: "#3a2b1c", outfit: newOutfit, updated_at: now, ...renamed, ...drunk }),
     "POST /chat-messages": () => ({ id: randomUUID() }),
     "POST /study-sessions": () => ({ id: randomUUID(), started_at: now }),
     "PATCH /study-sessions": () => ({ id: path.split("/")[2], started_at: now, ended_at: now, minutes: 1, earned_points: 1, bonus_points: 0, points: 11 }),

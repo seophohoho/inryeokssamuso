@@ -8,6 +8,7 @@ import { ACTIONS, BODY_KEYS, canBind, isPanelKey, MENU_KEYS, PANEL_KEYS, plain, 
 import { CHOICES, LOUDEST, type ChoiceKey, type Options } from "../world/options";
 import type { World } from "../world/world";
 import { GUIDE_KEYS, GUIDES, openGuide } from "./guide";
+import { openRename } from "./rename";
 
 const SPACE = 36;
 const COLUMNS = 3;
@@ -39,6 +40,7 @@ export class Settings implements App {
   private speaker!: Speaker;
   private tab = "keys";
   private waiting: Action | null = null;
+  private isShut = false;
 
   constructor(private readonly world: World) {}
 
@@ -49,6 +51,7 @@ export class Settings implements App {
   }
 
   shut() {
+    this.isShut = true;
     this.hush();
   }
 
@@ -145,16 +148,29 @@ export class Settings implements App {
   }
 
   private account(flow: Flow) {
-    const { nickname, login_id, mattermost_username } = this.world.me;
+    const { nickname_changes_left: left, nickname_change_limit: limit, login_id, mattermost_username } = this.world.me;
     const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("계정", { size: SIZE.body, bold: true });
       inner.y += 6;
-      inner.pair("닉네임", nickname, { label: 162 });
+      inner.pair("닉네임", this.world.nickname, { label: 162 });
       inner.pair("아이디", login_id, { label: 162 });
       inner.pair("Mattermost", mattermost_username, { label: 162 });
-      inner.put(new Button(inner.scene, "로그아웃", () => void this.world.logout(), { look: "red" }), 30);
+      inner.row(
+        [
+          new Button(inner.scene, "로그아웃", () => void this.world.logout(), { look: "red" }),
+          new Button(inner.scene, `닉네임 변경 ${left}/${limit}`, () => this.rename(), { off: !left }),
+        ],
+        { gap: 30 },
+      );
     });
     flow.put(sheet.box);
+  }
+
+  private rename() {
+    openRename(this.shell, this.world, (words) => {
+      if (this.isShut) this.world.events.emit("say", words);
+      else this.redraw(words);
+    });
   }
 
   private display(flow: Flow) {

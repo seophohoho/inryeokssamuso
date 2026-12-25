@@ -141,6 +141,18 @@ class MeView(APIView):
         return clear_auth_cookies(success(None))
 
 
+class MyNicknameView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request):
+        serializer = NicknameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        user = services.use_nickname_change(request.user.pk, serializer.validated_data["nickname"])
+        return success(
+            {"nickname": user.nickname, "nickname_changes_left": selectors.get_nickname_changes_left(user)}
+        )
+
+
 class NicknameAvailabilityView(APIView):
     permission_classes = [IsAuthenticated]
 
@@ -148,4 +160,4 @@ class NicknameAvailabilityView(APIView):
         serializer = NicknameSerializer(data=request.query_params)
         serializer.is_valid(raise_exception=True)
         nickname = serializer.validated_data["nickname"]
-        return success({"available": not selectors.exists_other_user_with_nickname(nickname, request.user.pk)})
+        return success({"available": selectors.is_nickname_available(nickname, request.user.pk)})

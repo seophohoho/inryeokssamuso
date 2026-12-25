@@ -169,7 +169,8 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     while (member.stale && !member.gone) {
       member.stale = false;
       try {
-        const { avatar_key, skin_color, outfit, active_drink } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
+        const { nickname, avatar_key, skin_color, outfit, active_drink } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
+        member.player.nickname = nickname;
         member.player.avatar_key = avatar_key;
         member.player.skin_color = skin_color;
         member.player.outfit = toOutfit(outfit);

@@ -250,6 +250,12 @@ class PostListApiTest(ApiCase):
         self.assertEqual([item["title"] for item in response.data["data"]["items"]], ["교육 서비스"])
         index.assert_not_called()
 
+    def test_author_without_a_nickname_is_shown_as_nameless(self):
+        make_post(self.other)
+        type(self.other).objects.filter(pk=self.other.pk).update(nickname=None)
+        author = self.get().data["data"]["items"][0]["author"]
+        self.assertEqual(author, {"user_id": str(self.other.pk), "nickname": "이름 없음"})
+
     def test_withdrawn_author_is_hidden_and_deleted_post_is_left_out(self):
         make_post(self.other, title="남은 글")
         make_post(self.author, title="지운 글").delete()
