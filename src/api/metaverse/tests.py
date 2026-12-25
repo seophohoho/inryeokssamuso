@@ -263,6 +263,16 @@ class CharacterTest(ApiCase):
         self.assertFalse(Character.objects.exists())
         self.assertFalse(PointTransaction.objects.exists())
 
+    def test_bought_hats_are_saved_and_read_back(self):
+        self.put()
+        give_points(self.user, 1000)
+        for hat in ("crown", "bucket_gingham"):
+            with self.subTest(hat=hat):
+                self.assert_error(self.put(hat=hat), 409, "ITEM_NOT_OWNED")
+                services.buy_item(self.user.pk, f"hat/{hat}")
+                self.assertEqual(self.put(hat=hat).status_code, 200)
+                self.assertEqual(self.client.get(self.path).data["data"]["outfit"]["hat"], hat)
+
     def test_bought_laptop_is_saved_and_read_back(self):
         self.put()
         self.assert_error(self.put(laptop="baekbook"), 409, "ITEM_NOT_OWNED")
@@ -346,7 +356,7 @@ class CharacterTest(ApiCase):
 
     def test_unknown_names_are_refused(self):
         self.assert_error(self.put(avatar_key="ghost"), 400, "UNKNOWN_AVATAR")
-        self.assert_error(self.put(hat="crown"), 400, "UNKNOWN_ITEM")
+        self.assert_error(self.put(hat="unknown_hat"), 400, "UNKNOWN_ITEM")
         self.assert_error(self.put(laptop="abacus"), 400, "UNKNOWN_ITEM")
         self.assert_error(self.put(vehicle="tank"), 400, "UNKNOWN_ITEM")
 
