@@ -20,11 +20,14 @@ class UserManager(BaseUserManager.from_queryset(SoftDeleteQuerySet)):
 
 
 NICKNAME_MAX_LENGTH = 30
+NICKNAME_CHANGE_LIMIT = 2
+NAMELESS_NICKNAME = "이름 없음"
 
 
 class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseUser):
     login_id = models.CharField(max_length=50, unique=True)
-    nickname = models.CharField(max_length=NICKNAME_MAX_LENGTH, unique=True)
+    nickname = models.CharField(max_length=NICKNAME_MAX_LENGTH, unique=True, null=True, blank=True)
+    nickname_change_count = models.SmallIntegerField(db_default=0)
     mattermost_user_id = models.CharField(max_length=26, unique=True, null=True, blank=True)
     mattermost_username = models.CharField(max_length=64, unique=True)
     mattermost_verified_at = models.DateTimeField()
@@ -45,6 +48,10 @@ class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseU
     @property
     def is_active(self):
         return self.deleted_at is None
+
+    @property
+    def shown_nickname(self):
+        return self.nickname or NAMELESS_NICKNAME
 
     def has_perm(self, perm, obj=None):
         return self.is_active and self.is_staff

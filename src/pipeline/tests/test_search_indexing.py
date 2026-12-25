@@ -253,10 +253,10 @@ def student_document():
     )
 
 
-def post_document(withdrawn=False):
+def post_document(withdrawn=False, nickname="vue_lee"):
     return recruitment_posts.build_document(
         (
-            "r1", "제목", "설명", "OPEN", ["프론트엔드"], "u1", "vue_lee", withdrawn, "c1", "해커톤",
+            "r1", "제목", "설명", "OPEN", ["프론트엔드"], "u1", nickname, withdrawn, "c1", "해커톤",
             MOMENT, MOMENT, "HACKATHON", "https://example.com/c1", None, [{"id": "t1", "name": "Vue", "aliases": ["뷰"]}],
         )
     )
@@ -289,6 +289,10 @@ class DocumentTest(unittest.TestCase):
     def test_post_author_is_hidden_after_withdrawal(self):
         self.assertEqual(post_document()["author"], {"user_id": "u1", "nickname": "vue_lee"})
         self.assertEqual(post_document(withdrawn=True)["author"], {"user_id": "u1", "nickname": "탈퇴한 사용자"})
+
+    def test_post_author_without_a_nickname_is_shown_as_nameless(self):
+        self.assertEqual(post_document(nickname=None)["author"], {"user_id": "u1", "nickname": "이름 없음"})
+        self.assertEqual(post_document(withdrawn=True, nickname=None)["author"]["nickname"], "탈퇴한 사용자")
 
     @unittest.skipUnless(INDICES_DIR.is_dir(), "색인 정의 파일이 없는 환경")
     def test_documents_match_mappings(self):

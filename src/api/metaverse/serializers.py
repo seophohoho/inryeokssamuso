@@ -85,7 +85,7 @@ class StudyStartSerializer(serializers.Serializer):
 
 
 def chat_message_data(message):
-    nickname = message.sender.nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
+    nickname = message.sender.shown_nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
     return {
         "id": str(message.pk),
         "sender": {"user_id": str(message.sender_id), "nickname": nickname},

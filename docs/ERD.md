@@ -84,7 +84,8 @@ erDiagram
 |---|---|---|---|---|
 | login_id | varchar(50) | UK | | 로그인 아이디 |
 | password | varchar(128) | | | Django 비밀번호 해시 |
-| nickname | varchar(30) | UK | | 화면 표시 이름 |
+| nickname | varchar(30) | UK | O | 화면 표시 이름. 가입하거나 다시 가입하면 NULL이고 아바타 생성 화면에서 정한다 |
+| nickname_change_count | smallint | | | 닉네임을 바꾼 횟수. 아바타를 만들 때 정한 것은 세지 않는다. 기본값 0 |
 | mattermost_user_id | varchar(26) | UK | O | 슬래시 커맨드 인증 시 Mattermost가 넘겨준 고유 ID. 이전 가입 계정은 재설정 전까지 NULL |
 | mattermost_username | varchar(64) | UK | | DM 대상이자 교육생 식별 |
 | mattermost_verified_at | timestamptz | | | 인증 시각 |

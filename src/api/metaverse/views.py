@@ -159,4 +159,10 @@ class InternalCharacterView(InternalAPIView):
         character = selectors.get_character(user_id)
         if character is None:
             raise ApiError("NOT_FOUND", "캐릭터가 없습니다.", 404)
-        return success({**character_data(character), "active_drink": selectors.get_active_drink(user_id)})
+        return success(
+            {
+                **character_data(character),
+                "nickname": character.user.shown_nickname,
+                "active_drink": selectors.get_active_drink(user_id),
+            }
+        )

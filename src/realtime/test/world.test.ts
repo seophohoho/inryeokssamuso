@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -223,6 +223,19 @@ test("음료를 샀다고 알리면 Django에 물어 룸 상태에 싣고 바꿔
   drunk.active_drink = { drink_key: null, until: null };
   a.room.send("character_changed", {});
   await until(() => a.me().drink_key === "" && a.me().drink_until === 0);
+});
+
+test("닉네임을 바꿨다고 알리면 다른 사람 화면과 새 채팅의 이름이 바뀌고 맵을 옮겨도 남는다", async () => {
+  const watcher = await join();
+  const a = await join();
+  renamed.nickname = "바꾼 이름";
+  a.room.send("character_changed", {});
+  await until(() => watcher.map().players.get(a.userId)?.nickname === "바꾼 이름");
+  a.room.send("chat_send", { client_message_id: "1", content: "안녕" });
+  assert.deepEqual((await watcher.got("chat_message")).sender, { user_id: a.userId, nickname: "바꾼 이름" });
+  a.room.send("map_travel", { map_key: "cafe" });
+  await until(() => a.map("cafe")?.players.get(a.userId));
+  assert.equal(a.me().nickname, "바꾼 이름");
 });
 
 test("입장권에 실린 음료가 들어올 때부터 있고 맵을 옮겨도 남는다", async () => {
