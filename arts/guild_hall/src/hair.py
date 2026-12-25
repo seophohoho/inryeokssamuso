@@ -74,6 +74,12 @@ class Style:
         self.count += 1
         self.solids.append((center, (r, r, r), "lock%d" % self.count, None, bias, sway))
 
+    def cinch(self, y, z, reach, back, bias):
+        long = math.hypot(y, z - CENTER[2])
+        out, up = y / long, (z - CENTER[2]) / long
+        ring = [k * math.pi / 6 for k in range(13)]
+        self.strand([(reach * math.cos(a), y - back * out - reach * math.sin(a) * up, z - back * up + reach * math.sin(a) * out, 0.7) for a in ring], n=36, bias=bias)
+
     def ball(self, az, el, rise, r, bias=0.0):
         self.knot(on_head(az, el, rise), r, bias)
 
@@ -582,10 +588,11 @@ def manbun():
     for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
         s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.9, 112, 0.3, 2.3), (x * 0.4, 140, 0.2, 2.2)], n=18)
         s.comb([(x, 206, -0.6, 1.5), (x * 0.9, 182, 0.3, 2.0), (x * 0.4, 158, 0.3, 2.0)], n=12)
-    s.strand([(0, -6.6, 40.6, 2.0), (0, -7.6, 41.2, 1.9)], n=2, bias=-1.2)
-    s.knot((0, -9.6, 42.0), 3.2)
-    s.knot((1.6, -8.6, 41.2), 2.2)
-    s.knot((-1.6, -10.4, 41.0), 2.2)
+    s.strand([(0, -6.0, 40.6, 2.0), (0, -5.0, 46.4, 2.0)], n=3, bias=-0.3)
+    s.cinch(-6.6, 47.4, 3.5, 1.6, -0.7)
+    s.knot((0, -6.6, 47.4), 3.4, 0.1)
+    s.knot((1.5, -6.0, 47.0), 2.5, 0.1)
+    s.knot((-1.5, -7.2, 46.8), 2.5, 0.1)
     return s
 
 
@@ -668,10 +675,11 @@ def halfup():
     s.shell((0.6, 0.6, 0.6), HIGH, bias=-0.1)
     for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
         s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.7, 112, 0.4, 2.2), (x * 0.2, 132, 0.3, 1.9)], n=18)
-    s.strand([(0, -5.2, 43.2, 1.6), (0, -6.0, 44.2, 1.5)], n=2, bias=-1.2)
-    s.knot((0, -7.2, 45.4), 2.6)
-    s.knot((1.3, -6.4, 44.8), 1.9)
-    s.knot((-1.3, -8.0, 44.6), 1.9)
+    s.strand([(0, -5.0, 43.0, 1.7), (0, -4.4, 46.8, 1.7)], n=3, bias=-0.3)
+    s.cinch(-5.4, 48.2, 3.0, 1.2, -0.6)
+    s.knot((0, -5.4, 48.2), 2.7, 0.1)
+    s.knot((1.3, -4.8, 47.8), 2.0, 0.1)
+    s.knot((-1.3, -6.0, 47.6), 2.0, 0.1)
     for az, tip in ((180, 23.0), (154, 23.4), (-154, 23.4), (128, 24.2), (-128, 24.2), (102, 25.4), (-102, 25.4), (80, 26.6), (-80, 26.6)):
         fall(s, az, [(38, 6.4, 2.4), (33, 6.9, 2.2), (28, 6.8, 2.0), (tip, 6.6, 0.9)], n=16, sway=0.6, root=0.2)
     return s
