@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { MAX_STEP_MS, buildRoom, footSpeed, stride, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { MAX_STEP_MS, buildRoom, footSpeed, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
 import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
@@ -433,16 +433,35 @@ test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () 
   assert.equal(a.map("reading_room").seats.get("15"), undefined);
 });
 
-test("일어나자마자 앉으면 끝과 시작을 바로 보낸다", async () => {
+test("일어나자마자 앉으면 끝 저장을 기다렸다가 시작을 보낸다", async () => {
   const a = await join({ position: beside("16") });
   a.room.send("seat_take", { seat_id: "16" });
   await until(() => a.map("reading_room").seats.get("16"));
   slow.set("PATCH /study-sessions", 300);
   a.room.send("seat_leave", {});
   a.room.send("seat_take", { seat_id: "16" });
-  await until(() => studyCalls("POST").length === 2, 250);
+  await until(() => studyCalls("PATCH").length === 1);
+  await sleep(150);
+  assert.equal(studyCalls("POST").length, 1);
   await a.got("study_ended");
-  assert.equal(a.map("reading_room").seats.get("16").user_id, a.userId);
+  await until(() => studyCalls("POST").length === 2);
+  assert.ok(studyCalls("PATCH")[0]!.answered);
+  await until(() => a.map("reading_room").seats.get("16")?.user_id === a.userId);
+});
+
+test("앞 공부의 끝 저장을 기다리다 일어나면 시작을 보내지 않는다", async () => {
+  const a = await join({ position: beside("16") });
+  a.room.send("seat_take", { seat_id: "16" });
+  await until(() => a.map("reading_room").seats.get("16"));
+  slow.set("PATCH /study-sessions", 200);
+  a.room.send("seat_leave", {});
+  a.room.send("seat_take", { seat_id: "16" });
+  a.room.send("seat_leave", {});
+  await a.got("study_ended");
+  await sleep(150);
+  assert.equal(studyCalls("POST").length, 1);
+  assert.equal(studyCalls("PATCH").length, 1);
+  assert.equal(a.map("reading_room").seats.get("16"), undefined);
 });
 
 test("시작 저장에 실패하면 좌석을 풀고 알린다", async () => {
@@ -550,6 +569,44 @@ test("자리를 잡아 둔 사람이 새로 들어오면 잡아 둔 자리를 �
   for (let i = 0; i < 100 && (await channelList())[0]!.user_count !== 2; i++) await sleep(20);
   assert.equal((await channelList())[0]!.user_count, 2);
   await assert.rejects(comeBack(token, a.userId));
+});
+
+for (const channel of [1, 2]) {
+  test(`자리를 잡아 둔 사람이 ${channel}채널로 새로 들어와 앉으면 앞 공부를 끝낸 뒤 시작하고 결과를 새 연결에 보낸다`, async () => {
+    const { a } = await seated("28");
+    cutNetwork(a);
+    await sleep(200);
+    slow.set("PATCH /study-sessions", 300);
+    const again = await join({ userId: a.userId, channel, position: beside("28") });
+    again.room.send("seat_take", { seat_id: "28" });
+    await until(() => studyCalls("PATCH").length === 1);
+    await sleep(150);
+    assert.equal(studyCalls("POST").length, 1);
+    assert.equal((await again.got("study_ended")).points, 11);
+    await until(() => again.map("reading_room").seats.get("28")?.user_id === a.userId);
+    assert.equal(studyCalls("POST").length, 2);
+    assert.equal(studyCalls("PATCH").length, 1);
+  });
+}
+
+test("탈것을 탄 채 닿던 의자에는 탈것을 벗고 다시 들어와도 앉는다", async () => {
+  const edge = beside("28", "reading_room", realtimeConfig.ride_half_px, 0);
+  const chair = buildRoom(rooms, "reading_room").layers.flatMap(({ things }) => things).find(({ seats }) => seats.some(({ id }) => id === "28"))!;
+  assert.ok(!touches({ x: edge.x, y: edge.y, half: rooms.half }, chair.boxes[0]!, chair.piece.near ?? 0));
+  const a = await join({ position: edge });
+  a.room.send("seat_take", { seat_id: "28" });
+  await until(() => a.map("reading_room").seats.get("28")?.user_id === a.userId);
+});
+
+test("앞 공부의 끝을 저장하지 못해도 새 공부는 시작하고 새 연결에 알린다", async () => {
+  const { a } = await seated("28");
+  cutNetwork(a);
+  await sleep(200);
+  failing.add("PATCH /study-sessions");
+  const again = await join({ userId: a.userId, position: beside("28") });
+  again.room.send("seat_take", { seat_id: "28" });
+  assert.ok((await again.got("study_end_failed")).id);
+  await until(() => again.map("reading_room").seats.get("28")?.user_id === a.userId);
 });
 
 test("채팅은 맵이 달라도 같은 채널에만 보인다", async () => {
