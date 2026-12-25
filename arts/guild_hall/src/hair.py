@@ -25,11 +25,17 @@ def between(table, at):
     return table[-1][1]
 
 
+def fall(style, az, path, **more):
+    a = math.radians(az)
+    style.strand([(CENTER[0] + reach * math.sin(a), CENTER[1] + reach * math.cos(a), z, r) for z, reach, r in path], **more)
+
+
 class Style:
     def __init__(self, name, grain="whorl", depth=0.2, turns=13, crease=0.3, cut=1, sharp=False):
         self.name = name
         self.grain, self.depth, self.turns, self.crease, self.cut, self.sharp = grain, depth, turns, crease, cut, sharp
         self.solids = []
+        self.shed = set()
         self.count = 0
 
     def shell(self, grow, line, shift=(0, 0, 0), part="root", bias=0.0):
@@ -37,9 +43,11 @@ class Style:
         radii = tuple(r + g for r, g in zip(SKULL, grow))
         self.solids.append((center, radii, part, line, bias, 0))
 
-    def strand(self, path, n=12, bias=0.0, sway=0.0, root=0.0):
+    def strand(self, path, n=12, bias=0.0, sway=0.0, root=0.0, hat=True):
         self.count += 1
         name = "lock%d" % self.count
+        if not hat:
+            self.shed.add(name)
         for i in range(n + 1):
             t = i / n * (len(path) - 1)
             k = min(int(t), len(path) - 2)
@@ -65,6 +73,12 @@ class Style:
     def knot(self, center, r, bias=0.0, sway=0.0):
         self.count += 1
         self.solids.append((center, (r, r, r), "lock%d" % self.count, None, bias, sway))
+
+    def cinch(self, y, z, reach, back, bias):
+        long = math.hypot(y, z - CENTER[2])
+        out, up = y / long, (z - CENTER[2]) / long
+        ring = [k * math.pi / 6 for k in range(13)]
+        self.strand([(reach * math.cos(a), y - back * out - reach * math.sin(a) * up, z - back * up + reach * math.sin(a) * out, 0.7) for a in ring], n=36, bias=bias)
 
     def ball(self, az, el, rise, r, bias=0.0):
         self.knot(on_head(az, el, rise), r, bias)
@@ -514,9 +528,253 @@ def spiketail():
     return s
 
 
+def comma():
+    s = Style("male_comma")
+    s.shell((0.9, 1.0, 1.1), HIGH)
+    for az in (180, 138, -138, 102, -102):
+        s.lock([(az, 60, 0.2, 2.6), (az, 24, 0.4, 2.7), (az, -20 if abs(az) > 120 else -4, 0.0, 1.5)])
+    for a1, el, lift in ((66, -4, 1.4), (50, 8, 2.1)):
+        s.lock([(-26, 68, 0.4, 2.2), (-2, 62, lift, 2.5), (a1 - 14, el + 36, lift + 0.3, 2.4), (a1 + 2, el + 13, lift, 1.8), (a1 - 12, el, 0.8, 0.6)], n=18, root=0.2)
+    for a0, a1, el in ((-50, -62, 8), (-62, -74, -8)):
+        s.lock([(a0 * 0.7, 68, 0.2, 2.3), (a0, 44, 0.8, 2.4), (a1, el, 0.5, 0.6)], root=0.25)
+    return s
+
+
+def curtain():
+    s = Style("male_curtain")
+    s.shell((0.9, 1.0, 1.0), HIGH)
+    for az in (180, 140, -140, 104, -104):
+        s.lock([(az, 62, 0.3, 2.7), (az, 24, 0.7, 2.8), (az, -26 if abs(az) > 120 else -6, 0.3, 1.6)])
+    for side in (1, -1):
+        for k, az in enumerate((30, 50, 68)):
+            s.lock([(side * 5, 78 - k * 5, 0.7, 2.1), (side * az * 0.6, 60 - k * 6, 1.6, 2.4), (side * (az + 6), 32 - k * 6, 1.5, 2.2),
+                    (side * (az + 10), 6 - k * 8, 1.2, 1.6), (side * (az + 4), -8 - k * 8, 0.6, 0.6)], n=16, root=0.15)
+    return s
+
+
+def antenna():
+    s = Style("male_antenna", sharp=True)
+    s.shell((0.9, 1.0, 1.0), NATURAL)
+    for az in (180, 138, -138, 102, -102):
+        s.lock([(az, 60, 0.2, 2.6), (az, 24, 0.5, 2.7), (az, -16 if abs(az) > 120 else -2, 0.0, 1.5)])
+    for a0, a1, el in ((56, 72, -8), (34, 44, 14), (12, 18, 20), (-12, -14, 21), (-34, -40, 16), (-56, -72, -8)):
+        s.lock([(a0 * 0.6, 72, 0.2, 2.4), (a0, 44, 0.8, 2.6), (a1, el + 12, 0.7, 2.0), (a1, el, 0.4, 0.6)])
+    s.strand([(0.2, 0.6, 43.2, 1.5), (-0.4, 0.2, 46.4, 1.2), (0.8, 1.4, 49.2, 1.0), (2.6, 3.2, 49.6, 0.5)], n=14, sway=0.8, hat=False)
+    return s
+
+
+def ivy():
+    s = Style("male_ivy", depth=0.12, turns=9, sharp=True)
+    s.shell((0.35, 0.35, 0.3), NATURAL, part="side", bias=-0.45)
+    s.shell((0.8, 1.0, 1.3), [(0, 50), (30, 46), (50, 34), (62, 24), (80, 26), (110, 28), (180, 14)], shift=(0, 0, 0.1))
+    for k, az in enumerate((-40, -20, 0, 20, 40)):
+        s.lock([(az, 48, -0.4, 2.4), (az + 6, 58, 2.0, 2.2), (az + 18, 70 + k % 2 * 4, 4.6 + k % 2 * 0.8, 0.5)], n=12, root=0.15, hat=False)
+    return s
+
+
+def fauxhawk():
+    s = Style("male_fauxhawk", grain="comb", turns=4.5, depth=0.12, sharp=True)
+    s.shell((0.4, 0.4, 0.4), NATURAL, part="side", bias=-0.4)
+    for x in (-3.0, 0, 3.0):
+        s.comb([(x, 38, -0.6, 1.8), (x, 60, 1.0, 2.4), (x, 120, 1.4, 2.5), (x, 176, 0.6, 2.2), (x, 208, 0, 1.2)], n=24)
+    for turn, long in ((46, 4.2), (70, 5.2), (96, 5.0), (122, 4.2), (148, 3.2), (174, 2.4)):
+        s.comb([(0, turn - 4, -0.5, 3.0), (0, turn + 2, long * 0.45, 2.3), (0, turn + 12, long, 0.4)], n=10)
+    return s
+
+
+def manbun():
+    s = Style("male_manbun", grain="comb", turns=4.5, depth=0.24)
+    s.shell((0.5, 0.5, 0.5), HIGH, part="side", bias=-0.1)
+    for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
+        s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.9, 112, 0.3, 2.3), (x * 0.4, 140, 0.2, 2.2)], n=18)
+        s.comb([(x, 206, -0.6, 1.5), (x * 0.9, 182, 0.3, 2.0), (x * 0.4, 158, 0.3, 2.0)], n=12)
+    s.strand([(0, -6.0, 40.6, 2.0), (0, -5.0, 46.4, 2.0)], n=3, bias=-0.3)
+    s.cinch(-6.6, 47.4, 3.5, 1.6, -0.7)
+    s.knot((0, -6.6, 47.4), 3.4, 0.1)
+    s.knot((1.5, -6.0, 47.0), 2.5, 0.1)
+    s.knot((-1.5, -7.2, 46.8), 2.5, 0.1)
+    return s
+
+
+def cornrows():
+    s = Style("male_cornrows", grain="comb", turns=6, depth=0.7)
+    s.shell((0.4, 0.4, 0.4), NATURAL, bias=-0.2)
+    for az in (180, 158, -158, 136, -136):
+        x, y, z = on_head(az, -26, 0.2)
+        s.strand([(x, y, z, 1.3), (x, y - 0.5, z - 3.0, 1.2), (x, y - 0.3, z - 6.0, 0.6)], n=8, sway=0.3)
+    return s
+
+
+def bedhead():
+    s = Style("male_bedhead", sharp=True)
+    s.shell((1.1, 1.2, 1.2), NATURAL)
+    for az in (180, 138, -138, 102, -102):
+        s.lock([(az, 60, 0.4, 2.8), (az, 24, 0.9, 2.9), (az, -18 if abs(az) > 120 else -2, 0.4, 1.6)])
+    for az, el, a1, e1, long in ((150, 62, 168, 78, 6.0), (-120, 40, -146, 44, 5.4), (96, 30, 118, 22, 5.0), (-40, 70, -64, 84, 5.0),
+                                 (60, 64, 84, 66, 4.2), (-168, 14, -176, -4, 4.4)):
+        s.lock([(az, el, -0.8, 2.8), ((az + a1) / 2, (el + e1) / 2, long * 0.4, 2.2), (a1, e1, long, 0.4)], n=12, root=0.15)
+    for a0, a1, el in ((58, 74, -6), (34, 50, 16), (10, 4, 12), (-14, -24, 20), (-40, -30, 10), (-64, -76, -10)):
+        s.lock([(a0 * 0.6, 72, 0.3, 2.4), (a0, 44, 1.0, 2.6), ((a0 + a1) / 2, el + 14, 1.0, 2.0), (a1, el, 0.6, 0.5)])
+    return s
+
+
+def hippie():
+    s = Style("male_hippie", depth=0.0, crease=0.12, cut=2)
+    s.shell((0.8, 0.8, 0.8), HIGH)
+    for el, n, turn in ((84, 1, 180), (56, 6, 0), (30, 10, 18), (4, 10, 0)):
+        for k in range(n):
+            az = (360 / n * k + turn + 180) % 360 - 180
+            if el >= between([(0, 54), (20, 52), (40, 30), (56, 16), (66, 0), (180, 0)], abs(az)):
+                s.ball(az, el + (k % 2) * 6 - 3, 1.0 + k % 2 * 0.5, 2.7 + k % 3 * 0.2)
+    for j, z in enumerate((31.4, 27.8, 24.6)):
+        for k in range(9):
+            a, q = math.radians(62 + 236 / 8 * k + (j % 2) * 12 - 6), 7.8 + (k + j) % 2 * 0.7
+            s.knot((CENTER[0] + q * math.sin(a), CENTER[1] + q * math.cos(a), z + (k % 2) * 1.2), 2.6 - j * 0.15, sway=0.15 + j * 0.15)
+    return s
+
+
+def hightail():
+    s = Style("male_hightail", grain="comb", turns=4.5, depth=0.24)
+    s.shell((0.5, 0.5, 0.5), HIGH, part="side", bias=-0.1)
+    for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
+        s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.7, 108, 0.4, 2.2), (x * 0.2, 126, 0.3, 1.9)], n=18)
+        s.comb([(x, 204, -0.8, 1.5), (x * 0.9, 176, 0.3, 2.1), (x * 0.3, 138, 0.4, 1.9)], n=14)
+    s.strand([(0, -4.6, 44.0, 1.6), (0, -5.4, 45.2, 1.5)], n=2, bias=-1.2)
+    s.strand([(0, -6.0, 46.2, 2.0), (0, -9.4, 46.0, 2.6), (0, -12.0, 41.0, 2.7), (0, -12.2, 34.0, 2.4), (0, -11.2, 27.0, 1.9), (0, -10.0, 21.0, 0.6)], n=24, sway=1.1)
+    for side in (1, -1):
+        s.lock([(side * 20, 58, 0.4, 1.4), (side * 48, 38, 1.2, 1.5), (side * 62, 10, 1.0, 1.3), (side * 62, -30, 1.0, 0.7)], root=0)
+    return s
+
+
+def bob():
+    s = Style("male_bob")
+    s.shell((0.8, 0.9, 0.9), HIGH)
+    for az in (180, 140, -140, 104, -104):
+        s.lock([(az, 62, 0.2, 2.6), (az, 26, 0.5, 2.8), (az, -10, 0.3, 2.2)])
+    for az in (180, 152, -152, 124, -124, 98, -98, 76, -76):
+        fall(s, az, [(39, 6.0, 2.4), (34, 6.6, 2.3), (30.4, 6.5, 2.1), (28.2, 5.6, 1.4)], n=12, sway=0.2, root=0.3)
+    for side in (1, -1):
+        for k, az in enumerate((40, 62)):
+            s.lock([(side * 6, 78 - k * 6, 0.7, 2.1), (side * az * 0.6, 58 - k * 6, 1.4, 2.4), (side * (az + 8), 26, 1.1, 2.1), (side * (az + 20), -8, 0.9, 1.8)], n=14, root=0.15)
+    return s
+
+
+def broccoli():
+    s = Style("male_broccoli", depth=0.0, crease=0.12, cut=2)
+    s.shell((0.25, 0.25, 0.25), NATURAL, part="side", bias=-0.6)
+    for el, n, turn in ((84, 1, 180), (58, 6, 0), (34, 10, 18)):
+        for k in range(n):
+            az = (360 / n * k + turn + 180) % 360 - 180
+            if el >= between([(0, 26), (50, 26), (70, 40), (180, 44)], abs(az)):
+                s.ball(az, el + (k % 2) * 6 - 3, 1.7 + k % 2 * 0.5, 2.8 + k % 3 * 0.2)
+    return s
+
+
+def halfup():
+    s = Style("male_halfup", grain="comb", turns=4.5, depth=0.2)
+    s.shell((0.6, 0.6, 0.6), HIGH, bias=-0.1)
+    for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
+        s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.7, 112, 0.4, 2.2), (x * 0.2, 132, 0.3, 1.9)], n=18)
+    s.strand([(0, -5.0, 43.0, 1.7), (0, -4.4, 46.8, 1.7)], n=3, bias=-0.3)
+    s.cinch(-5.4, 48.2, 3.0, 1.2, -0.6)
+    s.knot((0, -5.4, 48.2), 2.7, 0.1)
+    s.knot((1.3, -4.8, 47.8), 2.0, 0.1)
+    s.knot((-1.3, -6.0, 47.6), 2.0, 0.1)
+    for az, tip in ((180, 23.0), (154, 23.4), (-154, 23.4), (128, 24.2), (-128, 24.2), (102, 25.4), (-102, 25.4), (80, 26.6), (-80, 26.6)):
+        fall(s, az, [(38, 6.4, 2.4), (33, 6.9, 2.2), (28, 6.8, 2.0), (tip, 6.6, 0.9)], n=16, sway=0.6, root=0.2)
+    return s
+
+
+def twinbraids():
+    s = Style("male_twinbraids", crease=0.2)
+    s.shell((0.7, 0.8, 0.8), HIGH)
+    for az in (180, 140, -140, 104, -104):
+        s.lock([(az, 62, 0.2, 2.6), (az, 26, 0.5, 2.7), (az, -22 if abs(az) > 120 else -14, 0.2, 1.9)])
+    for side in (1, -1):
+        for k, az in enumerate((40, 62)):
+            s.lock([(side * 6, 76 - k * 6, 0.8, 2.1), (side * az * 0.6, 56 - k * 6, 1.4, 2.3), (side * (az + 4), 26 - k * 4, 1.0, 2.0), (side * (az + 26), -6 - k * 8, 0.7, 1.5)], n=14, root=0.15)
+        for k in range(5):
+            x, y, z, r = side * (6.6 - k * 0.3), (0.4, 2.6, 4.2, 5.2, 5.6)[k], 30.6 - k * 2.9, 2.0 - k * 0.05
+            s.knot((x + (0.4 if k % 2 else -0.4), y, z), r, bias=0.1, sway=k * 0.1)
+            s.knot((x, y, z - 1.45), math.sqrt(r * r - 1.45 ** 2) + 0.1, bias=-0.8, sway=k * 0.1)
+        s.strand([(side * 5.3, 5.7, 16.2, 1.4), (side * 5.2, 5.5, 14.2, 0.7)], n=3, sway=0.6)
+    return s
+
+
+def flow():
+    s = Style("male_flow", grain="comb", turns=4.5, depth=0.22, sharp=True)
+    s.shell((0.5, 0.5, 0.5), HIGH, part="side", bias=-0.2)
+    for x, start, lift in ((-5.2, 46, 0.6), (5.2, 46, 0.6), (-2.8, 58, 1.4), (2.8, 58, 1.4), (0, 62, 1.8)):
+        s.comb([(x * 0.94, start, -0.5, 1.6), (x, start + 22, lift + 0.6, 2.6), (x, 112, lift, 2.8), (x, 150, lift * 0.7, 2.6), (x, 190, 0.6, 2.2),
+                (x * 1.05, 222, 1.8, 1.2), (x * 1.1, 236, 3.4, 0.5)], n=26)
+    for side in (1, -1):
+        for az, el in ((58, 30), (72, 12)):
+            s.lock([(side * (az - 24), el + 22, 0.4, 2.0), (side * az, el, 1.0, 2.2), (side * (az + 40), el - 22, 1.2, 2.0), (side * (az + 64), el - 40, 2.6, 0.5)], n=16, root=0.15)
+    return s
+
+
+def sideshave():
+    s = Style("male_sideshave", sharp=True)
+    s.shell((0.25, 0.25, 0.25), NATURAL, part="side", bias=-0.6)
+    s.shell((0.5, 0.8, 1.0), [(-180, 40), (-120, 30), (-60, 30), (-30, 40), (0, 46), (30, 50), (90, 54), (150, 50), (180, 40)])
+    for az, tip in ((-140, 30.6), (-116, 29.4), (-92, 28.4), (-68, 27.8), (-46, 28.6)):
+        a = math.radians(az)
+        spots = [on_head(46, 64, 0.3), on_head(az * 0.45, 74, 1.4), on_head(az, 46, 1.7), on_head(az, 16, 1.6)]
+        spots += [(CENTER[0] + q * math.sin(a), CENTER[1] + q * math.cos(a), z) for z, q in ((33, 8.6), (tip, 8.2))]
+        s.strand([q + (r,) for q, r in zip(spots, (1.9, 2.5, 2.6, 2.3, 2.0, 0.7))], n=20, sway=0.3, root=0.1)
+    return s
+
+
+def shortdreads():
+    s = Style("male_shortdreads", depth=0.0, crease=0.1, cut=2)
+    s.shell((0.5, 0.5, 0.5), NATURAL, bias=-0.6)
+    for k, az in enumerate((180, 152, -152, 124, -124, 96, -96, 68, -68, 42, -42, 16, -14)):
+        low = between([(0, 20), (40, 18), (60, -6), (90, -18), (120, -30), (180, -36)], abs(az)) + ((k % 3) * 4 - 4 if abs(az) > 50 else 0)
+        s.lock([(az * 0.4, 80, 0.3, 1.5), (az * 0.9, 56, 1.2, 1.8), (az, 28, 1.6, 1.8), (az, (28 + low) / 2, 1.8, 1.7), (az, low, 2.0, 1.4)], n=18, root=0)
+        s.ball(az, low, 2.0, 1.6, bias=0.3)
+    return s
+
+
+def frohawk():
+    s = Style("male_frohawk", depth=0.0, crease=0.12, cut=2)
+    s.shell((0.25, 0.25, 0.25), NATURAL, bias=-0.55)
+    for k in range(10):
+        a, rise = math.radians(40 + k * 18), 2.2 - abs(k - 4) * 0.15
+        y, z = CENTER[1] + (SKULL[1] + rise) * math.cos(a), CENTER[2] + (SKULL[2] + rise) * math.sin(a)
+        for x in (-1.7, 1.7):
+            s.knot((x + (0.5 if k % 2 else -0.5), y, z), 2.6 + k % 3 * 0.15)
+    return s
+
+
+def lowpony():
+    s = Style("male_lowpony", grain="comb", turns=4.5, depth=0.24)
+    s.shell((0.5, 0.5, 0.5), HIGH, part="side", bias=-0.1)
+    for x, start in ((-5.4, 44), (5.4, 44), (-3.0, 58), (3.0, 58), (0, 62)):
+        s.comb([(x, start, -0.9, 1.6), (x, start + 28, 0.3, 2.2), (x * 0.95, 124, 0.3, 2.3), (x * 0.7, 172, 0.2, 2.3), (x * 0.3, 206, 0.2, 2.0)], n=20)
+    s.strand([(0, -6.6, 31.6, 1.6), (0, -7.6, 31.0, 1.5)], n=2, bias=-1.2)
+    s.strand([(0, -8.4, 30.6, 2.0), (0, -9.6, 27.0, 2.4), (0, -9.6, 21.0, 2.2), (0, -9.2, 14.6, 0.7)], n=18, sway=0.9)
+    for side in (1, -1):
+        s.lock([(side * 14, 62, 0.5, 1.5), (side * 44, 40, 1.3, 1.7), (side * 60, 12, 1.1, 1.5), (side * 62, -32, 1.0, 0.7)], root=0)
+    return s
+
+
+def straight():
+    s = Style("male_straight")
+    s.shell((0.9, 1.0, 1.0), NATURAL)
+    for az in (180, 140, -140, 104, -104):
+        s.lock([(az, 62, 0.2, 2.6), (az, 26, 0.5, 2.8), (az, -10, 0.3, 2.2)])
+    for az, tip in ((180, 19.4), (156, 19.8), (-156, 19.8), (130, 20.8), (-130, 20.8), (106, 22.4), (-106, 22.4), (84, 24.0), (-84, 24.0)):
+        fall(s, az, [(39, 6.0, 2.6), (33, 6.5, 2.3), (27, 6.3, 2.0), (tip, 6.2, 1.0)], n=18, sway=0.7, root=0.25)
+    for a0, a1, el in ((50, 56, 8), (26, 32, 13), (2, 8, 15), (-22, -18, 15), (-46, -44, 10)):
+        s.lock([(a0 * 0.6, 72, 0.2, 2.4), (a0, 44, 0.8, 2.5), (a1 - 2, el + 12, 0.8, 2.0), (a1 + 2, el + 3, 0.6, 0.7)])
+    return s
+
+
 def tuck(style):
     solids = []
     for (x, y, z), radii, part, line, bias, sway in style.solids:
+        if part in style.shed:
+            continue
         if line is None:
             wide = 8.9 + max(0, 39.5 - z) * 1.5
             r = min(radii[0], 2.6) if z > 39.5 else radii[0]
@@ -531,7 +789,9 @@ def tuck(style):
 
 STYLES = (crop, dandy, parted, spiky, curly, slick, wolf, tail, long, mohawk,
           buzz, bowl, afro, pompadour, topknot, dreads, undercut, mane, monk, braid,
-          guile, leaf, hightop, spiketail)
+          guile, leaf, hightop, spiketail, comma, curtain, antenna, ivy, fauxhawk, manbun,
+          cornrows, bedhead, hippie, hightail, bob, broccoli, halfup, twinbraids, flow, sideshave,
+          shortdreads, frohawk, lowpony, straight)
 
 
 def build(styles=STYLES, figure=MALE):
