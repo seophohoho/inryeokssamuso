@@ -94,6 +94,7 @@ erDiagram
 | last_login | timestamptz | | O | |
 | failed_login_count | smallint | | | 연속으로 틀린 횟수. 기본값 0 |
 | locked_until | timestamptz | | O | 로그인 차단 종료 시각 |
+| session_id | uuid | | O | 지금 유효한 로그인의 번호. 로그인하거나 가입할 때마다 바뀐다. 이 컬럼이 생긴 뒤 로그인한 적이 없으면 NULL |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
 | deleted_at | timestamptz | | O | 탈퇴 시각. 재가입 시 같은 행 재사용 |
@@ -103,9 +104,10 @@ erDiagram
 | 컬럼 | 타입 | 키 | NULL | 설명 |
 |---|---|---|---|---|
 | user_id | uuid | FK | | users |
+| session_id | uuid | | O | 이 토큰이 나온 로그인의 번호. 재발급해도 같다. `users.session_id`와 다르면 밀려난 로그인이다 |
 | token_hash | varchar(128) | UK | | 재발급 토큰의 해시 |
 | expires_at | timestamptz | | | |
-| revoked_at | timestamptz | | O | 폐기 시각(교체, 로그아웃, 탈퇴, 비밀번호 재설정) |
+| revoked_at | timestamptz | | O | 폐기 시각(교체, 로그아웃, 새 로그인, 탈퇴, 비밀번호 재설정) |
 | created_at | timestamptz | | | |
 
 #### mattermost_verifications

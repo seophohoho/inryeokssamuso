@@ -11,11 +11,12 @@ class CookieTokenAuthentication(BaseAuthentication):
         token = request.COOKIES.get(ACCESS_COOKIE)
         if not token:
             return None
-        user_id = read_access_token(token)
-        if user_id is None:
+        claims = read_access_token(token)
+        if claims is None:
             return None
+        user_id, session_id = claims
         user = selectors.get_active_user(user_id)
-        if user is None:
+        if user is None or user.session_id != session_id:
             return None
         enforce_csrf(request)
         return user, token

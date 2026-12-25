@@ -111,9 +111,9 @@ export interface Spot {
   direction: string;
 }
 
-export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null, active_drink = undefined as ActiveDrink | undefined } = {}): Promise<Player> {
+export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null, active_drink = undefined as ActiveDrink | undefined, tab_id = undefined as string | undefined, resume = false } = {}): Promise<Player> {
   const { room_id } = (await channelList()).find((item) => item.channel_no === channel)!;
-  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position, { active_drink }) });
+  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position, { active_drink }), tab_id, resume });
   room.reconnection.enabled = false;
   const player: Player = {
     userId,

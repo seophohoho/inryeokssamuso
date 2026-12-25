@@ -153,7 +153,7 @@ TOKEN=$(docker compose exec -T api python manage.py issue_dev_token seed_bulk_00
 curl -b "access_token=$TOKEN" http://localhost:8000/api/v1/students
 ```
 
-- 토큰은 5분 뒤 만료된다.
+- 토큰은 5분 뒤 만료된다. 그 계정으로 새로 로그인하면 바로 무효가 된다.
 - `issue_dev_token`은 어떤 계정의 토큰이든 만든다. `DJANGO_DEBUG=true`가 아니면 실행을 거부한다.
 
 ## 새 worktree에서 시작하기

@@ -7,7 +7,7 @@ import type {
   VerificationStatus,
   VerificationStatusRequest,
 } from "@shared/types/contracts";
-import { jsonBody, request } from "@/shared/api/request";
+import { alone, jsonBody, request } from "@/shared/api/request";
 
 export const requestSignupCode = () => request<CodeIssued>("/api/v1/auth/signup-codes", jsonBody({}));
 
@@ -16,7 +16,7 @@ export const fetchVerificationStatus = (body: VerificationStatusRequest) =>
 
 export const createAccount = (body: AccountCreate) => request<AuthUser>("/api/v1/auth/accounts", jsonBody(body));
 
-export const createSession = (body: SessionCreate) => request<AuthUser>("/api/v1/auth/sessions", jsonBody(body));
+export const createSession = (body: SessionCreate) => alone(() => request<AuthUser>("/api/v1/auth/sessions", jsonBody(body)));
 
 export const requestPasswordResetCode = () =>
   request<CodeIssued>("/api/v1/auth/password-reset-codes", jsonBody({}));

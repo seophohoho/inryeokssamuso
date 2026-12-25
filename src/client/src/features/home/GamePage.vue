@@ -26,10 +26,15 @@ async function logout() {
   }
 }
 
+function leaveReplaced() {
+  auth.endReplaced();
+  router.push("/login").catch(() => location.assign("/login"));
+}
+
 const refreshMe = () => void auth.reload().catch(() => {});
 
 onMounted(() => {
-  if (!problem && host.value && auth.me) stop = startWorld(host.value, auth.me, { logout, refreshMe, setMenu });
+  if (!problem && host.value && auth.me) stop = startWorld(host.value, auth.me, { logout, leaveReplaced, refreshMe, setMenu });
 });
 onBeforeUnmount(() => stop());
 </script>

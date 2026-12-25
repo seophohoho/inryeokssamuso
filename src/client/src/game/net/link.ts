@@ -70,6 +70,7 @@ export class Link {
   private timer = 0;
   private wish: Wish | null = null;
   private readonly gifts: GachaTicketGrant[] = [];
+  private readonly tabId = crypto.randomUUID();
 
   constructor(private readonly userId: string) {}
 
@@ -140,7 +141,7 @@ export class Link {
     this.channel = channel;
     this.set("joining");
     try {
-      await this.join(turn);
+      await this.join(turn, false);
     } catch (error) {
       if (turn === this.turn) this.refuse(error);
     }
@@ -170,12 +171,12 @@ export class Link {
     this.events.emit("state", state);
   }
 
-  private async join(turn: number) {
+  private async join(turn: number, resume: boolean) {
     const [ticket, channels] = await Promise.all([this.admit(), fetchChannels()]);
     const found = channels.find((item) => item.channel_no === this.channel);
     if (!found) throw new Error("channel");
     if (turn !== this.turn) return;
-    const room: Live = await new Client(`${location.origin}/realtime`).joinById(found.room_id, { ticket });
+    const room: Live = await new Client(`${location.origin}/realtime`).joinById(found.room_id, { ticket, tab_id: this.tabId, resume });
     if (turn !== this.turn) {
       room.leave().catch(() => {});
       return;
@@ -298,7 +299,7 @@ export class Link {
       await new Promise((resolve) => window.setTimeout(resolve, wait));
       if (turn !== this.turn) return;
       try {
-        await this.join(turn);
+        await this.join(turn, true);
         return;
       } catch (error) {
         if (turn !== this.turn) return;
