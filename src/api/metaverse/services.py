@@ -2,10 +2,13 @@ import logging
 import secrets
 import time
 import uuid
+from datetime import timedelta
 
 import jwt
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Value
+from django.db.models.functions import Least
 from django.utils import timezone
 
 from accounts import services as account_services
@@ -75,7 +78,7 @@ def finish_guide(user_id, guide_key):
 
 
 def _apply_nickname(user, saved, nickname):
-    if saved is None:
+    if saved is None or user.nickname is None:
         if nickname is None:
             raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 400)
         account_services.change_nickname(user, nickname)
@@ -129,7 +132,7 @@ def buy_item(user_id, item_key):
         return {"item_key": item_key, "points": selectors.get_point_balance(user_id)}
 
 
-def order_drink(user_id, drink_key):
+def order_drink(user_id, drink_key, replaces_until=None):
     drink = catalog.drinks().get(drink_key)
     if drink is None:
         raise ApiError("UNKNOWN_DRINK", "없는 음료입니다.", 400)
@@ -137,7 +140,23 @@ def order_drink(user_id, drink_key):
         User.objects.select_for_update(no_key=True).get(pk=user_id)
         if selectors.get_point_balance(user_id) < drink["price"]:
             raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
-        order = DrinkOrder.objects.create(user_id=user_id, drink_key=drink_key)
+        now = timezone.now()
+        starts_at = now
+        active = selectors.get_last_active_order(user_id, now)
+        if active and active.drink_key == drink_key:
+            starts_at = active.effect_ends_at
+        elif active:
+            if active.effect_ends_at != replaces_until:
+                raise ApiError("OTHER_DRINK_ACTIVE", "마신 음료의 남은 시간이 달라졌습니다. 다시 골라 주세요.", 409)
+            DrinkOrder.objects.filter(user_id=user_id, effect_ends_at__gt=now).update(
+                effect_starts_at=Least("effect_starts_at", Value(now)), effect_ends_at=now
+            )
+        order = DrinkOrder.objects.create(
+            user_id=user_id,
+            drink_key=drink_key,
+            effect_starts_at=starts_at,
+            effect_ends_at=starts_at + timedelta(minutes=drink["minutes"]),
+        )
         PointTransaction.objects.create(
             user_id=user_id,
             kind=PointTransaction.Kind.ORDER,
@@ -149,6 +168,7 @@ def order_drink(user_id, drink_key):
             "drink_key": drink_key,
             "price": drink["price"],
             "points": selectors.get_point_balance(user_id),
+            "active_drink": selectors.get_active_drink(user_id),
         }
 
 
@@ -284,7 +304,8 @@ def end_study(user_id, session_id):
         if ended == 0:
             raise ApiError("STUDY_ALREADY_ENDED", "이미 끝난 공부 기록입니다.", 409)
         minutes = int((now - session.started_at).total_seconds() // 60)
-        earned = minutes * catalog.points()["study_points_per_minute"]
+        bonus = selectors.get_drink_bonus(user_id, session.started_at, now) if minutes else 0
+        earned = minutes * catalog.points()["study_points_per_minute"] + bonus
         if earned > 0:
             PointTransaction.objects.create(
                 user_id=user_id,
@@ -298,6 +319,7 @@ def end_study(user_id, session_id):
             "ended_at": timezone.localtime(now).isoformat(),
             "minutes": minutes,
             "earned_points": earned,
+            "bonus_points": bonus,
             "points": selectors.get_point_balance(user_id),
         }
 
@@ -306,6 +328,8 @@ def issue_ticket(user):
     character = selectors.get_character(user.pk)
     if character is None:
         raise ApiError("CHARACTER_REQUIRED", "캐릭터를 먼저 만들어 주세요.", 409)
+    if user.nickname is None:
+        raise ApiError("NICKNAME_REQUIRED", "닉네임을 정해 주세요.", 409)
     position = selectors.get_position(user.pk)
     now = int(time.time())
     claims = {
@@ -315,6 +339,7 @@ def issue_ticket(user):
         "skin_color": character.skin_color,
         "outfit": catalog.full_outfit(character.outfit),
         "position": position and {name: getattr(position, name) for name in ("map_key", "x", "y", "direction")},
+        "active_drink": selectors.get_active_drink(user.pk),
         "iat": now,
         "exp": now + TICKET_SECONDS,
     }

@@ -43,6 +43,10 @@ export type ContestRegion =
 export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
+export type InternalCharacter = Character & {
+  nickname: string;
+  active_drink: ActiveDrink;
+};
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
 export type MatchType = "EXACT" | "SIMILAR";
@@ -154,12 +158,14 @@ export interface SessionCreate {
 export interface AuthUser {
   user_id: Uuid;
   login_id: string;
-  nickname: string;
+  nickname: string | null;
 }
 export interface Me {
   user_id: Uuid;
   login_id: string;
-  nickname: string;
+  nickname: string | null;
+  nickname_changes_left: number;
+  nickname_change_limit: number;
   mattermost_username: string;
   is_staff: boolean;
   has_profile: boolean;
@@ -169,6 +175,13 @@ export interface Me {
 export interface NicknameAvailability {
   available: boolean;
 }
+export interface NicknameChange {
+  nickname: string;
+}
+export interface NicknameChangeResult {
+  nickname: string;
+  nickname_changes_left: number;
+}
 export interface PasswordReset {
   verification_token: VerificationToken;
   new_password: Password;
@@ -176,14 +189,20 @@ export interface PasswordReset {
 export interface Withdrawal {
   password: string;
 }
+export interface ActiveDrink {
+  drink_key: string | null;
+  until: Timestamp | null;
+}
 export interface DrinkOrder {
   drink_key: string;
+  replaces_until?: Timestamp | null;
 }
 export interface DrinkOrderResult {
   id: Uuid;
   drink_key: string;
   price: number;
   points: number;
+  active_drink: ActiveDrink;
 }
 export interface Outfit {
   hair: string | null;
@@ -196,6 +215,7 @@ export interface Outfit {
   laptop?: string;
   vehicle?: string | null;
   vehicle_color?: string | null;
+  riding?: boolean;
 }
 export interface CharacterSave {
   avatar_key: string;
@@ -522,6 +542,8 @@ export interface Player {
   run: boolean;
   moved_at: number;
   epoch: number;
+  drink_key: string;
+  drink_until: number;
 }
 export interface Seat {
   user_id: Uuid;
@@ -562,6 +584,7 @@ export interface StudyEndResult {
   ended_at: Timestamp;
   minutes: number;
   earned_points: number;
+  bonus_points: number;
   points: number;
 }
 export interface StudyEndFailed {
@@ -588,6 +611,7 @@ export interface TicketClaims {
   skin_color: string;
   outfit: Outfit;
   position: Position | null;
+  active_drink: ActiveDrink;
   iat: number;
   exp: number;
 }
@@ -774,6 +798,9 @@ export interface DrinksConfig {
     drink_key: string;
     name: string;
     price: number;
+    minutes: number;
+    study_bonus_per_minute: number;
+    speed_multiplier: number;
   }[];
 }
 export interface SeatsConfig {
@@ -796,6 +823,8 @@ export interface RealtimeConfig {
   };
   ride_half_px: number;
   ride_slim_vehicles: string[];
+  ride_mid_half_px: number;
+  ride_mid_vehicles: string[];
   player_size_px: number;
   position_save_interval_ms: number;
   chat_max_length: number;

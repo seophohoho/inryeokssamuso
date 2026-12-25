@@ -1,12 +1,13 @@
 <script setup lang="ts">
 import { useId } from "vue";
+import { REPOSITORY, REPOSITORY_INVITE } from "@/game/links";
 
 const tip = useId();
 </script>
 
 <template>
   <a
-    href="https://github.com/seophohoho/inryeokssamuso"
+    :href="REPOSITORY"
     target="_blank"
     rel="noopener noreferrer"
     aria-label="GitHub 레포지토리 (새 탭에서 열림)"
@@ -18,7 +19,7 @@ const tip = useId();
       />
     </svg>
     <span>GitHub</span>
-    <span :id="tip" class="tip" role="tooltip">버그 제보, 아이디어 제안, 기여 모두 환영합니다</span>
+    <span :id="tip" class="tip" role="tooltip">{{ REPOSITORY_INVITE }}</span>
   </a>
 </template>
 

@@ -14,6 +14,7 @@ export class Outfit extends Schema {
   @type("string") laptop?: string;
   @type("string") vehicle?: string;
   @type("string") vehicle_color?: string;
+  @type("boolean") riding?: boolean;
 }
 
 export class Player extends Schema {
@@ -30,6 +31,8 @@ export class Player extends Schema {
   @type("boolean") run!: boolean;
   @type("float64") moved_at!: number;
   @type("uint32") epoch!: number;
+  @type("string") drink_key!: string;
+  @type("float64") drink_until!: number;
 }
 
 export class Seat extends Schema {

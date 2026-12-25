@@ -4,7 +4,7 @@ import { watchActivity } from "./activity";
 import { BootScene } from "./boot";
 import { CurtainScene } from "./hud/curtain";
 import { HudScene } from "./hud/hud";
-import type { Link } from "./net/link";
+import type { Link, LinkState } from "./net/link";
 import { OnboardingScene } from "./onboarding/scene";
 import { ScoutScene } from "./scout/show";
 import { HEIGHT, WIDTH } from "./size";
@@ -15,12 +15,15 @@ import { World } from "./world/world";
 
 interface GameHooks {
   logout: () => void;
-  onboarded: () => void;
+  leaveReplaced: () => void;
+  refreshMe: () => void;
   setMenu: (link?: Link) => void;
 }
 
-export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, setMenu }: GameHooks) {
+export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced, refreshMe, setMenu }: GameHooks) {
   const world = new World(me, logout);
+  world.events.on("renamed", refreshMe);
+  world.link.events.on("state", (state: LinkState) => state === "replaced" && leaveReplaced());
   const unwatch = watchActivity(() => world.link.seated);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
@@ -33,7 +36,7 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, onboarded, set
     scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
     scene: [
       new BootScene(world),
-      new OnboardingScene(world, onboarded),
+      new OnboardingScene(world, refreshMe),
       new HallScene(world),
       new HudScene(world, setMenu),
       new WindowScene(),

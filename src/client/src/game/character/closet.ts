@@ -17,18 +17,24 @@ export interface VehicleItem extends ClosetItem {
   file: string;
   lift: number;
   pose: string;
+  steed: boolean;
   slim: boolean;
+  mid: boolean;
   smoke: boolean;
   shadow: { long: number; wide: number; ahead: number };
 }
 
-export interface RideShape {
+export interface RideCut {
   frame_width: number;
   frame_height: number;
   anchor: { x: number; y: number };
-  directions: string[];
+  rest: number;
   phases: number;
   fps: number;
+}
+
+export interface RideShape extends RideCut {
+  directions: string[];
   paint: string[];
   smoke: { file: string; frame_width: number; frame_height: number; anchor: { x: number; y: number }; frames: number; kinds: number; layers: number; frame_ms: number };
 }
@@ -42,9 +48,12 @@ export interface ClosetFile {
     animations: Record<string, { frames: number[]; fps: number }>;
     half: number;
     ride: RideShape;
+    steed: RideCut;
   };
   items: Record<Worn, SheetItem[]> & Record<"laptop", ClosetItem[]> & Record<"vehicle", VehicleItem[]>;
 }
+
+export const cutOf = ({ shape }: ClosetFile, { steed }: VehicleItem): RideCut => (steed ? shape.steed : shape.ride);
 
 export const SLOT_TITLES: Record<Slot, string> = {
   body: "피부색",

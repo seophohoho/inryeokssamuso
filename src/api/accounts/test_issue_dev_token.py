@@ -26,7 +26,7 @@ class IssueDevTokenTest(TestCase):
 
     @override_settings(DEBUG=True)
     def test_issues_token_for_the_user(self):
-        self.assertEqual(read_access_token(issue("token_user")), self.user.pk)
+        self.assertEqual(read_access_token(issue("token_user")), (self.user.pk, self.user.session_id))
 
     @override_settings(DEBUG=False)
     def test_refuses_outside_development(self):

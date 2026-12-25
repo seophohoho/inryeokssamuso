@@ -49,6 +49,9 @@ async function submit() {
     <p v-if="resetNotice" class="lp-notice lp-notice-ok" role="status">
       비밀번호를 바꿨습니다. 새 비밀번호로 로그인해 주세요.
     </p>
+    <p v-else-if="auth.replaced" class="lp-notice" role="status">
+      다른 탭이나 기기에서 접속해 이 화면은 로그아웃되었습니다. 직접 접속한 것이 아니라면 비밀번호를 재설정해 주세요.
+    </p>
     <p v-if="error.message" class="lp-notice lp-notice-error" role="alert">
       {{ error.message }}
     </p>

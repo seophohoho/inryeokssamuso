@@ -107,7 +107,7 @@ jobs:
     runs-on: ubuntu-24.04
     permissions:
       contents: write
-      models: read
+      pull-requests: read
     steps:
       - uses: actions/checkout@v7
         with:

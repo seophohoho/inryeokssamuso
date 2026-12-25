@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { PX, WIDTH } from "../size";
-import { closeField, openedField } from "../ui/field";
+import { steerField } from "../ui/field";
 import { icon, text } from "../ui/flow";
 import type { PopupScene } from "../ui/popup";
 import { Skin } from "../ui/skin";
@@ -118,12 +118,7 @@ export class OnboardingScene extends Phaser.Scene {
       return this.advance();
     }
     const closing = keys.is("close", event.code);
-    const field = openedField();
-    if (field) {
-      if (closing) closeField();
-      if (closing || (keys.is("send", event.code) && field.enter())) event.preventDefault();
-      return;
-    }
+    if (steerField(event, closing, keys.is("send", event.code))) return;
     const popup = this.scene.get("popup") as PopupScene;
     if (!closing || !popup.isOpen) return;
     event.preventDefault();

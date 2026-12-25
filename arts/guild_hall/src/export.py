@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import drinks
 import gacha_show
 import hud
 import modern_study
@@ -16,6 +17,7 @@ ROOT = Path(__file__).resolve().parent.parent
 OUT = ROOT / "out"
 CLIENT = ROOT.parent.parent / "src" / "client" / "public" / "game"
 SHOP = ROOT.parent.parent / "src" / "shared" / "config" / "items.json"
+DRINKS = ROOT.parent.parent / "src" / "shared" / "config" / "drinks.json"
 SEATS = ROOT.parent.parent / "src" / "shared" / "config" / "seats.json"
 DYE = ROOT.parent.parent / "src" / "client" / "src" / "game" / "character" / "dye.ts"
 REALTIME = ROOT.parent.parent / "src" / "shared" / "config" / "realtime.json"
@@ -233,7 +235,7 @@ def export_closet(manifest):
     ride = {**manifest["ride"], "smoke": {**smoke, "file": stem(smoke["file"])}}
     closet = {
         "shape": {"frame_width": shape["frame_width"], "frame_height": shape["frame_height"], "anchor": shape["anchor"], "directions": shape["directions"],
-                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride},
+                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride, "steed": manifest["steed"]},
         "items": {},
     }
     bodies = [c["name"] for c in manifest["characters"]]
@@ -242,7 +244,7 @@ def export_closet(manifest):
             "name": item["name"],
             "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
             **{key: stem(item[key]) for key in ("file", "hat_file") if key in item},
-            **{key: item[key] for key in ("lift", "pose", "slim", "smoke", "shadow") if key in item},
+            **{key: item[key] for key in ("lift", "pose", "steed", "slim", "mid", "smoke", "shadow") if key in item},
         } for item in manifest[name]]
     folder = CLIENT / "characters"
     shutil.rmtree(folder, ignore_errors=True)
@@ -270,8 +272,9 @@ def export_closet(manifest):
         out.alpha_composite(img, ((side - img.width) // 2, (side - img.height) // 2))
         return out
 
-    def parked(img):
-        w, h = manifest["ride"]["frame_width"], manifest["ride"]["frame_height"]
+    def parked(img, steed):
+        cut = manifest["steed" if steed else "ride"]
+        w, h = cut["frame_width"], cut["frame_height"]
         top = manifest["ride"]["directions"].index(PARKED_FACING) * h
         car = img.crop((0, top, w, top + h))
         car.alpha_composite(img.crop((w, top, w * 2, top + h)))
@@ -287,7 +290,7 @@ def export_closet(manifest):
                 continue
             img = load(OUT / (item["file"] + ".png"))
             if slot == "vehicle":
-                cars["%s/%s" % (slot, item["name"])] = parked(img)
+                cars["%s/%s" % (slot, item["name"])] = parked(img, item["steed"])
                 continue
             if slot == "body":
                 for part in STARTER:
@@ -308,12 +311,20 @@ def check_shop(closet):
         raise SystemExit("items.json does not match the clothes: " + ", ".join(wrong))
 
 
+def check_drinks():
+    sold = {"drink_" + drink["drink_key"] for drink in json.loads(DRINKS.read_text(encoding="utf-8"))["drinks"]}
+    drawn = {path.stem for path in (OUT / "drinks").glob("*.png")}
+    if sold != drawn:
+        raise SystemExit("drinks.json does not match the drink pictures: " + ", ".join(sorted(sold ^ drawn)))
+
+
 def check_rides(vehicles):
     rules = json.loads(REALTIME.read_text(encoding="utf-8"))
-    listed, paced = rules["ride_slim_vehicles"], sorted(rules["ride_speeds_px_per_s"])
-    drawn = [item["name"] for item in vehicles if item["slim"]]
-    if sorted(listed) != sorted(drawn):
-        raise SystemExit("realtime.json does not list the slim vehicles: %s is not %s" % (listed, drawn))
+    paced = sorted(rules["ride_speeds_px_per_s"])
+    for size in ("slim", "mid"):
+        listed, drawn = rules["ride_%s_vehicles" % size], [item["name"] for item in vehicles if item[size]]
+        if sorted(listed) != sorted(drawn):
+            raise SystemExit("realtime.json does not list the %s vehicles: %s is not %s" % (size, listed, drawn))
     if paced != sorted(item["name"] for item in vehicles):
         raise SystemExit("realtime.json does not give every vehicle a speed: %s" % paced)
 
@@ -326,8 +337,9 @@ def check_paint(inks):
 
 
 def export_ui():
+    check_drinks()
     stands = {"%s_%s" % (stuff, body) for stuff in ("wood", "cloth") for body in ("base", "base_female")}
-    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
+    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
     return pack("ui", pictures)
 
 
@@ -335,6 +347,7 @@ def main():
     window.build()
     panel.build()
     hud.build()
+    drinks.build()
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print("hall", export_rooms(manifest))

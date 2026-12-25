@@ -21,6 +21,7 @@ class OutfitSerializer(serializers.Serializer):
     laptop = serializers.CharField(max_length=50, required=False)
     vehicle = serializers.CharField(max_length=50, allow_null=True, required=False)
     vehicle_color = serializers.RegexField(HEX_COLOR, allow_null=True, required=False)
+    riding = serializers.BooleanField(required=False)
 
 
 class CharacterSerializer(serializers.Serializer):
@@ -41,6 +42,7 @@ class ItemPurchaseSerializer(serializers.Serializer):
 
 class DrinkOrderSerializer(serializers.Serializer):
     drink_key = serializers.CharField(max_length=50)
+    replaces_until = serializers.DateTimeField(required=False, allow_null=True)
 
 
 class GachaPullSerializer(serializers.Serializer):
@@ -84,7 +86,7 @@ class StudyStartSerializer(serializers.Serializer):
 
 
 def chat_message_data(message):
-    nickname = message.sender.nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
+    nickname = message.sender.shown_nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
     return {
         "id": str(message.pk),
         "sender": {"user_id": str(message.sender_id), "nickname": nickname},

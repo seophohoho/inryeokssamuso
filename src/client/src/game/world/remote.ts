@@ -1,11 +1,11 @@
 import { realtime, sizes } from "../realtime";
-import { COMPASS, MAX_STEP_MS, bodyHalf, rideSpeed, stride, type Room } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, ridden, rideSpeed, stride, type Room, type Sip } from "@shared/logic/room";
 import type { Character, Player } from "@shared/types/contracts";
 import type { ClosetFile } from "../character/closet";
+import { BOOSTS } from "../character/drinks";
 import type { Figure } from "../character/figure";
 import { lookOf, sameLook, type Look } from "../character/look";
 import type { Overhead } from "../hud/overhead";
-import { REVERSE, isBacking } from "./drive";
 
 const DELAY = realtime.patch_rate_ms * 2;
 const AHEAD = realtime.report_repeat_ms * 2;
@@ -22,8 +22,8 @@ interface Mark {
 }
 
 function lookFrom(closet: ClosetFile, { avatar_key, skin_color, outfit }: Player) {
-  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null, laptop, vehicle = null, vehicle_color = null } = outfit;
-  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes, laptop, vehicle, vehicle_color } } as Character);
+  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null, laptop, vehicle = null, vehicle_color = null, riding } = outfit;
+  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes, laptop, vehicle, vehicle_color, riding } } as Character);
 }
 
 export class Remote {
@@ -34,6 +34,7 @@ export class Remote {
   private shown: Mark | null = null;
   private latest: Mark | null = null;
   private ahead: Mark[] = [];
+  private sip?: Sip;
 
   constructor(
     readonly figure: Figure,
@@ -46,7 +47,8 @@ export class Remote {
     return bodyHalf(this.vehicle, sizes(this.onFoot));
   }
 
-  sample({ x, y, direction, heading, moving, run, moved_at }: Player) {
+  sample({ x, y, direction, heading, moving, run, moved_at, drink_key, drink_until }: Player) {
+    this.sip = { drink_key, drink_until };
     const mark: Mark = { time: moved_at, x, y, direction, heading, moving, run };
     const { latest, shown } = this;
     if (latest && FIELDS.every((field) => latest[field] === mark[field])) return;
@@ -56,12 +58,16 @@ export class Remote {
   }
 
   dress(closet: ClosetFile, player: Player) {
-    this.vehicle = player.outfit.vehicle ?? null;
+    this.vehicle = ridden(player.outfit);
     this.isRiding = !!this.vehicle;
     const look = lookFrom(closet, player);
     if (this.look && sameLook(look, this.look)) return null;
     this.look = look;
     return this.figure.wear(look);
+  }
+
+  onFootSpeed(run: boolean, at: number) {
+    return footSpeed(run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s, this.sip, at, BOOSTS);
   }
 
   view(serverNow: number) {
@@ -84,9 +90,8 @@ export class Remote {
 
   private reckon(mark: Mark, ms: number) {
     const [x, y] = COMPASS[mark.heading];
-    const onFoot = mark.run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s;
-    const riding = isBacking(mark.direction, mark.heading) ? REVERSE : rideSpeed(this.vehicle, realtime.ride_speeds_px_per_s, onFoot);
-    const speed = this.isRiding ? riding : onFoot;
+    const onFoot = this.onFootSpeed(mark.run, mark.time);
+    const speed = rideSpeed(this.vehicle, realtime.ride_speeds_px_per_s, onFoot);
     let at = { x: mark.x, y: mark.y, half: this.half };
     for (let left = ms; left > 0; left -= MAX_STEP_MS) at = stride(this.room, at, x, y, speed, left);
     mark.x = at.x;

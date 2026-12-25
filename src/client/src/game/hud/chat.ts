@@ -45,6 +45,7 @@ export class Chat {
   private readonly title: Phaser.GameObjects.Text;
   private readonly log: ScrollArea;
   private readonly feed: Feed;
+  private readonly unsure = new Map<string, string>();
   private messages: ChatMessage[] = [];
   private turn = 0;
   private lines: Phaser.GameObjects.Container[] = [];
@@ -57,7 +58,7 @@ export class Chat {
     private readonly scene: Phaser.Scene,
     frame: Phaser.GameObjects.Container,
     private readonly me: string,
-    private readonly said: (words: string) => void,
+    private readonly said: (words: string) => string,
     private readonly opened: () => void,
     private readonly failed: () => void,
   ) {
@@ -124,13 +125,25 @@ export class Chat {
       this.channel = channel;
       this.title.setText(`채팅 · ${channel}채널`);
       this.messages = [];
+      this.unsure.clear();
       this.feed.clear();
       this.fill();
     }
     void this.load();
   }
 
+  giveBack(id: string) {
+    const words = this.unsure.get(id);
+    if (!words) return;
+    this.unsure.delete(id);
+    this.field.giveBack(words);
+  }
+
   hear(message: ChatMessage) {
+    if (message.sender.user_id === this.me) {
+      const heard = [...this.unsure].find(([, words]) => words === message.content);
+      if (heard) this.unsure.delete(heard[0]);
+    }
     if (message.channel_no === this.channel) this.merge([message]);
   }
 
@@ -219,7 +232,7 @@ export class Chat {
   private post() {
     const words = this.field.value.trim();
     if (!words) return false;
-    this.said(words);
+    this.unsure.set(this.said(words), words);
     this.field.setValue("");
     return true;
   }

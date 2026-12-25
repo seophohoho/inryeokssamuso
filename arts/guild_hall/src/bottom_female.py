@@ -1,6 +1,8 @@
+import costume
+import remix
 import street
-from modern import (BEIGE, BLACK, BLUE, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, PINK, STONE, WHITE, WINE,
-                    cargo, cargoskirt, denim, fold, jogger, leggings, office, parachute, plaid, pleats, santaskirt, satin, shorts, skirt, slacks, track)
+from modern import (BEIGE, BLACK, BLUE, BROWN, CAMEL, CHARCOAL, CREAM, GRAY, KHAKI, LIGHT, NAVY, ORANGE, PINK, RED, STONE, WHITE, WINE,
+                    cargo, cargoskirt, denim, fold, hue, jogger, leggings, office, parachute, plaid, pleats, santaskirt, satin, shorts, skirt, slacks, track)
 from wear import Bottom
 
 
@@ -31,6 +33,10 @@ PENCIL = {"leg": -1, "skirt": ((6.8, 5.7, 4.6), (12, 6.0, 4.9)) + TOP[1:]}
 SCHOOL = {"leg": -1, "skirt": ((6.6, 7.6, 6.4),) + TOP}
 SANTA = {"leg": -1, "skirt": ((7, 7.9, 6.7), (8.9, 7.7, 6.5)) + TOP}
 TIERS = {"leg": -1, "skirt": ((5, 8.6, 7.2), (8.8, 7.8, 6.6), (12.6, 7.1, 5.9)) + TOP}
+APRON = {**STRAIGHT, "skirt": ((8.6, 6.4, 5.2), (13, 6.4, 5.2), (16, 5.6, 4.5), (18.2, 5.0, 4.2))}
+RUNNER = {"cuff": ((0, 0.5), (0.4, 1.1), (0.45, 0.25), (0.94, 0.2))}
+CHIMA = {"leg": -1, "waist": 20.2, "skirt": ((3.6, 8.2, 7.0), (9, 7.6, 6.4), (13, 6.9, 5.7), (16, 6.0, 5.0), (18.2, 5.2, 4.6), (20.2, 4.8, 4.4))}
+TUTU = {"leg": -1, "skirt": ((9.4, 9.0, 7.8), (11.5, 8.8, 7.6), (14.5, 7.4, 6.2), (16.6, 5.8, 4.8), (18.2, 5.0, 4.2))}
 
 GARMENTS = (
     Bottom("female_jeans", denim(BLUE), **STRAIGHT),
@@ -94,4 +100,64 @@ GARMENTS = (
     Bottom("female_trail", street.trail, leg=-1, skirt=((6, 7.2, 6.3),) + TOP),
     Bottom("female_dungarees", street.turnup(NAVY, LIGHT, 0.75), **WIDE),
     Bottom("female_wildflower", street.wildflower, **MIDI),
+    Bottom("female_scrubs", costume.scrubpants(PINK), **TRACK),
+    Bottom("female_scrubs_blue", costume.scrubpants(LIGHT), **TRACK),
+    Bottom("female_chef", costume.chefpants(BLACK, WHITE), **STRAIGHT),
+    Bottom("female_chef_gray", costume.chefpants(STONE, WHITE), **STRAIGHT),
+    Bottom("female_apron", costume.apronpants(BLACK, BROWN), **APRON),
+    Bottom("female_apron_green", costume.apronpants(BEIGE, KHAKI), **APRON),
+    Bottom("female_attendant", costume.uniformskirt(NAVY, ORANGE), **PENCIL),
+    Bottom("female_attendant_blue", costume.uniformskirt(LIGHT, NAVY), **PENCIL),
+    Bottom("female_dobok", costume.dobokpants(WHITE), **WIDE),
+    Bottom("female_dobok_blue", costume.dobokpants(BLUE), **WIDE),
+    Bottom("female_cheer", costume.cheerskirt(ORANGE, NAVY), **PLEATS),
+    Bottom("female_cheer_blue", costume.cheerskirt(street.COBALT, street.BUTTER), **PLEATS),
+    Bottom("female_runner", costume.runner(PINK), **RUNNER),
+    Bottom("female_runner_purple", costume.runner(street.VIOLET), **RUNNER),
+    Bottom("female_hanbok", costume.chima(WINE), **CHIMA),
+    Bottom("female_hanbok_navy", costume.chima(NAVY), **CHIMA),
+    Bottom("female_tulle", costume.tulle(PINK), **TUTU),
+    Bottom("female_tulle_black", costume.tulle(BLACK), **TUTU),
+    Bottom("female_pajama", costume.pajama(WINE, NAVY), **TRACK),
+    Bottom("female_pajama_green", costume.pajama(street.LEAF, NAVY), **TRACK),
+    Bottom("female_board", costume.board(PINK, WHITE), **SHORTS),
+    Bottom("female_board_blue", costume.board(street.COBALT, WHITE), **SHORTS),
+    Bottom("female_pinstripe", costume.pinstripe(CHARCOAL, GRAY), **WIDE),
+    Bottom("female_pinstripe_navy", costume.pinstripe(NAVY, LIGHT), **WIDE),
+    Bottom("female_dots", costume.dots(NAVY, WHITE), **MIDI),
+    Bottom("female_dots_wine", costume.dots(WINE, WHITE), **MIDI),
+    Bottom("female_stripes", costume.stripeskirt(WHITE, NAVY), **MAXI),
+    Bottom("female_stripes_wine", costume.stripeskirt(CREAM, WINE), **MAXI),
+    Bottom("female_twotone", costume.twotone(BLUE, LIGHT), **WIDE),
+    Bottom("female_twotone_pink", costume.twotone(PINK, WHITE), **WIDE),
+    Bottom("female_skinny_black", denim(CHARCOAL), **SKINNY),
+    Bottom("female_bootcut_light", denim(LIGHT), **FLARE),
+    Bottom("female_slacks_navy", slacks(NAVY), **STRAIGHT),
+    Bottom("female_cargo_pink", cargo(PINK), **CARGO),
+    Bottom("female_jogger_violet", jogger(street.VIOLET), **JOGGER),
+    Bottom("female_leggings_navy", leggings(NAVY), **LEGGINGS),
+    Bottom("female_tennis_pink", pleats(PINK), **PLEATS),
+    Bottom("female_pleats_navy", pleats(NAVY), **MIDI),
+    Bottom("female_pleats_wine", pleats(WINE), **MIDI),
+    Bottom("female_denim_light", skirt(LIGHT, 7.8), **DENIM),
+    Bottom("female_longdenim_black", skirt(CHARCOAL, 4, True), **MAXI),
+    Bottom("female_satin_wine", satin(WINE), **SATIN),
+    Bottom("female_cargoskirt_black", cargoskirt(CHARCOAL), **DENIM),
+    Bottom("female_pencil_navy", office(NAVY), **PENCIL),
+    Bottom("female_check_navy", plaid(NAVY, WHITE), **PLEATS),
+    Bottom("female_jeans_bleach", remix.printed(denim(BLUE), remix.dip(BLUE, LIGHT, 0), BLUE, hue(BLUE, 1)), **STRAIGHT),
+    Bottom("female_wide_stripe", remix.printed(denim(LIGHT), remix.pins(LIGHT, WHITE), LIGHT, hue(LIGHT, 1)), **WIDE),
+    Bottom("female_slacks_gingham", remix.printed(slacks(CREAM), remix.gingham(CREAM, CAMEL, BROWN), CREAM), **STRAIGHT),
+    Bottom("female_wideslacks_houndstooth", remix.printed(slacks(BLACK), remix.checker(BLACK, WHITE, 2), BLACK), **WIDE),
+    Bottom("female_cargo_camo", remix.printed(cargo(PINK), remix.camo(PINK, WHITE, GRAY), PINK), **CARGO),
+    Bottom("female_jogger_dip", remix.printed(jogger(street.VIOLET), remix.dip(PINK, street.VIOLET, 0), street.VIOLET), **JOGGER),
+    Bottom("female_leggings_camo", remix.printed(leggings(BLACK), remix.camo(BLACK, GRAY, STONE), BLACK), **LEGGINGS),
+    Bottom("female_shorts_gingham", remix.printed(slacks(WHITE), remix.gingham(WHITE, PINK, RED), WHITE), **SHORTS),
+    Bottom("female_shorts_dots", remix.printed(slacks(NAVY), remix.polka(NAVY, WHITE), NAVY), **SHORTS),
+    Bottom("female_tennis_argyle", remix.printed(pleats(CREAM), remix.argyle(CREAM, PINK, NAVY), CREAM, hue(CREAM, 1)), **PLEATS),
+    Bottom("female_tennis_checker", remix.printed(pleats(WHITE), remix.checker(WHITE, BLACK), WHITE, hue(WHITE, 1)), **PLEATS),
+    Bottom("female_pleats_gingham", remix.printed(pleats(WHITE), remix.gingham(WHITE, LIGHT, BLUE), WHITE, hue(WHITE, 1)), **MIDI),
+    Bottom("female_satin_leopard", remix.printed(satin(CAMEL), remix.leopard(CAMEL, BLACK, BROWN), CAMEL, hue(CAMEL, 1)), **SATIN),
+    Bottom("female_pencil_houndstooth", remix.printed(office(BLACK), remix.checker(BLACK, WHITE, 2), hue(BLACK, 1)), **PENCIL),
+    Bottom("female_denim_paint", remix.printed(skirt(LIGHT, 7.8), remix.speckle(LIGHT, WHITE, PINK), LIGHT), **DENIM),
 )

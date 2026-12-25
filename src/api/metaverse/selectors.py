@@ -1,7 +1,18 @@
+from datetime import timedelta
+
 from django.db.models import Sum
+from django.utils import timezone
 
 from metaverse import catalog
-from metaverse.models import Character, CharacterPosition, ChatMessage, GachaTicketGrant, PointTransaction, StudySession
+from metaverse.models import (
+    Character,
+    CharacterPosition,
+    ChatMessage,
+    DrinkOrder,
+    GachaTicketGrant,
+    PointTransaction,
+    StudySession,
+)
 
 
 def get_character(user_id):
@@ -19,6 +30,31 @@ def get_owned_item_keys(user_id):
 
 def get_my_items(user_id):
     return {"points": get_point_balance(user_id), "item_keys": get_owned_item_keys(user_id)}
+
+
+def get_last_active_order(user_id, now):
+    orders = DrinkOrder.objects.filter(user_id=user_id, drink_key__in=catalog.drinks(), effect_ends_at__gt=now)
+    return orders.order_by("-effect_ends_at").first()
+
+
+def get_active_drink(user_id):
+    order = get_last_active_order(user_id, timezone.now())
+    if order is None:
+        return {"drink_key": None, "until": None}
+    return {"drink_key": order.drink_key, "until": timezone.localtime(order.effect_ends_at).isoformat()}
+
+
+def get_drink_bonus(user_id, started_at, ended_at):
+    drinks = catalog.drinks()
+    orders = DrinkOrder.objects.filter(
+        user_id=user_id, drink_key__in=drinks, effect_starts_at__lt=ended_at, effect_ends_at__gt=started_at
+    )
+    weighted = (
+        (min(order.effect_ends_at, ended_at) - max(order.effect_starts_at, started_at))
+        * drinks[order.drink_key]["study_bonus_per_minute"]
+        for order in orders
+    )
+    return sum(weighted, timedelta()) // timedelta(minutes=1)
 
 
 def get_open_ticket_grants(user_id):

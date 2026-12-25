@@ -3,7 +3,7 @@ import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
 import { priceOf } from "../character/catalog";
 import { fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
-import type { Look } from "../character/look";
+import { putOn, wornIn, type Look } from "../character/look";
 import { wearName } from "../character/names";
 import { Button } from "../ui/button";
 import { icon, text, trouble, waiting } from "../ui/flow";
@@ -18,7 +18,7 @@ const CALM = "공부 모드를 1분 하면 1포인트를 얻습니다.";
 const WORDS = {
   wear: { ask: "옷을 골라 보세요", use: "입기", used: "갈아입었습니다.", bought: "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다." },
   gear: { ask: "노트북을 골라 보세요", use: "쓰기", used: "노트북을 바꿨습니다.", bought: "샀습니다. 바로 쓰거나 옷장에서 바꿀 수 있습니다." },
-  ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 좌우 키로 돌리고 위아래 키로 갑니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
+  ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 걸을 때와 같은 키로 움직입니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
 };
 const SHOWING: Partial<Record<Slot, Showing>> = { laptop: "gear", vehicle: "ride" };
 
@@ -55,7 +55,7 @@ export class Shop implements App {
 
   private get trying(): Look {
     const { look } = this.world;
-    return this.picked ? { ...look, [this.slot]: this.picked } : look;
+    return this.picked ? putOn(look, this.slot, this.picked) : look;
   }
 
   private async load() {
@@ -145,7 +145,7 @@ export class Shop implements App {
       const words = owned ? "이미 가진 상품입니다." : short > 0 ? `${price}포인트 (${short} 모자람)` : `${price}포인트`;
       const y = name.height + 6;
       this.label.add([icon(shell, owned ? "tick" : "coin").setPosition(0, y), text(shell, words, { size: SIZE.small }).setPosition(36, y)]);
-      this.deal.setWords(owned ? this.words.use : "사기").setOff(this.isBusy || (owned ? world.look[slot] === picked : short > 0));
+      this.deal.setWords(owned ? this.words.use : "사기").setOff(this.isBusy || (owned ? wornIn(world.look, slot) === picked : short > 0));
     } else {
       this.deal.setWords("사기").setOff(true);
     }
@@ -160,7 +160,7 @@ export class Shop implements App {
     this.reflect();
     let words = owned ? this.words.used : this.words.bought;
     try {
-      await (owned ? world.wear({ ...world.look, [slot]: picked }) : world.buy(slot, picked));
+      await (owned ? world.wear(putOn(world.look, slot, picked)) : world.buy(slot, picked));
     } catch (error) {
       words = describeError(error).message;
     }

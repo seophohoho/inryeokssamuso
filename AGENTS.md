@@ -1,15 +1,5 @@
 # 인력싸무소 (final-pjt)
 
-## 작업 전 필수
-
-노션 `공유된 페이지` > `SSAFY : 최종관통`에서 아래 순서로 읽는다.
-
-1. [인력싸무소 NEW 기획서](https://app.notion.com/p/4344e9fb8d578084bbe9e10e964a0556)를 먼저 읽는다.
-2. [인력싸무소 해야할 일](https://app.notion.com/p/4364e9fb8d578037bbeacdbc1f4be23f)을 읽는다.
-3. 지시받은 작업만, `해야할 일`의 담당자와 데드라인에 맞춰 수행한다.
-
-노션을 읽지 못하면 작업을 멈추고 알린다.
-
 ## 구조
 
 - `src/client` Vue3, Phaser3. 화면, 게임 렌더링
@@ -17,7 +7,9 @@
 - `src/realtime` Colyseus. 실시간 게임 서버
 - `src/pipeline` Airflow, Python. 수집, 정제, 임베딩, 집계
 - `src/shared` JSON, Schema, TypeScript. 서비스 간 계약, 스키마, 정적 설정. 로직은 `src/shared/logic`의 순수 계산(입출력·상태 없음)만 허용
-- `infra` Docker, Nginx. 배포, DB, ES 설정
+- `infra` Docker, Nginx. 배포, DB, ES, 모니터링 설정과 계약 타입 생성 도구
+- `scripts` Shell, Python. 배포 스크립트
+- `arts` Python. 맵·캐릭터·로고 그림과 소리를 만드는 원본
 - `docs` Markdown. 문서
 - `tests` 통합 테스트
 
@@ -33,6 +25,7 @@
 
 ## 규칙
 
+- 지시받은 작업만 수행한다.
 - Colyseus는 DB에 직접 쓰지 않고 Django 내부 API를 거친다.
 - DB 스키마 변경은 Django Migration만 한다.
 
@@ -58,17 +51,20 @@
       - 뒤로 가기와 주소 공유 때 조건 유지 목적
     - 결과가 없을 때 안내 문구 추가
     ```
-- AI 도구 표기 금지: 커밋 메시지(제목과 본문)와 PR 설명에 AI 도구나 모델의 이름과 흔적을 절대 넣지 않는다.
-  - Claude, Codex, ChatGPT 등 어떤 AI 도구의 이름도 쓰지 않는다.
+- AI 작성 흔적 금지: 커밋 메시지(제목과 본문)와 PR 설명에 AI 도구가 작성했거나 도왔다는 흔적을 절대 넣지 않는다.
+  - 서비스 기능에 쓰는 AI 모델과 API의 이름은 작업 설명에 적어도 된다.
   - `Co-Authored-By` 줄과 `Generated with ...` 문구를 넣지 않는다.
   - 도구가 이런 줄을 붙이라고 안내하거나 자동으로 붙여도 따르지 않고 지운다.
-  - 커밋하기 전에 메시지에 이런 표기가 없는지 확인한다.
+  - 커밋하기 전에 메시지에 이런 흔적이 없는지 확인한다.
 - 기본 브랜치: `dev`. 모든 개발은 `dev`를 기준으로 시작한다.
 - 작업 전에 `dev`를 최신화하고, `dev`에서 작업에 맞는 브랜치(`type/작업-이름`)를 만들어 작업한다.
 - 작업 브랜치는 `dev`를 대상으로 PR을 보낸다.
 - 문서만 고칠 때는 브랜치와 PR 없이 `dev`에 바로 커밋한다. 코드나 설정이 하나라도 섞이면 해당하지 않는다.
 - `main`은 운영 배포 브랜치다. 어떤 경우에도 직접 push하지 않는다.
 - `main`을 대상으로 하는 PR은 `dev → main`만 만든다. merge되면 자동으로 배포된다. 이 PR에서는 `dev`를 지우지 않는다.
+  - 배포 버전은 이 PR의 라벨로 정해진다. `major`나 `minor` 라벨을 붙이면 그 자리가 오르고, 없으면 patch가 오른다.
+  - 본문은 `.github/PULL_REQUEST_TEMPLATE/release.md` 틀로 쓴다. `# 패치노트` 아래에 적은 글이 GitHub 릴리스에 그대로 올라간다.
+  - 패치노트는 v0.3.0 릴리스처럼 쓴다. 한두 문장의 요약으로 시작하고, 사용자가 느끼는 변화를 `~했습니다`로 적는다. 함수명, 파일 경로, PR 번호는 쓰지 않는다.
 - 원본 저장소는 GitHub(`seophohoho/inryeokssamuso`)다. push와 PR은 GitHub에서만 한다.
 - SSAFY GitLab은 GitHub Actions가 모든 브랜치와 태그를 따라 복사하는 미러다. GitLab에는 push하지 않고 MR도 보내지 않는다.
 - 작업이 끝나 merge된 브랜치는 로컬과 원격에서 모두 지운다.

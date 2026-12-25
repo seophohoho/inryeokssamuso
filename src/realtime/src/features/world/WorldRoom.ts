@@ -1,19 +1,27 @@
-import { CloseCode, Room, type AuthContext, type Client } from "@colyseus/core";
+import { CloseCode, Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
-import { COMPASS } from "../../../../shared/logic/room.js";
-import type { Character, ChatSend, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
+import { COMPASS, ridden, type Sip } from "../../../../shared/logic/room.js";
+import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
 import { Chat } from "../chat/chat.js";
-import { doorTo, halt, move, remember, rest, rested } from "../movement/movement.js";
+import { doorTo, halt, move, remember, rest, rested, swapMount } from "../movement/movement.js";
 import { recallPosition, savePositions } from "../movement/positions.js";
 import { Seating } from "../study/study.js";
 import { ENTRANCE, maps } from "./maps.js";
 import { tell, type Member } from "./member.js";
-import { forget, takeOver } from "./presence.js";
+import { forget, isElsewhere, takeOver } from "./presence.js";
 import { MapState, Player, WorldState, toOutfit } from "./state.js";
 import { readTicket } from "./ticket.js";
+
+const sipOf = (drink: ActiveDrink | undefined): Sip => ({ drink_key: drink?.drink_key ?? "", drink_until: drink?.until ? Date.parse(drink.until) : 0 });
+
+interface JoinOptions {
+  ticket?: unknown;
+  tab_id?: unknown;
+  resume?: unknown;
+}
 
 const NETWORK_DROPS: number[] = [CloseCode.ABNORMAL_CLOSURE, CloseCode.MAY_TRY_RECONNECT];
 
@@ -26,8 +34,10 @@ export class WorldRoom extends Room<{ state: WorldState }> {
   private seating = new Seating();
   private chat!: Chat;
 
-  static async onAuth(_token: string, options: { ticket?: unknown }, _context: AuthContext) {
-    return readTicket(options?.ticket);
+  static async onAuth(_token: string, options: JoinOptions, _context: AuthContext) {
+    const claims = await readTicket(options?.ticket);
+    if (options.resume === true && isElsewhere(claims.sub, options.tab_id)) throw new ServerError(realtimeConfig.close_codes.session_replaced, "replaced");
+    return claims;
   }
 
   onCreate({ channel_no = 1 }: { channel_no?: number } = {}) {
@@ -54,13 +64,20 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     this.patchRate = 0;
   }
 
-  onJoin(client: Client, _options: unknown, claims: TicketClaims) {
-    takeOver(claims.sub, () => {
-      const old = this.members.get(client.sessionId);
-      if (!old) return;
-      void this.remove(old);
-      if (old.held) old.held.reject(false);
-      else old.client.leave(realtimeConfig.close_codes.session_replaced);
+  onJoin(client: Client, options: JoinOptions, claims: TicketClaims) {
+    takeOver(claims.sub, {
+      tabId: options.tab_id,
+      evict: () => {
+        const old = this.members.get(client.sessionId);
+        if (!old) return;
+        void this.remove(old);
+        if (old.held) old.held.reject(false);
+        else old.client.leave(realtimeConfig.close_codes.session_replaced);
+      },
+      tell: (type, message) => {
+        const member = this.members.get(client.sessionId);
+        if (member) tell(member, type, message);
+      },
     });
     const saved = recallPosition(claims.sub) ?? claims.position;
     const at = saved && maps.has(saved.map_key) && saved.direction in COMPASS ? saved : ENTRANCE;
@@ -79,6 +96,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       run: false,
       moved_at: now,
       epoch: 0,
+      ...sipOf(claims.active_drink),
     });
     const member: Member = { userId: claims.sub, client, mapKey: at.map_key, player, pace: rested(), reportedAt: now, sitting: null, held: null, gone: false, refreshing: false, stale: false };
     this.members.set(client.sessionId, member);
@@ -166,12 +184,16 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     while (member.stale && !member.gone) {
       member.stale = false;
       try {
-        const { avatar_key, skin_color, outfit } = await callDjango<Character>("GET", `/characters/${member.userId}`);
+        const { nickname, avatar_key, skin_color, outfit, active_drink } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
+        member.player.nickname = nickname;
         member.player.avatar_key = avatar_key;
         member.player.skin_color = skin_color;
+        const from = ridden(member.player.outfit);
         member.player.outfit = toOutfit(outfit);
+        if (from !== ridden(member.player.outfit)) swapMount(member, from, Date.now());
+        Object.assign(member.player, sipOf(active_drink));
       } catch (error) {
-        recordError("옷차림 조회 실패", error, member.userId);
+        recordError("캐릭터 조회 실패", error, member.userId);
       }
     }
     member.refreshing = false;

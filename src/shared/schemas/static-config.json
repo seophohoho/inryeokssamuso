@@ -120,9 +120,12 @@
             "properties": {
               "drink_key": { "type": "string", "pattern": "^[a-z0-9_]+$", "maxLength": 50 },
               "name": { "type": "string", "maxLength": 20 },
-              "price": { "type": "integer", "minimum": 1 }
+              "price": { "type": "integer", "minimum": 1 },
+              "minutes": { "type": "integer", "minimum": 1 },
+              "study_bonus_per_minute": { "type": "integer", "minimum": 0 },
+              "speed_multiplier": { "type": "number", "minimum": 1 }
             },
-            "required": ["drink_key", "name", "price"]
+            "required": ["drink_key", "name", "price", "minutes", "study_bonus_per_minute", "speed_multiplier"]
           }
         }
       },
@@ -159,6 +162,8 @@
         "ride_speeds_px_per_s": { "type": "object", "additionalProperties": { "type": "number", "exclusiveMinimum": 0 }, "minProperties": 1 },
         "ride_half_px": { "type": "number", "exclusiveMinimum": 0 },
         "ride_slim_vehicles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
+        "ride_mid_half_px": { "type": "number", "exclusiveMinimum": 0 },
+        "ride_mid_vehicles": { "type": "array", "items": { "type": "string" }, "uniqueItems": true },
         "player_size_px": { "type": "number", "exclusiveMinimum": 0 },
         "position_save_interval_ms": { "type": "integer", "minimum": 1 },
         "chat_max_length": { "type": "integer", "minimum": 1, "maximum": 500 },
@@ -180,7 +185,7 @@
           "required": ["invalid_ticket"]
         }
       },
-      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "ride_speeds_px_per_s", "ride_half_px", "ride_slim_vehicles", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
+      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "ride_speeds_px_per_s", "ride_half_px", "ride_slim_vehicles", "ride_mid_half_px", "ride_mid_vehicles", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
     }
   }
 }

@@ -7,7 +7,7 @@ import { Skin } from "../ui/skin";
 import { onTap } from "../ui/tap";
 import { INK, PAPER, SIZE, SOFT } from "../ui/theme";
 import type { WindowScene } from "../ui/window";
-import { gradeText } from "./grade";
+import { gradeRim, gradeText, isRimmed } from "./grade";
 
 const DYED = { hair: { from: "shelf_hair", onto: "shelf_hair_dyed", shades: HAIR }, vehicle: { from: "shelf_vehicle", onto: "shelf_vehicle_dyed", shades: PAINT } } satisfies Partial<
   Record<Slot, { from: string; onto: string; shades: Shades }>
@@ -16,12 +16,11 @@ const SMALL = { box: 108, picture: 96, columns: 6 };
 const LARGE = { box: 222, picture: 192, columns: 3 };
 const PRICE = 30;
 const GAP = 6;
-const CORNER = 6;
+const CORNER = { plain: 6, rimmed: 15 };
+const LIFT = { plain: 6, rimmed: 12 };
 
-interface Goods {
+interface Tiles {
   shell: WindowScene;
-  slot: Slot;
-  body: string;
   names: (string | null)[];
   tall: number;
   chosen: () => string | null;
@@ -29,6 +28,13 @@ interface Goods {
   tip: (flow: Flow, name: string | null) => void;
   price?: (name: string) => { words: string; owned: boolean };
   large?: boolean;
+  pictures: (name: string | null) => string[][];
+  grade?: (name: string) => string | undefined;
+}
+
+interface Goods extends Omit<Tiles, "pictures" | "grade"> {
+  slot: Slot;
+  body: string;
   graded?: boolean;
 }
 
@@ -52,7 +58,11 @@ export function picturesOf(slot: Slot, body: string, name: string | null) {
   return [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
 }
 
-export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, chosen, pick, tip, price, large, graded }: Goods) {
+export function drawShelf(flow: Flow, { slot, body, graded, ...tiles }: Goods) {
+  return drawTiles(flow, { ...tiles, pictures: (name) => picturesOf(slot, body, name), grade: graded ? (name) => gradeOf(slot, name) : undefined });
+}
+
+export function drawTiles(flow: Flow, { shell, names, tall: room, chosen, pick, tip, price, large, pictures, grade: gradeFor }: Tiles) {
   const { box, scene } = flow;
   const { box: size, picture: side, columns } = large ? LARGE : SMALL;
   const tall = size + (price ? PRICE : 0);
@@ -61,17 +71,23 @@ export function drawShelf(flow: Flow, { shell, slot, body, names, tall: room, ch
     const { x, y } = spot(i);
     const skin = new Skin(scene, "slot", size, tall).setPosition(x, y);
     box.add(skin);
-    for (const [atlas, frame] of picturesOf(slot, body, name)) {
-      const picture = new Phaser.GameObjects.Image(scene, x + (size - side) / 2, y + (size - side) / 2, atlas, frame).setOrigin(0);
-      box.add(picture.setScale(side / picture.width));
+    const grade = name ? gradeFor?.(name) : undefined;
+    const rimmed = grade !== undefined && isRimmed(grade);
+    if (rimmed) box.add(gradeRim(scene, grade, size, tall).setPosition(x, y));
+    for (const [atlas, frame] of pictures(name)) {
+      const picture = new Phaser.GameObjects.Image(scene, 0, 0, atlas, frame).setOrigin(0);
+      picture.setScale(side / Math.max(picture.width, picture.height));
+      box.add(picture.setPosition(x + (size - picture.displayWidth) / 2, y + (size - picture.displayHeight) / 2));
     }
-    const grade = graded && name ? gradeOf(slot, name) : undefined;
-    if (grade) box.add(outline(gradeText(scene, grade), PAPER).setPosition(x + CORNER, y + CORNER));
+    if (grade) {
+      const corner = rimmed ? CORNER.rimmed : CORNER.plain;
+      box.add(outline(gradeText(scene, grade), PAPER).setPosition(x + corner, y + corner));
+    }
     if (name && price) {
       const { words, owned } = price(name);
       const line: Node[] = [icon(scene, owned ? "tick" : "coin"), text(scene, words, { size: SIZE.small, bold: true, color: owned ? SOFT : INK })];
       const wide = line[0].displayWidth + 9 + line[1].displayWidth;
-      const middle = y + size + PRICE / 2 - 6;
+      const middle = y + size + PRICE / 2 - (rimmed ? LIFT.rimmed : LIFT.plain);
       line[0].setPosition(x + Math.round((size - wide) / 2), Math.round(middle - line[0].displayHeight / 2));
       line[1].setPosition(line[0].x + line[0].displayWidth + 9, Math.round(middle - line[1].displayHeight / 2));
       box.add(line);

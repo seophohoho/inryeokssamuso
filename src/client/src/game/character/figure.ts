@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
 import { COMPASS, type Spot } from "@shared/logic/room";
-import type { ClosetFile, VehicleItem } from "./closet";
+import { cutOf, type ClosetFile, type VehicleItem } from "./closet";
 import { rideOf, type Look } from "./look";
 import { bringSheets, rideKey, sheetKeys } from "./sheets";
 
@@ -10,6 +10,7 @@ const FOOT = Math.floor(SHADOW.height / 2) / SHADOW.height;
 const UNDER = 0.1;
 const OVER = 0.5;
 const SMOKE = { gap: 6, up: 3, sway: 1, leap: 48, over: 0.1, step: 0.05 };
+const HEADROOM = 10;
 
 interface Puff {
   images: Phaser.GameObjects.Image[];
@@ -95,6 +96,10 @@ export class Figure {
     return { x: this.shadow.x, y: this.shadow.y };
   }
 
+  get rise() {
+    return this.riding && this.car ? Math.max(0, this.car.item.lift - HEADROOM) : 0;
+  }
+
   get looks() {
     return [this.worn, this.wanted].filter((look) => look !== null);
   }
@@ -142,11 +147,12 @@ export class Figure {
     const y = Math.round(spot.y);
     const from = this.spot;
     this.fade();
-    this.clock = action === this.action ? this.clock + ms : 0;
-    this.action = action;
     const [pose, facing] = action.split("_");
-    const { animations, ride } = this.closet.shape;
     const riding = this.car !== null && pose !== "sit";
+    const kept = action === this.action || (riding && this.action.startsWith(pose + "_"));
+    this.clock = kept ? this.clock + ms : 0;
+    this.action = action;
+    const { animations, ride } = this.closet.shape;
     if (riding !== this.riding) this.mount(riding);
     this.shadow.setPosition(x, y).setVisible(pose !== "sit");
     if (!riding) {
@@ -159,8 +165,9 @@ export class Figure {
     const { item, back, front } = this.car!;
     this.frame = animations[`${item.pose}_${facing}`].frames[0];
     for (const image of this.images) image.setPosition(x, y - item.lift).setFrame(this.frame);
-    const phase = pose === "walk" ? Math.floor((this.clock * ride.fps) / 1000) % ride.phases : 0;
-    const first = (ride.directions.indexOf(facing) * ride.phases + phase) * 2;
+    const cut = cutOf(this.closet, item);
+    const step = pose === "walk" ? cut.rest + (Math.floor((this.clock * cut.fps) / 1000) % cut.phases) : 0;
+    const first = (ride.directions.indexOf(facing) * (cut.rest + cut.phases) + step) * 2;
     back.setPosition(x, y).setFrame(first);
     front.setPosition(x, y).setFrame(first + 1);
     const under = rideShadowTexture(this.scene, item.shadow, facing);
@@ -198,20 +205,21 @@ export class Figure {
   }
 
   private park(item: VehicleItem | null, key: string | null) {
-    const { ride } = this.closet.shape;
     if (!item || !key) {
       this.car?.back.destroy();
       this.car?.front.destroy();
       this.car = null;
       return;
     }
+    const cut = cutOf(this.closet, item);
+    const pinned = (image: Phaser.GameObjects.Image) => image.setOrigin(cut.anchor.x / cut.frame_width, cut.anchor.y / cut.frame_height);
     if (this.car) {
       this.car.item = item;
-      this.car.back.setTexture(key, 0);
-      this.car.front.setTexture(key, 1);
+      pinned(this.car.back.setTexture(key, 0));
+      pinned(this.car.front.setTexture(key, 1));
       return;
     }
-    const layer = (frame: number) => this.scene.add.image(0, 0, key, frame).setOrigin(ride.anchor.x / ride.frame_width, ride.anchor.y / ride.frame_height).setVisible(false);
+    const layer = (frame: number) => pinned(this.scene.add.image(0, 0, key, frame)).setVisible(false);
     this.car = { item, back: layer(0), front: layer(1) };
   }
 

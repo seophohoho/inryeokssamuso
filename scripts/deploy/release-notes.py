@@ -1,155 +1,109 @@
 import json
 import os
+import re
 import subprocess
 import sys
-import urllib.error
-import urllib.request
 
-DEFAULT_ENDPOINT = "https://models.github.ai/inference/chat/completions"
-DEFAULT_MODELS = ("openai/gpt-4.1-mini", "openai/gpt-4o-mini")
-MAX_LOG_CHARS = 10000
-MAX_STAT_CHARS = 3000
-
-SYSTEM_PROMPT = """너는 SSAFY 교육생 팀 매칭 및 메타버스 플랫폼 '인력싸무소'의 릴리스 패치노트 작성자다.
-주어진 커밋 이력과 변경 파일 요약에만 근거해서 한국어 마크다운 패치노트를 작성한다.
-
-규칙:
-- 없는 기능이나 추측을 쓰지 않는다.
-- 맨 위에 버전 제목(# v0.1.0 등)은 적지 않는다. 1~2문장의 간결한 핵심 요약으로 시작한다.
-- 아래 섹션 중 해당 내용이 있는 섹션만 포함한다.
-  ## ✨ 새 기능
-  ## 🐛 버그 수정
-  ## 🔧 개선 및 운영
-  ## 📝 문서
-- 각 항목은 '- '로 시작하는 간결한 한국어 문장으로 작성하고, 비슷한 변경은 하나로 묶는다.
-- 함수명, 변수명, 내부 파일 경로보다 사용자나 운영자가 체감하는 변경 중심으로 적는다.
-- AI, 모델 이름, 자동 생성 문구 같은 도구 흔적을 절대 넣지 않는다."""
+NOTES_TITLE = "# 패치노트"
+SECTIONS = ("## ✨ 새 기능", "## 🐛 버그 수정", "## 🔧 개선 및 운영", "## 📝 문서")
 
 
-def run_git(args: list[str]) -> str:
-    result = subprocess.run(
-        ["git", *args],
-        check=True,
-        capture_output=True,
-        text=True,
+def extract_notes(body: str) -> str:
+    text = re.sub(r"<!--.*?-->", "", body.replace("\r\n", "\n"), flags=re.DOTALL)
+    lines = [line.rstrip() for line in text.split("\n")]
+    if NOTES_TITLE not in lines:
+        raise ValueError(f"배포 PR 본문에 '{NOTES_TITLE}' 구역이 없습니다")
+    notes = "\n".join(
+        line for line in lines[lines.index(NOTES_TITLE) + 1 :] if not line.startswith("**전체 변경 내역**")
     )
-    return result.stdout.strip()
+    return re.sub(r"\n{3,}", "\n\n", notes).strip()
 
 
-def collect_changes(prev_tag: str, target_sha: str) -> tuple[str, str]:
-    rev_range = f"{prev_tag}..{target_sha}" if prev_tag else target_sha
-    log_text = run_git(
-        ["log", "--no-merges", "-n", "80", "--format=---%n%h %s%n%b", rev_range]
-    )
-    if not log_text:
-        log_text = run_git(
-            ["log", "-n", "30", "--format=---%n%h %s%n%b", rev_range]
-        )
-    stat_text = ""
-    if prev_tag:
-        stat_text = run_git(["diff", "--stat", rev_range])
-    return log_text[:MAX_LOG_CHARS], stat_text[:MAX_STAT_CHARS]
-
-
-def build_user_prompt(release_tag: str, prev_tag: str, log_text: str, stat_text: str) -> str:
-    parts = [
-        f"이번 배포 버전: {release_tag}",
-        f"이전 배포 버전: {prev_tag or '없음 (최초 릴리스)'}",
-        "",
-        "[커밋 이력]",
-        log_text,
-    ]
-    if stat_text:
-        parts.extend(["", "[변경 파일 요약]", stat_text])
-    return "\n".join(parts)
-
-
-def request_completion(endpoint: str, token: str, model: str, user_prompt: str) -> str:
-    payload = json.dumps(
-        {
-            "model": model,
-            "messages": [
-                {"role": "system", "content": SYSTEM_PROMPT},
-                {"role": "user", "content": user_prompt},
-            ],
-            "temperature": 0.2,
-            "max_tokens": 1200,
-        }
-    ).encode("utf-8")
-    req = urllib.request.Request(
-        endpoint,
-        data=payload,
-        headers={
-            "Content-Type": "application/json",
-            "Accept": "application/json",
-            "Authorization": f"Bearer {token}",
-        },
-        method="POST",
-    )
-    with urllib.request.urlopen(req, timeout=30) as resp:
-        body = json.loads(resp.read().decode("utf-8"))
-    choices = body.get("choices") or []
-    if not choices:
-        raise ValueError("응답에 choices가 없습니다")
-    content = (choices[0].get("message") or {}).get("content") or ""
-    content = content.strip()
-    if not content:
-        raise ValueError("생성된 패치노트 본문이 비어 있습니다")
-    return content
-
-
-def main() -> int:
-    if len(sys.argv) != 2:
-        print("사용법: release-notes.py <출력_파일_경로>", file=sys.stderr)
-        return 1
-
-    output_path = sys.argv[1]
-    token = os.environ.get("GH_TOKEN") or os.environ.get("GITHUB_TOKEN") or ""
-    release_tag = os.environ.get("RELEASE_TAG", "").strip()
-    prev_tag = os.environ.get("PREV_TAG", "").strip()
-    target_sha = os.environ.get("GITHUB_SHA", "HEAD").strip() or "HEAD"
-    repo = os.environ.get("GITHUB_REPOSITORY", "").strip()
-    endpoint = os.environ.get("RELEASE_NOTES_ENDPOINT", DEFAULT_ENDPOINT).strip()
-    model_override = os.environ.get("RELEASE_NOTES_MODEL", "").strip()
-    models = (model_override,) if model_override else DEFAULT_MODELS
-
-    if not token or not release_tag:
-        print("GH_TOKEN과 RELEASE_TAG가 필요합니다", file=sys.stderr)
-        return 1
-
-    try:
-        log_text, stat_text = collect_changes(prev_tag, target_sha)
-    except subprocess.CalledProcessError as exc:
-        print(f"커밋 이력 수집 실패: {exc.stderr.strip()}", file=sys.stderr)
-        return 1
-
-    if not log_text:
-        print("요약할 커밋 이력이 없습니다", file=sys.stderr)
-        return 1
-
-    user_prompt = build_user_prompt(release_tag, prev_tag, log_text, stat_text)
-    notes = ""
-    last_error = ""
-    for model in models:
-        try:
-            notes = request_completion(endpoint, token, model, user_prompt)
-            break
-        except (urllib.error.URLError, OSError, ValueError, json.JSONDecodeError) as exc:
-            last_error = f"{model}: {exc}"
-
+def check_notes(notes: str) -> None:
     if not notes:
-        print(f"패치노트 생성 실패 ({last_error})", file=sys.stderr)
+        raise ValueError("패치노트 구역이 비어 있습니다")
+    for line in notes.split("\n"):
+        if line.lstrip().startswith("#") and line not in SECTIONS:
+            raise ValueError(f"'{line}'은 쓸 수 없는 제목입니다. 쓸 수 있는 제목: {', '.join(SECTIONS)}")
+    summary, *sections = re.split(r"^(?=## )", notes, flags=re.MULTILINE)
+    if not summary.strip() or summary.startswith("- "):
+        raise ValueError("패치노트는 한두 문장의 요약으로 시작해야 합니다")
+    if not sections:
+        raise ValueError(f"섹션이 하나도 없습니다. 쓸 수 있는 섹션: {', '.join(SECTIONS)}")
+    for section in sections:
+        title, *items = section.strip().split("\n")
+        if not any(re.match(r"- \S", item) for item in items):
+            raise ValueError(f"'{title}' 섹션에 '- '로 시작하는 항목이 없습니다")
+
+
+def run(args: list[str]) -> str:
+    return subprocess.run(args, check=True, capture_output=True, text=True).stdout
+
+
+def fetch_released_pulls(repo: str, prev_tag: str, target_sha: str) -> list[dict]:
+    rev_range = f"{prev_tag}..{target_sha}" if prev_tag else target_sha
+    commits = set(run(["git", "rev-list", "--first-parent", rev_range]).split())
+    pulls = json.loads(run(["gh", "api", f"repos/{repo}/pulls?state=closed&base=main&per_page=100"]))
+    merged = [pull for pull in pulls if pull["merged_at"] and pull["merge_commit_sha"] in commits]
+    return sorted(merged, key=lambda pull: pull["merged_at"])
+
+
+def combine_notes(all_notes: list[str]) -> str:
+    summaries = {}
+    items = {title: {} for title in SECTIONS}
+    for notes in all_notes:
+        summary, *sections = re.split(r"^(?=## )", notes, flags=re.MULTILINE)
+        summaries[summary.strip()] = None
+        for section in sections:
+            title, _, content = section.partition("\n")
+            for item in re.split(r"^(?=- )", content, flags=re.MULTILINE):
+                if item.strip():
+                    items[title][item.strip()] = None
+    parts = [" ".join(summaries)]
+    parts += [f"{title}\n\n" + "\n".join(found) for title, found in items.items() if found]
+    return "\n\n".join(parts)
+
+
+def check_pull_request() -> int:
+    try:
+        notes = extract_notes(os.environ.get("PR_BODY", ""))
+        check_notes(notes)
+    except ValueError as exc:
+        print(f"::error title=패치노트::{exc}")
+        return 1
+    print(notes)
+    return 0
+
+
+def write_release_notes(output_path: str) -> int:
+    repo = os.environ["GITHUB_REPOSITORY"]
+    release_tag = os.environ["RELEASE_TAG"]
+    prev_tag = os.environ.get("PREV_TAG", "")
+    try:
+        pulls = fetch_released_pulls(repo, prev_tag, os.environ["GITHUB_SHA"])
+    except subprocess.CalledProcessError as exc:
+        print(f"::warning title=패치노트::배포 PR을 찾지 못했습니다: {exc.stderr.strip()}")
         return 1
 
-    if prev_tag and repo:
-        compare_url = f"https://github.com/{repo}/compare/{prev_tag}...{release_tag}"
-        if compare_url not in notes:
-            notes = f"{notes}\n\n**전체 변경 내역**: {compare_url}"
+    all_notes = []
+    for pull in pulls:
+        try:
+            notes = extract_notes(pull["body"] or "")
+            check_notes(notes)
+            all_notes.append(notes)
+        except ValueError as exc:
+            print(f"::warning title=패치노트::#{pull['number']}의 패치노트를 뺐습니다: {exc}")
+    if not all_notes:
+        print("::warning title=패치노트::올릴 패치노트가 없어 GitHub 기본 형식을 씁니다")
+        return 1
 
+    notes = combine_notes(all_notes)
+    if prev_tag:
+        notes += f"\n\n**전체 변경 내역**: https://github.com/{repo}/compare/{prev_tag}...{release_tag}"
     with open(output_path, "w", encoding="utf-8") as fp:
         fp.write(notes + "\n")
     return 0
 
 
 if __name__ == "__main__":
-    raise SystemExit(main())
+    raise SystemExit(write_release_notes(sys.argv[1]) if len(sys.argv) > 1 else check_pull_request())

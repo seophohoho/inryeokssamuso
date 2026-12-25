@@ -134,7 +134,7 @@ def _contest(contest):
 
 
 def _author(user):
-    return {"user_id": str(user.pk), "nickname": WITHDRAWN_NICKNAME if user.deleted_at else user.nickname}
+    return {"user_id": str(user.pk), "nickname": WITHDRAWN_NICKNAME if user.deleted_at else user.shown_nickname}
 
 
 def _contact(user):
