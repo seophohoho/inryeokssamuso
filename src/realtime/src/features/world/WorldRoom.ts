@@ -1,4 +1,4 @@
-import { CloseCode, Room, type AuthContext, type Client } from "@colyseus/core";
+import { CloseCode, Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
 import { COMPASS, type Sip } from "../../../../shared/logic/room.js";
 import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
@@ -11,11 +11,17 @@ import { recallPosition, savePositions } from "../movement/positions.js";
 import { Seating } from "../study/study.js";
 import { ENTRANCE, maps } from "./maps.js";
 import { tell, type Member } from "./member.js";
-import { forget, takeOver } from "./presence.js";
+import { forget, isElsewhere, takeOver } from "./presence.js";
 import { MapState, Player, WorldState, toOutfit } from "./state.js";
 import { readTicket } from "./ticket.js";
 
 const sipOf = (drink: ActiveDrink | undefined): Sip => ({ drink_key: drink?.drink_key ?? "", drink_until: drink?.until ? Date.parse(drink.until) : 0 });
+
+interface JoinOptions {
+  ticket?: unknown;
+  tab_id?: unknown;
+  resume?: unknown;
+}
 
 const NETWORK_DROPS: number[] = [CloseCode.ABNORMAL_CLOSURE, CloseCode.MAY_TRY_RECONNECT];
 
@@ -28,8 +34,10 @@ export class WorldRoom extends Room<{ state: WorldState }> {
   private seating = new Seating();
   private chat!: Chat;
 
-  static async onAuth(_token: string, options: { ticket?: unknown }, _context: AuthContext) {
-    return readTicket(options?.ticket);
+  static async onAuth(_token: string, options: JoinOptions, _context: AuthContext) {
+    const claims = await readTicket(options?.ticket);
+    if (options.resume === true && isElsewhere(claims.sub, options.tab_id)) throw new ServerError(realtimeConfig.close_codes.session_replaced, "replaced");
+    return claims;
   }
 
   onCreate({ channel_no = 1 }: { channel_no?: number } = {}) {
@@ -56,8 +64,9 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     this.patchRate = 0;
   }
 
-  onJoin(client: Client, _options: unknown, claims: TicketClaims) {
+  onJoin(client: Client, options: JoinOptions, claims: TicketClaims) {
     takeOver(claims.sub, {
+      tabId: options.tab_id,
       evict: () => {
         const old = this.members.get(client.sessionId);
         if (!old) return;

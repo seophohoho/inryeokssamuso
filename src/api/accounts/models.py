@@ -35,6 +35,7 @@ class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseU
     is_staff = models.BooleanField(db_default=False)
     failed_login_count = models.SmallIntegerField(db_default=0)
     locked_until = models.DateTimeField(null=True, blank=True)
+    session_id = models.UUIDField(null=True, blank=True)
 
     objects = UserManager()
     all_objects = SoftDeleteQuerySet.as_manager()
@@ -62,6 +63,7 @@ class User(UUIDModel, CreatedModel, UpdatedModel, SoftDeleteModel, AbstractBaseU
 
 class RefreshToken(UUIDModel, CreatedModel):
     user = models.ForeignKey(User, models.PROTECT, related_name="refresh_tokens")
+    session_id = models.UUIDField(null=True, blank=True)
     token_hash = models.CharField(max_length=128, unique=True)
     expires_at = models.DateTimeField()
     revoked_at = models.DateTimeField(null=True, blank=True)

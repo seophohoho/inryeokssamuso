@@ -311,7 +311,7 @@ export class HudScene extends Phaser.Scene {
     this.hall.rest();
     if (state === "joining") this.curtain.show(this, { words: "들어가는 중..." });
     else if (state === "reconnecting") this.curtain.show(this, { words: "재연결중..." });
-    else if (state === "replaced") this.curtain.show(this, { words: "다른 곳에서 접속했습니다.", button: { label: "여기서 다시 접속", done: () => void link.enter(link.channel) } });
+    else if (state === "replaced") this.curtain.show(this, { words: "다른 곳에서 접속해 로그아웃합니다." });
     else if (state === "lost") this.curtain.show(this, { words: "서버와 연결이 끊겼습니다.", button: { label: "다시 들어가기", done: () => this.pick() } });
     else {
       this.curtain.show(this, {});

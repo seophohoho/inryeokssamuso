@@ -86,16 +86,8 @@ def get_verification_by_session_token_hash(token_hash):
     return MattermostVerification.objects.filter(session_token_hash=token_hash).first()
 
 
-def get_refresh_token_owner_if_revoked(token_hash):
-    return (
-        RefreshToken.objects.filter(token_hash=token_hash, revoked_at__isnull=False)
-        .values_list("user_id", flat=True)
-        .first()
-    )
-
-
-def get_refresh_token_owner(token_hash):
-    return RefreshToken.objects.filter(token_hash=token_hash).values_list("user_id", flat=True).first()
+def get_refresh_token(token_hash):
+    return RefreshToken.objects.filter(token_hash=token_hash).first()
 
 
 def get_nickname_changes_left(user):

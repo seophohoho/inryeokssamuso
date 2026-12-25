@@ -106,7 +106,8 @@ class TokenView(PublicView):
         try:
             session = services.rotate_refresh_token(request.COOKIES.get(REFRESH_COOKIE))
         except ApiError as error:
-            return clear_auth_cookies(failure(error.error_code, error.message, error.status_code))
+            response = failure(error.error_code, error.message, error.status_code)
+            return response if error.error_code == "SESSION_REPLACED" else clear_auth_cookies(response)
         return set_auth_cookies(success(None), session)
 
 

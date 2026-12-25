@@ -17,4 +17,4 @@ class Command(BaseCommand):
         user = User.objects.filter(login_id=options["login_id"]).first()
         if user is None:
             raise CommandError("그런 계정이 없다.")
-        self.stdout.write(issue_access_token(user.pk))
+        self.stdout.write(issue_access_token(user.pk, user.session_id))
