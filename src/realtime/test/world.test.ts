@@ -3,7 +3,7 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { MAX_STEP_MS, buildRoom, footSpeed, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
 import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
@@ -147,7 +147,7 @@ test("뛴다고 알린 만큼만 더 멀리 받는다", async () => {
   const start = Date.now() - 1000;
   const { x, y } = walked(1, 0, 1000);
   report(a, { moving: true, run: true, sent_at: start });
-  report(a, { x, y, moving: true, run: true, sent_at: start + 400 });
+  report(a, { x, y, moving: true, run: true, sent_at: start + 410 });
   await until(() => a.me().x === x);
   report(a, { x: 288, y: 480, sent_at: start + 500 });
   await until(() => a.me().epoch === 1);
@@ -253,6 +253,65 @@ test("가장 빠른 음료를 마시고 뛰어도 한 걸음에 얇은 벽을 �
   const boost = Math.max(...drinksConfig.drinks.map(({ speed_multiplier }) => speed_multiplier));
   const step = (realtimeConfig.run_speed_px_per_s * boost * MAX_STEP_MS) / 1000;
   assert.ok(step <= rooms.half * 2, String(step));
+});
+
+test("빠른 탈것이 모서리를 스쳐도 화면이 간 길을 서버가 받는다", () => {
+  const { ride_half_px: ride, ride_slim_vehicles: slim, ride_mid_half_px: mid, ride_mid_vehicles: mids, ride_speeds_px_per_s: speeds } = realtimeConfig;
+  const refused: string[] = [];
+  let tried = 0;
+  for (const vehicle of ["speedster", "superbike", "pegasus"]) {
+    const half = bodyHalf(vehicle, { foot: rooms.half, ride, slim, mid, mids });
+    for (const key of Object.keys(rooms.rooms)) {
+      const room = buildRoom(rooms, key);
+      for (let x = 8; x < room.cols * 32; x += 23) {
+        for (let y = 8; y < room.rows * 32; y += 23) {
+          const from = { x, y, half };
+          if (!room.grounded(x, y) || room.solids.some((box) => touches(from, box))) continue;
+          for (const [heading, way] of Object.entries(COMPASS)) {
+            let to: Walker = from;
+            for (let i = 0; i < 5; i++) to = stride(room, to, ...way, speeds[vehicle], MAX_STEP_MS);
+            const now = 1_000_000;
+            const report = { epoch: 0, x: to.x, y: to.y, direction: heading, heading, moving: true, run: false, sent_at: now } as Parameters<typeof judge>[3];
+            tried++;
+            if (!judge(room, from, { at: now - 5 * MAX_STEP_MS, moving: true, run: false, spare: 32 }, report, now, vehicle, half)) refused.push(`${vehicle} ${key} ${x},${y} ${heading}`);
+          }
+        }
+      }
+    }
+  }
+  assert.ok(tried > 1000);
+  assert.deepEqual(refused, []);
+});
+
+test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버가 받는다", () => {
+  const { ride_half_px: ride, move_speed_px_per_s: walk, ride_speeds_px_per_s: speeds } = realtimeConfig;
+  const wrong: string[] = [];
+  let tried = 0;
+  for (const [vehicle, half, speed] of [[null, rooms.half, walk], ["kart", ride, speeds.kart], ["speedster", ride, speeds.speedster]] as const) {
+    for (const key of Object.keys(rooms.rooms)) {
+      const room = buildRoom(rooms, key);
+      for (const [x0, y0, x1, y1] of room.solids) {
+        for (const lap of [0.05, 0.45]) {
+          const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+          for (const [x, y] of [[x1 + half - lap, cy], [x0 - half + lap, cy], [cx, y1 + half - lap], [cx, y0 - half + lap]]) {
+            if (!room.grounded(x, y)) continue;
+            for (const [heading, way] of Object.entries(COMPASS)) {
+              for (const ms of [1000 / 144, 1000 / 60]) {
+                const to = stride(room, { x, y, half }, ...way, speed, ms);
+                const now = 1_000_000;
+                const report = { epoch: 0, x: to.x, y: to.y, direction: heading, heading, moving: true, run: false, sent_at: now } as Parameters<typeof judge>[3];
+                const taken = judge(room, { x, y }, { at: now - ms, moving: true, run: false, spare: 32 }, report, now, vehicle, half);
+                tried++;
+                if (!taken || Math.hypot(to.x - x, to.y - y) > (speed * ms) / 1000 + 1) wrong.push(`${vehicle} ${key} ${x},${y} ${heading}`);
+              }
+            }
+          }
+        }
+      }
+    }
+  }
+  assert.ok(tried > 1000);
+  assert.equal(wrong.length, 0, wrong.slice(0, 5).join(" / "));
 });
 
 test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {
