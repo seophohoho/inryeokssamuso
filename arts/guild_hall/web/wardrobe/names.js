@@ -167,12 +167,16 @@ const NAMES = {
     male_combat: '워커', male_rain: '장화', male_hoops: '농구화',
     male_suede: '회색 스니커즈', male_suede_navy: '남색 스니커즈', male_panda: '흑백 스니커즈', male_canvas: '검정 캔버스화',
     male_chunky: '어글리 슈즈', male_clog: '크림 클로그', male_clog_black: '검정 클로그', male_mule: '스웨이드 뮬',
+    male_boat: '보트 슈즈', male_desert: '데저트 부츠', male_hiking: '등산화', male_padded: '패딩 부츠', male_flipflops: '쪼리',
+    male_monk: '몽크 스트랩', male_retro: '레트로 러닝화', male_gomusin: '검정 고무신', male_santa: '산타 부츠', male_socks: '양말 샌들',
     female_sneakers: '운동화', female_maryjanes: '메리제인', female_flats: '플랫슈즈', female_sandals: '끈 샌들', female_ankle: '앵클부츠',
     female_tall: '롱부츠', female_fur: '털 부츠', female_hightops: '하이톱', female_chunky: '어글리 슈즈',
     female_loafers: '로퍼', female_heels: '하이힐', female_slippers: '털 슬리퍼', female_rain: '장화', female_combat: '워커',
     female_western: '웨스턴 부츠', female_runners: '러닝화', female_warmers: '레그 워머',
     female_suede: '회색 스니커즈', female_suede_pink: '분홍 스니커즈', female_panda: '흑백 스니커즈', female_canvas: '검정 캔버스화',
     female_clog: '흰 클로그', female_clog_pink: '분홍 클로그', female_mule: '스웨이드 뮬',
+    female_kkotsin: '꽃신', female_ballet: '발레 슈즈', female_gladiator: '글래디에이터 샌들', female_wedge: '웨지 샌들', female_pumps: '스트랩 펌프스',
+    female_laceup: '레이스업 부츠', female_padded: '패딩 부츠', female_bunny: '토끼 슬리퍼', female_santa: '산타 부츠', female_retro: '레트로 러닝화',
   },
 };
 

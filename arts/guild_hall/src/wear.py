@@ -162,7 +162,7 @@ class Shoe(Garment):
                     ends[part] = spot, tuple(p - q for p, q in zip(last[part], spot))
             else:
                 out.append((spot, tuple(r + self.grow for r in radii), part, 1))
-                out += [((x + dx * int(part[3:]), y + dy, z + drop + dz), r, part, 1) for (dx, dy, dz), r in self.toe]
+                out += [((x + dx * int(part[3:]), y + dy, z + drop + dz), r, part, 2) for (dx, dy, dz), r in self.toe]
         return out, drop, ends
 
     def look(self, spot):
