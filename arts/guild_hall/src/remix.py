@@ -74,9 +74,9 @@ def argyle(ground, diamond, line, size=6):
     return pattern
 
 
-def dip(upper, lower, at, knee=0.5):
+def dip(upper, lower, at, knee=0.5, elbow=0.63):
     def pattern(s):
-        edge = (knee - s.along) * 13 if s.leg else s.z - at
+        edge = (knee - s.along) * 13 if s.leg else (elbow - s.along) * 10.5 if s.arm else s.z - at
         if abs(edge) < 0.9:
             return upper if s.px % 2 else lower
         return upper if edge > 0 else lower
@@ -121,7 +121,7 @@ def emblem(color, rows, top=23.2, cell=0.85):
     def art(s):
         if s.part != "body" or not s.front:
             return None
-        row, column = int((top - s.z) / cell), int(s.x / cell + len(rows[0]) / 2)
+        row, column = int((top - s.z) / cell), math.floor(s.x / cell + len(rows[0]) / 2)
         if s.z > top or row >= len(rows) or not 0 <= column < len(rows[0]):
             return None
         return color if rows[row][column] == "#" else None
