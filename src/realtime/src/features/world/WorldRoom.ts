@@ -57,12 +57,18 @@ export class WorldRoom extends Room<{ state: WorldState }> {
   }
 
   onJoin(client: Client, _options: unknown, claims: TicketClaims) {
-    takeOver(claims.sub, () => {
-      const old = this.members.get(client.sessionId);
-      if (!old) return;
-      void this.remove(old);
-      if (old.held) old.held.reject(false);
-      else old.client.leave(realtimeConfig.close_codes.session_replaced);
+    takeOver(claims.sub, {
+      evict: () => {
+        const old = this.members.get(client.sessionId);
+        if (!old) return;
+        void this.remove(old);
+        if (old.held) old.held.reject(false);
+        else old.client.leave(realtimeConfig.close_codes.session_replaced);
+      },
+      tell: (type, message) => {
+        const member = this.members.get(client.sessionId);
+        if (member) tell(member, type, message);
+      },
     });
     const saved = recallPosition(claims.sub) ?? claims.position;
     const at = saved && maps.has(saved.map_key) && saved.direction in COMPASS ? saved : ENTRANCE;

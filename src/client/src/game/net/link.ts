@@ -1,7 +1,7 @@
 import { Callbacks, Client, type Room } from "@colyseus/sdk";
 import * as Phaser from "phaser";
 import { realtime } from "../realtime";
-import type { GachaTicketGrant, Player, Seat, TimeSyncResult } from "@shared/types/contracts";
+import type { GachaTicketGrant, Player, Seat, SeatFailed, TimeSyncResult } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import { issueTicket } from "../data/server";
@@ -22,6 +22,12 @@ export interface LiveMap {
 export interface Place {
   mapKey: string;
   player: Player;
+}
+
+interface Wish {
+  mapKey: string;
+  seatId: string;
+  again: boolean;
 }
 
 export interface MapEvents {
@@ -45,7 +51,7 @@ interface LiveState {
 type Live = Room<any, LiveState>;
 
 const BACKOFF = [1000, 2000, 4000, 8000, 16000];
-const RELAYED = ["chat_message", "chat_failed", "seat_failed", "study_ended", "study_end_failed", "travel_failed"];
+const RELAYED = ["chat_message", "chat_failed", "study_ended", "study_end_failed", "travel_failed"];
 const FULL = /is locked|already full/;
 
 const codeOf = (error: unknown) => (error as { code?: number } | null)?.code;
@@ -62,6 +68,7 @@ export class Link {
   private turn = 0;
   private offset = 0;
   private timer = 0;
+  private wish: Wish | null = null;
   private readonly gifts: GachaTicketGrant[] = [];
 
   constructor(private readonly userId: string) {}
@@ -74,6 +81,10 @@ export class Link {
     let seated = false;
     this.room?.state?.maps?.forEach((map) => map.seats?.forEach((seat) => (seated ||= seat.user_id === this.userId)));
     return seated;
+  }
+
+  get wishedSeat() {
+    return this.wish?.seatId ?? null;
   }
 
   map(key: string) {
@@ -111,6 +122,18 @@ export class Link {
     if (this.state === "joined") this.room?.send(type, body);
   }
 
+  sit(seatId: string) {
+    const { place } = this;
+    if (!place) return;
+    this.wish = { mapKey: place.mapKey, seatId, again: false };
+    this.send("seat_take", { seat_id: seatId });
+  }
+
+  rise() {
+    this.wish = null;
+    this.send("seat_leave");
+  }
+
   async enter(channel: number) {
     this.drop();
     const turn = this.turn;
@@ -143,6 +166,7 @@ export class Link {
   private set(state: LinkState) {
     if (this.state === state) return;
     this.state = state;
+    if (state === "idle" || state === "replaced") this.wish = null;
     this.events.emit("state", state);
   }
 
@@ -171,7 +195,20 @@ export class Link {
     this.watch(room);
     this.set("joined");
     this.events.emit("entered");
+    this.sitAgain();
     if (this.gifts.length) this.events.emit("gifted", this.gifts.splice(0));
+  }
+
+  private sitAgain() {
+    const { wish, place } = this;
+    if (!wish) return;
+    if (place?.mapKey !== wish.mapKey) {
+      this.wish = null;
+      this.events.emit("unseated");
+      return;
+    }
+    wish.again = true;
+    this.send("seat_take", { seat_id: wish.seatId });
   }
 
   private async admit() {
@@ -183,7 +220,18 @@ export class Link {
   private relay(room: Live) {
     const mine = () => this.room === room;
     room.onStateChange(() => {
-      if (mine() && this.state === "joined") this.events.emit("patch");
+      if (!mine() || this.state !== "joined") return;
+      if (this.wish?.again && this.seated) {
+        this.wish.again = false;
+        this.events.emit("reseated");
+      }
+      this.events.emit("patch");
+    });
+    room.onMessage("seat_failed", (message: SeatFailed) => {
+      if (!mine()) return;
+      const wish = this.wish?.seatId === message.seat_id ? this.wish : null;
+      if (wish) this.wish = null;
+      this.events.emit(wish?.again ? "unseated" : "seat_failed", message);
     });
     room.onMessage("time_sync_result", ({ client_sent, server_now }: TimeSyncResult) => {
       this.offset = server_now - (client_sent + Date.now()) / 2;
@@ -231,6 +279,8 @@ export class Link {
       window.clearTimeout(this.timer);
       room.send("time_sync_request", { client_sent: Date.now() });
       this.set("joined");
+      if (this.wish) this.send("seat_take", { seat_id: this.wish.seatId });
+      else this.send("seat_leave");
       this.events.emit("resumed");
       this.events.emit("patch");
     });
