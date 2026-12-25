@@ -10,22 +10,12 @@ class Migration(migrations.Migration):
     operations = [
         migrations.AddField(
             model_name='drinkorder',
-            name='speed_ends_at',
+            name='effect_ends_at',
             field=models.DateTimeField(blank=True, null=True),
         ),
         migrations.AddField(
             model_name='drinkorder',
-            name='speed_starts_at',
-            field=models.DateTimeField(blank=True, null=True),
-        ),
-        migrations.AddField(
-            model_name='drinkorder',
-            name='study_ends_at',
-            field=models.DateTimeField(blank=True, null=True),
-        ),
-        migrations.AddField(
-            model_name='drinkorder',
-            name='study_starts_at',
+            name='effect_starts_at',
             field=models.DateTimeField(blank=True, null=True),
         ),
     ]

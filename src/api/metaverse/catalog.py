@@ -46,11 +46,6 @@ def gacha_pool(avatar_key, grade):
 
 
 @cache
-def study_bonus_per_minute():
-    return _read("drinks.json")["study_bonus_per_minute"]
-
-
-@cache
 def drinks():
     return {drink["drink_key"]: drink for drink in _read("drinks.json")["drinks"]}
 

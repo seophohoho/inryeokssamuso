@@ -6,6 +6,7 @@ import { matchMaker } from "@colyseus/core";
 import { Client, type Room } from "@colyseus/sdk";
 import { SignJWT } from "jose";
 import { buildRoom, touches, type RoomsFile } from "../../shared/logic/room.js";
+import type { ActiveDrink } from "../../shared/types/contracts.js";
 
 export interface Call {
   method: string;
@@ -19,7 +20,7 @@ export const calls: Call[] = [];
 export const failing = new Set<string>();
 export const slow = new Map<string, number>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
-export const drunk = { speed_until: null as string | null };
+export const drunk = { active_drink: { drink_key: null, until: null } as ActiveDrink };
 export const newOutfit: Record<string, string | null> = { ...outfit, hat: "cap_01", laptop: "baekbook" };
 
 const fake = createServer(async (request, response) => {
@@ -83,8 +84,8 @@ export function sdk() {
   return new Client(`ws://127.0.0.1:${PORT}`);
 }
 
-export async function ticket(userId: string, position: object | null = null, claims: { expires?: string; secret?: string; speed_until?: string } = {}) {
-  return new SignJWT({ nickname: `n-${userId.slice(0, 8)}`, avatar_key: "cat_01", skin_color: "#dea57c", outfit, position, speed_until: claims.speed_until ?? null })
+export async function ticket(userId: string, position: object | null = null, claims: { expires?: string; secret?: string; active_drink?: ActiveDrink } = {}) {
+  return new SignJWT({ nickname: `n-${userId.slice(0, 8)}`, avatar_key: "cat_01", skin_color: "#dea57c", outfit, position, active_drink: claims.active_drink ?? { drink_key: null, until: null } })
     .setProtectedHeader({ alg: "HS256" })
     .setSubject(userId)
     .setIssuedAt()
@@ -109,9 +110,9 @@ export interface Spot {
   direction: string;
 }
 
-export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null, speed_until = undefined as string | undefined } = {}): Promise<Player> {
+export async function join({ userId = randomUUID() as string, channel = 1, position = null as Spot | null, active_drink = undefined as ActiveDrink | undefined } = {}): Promise<Player> {
   const { room_id } = (await channelList()).find((item) => item.channel_no === channel)!;
-  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position, { speed_until }) });
+  const room = await sdk().joinById<any>(room_id, { ticket: await ticket(userId, position, { active_drink }) });
   room.reconnection.enabled = false;
   const player: Player = {
     userId,
@@ -182,7 +183,7 @@ export async function leaveAll() {
   for (const { roomId } of await matchMaker.query({})) (matchMaker.getLocalRoomById(roomId) as any)._rejectPendingReconnections("test");
   failing.clear();
   slow.clear();
-  drunk.speed_until = null;
+  drunk.active_drink = { drink_key: null, until: null };
   delete newOutfit.vehicle;
   delete newOutfit.vehicle_color;
   await until(async () => true);

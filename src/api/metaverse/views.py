@@ -77,14 +77,14 @@ class MyDrinkOrdersView(APIView):
     def post(self, request):
         serializer = DrinkOrderSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
-        return success(services.order_drink(request.user.pk, serializer.validated_data["drink_key"]), status=201)
+        return success(services.order_drink(request.user.pk, **serializer.validated_data), status=201)
 
 
-class MyDrinkEffectsView(APIView):
+class MyActiveDrinkView(APIView):
     permission_classes = [IsAuthenticated]
 
     def get(self, request):
-        return success(selectors.get_active_effects(request.user.pk))
+        return success(selectors.get_active_drink(request.user.pk))
 
 
 class MyGachaView(APIView):
@@ -159,5 +159,4 @@ class InternalCharacterView(InternalAPIView):
         character = selectors.get_character(user_id)
         if character is None:
             raise ApiError("NOT_FOUND", "캐릭터가 없습니다.", 404)
-        speed_until = selectors.get_active_effects(user_id)["speed_until"]
-        return success({**character_data(character), "speed_until": speed_until})
+        return success({**character_data(character), "active_drink": selectors.get_active_drink(user_id)})

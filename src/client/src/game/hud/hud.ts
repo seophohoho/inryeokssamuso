@@ -23,6 +23,7 @@ import { Settings } from "../windows/settings";
 import { Shop } from "../windows/shop";
 import { Wardrobe } from "../windows/wardrobe";
 import { Beacons, type Beacon } from "./beacons";
+import { Buffs } from "./buff";
 import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
@@ -62,6 +63,7 @@ export class HudScene extends Phaser.Scene {
   private overhead!: Overhead;
   private others!: Phaser.GameObjects.Container;
   private status!: Status;
+  private buffs!: Buffs;
   private readonly buttons = new Map<MenuKey, Button>();
   private readonly heard = new WeakSet<KeyboardEvent>();
   private caps!: Phaser.GameObjects.Container;
@@ -100,6 +102,7 @@ export class HudScene extends Phaser.Scene {
     this.frame.add(this.others);
     this.overhead = new Overhead(this, this.frame, me.nickname, () => this.hall.since, true);
     this.status = new Status(this, this.frame);
+    this.buffs = new Buffs(this, this.frame);
     this.menu();
     this.chat = new Chat(
       this,
@@ -141,7 +144,8 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
-    this.status.show(this.hall.roomName, this.world.points, this.world.effects);
+    this.status.show(this.hall.roomName, this.world.points);
+    this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("chat")!.setOn(this.chat.isOpen);
     this.guide();
@@ -166,7 +170,7 @@ export class HudScene extends Phaser.Scene {
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
     const placed = this.signs.show(signs, this.world.keys.name("use"));
-    this.beacons.show(beacons, [this.status.area, CHAT_AREA, MENU_AREA, ...placed], dragging);
+    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, ...placed], dragging);
   }
 
   private show(app: App) {

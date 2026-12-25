@@ -14,7 +14,6 @@ export type VerificationStatusValue = "PENDING" | "VERIFIED" | "EXPIRED" | "CONS
 export type LoginId = string;
 export type Password = string;
 export type PhotoInput = string | null;
-export type DrinkEffect = "SPEED" | "STUDY";
 export type GuideKey = "MOVE" | "BOARD" | "STUDY";
 export type DateString = string;
 export type Direction = "N" | "NE" | "E" | "SE" | "S" | "SW" | "W" | "NW";
@@ -45,7 +44,7 @@ export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type InternalCharacter = Character & {
-  speed_until: Timestamp | null;
+  active_drink: ActiveDrink;
 };
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
@@ -180,19 +179,20 @@ export interface PasswordReset {
 export interface Withdrawal {
   password: string;
 }
-export interface ActiveEffects {
-  speed_until: Timestamp | null;
-  study_until: Timestamp | null;
+export interface ActiveDrink {
+  drink_key: string | null;
+  until: Timestamp | null;
 }
 export interface DrinkOrder {
   drink_key: string;
+  replaces_until?: Timestamp | null;
 }
 export interface DrinkOrderResult {
   id: Uuid;
   drink_key: string;
   price: number;
   points: number;
-  effects: ActiveEffects;
+  active_drink: ActiveDrink;
 }
 export interface Outfit {
   hair: string | null;
@@ -531,7 +531,8 @@ export interface Player {
   run: boolean;
   moved_at: number;
   epoch: number;
-  speed_until: number;
+  drink_key: string;
+  drink_until: number;
 }
 export interface Seat {
   user_id: Uuid;
@@ -599,7 +600,7 @@ export interface TicketClaims {
   skin_color: string;
   outfit: Outfit;
   position: Position | null;
-  speed_until: Timestamp | null;
+  active_drink: ActiveDrink;
   iat: number;
   exp: number;
 }
@@ -782,14 +783,13 @@ export interface GachaConfig {
   }[];
 }
 export interface DrinksConfig {
-  speed_multiplier: number;
-  study_bonus_per_minute: number;
   drinks: {
     drink_key: string;
     name: string;
     price: number;
-    effects: DrinkEffect[];
     minutes: number;
+    study_bonus_per_minute: number;
+    speed_multiplier: number;
   }[];
 }
 export interface SeatsConfig {

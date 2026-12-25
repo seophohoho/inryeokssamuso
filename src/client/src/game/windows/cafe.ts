@@ -1,24 +1,28 @@
 import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
-import { DRINKS, EFFECTS, effectWords, type Drink } from "../character/drinks";
+import { DRINKS, drinkIcon, effectWords, type Drink } from "../character/drinks";
 import { clock } from "../hud/overhead";
+import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
 import { Flow, icon, paper, text, trouble, waiting } from "../ui/flow";
+import { openPopup } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ACCENT, SIZE, SOFT } from "../ui/theme";
+import { ACCENT, SHADE, SIZE, SOFT } from "../ui/theme";
 import { LINE, MAIN, SHUT, type App, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { LEFT, RACK, STAGE, TOP } from "./stage";
 
 const TITLE = "카페";
-const CALM = "음료는 사는 즉시 마십니다. 같은 효과를 또 사면 시간이 이어집니다.";
+const CALM = "음료는 사는 즉시 마십니다. 한 번에 한 종류만 되고, 같은 음료를 또 사면 시간이 이어집니다.";
 const KEEPER = { picture: "cafe_cashier", scale: 4, floor: 24 };
 const COLUMNS = 2;
 const GAP = 12;
 const PAD = 21;
 const PICTURE = { w: 72, h: 96, space: 15 };
 const TICK = 500;
+const ASK = { w: 600, button: 192, tall: 60 };
+const LINES = Math.max(...DRINKS.map((drink) => effectWords(drink).length));
 
 export class Cafe implements App {
   private shell!: WindowScene;
@@ -89,13 +93,15 @@ export class Cafe implements App {
     const short = drink.price - world.points;
     return paper(shell, "card", wide, PAD, (flow) => {
       const top = flow.y;
-      flow.box.add(icon(shell, `drink_${drink.drink_key}`).setPosition(flow.x, top));
+      flow.box.add(icon(shell, drinkIcon(drink)).setPosition(flow.x, top));
       const words = new Flow(shell, flow.box, flow.x + PICTURE.w + PICTURE.space, top + 3, flow.width - PICTURE.w - PICTURE.space);
       words.text(drink.name, { bold: true });
-      effectWords(drink).forEach((line, i) => words.text(line, { size: SIZE.small, color: SOFT }, i ? 3 : 6));
+      const effects = effectWords(drink);
+      effects.forEach((line, i) => words.text(line, { size: SIZE.small, color: SOFT }, i ? 3 : 6));
+      const last = words.y;
       words.text(short > 0 ? `${short}포인트 모자람` : `${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
-      flow.y = Math.max(top + PICTURE.h, words.y);
-      flow.put(new Button(shell, `${drink.price}포인트`, () => void this.order(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 15);
+      flow.y = Math.max(top + PICTURE.h, words.y + (words.y - last) * (LINES - effects.length));
+      flow.put(new Button(shell, `${drink.price}포인트`, () => this.choose(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 15);
     }).box;
   }
 
@@ -109,24 +115,40 @@ export class Cafe implements App {
   private tell() {
     const { shell, world, board } = this;
     board.removeAll(true);
-    let y = 0;
-    for (const { effect, left } of world.effects) {
-      const title = text(shell, EFFECTS[effect].title, { size: SIZE.small, color: SOFT }).setPosition(0, y);
-      const time = text(shell, clock(left), { bold: true, color: ACCENT });
-      board.add([title, time.setPosition(STAGE.w - time.width, y - 3)]);
-      y += 36;
-    }
-    if (!y) board.add(text(shell, "마신 음료가 없습니다.", { size: SIZE.small, color: SOFT }));
+    const now = world.drinking;
+    if (!now) return void board.add(text(shell, "마신 음료가 없습니다.", { size: SIZE.small, color: SOFT }));
+    const time = text(shell, clock(now.left), { bold: true, color: ACCENT });
+    board.add([text(shell, now.drink.name, { size: SIZE.small, color: SOFT }), time.setPosition(STAGE.w - time.width, -3)]);
   }
 
-  private async order(drink: Drink) {
+  private choose(drink: Drink) {
+    const now = this.world.drinking;
     if (this.isBusy) return;
+    if (!now || now.drink === drink) return void this.order(drink, null);
+    openPopup(this.shell, (popup) => {
+      const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
+      const { box, skin } = paper(popup, "panel", ASK.w, 42, (flow) => {
+        flow.text(`${drink.name}로 바꿔 마시겠습니까?`, { align: "center", bold: true });
+        flow.text(`${now.drink.name}의 남은 시간(${clock(now.left)})이 사라집니다.`, { align: "center", size: SIZE.small, color: SOFT }, 12);
+        const no = new Button(popup, "아니요", () => popup.close(), { width: ASK.button, height: ASK.tall });
+        const yes = new Button(popup, "바꾸기", () => {
+          popup.close();
+          void this.order(drink, now.until);
+        }, { look: "main", width: ASK.button, height: ASK.tall });
+        flow.row([yes, no], { align: "center", gap: 30, space: 24 });
+      });
+      skin.setInteractive({ cursor: "default" });
+      popup.frame.add([shade, box.setPosition((WIDTH - box.width) / 2, Math.round((HEIGHT - box.height) / 2))]);
+    });
+  }
+
+  private async order(drink: Drink, replacesUntil: string | null) {
     const { shell, world } = this;
     this.isBusy = true;
     this.draw(shell.at);
     let words = `${drink.name}: ${drink.minutes}분 동안 ${effectWords(drink).join(", ")}`;
     try {
-      await world.drink(drink);
+      await world.drink(drink, replacesUntil);
     } catch (error) {
       words = describeError(error).message;
       await world.load(closetFile(shell)).catch(() => {});

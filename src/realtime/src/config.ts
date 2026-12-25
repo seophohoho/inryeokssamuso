@@ -8,6 +8,7 @@ export const realtimeConfig = read<RealtimeConfig>("realtime");
 export const roomsFile = read<RoomsFile>("rooms");
 export const seatsConfig = read<SeatsConfig>("seats");
 export const drinksConfig = read<DrinksConfig>("drinks");
+export const drinkBoosts = Object.fromEntries(drinksConfig.drinks.map(({ drink_key, speed_multiplier }) => [drink_key, speed_multiplier]));
 
 export function secret(name: string): string {
   const value = process.env[name];

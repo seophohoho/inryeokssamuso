@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
 import type { Player, SeatFailed } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
-import { BOOST } from "../character/drinks";
+import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
@@ -686,8 +686,8 @@ export class HallScene extends Phaser.Scene {
   }
 
   private walk(x: number, y: number, ms: number): [string | null, number] {
-    const speedUntil = this.mapState()?.players.get(this.world.me.user_id)?.speed_until ?? 0;
-    const speed = footSpeed(this.world.running ? RUN : WALK, speedUntil, this.world.link.now(), BOOST);
+    const me = this.mapState()?.players.get(this.world.me.user_id);
+    const speed = footSpeed(this.world.running ? RUN : WALK, me, this.world.link.now(), BOOSTS);
     this.steered = 0;
     if (!x && !y) {
       this.turning = 0;

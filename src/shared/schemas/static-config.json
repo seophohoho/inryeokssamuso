@@ -112,8 +112,6 @@
     "drinks_config": {
       "type": "object",
       "properties": {
-        "speed_multiplier": { "type": "number", "exclusiveMinimum": 1 },
-        "study_bonus_per_minute": { "type": "integer", "minimum": 1 },
         "drinks": {
           "type": "array",
           "minItems": 1,
@@ -123,14 +121,15 @@
               "drink_key": { "type": "string", "pattern": "^[a-z0-9_]+$", "maxLength": 50 },
               "name": { "type": "string", "maxLength": 20 },
               "price": { "type": "integer", "minimum": 1 },
-              "effects": { "type": "array", "minItems": 1, "uniqueItems": true, "items": { "$ref": "cafe.json#/$defs/drink_effect" } },
-              "minutes": { "type": "integer", "minimum": 1 }
+              "minutes": { "type": "integer", "minimum": 1 },
+              "study_bonus_per_minute": { "type": "integer", "minimum": 0 },
+              "speed_multiplier": { "type": "number", "minimum": 1 }
             },
-            "required": ["drink_key", "name", "price", "effects", "minutes"]
+            "required": ["drink_key", "name", "price", "minutes", "study_bonus_per_minute", "speed_multiplier"]
           }
         }
       },
-      "required": ["speed_multiplier", "study_bonus_per_minute", "drinks"]
+      "required": ["drinks"]
     },
     "seats_config": {
       "type": "object",

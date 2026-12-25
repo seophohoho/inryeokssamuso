@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ActiveEffects, Character, DrinkEffect, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
@@ -8,10 +8,10 @@ import { profilePage } from "../board/profile";
 import { studentList } from "../board/students";
 import { itemKey } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
-import type { Drink } from "../character/drinks";
+import { DRINKS, type Drink } from "../character/drinks";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, completeOnboarding, fetchCharacter, fetchEffects, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
+import { buyItem, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
@@ -40,7 +40,7 @@ export class World {
   readonly guides = new Set<GuideKey>();
   private readonly finished = new Set<GuideKey>();
   private readonly owned = new Set<string>();
-  private ends: Record<DrinkEffect, number> = { SPEED: 0, STUDY: 0 };
+  private sip: ActiveDrink = { drink_key: null, until: null };
   private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
@@ -64,9 +64,9 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
-    const [character, items, effects] = await Promise.all([fetchCharacter(), fetchItems(), fetchEffects()]);
+    const [character, items, sip] = await Promise.all([fetchCharacter(), fetchItems(), fetchActiveDrink()]);
     this.keep(items);
-    this.brew(effects);
+    this.sip = sip;
     if (character) this.remind(character);
     const look = lookOf(closet, character);
     if (sameLook(look, this.look)) return;
@@ -84,16 +84,18 @@ export class World {
     this.points = points;
   }
 
-  get effects() {
-    const now = this.link.now();
-    return (["SPEED", "STUDY"] as const).map((effect) => ({ effect, left: this.ends[effect] - now })).filter(({ left }) => left > 0);
+  get drinking() {
+    const { drink_key, until } = this.sip;
+    const drink = DRINKS.find((one) => one.drink_key === drink_key);
+    const left = until ? Date.parse(until) - this.link.now() : 0;
+    return drink && until && left > 0 ? { drink, until, left } : null;
   }
 
-  async drink({ drink_key, effects: given }: Drink) {
-    const { points, effects } = await orderDrink(drink_key);
+  async drink({ drink_key }: Drink, replacesUntil: string | null) {
+    const { points, active_drink } = await orderDrink(drink_key, replacesUntil);
     this.points = points;
-    this.brew(effects);
-    if (given.includes("SPEED")) this.link.send("character_changed");
+    this.sip = active_drink;
+    this.link.send("character_changed");
   }
 
   async loadGacha() {
@@ -153,11 +155,6 @@ export class World {
     this.points = points;
     for (const key of item_keys) this.owned.add(key);
     this.isLoaded = true;
-  }
-
-  private brew({ speed_until, study_until }: ActiveEffects) {
-    const at = (time: string | null) => (time ? Date.parse(time) : 0);
-    this.ends = { SPEED: at(speed_until), STUDY: at(study_until) };
   }
 
   private dress(look: Look) {

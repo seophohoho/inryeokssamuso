@@ -7,6 +7,8 @@ from datetime import timedelta
 import jwt
 from django.conf import settings
 from django.db import IntegrityError, transaction
+from django.db.models import Value
+from django.db.models.functions import Least
 from django.utils import timezone
 
 from accounts import services as account_services
@@ -130,7 +132,7 @@ def buy_item(user_id, item_key):
         return {"item_key": item_key, "points": selectors.get_point_balance(user_id)}
 
 
-def order_drink(user_id, drink_key):
+def order_drink(user_id, drink_key, replaces_until=None):
     drink = catalog.drinks().get(drink_key)
     if drink is None:
         raise ApiError("UNKNOWN_DRINK", "없는 음료입니다.", 400)
@@ -139,15 +141,22 @@ def order_drink(user_id, drink_key):
         if selectors.get_point_balance(user_id) < drink["price"]:
             raise ApiError("NOT_ENOUGH_POINTS", "포인트가 모자랍니다.", 409)
         now = timezone.now()
-        ends = selectors.get_effect_ends(user_id)
-        order = DrinkOrder(user_id=user_id, drink_key=drink_key)
-        if "SPEED" in drink["effects"]:
-            order.speed_starts_at = max(now, ends["SPEED"] or now)
-            order.speed_ends_at = order.speed_starts_at + timedelta(minutes=drink["minutes"])
-        if "STUDY" in drink["effects"]:
-            order.study_starts_at = max(now, ends["STUDY"] or now)
-            order.study_ends_at = order.study_starts_at + timedelta(minutes=drink["minutes"])
-        order.save()
+        starts_at = now
+        active = selectors.get_last_active_order(user_id, now)
+        if active and active.drink_key == drink_key:
+            starts_at = active.effect_ends_at
+        elif active:
+            if active.effect_ends_at != replaces_until:
+                raise ApiError("OTHER_DRINK_ACTIVE", "마신 음료의 남은 시간이 달라졌습니다. 다시 골라 주세요.", 409)
+            DrinkOrder.objects.filter(user_id=user_id, effect_ends_at__gt=now).update(
+                effect_starts_at=Least("effect_starts_at", Value(now)), effect_ends_at=now
+            )
+        order = DrinkOrder.objects.create(
+            user_id=user_id,
+            drink_key=drink_key,
+            effect_starts_at=starts_at,
+            effect_ends_at=starts_at + timedelta(minutes=drink["minutes"]),
+        )
         PointTransaction.objects.create(
             user_id=user_id,
             kind=PointTransaction.Kind.ORDER,
@@ -159,7 +168,7 @@ def order_drink(user_id, drink_key):
             "drink_key": drink_key,
             "price": drink["price"],
             "points": selectors.get_point_balance(user_id),
-            "effects": selectors.get_active_effects(user_id),
+            "active_drink": selectors.get_active_drink(user_id),
         }
 
 
@@ -295,7 +304,7 @@ def end_study(user_id, session_id):
         if ended == 0:
             raise ApiError("STUDY_ALREADY_ENDED", "이미 끝난 공부 기록입니다.", 409)
         minutes = int((now - session.started_at).total_seconds() // 60)
-        bonus = selectors.get_boosted_minutes(user_id, session.started_at, now) * catalog.study_bonus_per_minute()
+        bonus = selectors.get_drink_bonus(user_id, session.started_at, now)
         earned = minutes * catalog.points()["study_points_per_minute"] + bonus
         if earned > 0:
             PointTransaction.objects.create(
@@ -328,7 +337,7 @@ def issue_ticket(user):
         "skin_color": character.skin_color,
         "outfit": catalog.full_outfit(character.outfit),
         "position": position and {name: getattr(position, name) for name in ("map_key", "x", "y", "direction")},
-        "speed_until": selectors.get_active_effects(user.pk)["speed_until"],
+        "active_drink": selectors.get_active_drink(user.pk),
         "iat": now,
         "exp": now + TICKET_SECONDS,
     }

@@ -1,8 +1,8 @@
 import { realtime, sizes } from "../realtime";
-import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, rideSpeed, stride, type Room } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, rideSpeed, stride, type Room, type Sip } from "@shared/logic/room";
 import type { Character, Player } from "@shared/types/contracts";
 import type { ClosetFile } from "../character/closet";
-import { BOOST } from "../character/drinks";
+import { BOOSTS } from "../character/drinks";
 import type { Figure } from "../character/figure";
 import { lookOf, sameLook, type Look } from "../character/look";
 import type { Overhead } from "../hud/overhead";
@@ -35,7 +35,7 @@ export class Remote {
   private shown: Mark | null = null;
   private latest: Mark | null = null;
   private ahead: Mark[] = [];
-  private speedUntil = 0;
+  private sip?: Sip;
 
   constructor(
     readonly figure: Figure,
@@ -48,8 +48,8 @@ export class Remote {
     return bodyHalf(this.vehicle, sizes(this.onFoot));
   }
 
-  sample({ x, y, direction, heading, moving, run, moved_at, speed_until }: Player) {
-    this.speedUntil = speed_until;
+  sample({ x, y, direction, heading, moving, run, moved_at, drink_key, drink_until }: Player) {
+    this.sip = { drink_key, drink_until };
     const mark: Mark = { time: moved_at, x, y, direction, heading, moving, run };
     const { latest, shown } = this;
     if (latest && FIELDS.every((field) => latest[field] === mark[field])) return;
@@ -68,7 +68,7 @@ export class Remote {
   }
 
   onFootSpeed(run: boolean, at: number) {
-    return footSpeed(run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s, this.speedUntil, at, BOOST);
+    return footSpeed(run ? realtime.run_speed_px_per_s : realtime.move_speed_px_per_s, this.sip, at, BOOSTS);
   }
 
   view(serverNow: number) {
