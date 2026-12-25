@@ -12739,6 +12739,66 @@
       "hat_file": "out/characters/hair_hat/male_spiketail.png"
     },
     {
+      "name": "male_comma",
+      "body": "base",
+      "file": "out/characters/hair/male_comma.png",
+      "hat_file": "out/characters/hair_hat/male_comma.png"
+    },
+    {
+      "name": "male_curtain",
+      "body": "base",
+      "file": "out/characters/hair/male_curtain.png",
+      "hat_file": "out/characters/hair_hat/male_curtain.png"
+    },
+    {
+      "name": "male_antenna",
+      "body": "base",
+      "file": "out/characters/hair/male_antenna.png",
+      "hat_file": "out/characters/hair_hat/male_antenna.png"
+    },
+    {
+      "name": "male_ivy",
+      "body": "base",
+      "file": "out/characters/hair/male_ivy.png",
+      "hat_file": "out/characters/hair_hat/male_ivy.png"
+    },
+    {
+      "name": "male_fauxhawk",
+      "body": "base",
+      "file": "out/characters/hair/male_fauxhawk.png",
+      "hat_file": "out/characters/hair_hat/male_fauxhawk.png"
+    },
+    {
+      "name": "male_manbun",
+      "body": "base",
+      "file": "out/characters/hair/male_manbun.png",
+      "hat_file": "out/characters/hair_hat/male_manbun.png"
+    },
+    {
+      "name": "male_cornrows",
+      "body": "base",
+      "file": "out/characters/hair/male_cornrows.png",
+      "hat_file": "out/characters/hair_hat/male_cornrows.png"
+    },
+    {
+      "name": "male_bedhead",
+      "body": "base",
+      "file": "out/characters/hair/male_bedhead.png",
+      "hat_file": "out/characters/hair_hat/male_bedhead.png"
+    },
+    {
+      "name": "male_hippie",
+      "body": "base",
+      "file": "out/characters/hair/male_hippie.png",
+      "hat_file": "out/characters/hair_hat/male_hippie.png"
+    },
+    {
+      "name": "male_hightail",
+      "body": "base",
+      "file": "out/characters/hair/male_hightail.png",
+      "hat_file": "out/characters/hair_hat/male_hightail.png"
+    },
+    {
       "name": "female_pixie",
       "body": "base_female",
       "file": "out/characters/hair/female_pixie.png",
@@ -12881,6 +12941,66 @@
       "body": "base_female",
       "file": "out/characters/hair/female_bowbun.png",
       "hat_file": "out/characters/hair_hat/female_bowbun.png"
+    },
+    {
+      "name": "female_lowtails",
+      "body": "base_female",
+      "file": "out/characters/hair/female_lowtails.png",
+      "hat_file": "out/characters/hair_hat/female_lowtails.png"
+    },
+    {
+      "name": "female_sidebraid",
+      "body": "base_female",
+      "file": "out/characters/hair/female_sidebraid.png",
+      "hat_file": "out/characters/hair_hat/female_sidebraid.png"
+    },
+    {
+      "name": "female_afro",
+      "body": "base_female",
+      "file": "out/characters/hair/female_afro.png",
+      "hat_file": "out/characters/hair_hat/female_afro.png"
+    },
+    {
+      "name": "female_halfbun",
+      "body": "base_female",
+      "file": "out/characters/hair/female_halfbun.png",
+      "hat_file": "out/characters/hair_hat/female_halfbun.png"
+    },
+    {
+      "name": "female_apple",
+      "body": "base_female",
+      "file": "out/characters/hair/female_apple.png",
+      "hat_file": "out/characters/hair_hat/female_apple.png"
+    },
+    {
+      "name": "female_catbuns",
+      "body": "base_female",
+      "file": "out/characters/hair/female_catbuns.png",
+      "hat_file": "out/characters/hair_hat/female_catbuns.png"
+    },
+    {
+      "name": "female_beehive",
+      "body": "base_female",
+      "file": "out/characters/hair/female_beehive.png",
+      "hat_file": "out/characters/hair_hat/female_beehive.png"
+    },
+    {
+      "name": "female_boxbraids",
+      "body": "base_female",
+      "file": "out/characters/hair/female_boxbraids.png",
+      "hat_file": "out/characters/hair_hat/female_boxbraids.png"
+    },
+    {
+      "name": "female_wavybob",
+      "body": "base_female",
+      "file": "out/characters/hair/female_wavybob.png",
+      "hat_file": "out/characters/hair_hat/female_wavybob.png"
+    },
+    {
+      "name": "female_parted",
+      "body": "base_female",
+      "file": "out/characters/hair/female_parted.png",
+      "hat_file": "out/characters/hair_hat/female_parted.png"
     }
   ],
   "tops": [
