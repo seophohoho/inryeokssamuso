@@ -65,7 +65,10 @@
     "#925a44",
     "#bd7f5d",
     "#dea57c",
-    "#f1c69d"
+    "#f1c69d",
+    "#701e28",
+    "#a0282c",
+    "#cc3e30"
   ],
   "floor": {
     "file": "out/floor.png",
@@ -16114,6 +16117,44 @@
       }
     },
     {
+      "name": "citycar",
+      "file": "out/characters/vehicle/citycar.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -2,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "hatchback",
+      "file": "out/characters/vehicle/hatchback.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "bicycle",
       "file": "out/characters/vehicle/bicycle.png",
       "bodies": [
@@ -16149,6 +16190,44 @@
         "long": 14,
         "wide": 4.5,
         "ahead": 4
+      }
+    },
+    {
+      "name": "retro",
+      "file": "out/characters/vehicle/retro.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "boxcar",
+      "file": "out/characters/vehicle/boxcar.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
       }
     },
     {
@@ -16197,6 +16276,63 @@
         "base_female"
       ],
       "lift": 1,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "sedan",
+      "file": "out/characters/vehicle/sedan.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "wagon",
+      "file": "out/characters/vehicle/wagon.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "crossover",
+      "file": "out/characters/vehicle/crossover.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0,
       "pose": "sit",
       "steed": false,
       "slim": false,
@@ -16304,6 +16440,82 @@
       }
     },
     {
+      "name": "coupe",
+      "file": "out/characters/vehicle/coupe.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "electric",
+      "file": "out/characters/vehicle/electric.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": false,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "targa",
+      "file": "out/characters/vehicle/targa.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "tuner",
+      "file": "out/characters/vehicle/tuner.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "motorcycle",
       "file": "out/characters/vehicle/motorcycle.png",
       "bodies": [
@@ -16320,6 +16532,44 @@
         "long": 15.5,
         "wide": 4.5,
         "ahead": 4
+      }
+    },
+    {
+      "name": "gt",
+      "file": "out/characters/vehicle/gt.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "monster",
+      "file": "out/characters/vehicle/monster.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 7,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
       }
     },
     {
@@ -16380,6 +16630,63 @@
       }
     },
     {
+      "name": "wedge",
+      "file": "out/characters/vehicle/wedge.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "luxury",
+      "file": "out/characters/vehicle/luxury.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "limo",
+      "file": "out/characters/vehicle/limo.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "cabrio",
       "file": "out/characters/vehicle/cabrio.png",
       "bodies": [
@@ -16415,6 +16722,25 @@
         "long": 15.5,
         "wide": 4.5,
         "ahead": 4
+      }
+    },
+    {
+      "name": "rally",
+      "file": "out/characters/vehicle/rally.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -2,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
       }
     },
     {
@@ -16475,6 +16801,44 @@
       }
     },
     {
+      "name": "hypercar",
+      "file": "out/characters/vehicle/hypercar.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "stockcar",
+      "file": "out/characters/vehicle/stockcar.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "spider",
       "file": "out/characters/vehicle/spider.png",
       "bodies": [
@@ -16494,8 +16858,46 @@
       }
     },
     {
+      "name": "sport_sedan",
+      "file": "out/characters/vehicle/sport_sedan.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": -3,
+      "pose": "sit",
+      "steed": false,
+      "slim": false,
+      "mid": false,
+      "smoke": true,
+      "shadow": {
+        "long": 15,
+        "wide": 9,
+        "ahead": 0
+      }
+    },
+    {
       "name": "pegasus",
       "file": "out/characters/vehicle/pegasus.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 14,
+      "pose": "sit",
+      "steed": true,
+      "slim": false,
+      "mid": true,
+      "smoke": false,
+      "shadow": {
+        "long": 16,
+        "wide": 7,
+        "ahead": 0
+      }
+    },
+    {
+      "name": "red_hare",
+      "file": "out/characters/vehicle/red_hare.png",
       "bodies": [
         "base",
         "base_female"
