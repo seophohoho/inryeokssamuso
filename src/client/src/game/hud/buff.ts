@@ -1,9 +1,9 @@
 import * as Phaser from "phaser";
-import { drinkIcon, effectWords, type Drink } from "../character/drinks";
+import { drinkIcon, effectsOf, type Drink } from "../character/drinks";
 import { WIDTH } from "../size";
-import { icon, outline, paper, text } from "../ui/flow";
+import { icon, outline, paper, text, type Flow } from "../ui/flow";
 import { Skin } from "../ui/skin";
-import { PAPER, SIZE } from "../ui/theme";
+import { ACCENT, PAPER, SIZE, SOFT } from "../ui/theme";
 import { clock } from "./overhead";
 
 const EDGE = 24;
@@ -16,6 +16,13 @@ const TIP = 330;
 export interface Buff {
   drink: Drink;
   left: number;
+}
+
+export function explainDrink(flow: Flow, drink: Drink) {
+  flow.text(drink.name, { bold: true });
+  for (const [what, times] of effectsOf(drink)) {
+    flow.row([text(flow.scene, what, { size: SIZE.small, color: SOFT }), text(flow.scene, times, { size: SIZE.small, color: ACCENT })], { gap: 3, space: 6 });
+  }
 }
 
 export class Buffs {
@@ -61,8 +68,7 @@ export class Buffs {
   private explain(drink: Drink) {
     this.hide();
     const { box } = paper(this.scene, "tip", TIP, 21, (flow) => {
-      flow.text(drink.name, { bold: true });
-      for (const line of effectWords(drink)) flow.text(line, { size: SIZE.small }, 6);
+      explainDrink(flow, drink);
     });
     this.tip = box.setPosition(this.box.x - TIP - 12, this.box.y);
     this.frame.add(box);

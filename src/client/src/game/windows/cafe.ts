@@ -1,7 +1,8 @@
 import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
-import { DRINKS, drinkIcon, effectWords, type Drink } from "../character/drinks";
+import { DRINKS, drinkIcon, type Drink } from "../character/drinks";
+import { explainDrink } from "../hud/buff";
 import { clock } from "../hud/overhead";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
@@ -87,8 +88,8 @@ export class Cafe implements App {
       price: (key) => ({ words: String(drinkOf(key).price), owned: false }),
       tip: (words, key) => {
         const drink = drinkOf(key);
-        words.text(drink.name, { bold: true });
-        for (const line of [...effectWords(drink), `${drink.minutes}분 동안`]) words.text(line, { size: SIZE.small, color: SOFT }, 3);
+        explainDrink(words, drink);
+        words.text(`${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
         const short = drink.price - world.points;
         if (short > 0) words.text(`${short}포인트가 모자랍니다.`, { size: SIZE.small, color: SOFT }, 3);
       },
