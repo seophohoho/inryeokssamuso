@@ -5,30 +5,28 @@ import { DRINKS, drinkIcon, effectWords, type Drink } from "../character/drinks"
 import { clock } from "../hud/overhead";
 import { HEIGHT, WIDTH } from "../size";
 import { Button } from "../ui/button";
-import { Flow, icon, paper, text, trouble, waiting } from "../ui/flow";
+import { icon, paper, text, trouble, waiting } from "../ui/flow";
 import { openPopup } from "../ui/popup";
 import { Skin } from "../ui/skin";
-import { ACCENT, SHADE, SIZE, SOFT } from "../ui/theme";
+import { SHADE, SIZE, SOFT } from "../ui/theme";
 import { LINE, MAIN, SHUT, type App, type WindowScene } from "../ui/window";
 import type { World } from "../world/world";
 import { LEFT, RACK, STAGE, TOP } from "./stage";
 
 const TITLE = "카페";
-const CALM = "음료는 사는 즉시 마십니다. 한 번에 한 종류만 되고, 같은 음료를 또 사면 시간이 이어집니다.";
-const KEEPER = { picture: "cafe_cashier", scale: 4, floor: 24 };
+const CALM = "";
+const KEEPER = { picture: "cafe_cashier", scale: 6, floor: 24 };
 const COLUMNS = 2;
 const GAP = 12;
-const PAD = 21;
-const PICTURE = { w: 72, h: 96, space: 15 };
-const TICK = 500;
+const PAD = 12;
+const TALL = MAIN.y + MAIN.h - TOP;
+const SCENE = TALL - 12;
 const ASK = { w: 600, button: 192, tall: 60 };
 const LINES = Math.max(...DRINKS.map((drink) => effectWords(drink).length));
 
 export class Cafe implements App {
   private shell!: WindowScene;
   private purse!: Phaser.GameObjects.Container;
-  private board!: Phaser.GameObjects.Container;
-  private ticking?: Phaser.Time.TimerEvent;
   private isBusy = false;
   private isShut = false;
 
@@ -41,7 +39,6 @@ export class Cafe implements App {
 
   shut() {
     this.isShut = true;
-    this.ticking?.remove();
   }
 
   private async load() {
@@ -52,9 +49,7 @@ export class Cafe implements App {
       if (!this.isShut) this.shell.show({ title: TITLE, calm: CALM, body: (flow) => trouble(flow, describeError(error).message, "다시 시도", () => void this.load()) });
       return;
     }
-    if (this.isShut) return;
-    this.draw();
-    this.ticking = this.shell.time.addEvent({ delay: TICK, loop: true, callback: () => this.tell() });
+    if (!this.isShut) this.draw();
   }
 
   private draw(at = 0) {
@@ -64,11 +59,10 @@ export class Cafe implements App {
         title: TITLE,
         calm: CALM,
         fixed: (box) => {
-          const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + STAGE.h - KEEPER.floor, "hall", KEEPER.picture);
+          const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + SCENE - KEEPER.floor, "hall", KEEPER.picture);
           this.purse = new Phaser.GameObjects.Container(shell);
-          this.board = new Phaser.GameObjects.Container(shell, LEFT, TOP + STAGE.h + 18);
-          box.add([new Skin(shell, "stage", STAGE.w, STAGE.h).setPosition(LEFT, TOP), keeper.setOrigin(0.5, 1).setScale(KEEPER.scale), this.purse, this.board]);
-          return { x: RACK.x, y: TOP, w: RACK.w, h: MAIN.y + MAIN.h - TOP };
+          box.add([new Skin(shell, "stage", STAGE.w, SCENE).setPosition(LEFT, TOP), keeper.setOrigin(0.5, 1).setScale(KEEPER.scale), this.purse]);
+          return { x: RACK.x, y: TOP, w: RACK.w, h: TALL };
         },
         body: (flow) => {
           const wide = Math.floor((flow.width - GAP * (COLUMNS - 1)) / COLUMNS);
@@ -85,23 +79,19 @@ export class Cafe implements App {
       at,
     );
     this.count();
-    this.tell();
   }
 
   private card(drink: Drink, wide: number) {
     const { shell, world } = this;
     const short = drink.price - world.points;
+    const [first, ...rest] = effectWords(drink);
+    const lines = [`${drink.minutes}분 동안 ${first}`, ...rest];
     return paper(shell, "card", wide, PAD, (flow) => {
-      const top = flow.y;
-      flow.box.add(icon(shell, drinkIcon(drink)).setPosition(flow.x, top));
-      const words = new Flow(shell, flow.box, flow.x + PICTURE.w + PICTURE.space, top + 3, flow.width - PICTURE.w - PICTURE.space);
-      words.text(drink.name, { bold: true });
-      const effects = effectWords(drink);
-      effects.forEach((line, i) => words.text(line, { size: SIZE.small, color: SOFT }, i ? 3 : 6));
-      const last = words.y;
-      words.text(short > 0 ? `${short}포인트 모자람` : `${drink.minutes}분 동안`, { size: SIZE.small, color: SOFT }, 3);
-      flow.y = Math.max(top + PICTURE.h, words.y + (words.y - last) * (LINES - effects.length));
-      flow.put(new Button(shell, `${drink.price}포인트`, () => this.choose(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 15);
+      flow.middle(icon(shell, drinkIcon(drink)));
+      flow.text(drink.name, { align: "center", bold: true }, 3);
+      for (let i = 0; i < LINES; i++) flow.text(lines[i] ?? "", { align: "center", size: SIZE.small, color: SOFT });
+      const words = short > 0 ? `${drink.price}포인트 (${short} 모자람)` : `${drink.price}포인트 구매하기`;
+      flow.put(new Button(shell, words, () => this.choose(drink), { look: "main", icon: "coin", width: flow.width, off: this.isBusy || short > 0 }), 9);
     }).box;
   }
 
@@ -110,15 +100,6 @@ export class Cafe implements App {
     const amount = text(shell, `${world.points}포인트`, { bold: true });
     const right = SHUT - 18;
     this.purse.add([icon(shell, "coin").setOrigin(0, 0.5).setPosition(right - amount.width - 36, LINE), amount.setOrigin(0, 0.5).setPosition(right - amount.width, LINE)]);
-  }
-
-  private tell() {
-    const { shell, world, board } = this;
-    board.removeAll(true);
-    const now = world.drinking;
-    if (!now) return void board.add(text(shell, "마신 음료가 없습니다.", { size: SIZE.small, color: SOFT }));
-    const time = text(shell, clock(now.left), { bold: true, color: ACCENT });
-    board.add([text(shell, now.drink.name, { size: SIZE.small, color: SOFT }), time.setPosition(STAGE.w - time.width, -3)]);
   }
 
   private choose(drink: Drink) {
@@ -146,16 +127,17 @@ export class Cafe implements App {
     const { shell, world } = this;
     this.isBusy = true;
     this.draw(shell.at);
-    let words = `${drink.name}: ${drink.minutes}분 동안 ${effectWords(drink).join(", ")}`;
+    let failure = "";
     try {
       await world.drink(drink, replacesUntil);
     } catch (error) {
-      words = describeError(error).message;
+      failure = describeError(error).message;
       await world.load(closetFile(shell)).catch(() => {});
     }
     this.isBusy = false;
-    if (this.isShut) return void world.events.emit("say", words);
-    this.draw(shell.at);
-    shell.say(words);
+    if (!this.isShut) this.draw(shell.at);
+    if (!failure) return;
+    if (this.isShut) world.events.emit("say", failure);
+    else shell.say(failure);
   }
 }
