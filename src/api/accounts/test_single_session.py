@@ -8,8 +8,8 @@ from rest_framework.test import APIClient, APITestCase
 
 from accounts import services
 from accounts.cookies import ACCESS_COOKIE, REFRESH_COOKIE
-from accounts.models import RefreshToken, User
-from accounts.tokens import issue_access_token
+from accounts.models import MattermostVerification, RefreshToken, User
+from accounts.tokens import hash_verification_token, issue_access_token
 
 PASSWORD = "correct-password-1"
 
@@ -63,8 +63,7 @@ class SingleSessionTest(APITestCase):
         old = self.device()
         new = self.device()
         self.assertEqual(self.refresh(old), (401, "SESSION_REPLACED"))
-        self.assertEqual(old.cookies[ACCESS_COOKIE].value, "")
-        self.assertEqual(old.cookies[REFRESH_COOKIE].value, "")
+        self.assertEqual(self.refresh(old), (401, "SESSION_REPLACED"))
         self.assertEqual(self.refresh(new), (200, None))
         self.assertEqual(self.me(new), 200)
 
@@ -116,6 +115,33 @@ class SingleSessionTest(APITestCase):
         self.assertEqual(self.me(old), 401)
         self.assertEqual(self.refresh(old), (401, "SESSION_REPLACED"))
         self.assertEqual(self.me(new), 200)
+
+    def test_late_refresh_of_another_tab_does_not_erase_the_new_login(self):
+        browser = self.device()
+        before = browser.cookies[REFRESH_COOKIE].value
+        browser.post("/api/v1/auth/sessions", {"login_id": "kim", "password": PASSWORD}, format="json")
+        other_tab = APIClient()
+        other_tab.cookies[REFRESH_COOKIE] = before
+        response = other_tab.post("/api/v1/auth/tokens")
+        self.assertEqual(response.data["error"]["code"], "SESSION_REPLACED")
+        self.assertFalse(response.cookies.keys() & {ACCESS_COOKIE, REFRESH_COOKIE})
+        self.assertEqual(self.me(browser), 200)
+
+    def test_resetting_the_password_ends_every_login_at_once(self):
+        intruder = self.device()
+        now = timezone.now()
+        MattermostVerification.objects.create(
+            mattermost_username="kim",
+            code_hash="code",
+            session_token_hash=hash_verification_token("reset-token"),
+            purpose=MattermostVerification.Purpose.PASSWORD_RESET,
+            expires_at=now + timedelta(minutes=5),
+            verified_at=now,
+        )
+        services.reset_password(verification_token="reset-token", new_password="new-password-1")
+        RefreshToken.objects.update(revoked_at=None)
+        self.assertEqual(self.me(intruder), 401)
+        self.assertEqual(self.refresh(intruder)[0], 401)
 
     def test_failed_login_does_not_end_the_current_one(self):
         client = self.device()

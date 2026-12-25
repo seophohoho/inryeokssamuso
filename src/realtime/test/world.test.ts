@@ -674,6 +674,33 @@ test("같은 사람이 또 들어오면 먼저 연결을 4101로 끊는다", asy
   assert.ok(third.me());
 });
 
+test("끊겼다 돌아온 옛 탭은 그 사이 들어온 다른 탭을 밀어내지 못한다", async () => {
+  const userId = randomUUID();
+  const old = await join({ userId, tab_id: "a" });
+  cutNetwork(old);
+  await sleep(200);
+  const fresh = await join({ userId, tab_id: "b", channel: 2 });
+  for (const channel of [1, 2]) await assert.rejects(join({ userId, tab_id: "a", channel, resume: true }), (error: any) => error.code === 4101);
+  await sleep(100);
+  assert.deepEqual(fresh.left, []);
+  assert.ok(fresh.me());
+  const chosen = await join({ userId, tab_id: "a" });
+  await until(() => fresh.left.length);
+  assert.deepEqual(fresh.left, [4101]);
+  assert.ok(chosen.me());
+});
+
+test("다른 탭이 없으면 끊겼던 탭이 저절로 돌아온다", async () => {
+  const userId = randomUUID();
+  const old = await join({ userId, tab_id: "a" });
+  const still = await join({ userId, tab_id: "a", resume: true });
+  assert.ok(still.me());
+  await until(() => old.left.length);
+  await still.room.leave();
+  await until(async () => (await channelList())[0]!.user_count === 0);
+  assert.ok((await join({ userId, tab_id: "a", resume: true })).me());
+});
+
 test("10초가 안 돼도 나갈 때 위치를 저장하고 다시 들어오면 그 자리다", async () => {
   const userId = randomUUID();
   const a = await join({ userId });

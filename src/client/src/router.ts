@@ -41,5 +41,6 @@ onSessionExpired((replaced) => {
   if (replaced) auth.endReplaced();
   if (!loggedIn) return;
   if (!replaced) auth.clear();
-  router.push({ path: "/login", query: { redirect: router.currentRoute.value.fullPath } });
+  const login = router.resolve({ path: "/login", query: { redirect: router.currentRoute.value.fullPath } });
+  router.push(login).catch(() => location.assign(login.href));
 });

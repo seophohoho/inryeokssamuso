@@ -339,7 +339,7 @@ def reset_password(*, verification_token, new_password):
         )
         if user is None:
             raise ApiError("ACCOUNT_NOT_FOUND", "가입한 계정이 없습니다.", 400)
-        update_fields = ["password", "failed_login_count", "locked_until", "updated_at"]
+        update_fields = ["password", "failed_login_count", "locked_until", "session_id", "updated_at"]
         if verification.mattermost_user_id and user.mattermost_user_id is None:
             user.mattermost_user_id = verification.mattermost_user_id
             update_fields.append("mattermost_user_id")
@@ -353,6 +353,7 @@ def reset_password(*, verification_token, new_password):
         user.set_password(new_password)
         user.failed_login_count = 0
         user.locked_until = None
+        user.session_id = uuid.uuid4()
         user.updated_at = now
         user.save(update_fields=update_fields)
         _revoke_all_tokens(user.pk, now)

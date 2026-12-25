@@ -10,6 +10,7 @@ export const useAuthStore = defineStore("auth", () => {
   const replaced = ref(false);
   const loggedIn = computed(() => me.value !== null);
   let pending: Promise<void> | null = null;
+  let ended = 0;
 
   function setMe(value: Me | null) {
     me.value = value;
@@ -18,6 +19,7 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   function clear() {
+    ended++;
     setMe(null);
   }
 
@@ -27,8 +29,9 @@ export const useAuthStore = defineStore("auth", () => {
   }
 
   async function reload() {
+    const before = ended;
     const { data } = await fetchMe();
-    setMe(data);
+    if (ended === before) setMe(data);
   }
 
   function ensureLoaded() {

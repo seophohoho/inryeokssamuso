@@ -91,9 +91,12 @@ function connect(path: string, init: RequestInit) {
   });
 }
 
+export function alone<R>(changeCookies: () => Promise<R>) {
+  return navigator.locks ? navigator.locks.request("auth-refresh", changeCookies) : changeCookies();
+}
+
 function rotateTokens() {
-  const rotate = () => send(`${apiPrefix}/auth/tokens`, { method: "POST" });
-  return navigator.locks ? navigator.locks.request("auth-refresh", rotate) : rotate();
+  return alone(() => send(`${apiPrefix}/auth/tokens`, { method: "POST" }));
 }
 
 function refreshSession() {

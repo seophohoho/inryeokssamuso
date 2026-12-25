@@ -28,7 +28,7 @@ async function logout() {
 
 function leaveReplaced() {
   auth.endReplaced();
-  router.push("/login");
+  router.push("/login").catch(() => location.assign("/login"));
 }
 
 const refreshMe = () => void auth.reload().catch(() => {});
