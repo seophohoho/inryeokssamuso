@@ -57,7 +57,7 @@
 - 탄 동안의 속도는 `logic/room.ts`의 `rideSpeed` 하나로 정한다. 실시간 서버와 화면이 같이 쓴다.
 - 차의 충돌 상자 반 너비는 `realtime.json`의 `ride_half_px`다. 가운데 크기의 반 너비는 `ride_mid_half_px`다. 걷는 사람의 반 너비는 `rooms.json`의 `half`다.
 - `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜, 장난감 말, 낙타, 말)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
-- `realtime.json`의 `ride_mid_vehicles`는 가운데 크기(`ride_mid_half_px`)를 쓰는 탈것(유니콘, 페가수스)의 이름 목록이다. 한 탈것을 두 목록에 함께 적지 않는다. 그림을 내보낼 때 이 목록도 그림 쪽과 같은지 검사한다.
+- `realtime.json`의 `ride_mid_vehicles`는 가운데 크기(`ride_mid_half_px`)를 쓰는 탈것(유니콘, 페가수스, 적토마)의 이름 목록이다. 한 탈것을 두 목록에 함께 적지 않는다. 그림을 내보낼 때 이 목록도 그림 쪽과 같은지 검사한다.
 - 탄 사람의 충돌 크기는 `logic/room.ts`의 `bodyHalf` 하나로 정한다. 좁은 탈것, 가운데 크기, 차 순서로 본다. 실시간 서버와 화면이 같이 쓴다.
 - `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎는다. 주문 화면은 아직 없다.
