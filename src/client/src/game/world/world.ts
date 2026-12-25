@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchMe } from "@/shared/auth/api";
 import { Board } from "../board/board";
@@ -46,6 +47,8 @@ export class World {
   private orders = 0;
   private settled = 0;
   private unreported = false;
+  private saving: Promise<void> | null = null;
+  private mounting = false;
   private readonly pulls = new Map<string, GachaPull>();
 
   constructor(
@@ -75,11 +78,13 @@ export class World {
 
   async load(closet: ClosetFile) {
     this.look ??= lookOf(closet, null);
+    await this.saving?.catch(() => {});
+    const before = this.look;
     const [character] = await Promise.all([fetchCharacter(), this.recount()]);
     this.isLoaded = true;
     if (character) this.remind(character);
     const look = lookOf(closet, character);
-    if (sameLook(look, this.look)) return;
+    if (this.look !== before || sameLook(look, this.look)) return;
     this.look = look;
     this.events.emit("wear");
   }
@@ -146,10 +151,36 @@ export class World {
     }
   }
 
-  async wear(look: Look) {
+  get isSaving() {
+    return this.saving !== null;
+  }
+
+  wear(look: Look) {
+    const saving = this.save(look).finally(() => {
+      if (this.saving === saving) this.saving = null;
+    });
+    this.saving = saving;
+    return saving;
+  }
+
+  private async save(look: Look) {
     await saveCharacter(outfitOf(look));
     this.dress(look);
     this.report();
+  }
+
+  async toggleRide(closet: ClosetFile) {
+    if (this.mounting || this.isSaving || this.link.wishedSeat) return;
+    this.mounting = true;
+    try {
+      if (!this.isLoaded) await this.load(closet);
+      if (this.look.vehicle) await this.wear({ ...this.look, riding: !this.look.riding });
+      else this.events.emit("say", "옷장에서 탈것을 먼저 골라 주세요.");
+    } catch (error) {
+      this.events.emit("say", describeError(error).message);
+    } finally {
+      this.mounting = false;
+    }
   }
 
   get nickname() {

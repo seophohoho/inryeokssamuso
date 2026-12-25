@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
 import { BARE, fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
-import { sameLook, type Look } from "../character/look";
+import { putOn, sameLook, wornIn, type Look } from "../character/look";
 import { wearName } from "../character/names";
 import { Button } from "../ui/button";
 import { trouble, waiting, type Flow } from "../ui/flow";
@@ -54,7 +54,7 @@ export class Wardrobe implements App {
   }
 
   private async load() {
-    if (!this.world.isLoaded) {
+    if (!this.world.isLoaded || this.world.isSaving) {
       this.shell.show({ title: TITLE, calm: CALM, body: waiting });
       try {
         await this.world.load(this.closet);
@@ -124,14 +124,14 @@ export class Wardrobe implements App {
       tall: this.room,
       large: slot in SHOWING,
       graded: true,
-      chosen: () => this.trying[slot],
+      chosen: () => wornIn(this.trying, slot),
       pick: (name) => {
-        this.trying[slot] = name;
+        this.trying = putOn(this.trying, slot, name);
         this.reflect();
       },
       tip: (words, name) => {
         words.text(name ? wearName(slot, name) : BARE[slot]!, { bold: true });
-        words.text(name === world.look[slot] ? (IN_USE[slot] ?? "지금 입고 있습니다.") : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
+        words.text(name === wornIn(world.look, slot) ? (IN_USE[slot] ?? "지금 입고 있습니다.") : SLOT_TITLES[slot], { size: SIZE.small, color: SOFT }, 3);
       },
     });
   }

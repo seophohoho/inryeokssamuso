@@ -245,7 +245,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | **Message** | `id` `role` `content` `tool_name` `tool_payload` `created_at` |
 | **ChatMessage** | `id` `sender` (`user_id` `nickname`) `channel_no:int` `content` `sent_at` |
 | **Character** | `avatar_key` `skin_color` `outfit:Outfit` `pending_guides:[]` `updated_at` |
-| **Outfit** | `hair` `hair_color` `hat` `glasses` `top` `bottom` `shoes` `laptop` `vehicle` `vehicle_color` |
+| **Outfit** | `hair` `hair_color` `hat` `glasses` `top` `bottom` `shoes` `laptop` `vehicle` `vehicle_color` `riding:bool` |
 
 ## 정해진 값
 

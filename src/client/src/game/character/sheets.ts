@@ -2,7 +2,7 @@ import type * as Phaser from "phaser";
 import { assetUrl } from "../assets";
 import { cutOf, type ClosetFile } from "./closet";
 import { dyeOnto, type Tint } from "./dye";
-import { layersOf, paintOf, rideOf, type Look } from "./look";
+import { layersOf, paintOf, rideOf, vehicleOf, type Look } from "./look";
 
 const isSheet = (key: string) => key.startsWith("characters/");
 
@@ -61,7 +61,7 @@ export function rideKey(scene: Phaser.Scene, closet: ClosetFile, look: Look) {
 export function dropSheets(scene: Phaser.Scene, closet: ClosetFile, looks: Look[], onlyDyed = false) {
   const kept = new Set(looks.flatMap((look) => layersOf(closet, look)).flatMap(({ file, tint }) => [file, file + (tint?.color ?? "")]));
   for (const look of looks) {
-    const file = rideOf(closet, look)?.file ?? "";
+    const file = vehicleOf(closet, look)?.file ?? "";
     kept.add(file).add(file + (look.vehicle_color ?? ""));
   }
   for (const key of scene.textures.getTextureKeys()) if (isSheet(key) && !kept.has(key) && (!onlyDyed || key.includes("#"))) scene.textures.remove(key);

@@ -1,4 +1,4 @@
-import { COMPASS, bodyHalf, footSpeed, rideSpeed, touches, type Room, type Sip, type Spot } from "../../../../shared/logic/room.js";
+import { COMPASS, bodyHalf, footSpeed, ridden, rideSpeed, touches, type Room, type Sip, type Spot } from "../../../../shared/logic/room.js";
 import type { Direction, MoveReport } from "../../../../shared/types/contracts.js";
 import { drinkBoosts, realtimeConfig, roomsFile } from "../../config.js";
 import { maps } from "../world/maps.js";
@@ -19,11 +19,12 @@ export interface Pace {
   moving: boolean;
   run: boolean;
   spare: number;
+  vehicle?: string | null;
 }
 
 export const rested = (): Pace => ({ at: 0, moving: false, run: false, spare: SPARE_PX });
 
-export const halfOf = (player: Player) => bodyHalf(player.outfit.vehicle, SIZES);
+export const halfOf = (player: Player) => bodyHalf(ridden(player.outfit), SIZES);
 
 const isDirection = (value: unknown): value is Direction => typeof value === "string" && Object.hasOwn(COMPASS, value);
 
@@ -50,12 +51,12 @@ export function judge(room: Room, from: Spot, pace: Pace, report: MoveReport, no
   const at = Math.min(Math.max(report.sent_at, pace.at, now - realtimeConfig.report_timeout_ms), now + AHEAD_MS);
   const elapsed = Math.min(at - pace.at, realtimeConfig.report_timeout_ms) / 1000;
   const onFoot = footSpeed(pace.run ? realtimeConfig.run_speed_px_per_s : realtimeConfig.move_speed_px_per_s, sip, pace.at, drinkBoosts);
-  const speed = rideSpeed(vehicle, realtimeConfig.ride_speeds_px_per_s, onFoot);
+  const speed = Math.max(...[vehicle, pace.vehicle ?? null].map((each) => rideSpeed(each, realtimeConfig.ride_speeds_px_per_s, onFoot)));
   const reach = pace.moving ? speed * elapsed : 0;
   const spare = Math.min(SPARE_PX, pace.spare + SPARE_PX_PER_S * elapsed);
   const far = Math.hypot(report.x - from.x, report.y - from.y);
   if (far > reach + spare || !clear(room, from, report, half)) return null;
-  return { at, moving: report.moving, run: report.run, spare: Math.min(SPARE_PX, reach + spare - far) };
+  return { at, moving: report.moving, run: report.run, spare: Math.min(SPARE_PX, reach + spare - far), vehicle };
 }
 
 export function remember({ userId, mapKey, player }: Member) {
@@ -81,7 +82,8 @@ export function move(member: Member, message: unknown, now: number) {
   const report = readReport(message);
   const { player } = member;
   if (!report || report.epoch !== player.epoch || member.sitting) return;
-  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now, player.outfit.vehicle ?? null, halfOf(player), player);
+  const half = Math.min(halfOf(player), bodyHalf(member.pace.vehicle, SIZES));
+  const pace = judge(maps.get(member.mapKey)!, player, member.pace, report, now, ridden(player.outfit), half, player);
   if (!pace) {
     halt(member, now);
     player.epoch += 1;

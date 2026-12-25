@@ -14,7 +14,7 @@ import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
 import { Remote } from "./remote";
-import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
@@ -288,7 +288,7 @@ export class HallScene extends Phaser.Scene {
 
   private mount() {
     const me = this.mapState()?.players.get(this.world.me.user_id);
-    const vehicle = me ? me.outfit.vehicle : this.world.look.vehicle;
+    const vehicle = ridden(me ? me.outfit : this.world.look);
     const half = bodyHalf(vehicle, sizes(closetFile(this).shape.half));
     this.pace = rideSpeed(vehicle, realtime.ride_speeds_px_per_s, WALK);
     if (!!vehicle === this.riding && half === this.at.half) return;

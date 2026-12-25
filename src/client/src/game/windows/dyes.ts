@@ -47,7 +47,7 @@ export const carDye = (look: () => Look, tint: (color: string | null) => void): 
   natural: PAINT.natural,
   color: () => look().vehicle_color,
   tint,
-  isOff: () => !look().vehicle,
+  isOff: () => !look().riding,
 });
 
 export const skinDye = (look: () => Look, tint: (color: string) => void): Dye => ({

@@ -1,5 +1,5 @@
 import { realtime, sizes } from "../realtime";
-import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, rideSpeed, stride, type Room, type Sip } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, footSpeed, ridden, rideSpeed, stride, type Room, type Sip } from "@shared/logic/room";
 import type { Character, Player } from "@shared/types/contracts";
 import type { ClosetFile } from "../character/closet";
 import { BOOSTS } from "../character/drinks";
@@ -22,8 +22,8 @@ interface Mark {
 }
 
 function lookFrom(closet: ClosetFile, { avatar_key, skin_color, outfit }: Player) {
-  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null, laptop, vehicle = null, vehicle_color = null } = outfit;
-  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes, laptop, vehicle, vehicle_color } } as Character);
+  const { hair = null, hair_color = null, hat = null, glasses = null, top, bottom, shoes = null, laptop, vehicle = null, vehicle_color = null, riding } = outfit;
+  return lookOf(closet, { avatar_key, skin_color, outfit: { hair, hair_color, hat, glasses, top, bottom, shoes, laptop, vehicle, vehicle_color, riding } } as Character);
 }
 
 export class Remote {
@@ -58,7 +58,7 @@ export class Remote {
   }
 
   dress(closet: ClosetFile, player: Player) {
-    this.vehicle = player.outfit.vehicle ?? null;
+    this.vehicle = ridden(player.outfit);
     this.isRiding = !!this.vehicle;
     const look = lookFrom(closet, player);
     if (this.look && sameLook(look, this.look)) return null;

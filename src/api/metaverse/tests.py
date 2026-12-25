@@ -54,7 +54,7 @@ OUTFIT = {
     "bottom": "male_jeans",
     "shoes": "male_sneakers",
 }
-SAVED_OUTFIT = {**OUTFIT, "laptop": "basic", "vehicle": None, "vehicle_color": None}
+SAVED_OUTFIT = {**OUTFIT, "laptop": "basic", "vehicle": None, "vehicle_color": None, "riding": False}
 FEMALE_OUTFIT = {
     **OUTFIT,
     "hair": "female_pixie",
@@ -314,6 +314,28 @@ class CharacterTest(ApiCase):
             self.assertIsNone(self.put(**changes).data["data"]["outfit"]["vehicle"])
             self.assertIsNone(Character.objects.get().outfit["vehicle"])
 
+    def test_getting_off_keeps_the_vehicle(self):
+        self.put()
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, VEHICLE)
+        for riding in (True, False, True):
+            outfit = self.put(vehicle="kart", riding=riding).data["data"]["outfit"]
+            self.assertEqual((outfit["vehicle"], outfit["riding"]), ("kart", riding))
+            self.assertIs(Character.objects.get().outfit["riding"], riding)
+
+    def test_a_vehicle_saved_without_riding_is_ridden(self):
+        self.put()
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, VEHICLE)
+        self.assertIs(self.put(vehicle="kart").data["data"]["outfit"]["riding"], True)
+        Character.objects.update(outfit={**OUTFIT, "vehicle": "kart"})
+        self.assertIs(self.client.get(self.path).data["data"]["outfit"]["riding"], True)
+
+    def test_nobody_rides_without_a_vehicle(self):
+        self.put()
+        self.assertIs(self.put(riding=True).data["data"]["outfit"]["riding"], False)
+        self.assertIs(Character.objects.get().outfit["riding"], False)
+
     def test_character_saved_before_laptops_reads_the_starter_one(self):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
         self.assertEqual(self.client.get(self.path).data["data"]["outfit"], SAVED_OUTFIT)
@@ -331,6 +353,7 @@ class CharacterTest(ApiCase):
     def test_bad_shape_is_refused(self):
         self.assert_error(self.put(hair_color="red"), 400, "VALIDATION_ERROR")
         self.assert_error(self.put(vehicle_color="red"), 400, "VALIDATION_ERROR")
+        self.assert_error(self.put(riding=None), 400, "VALIDATION_ERROR")
         self.assert_error(self.put(top=None), 400, "VALIDATION_ERROR")
         self.assert_error(self.client.put(self.path, {"avatar_key": "base"}, format="json"), 400, "VALIDATION_ERROR")
 
