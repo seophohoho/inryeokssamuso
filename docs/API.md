@@ -35,7 +35,7 @@
 | CSRF 토큰<br>`GET /auth/csrf-token` | X | | 200 `csrf_token` | |
 | 가입 코드<br>`POST /auth/signup-codes` | X | | 201 **Code** | 503 `MATTERMOST_UNAVAILABLE` `SERVICE_UNAVAILABLE` |
 | 인증 상태<br>`POST /auth/verification-status` | X | `verification_token*` | 200 `status` `mattermost_username` `expires_in:int` | 400 `INVALID_VERIFICATION` |
-| 가입<br>`POST /auth/accounts` | X | `verification_token*` `login_id*` `password*` `privacy_consent*:true` `campus` `cohort:int` `class_no:int` `photo:base64` | 201 **UserSummary** + 쿠키 | 400 `INVALID_VERIFICATION` `VERIFICATION_PENDING` `CODE_EXPIRED`<br>409 `LOGIN_ID_TAKEN` `NICKNAME_TAKEN` `ALREADY_REGISTERED` |
+| 가입<br>`POST /auth/accounts` | X | `verification_token*` `login_id*` `password*` `privacy_consent*:true` `campus` `cohort:int` `class_no:int` `photo:base64` | 201 **UserSummary** + 쿠키 | 400 `INVALID_VERIFICATION` `VERIFICATION_PENDING` `CODE_EXPIRED`<br>409 `LOGIN_ID_TAKEN` `ALREADY_REGISTERED` |
 | 로그인<br>`POST /auth/sessions` | X | `login_id*` `password*` | 200 **UserSummary** + 쿠키 | 401 `INVALID_CREDENTIALS`<br>429 `TOO_MANY_ATTEMPTS` |
 | 토큰 재발급<br>`POST /auth/tokens` | 쿠키 | | 200 + 쿠키 | 401 `REFRESH_INVALID` |
 | 로그아웃<br>`DELETE /auth/sessions/current` | X | | 200 | |
@@ -44,6 +44,7 @@
 | 슬래시 커맨드<br>`POST /auth/mattermost/slash` | 토큰 | form `token*` `user_name*` `user_id` `text` | 200 `response_type` `text` (봉투 없음) | 403 `FORBIDDEN`<br>503 `MATTERMOST_UNAVAILABLE` |
 | 내 정보<br>`GET /me` | O | | 200 **Me** | |
 | 닉네임 확인<br>`GET /me/nickname-availability` | O | `nickname*` | 200 `available:bool` | |
+| 닉네임 변경<br>`PUT /me/nickname` | O | `nickname*` | 200 `nickname` `nickname_changes_left:int` | 409 `NICKNAME_TAKEN` `NICKNAME_CHANGES_USED_UP` |
 | 탈퇴<br>`DELETE /me` | O | `password*` | 200 | 400 `INVALID_CREDENTIALS` |
 
 ## 2. 프로필 (M02, M03, C07)
@@ -140,11 +141,11 @@
 
 | API | 인증 | 요청 | 응답 | 오류 |
 |---|:-:|---|---|---|
-| 입장권<br>`POST /realtime/tickets` | O | | 201 `ticket` `expires_in:int` `gacha_tickets:[]` | 409 `CHARACTER_REQUIRED` |
+| 입장권<br>`POST /realtime/tickets` | O | | 201 `ticket` `expires_in:int` `gacha_tickets:[]` | 409 `CHARACTER_REQUIRED` `NICKNAME_REQUIRED` |
 | 채널 목록 (Colyseus)<br>`GET /realtime/channels` (`/api/v1` 없음) | X | | 200 `channel_no:int` `room_id` `user_count:int` `capacity:int` 목록 | |
 | 채팅 기록<br>`GET /chat-messages` | O | `channel_no*:int` `size:int` `before:datetime` | 200 **ChatMessage**`[]` | |
 | 내 캐릭터<br>`GET /me/character` | O | | 200 **Character** | 404 |
-| 캐릭터 저장<br>`PUT /me/character` | O | `avatar_key*` `skin_color*` `outfit*:Outfit` `nickname` (처음 만들 때만, 필수) | 200 **Character** | 400 `UNKNOWN_AVATAR` `UNKNOWN_ITEM` `NICKNAME_REQUIRED`<br>409 `ITEM_NOT_OWNED` `NICKNAME_TAKEN` `NICKNAME_LOCKED` `AVATAR_LOCKED` |
+| 캐릭터 저장<br>`PUT /me/character` | O | `avatar_key*` `skin_color*` `outfit*:Outfit` `nickname` (처음 만들 때와 닉네임이 없을 때만, 필수) | 200 **Character** | 400 `UNKNOWN_AVATAR` `UNKNOWN_ITEM` `NICKNAME_REQUIRED`<br>409 `ITEM_NOT_OWNED` `NICKNAME_TAKEN` `NICKNAME_LOCKED` `AVATAR_LOCKED` |
 | 튜토리얼 닫기<br>`DELETE /me/pending-guides/{guide_key}` | O | | 200 | 400 `UNKNOWN_GUIDE`<br>404 |
 | 포인트·가진 상품<br>`GET /me/items` | O | | 200 `points:int` `item_keys:[]` | |
 | 상품 구매<br>`POST /me/items` | O | `item_key*` | 201 `item_key` `points:int` | 400 `UNKNOWN_ITEM`<br>409 `ALREADY_OWNED` `NOT_ENOUGH_POINTS` |
@@ -166,7 +167,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | API | 요청 | 응답 | 오류 |
 |---|---|---|---|
 | 위치 저장<br>`PUT /positions` | `positions*:[]` (`user_id*` `map_key*` `x*:float` `y*:float` `direction*` `updated_at*:datetime`) | 200 `saved_count:int` `failed:[]` | |
-| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `active_drink:ActiveDrink` | 404 |
+| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `nickname` `active_drink:ActiveDrink` | 404 |
 | 채팅 저장<br>`POST /chat-messages` | `sender_id*` `channel_no*:int` `content*` `sent_at*:datetime` | 201 `id` | 404 |
 | 공부 시작<br>`POST /study-sessions` | `user_id*` | 201 `id` `started_at` | 404<br>409 `STUDY_ALREADY_STARTED` |
 | 공부 종료<br>`PATCH /study-sessions/{session_id}` | `status*` | 200 `id` `started_at` `ended_at` `minutes:int` `earned_points:int` (보너스 포함) `bonus_points:int` `points:int` | 404<br>409 `STUDY_ALREADY_ENDED` |
@@ -182,6 +183,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `POST /auth/password-resets` | `mattermost_verifications` `users` `refresh_tokens` | 입력 |
 | `GET /me` | `users` `profiles` `characters` | 입력 |
 | `GET /me/nickname-availability` | `users` | 입력 |
+| `PUT /me/nickname` | `users` `profiles` `recruitment_posts` | 입력 |
 | `DELETE /me` | `users` `refresh_tokens` `profiles` `github_accounts` `github_authorizations` `github_repositories` `recruitment_posts` | 입력 |
 | `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `github_accounts` `github_authorizations` | 입력 |
 | `POST /me/onboarding/completion` | 위와 같음, `characters` `users` `point_transactions` | 입력 |
@@ -215,7 +217,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /auth/csrf-token` | 없음 | |
 | `GET /health` | DB 연결 | |
 | `PUT /internal/v1/positions` | `character_positions` `users` | Colyseus |
-| `GET /internal/v1/characters/{user_id}` | `characters` `drink_orders` | 캐릭터 저장, 음료 주문 |
+| `GET /internal/v1/characters/{user_id}` | `characters` `users` `drink_orders` | 캐릭터 저장, 닉네임 변경, 음료 주문 |
 | `POST /internal/v1/chat-messages` | `chat_messages` `users` | Colyseus |
 | `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` | Colyseus |
 | 로그인, 교육생·모집글·공모전 검색과 상세 | 활동 로그 파일 → `activity_events` | `activity_log_load` (30분) |
@@ -225,8 +227,8 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | 객체 | 필드 |
 |---|---|
 | **Code** | `verification_token` `code` `command` `expires_in:int` `resend_after:int` |
-| **UserSummary** | `user_id` `login_id` `nickname` |
-| **Me** | **UserSummary** + `mattermost_username` `is_staff:bool` `has_profile:bool` `needs_onboarding:bool` `has_character:bool` |
+| **UserSummary** | `user_id` `login_id` `nickname` (아직 정하지 않았으면 null. 다른 사람에게는 `이름 없음`으로 준다) |
+| **Me** | **UserSummary** + `nickname_changes_left:int` `nickname_change_limit:int` `mattermost_username` `is_staff:bool` `has_profile:bool` `needs_onboarding:bool` `has_character:bool` |
 | **Technology** | `id` `name` `aliases:[]` |
 | **Project** | `id` `title` `description` `role` `url` `started_on` `ended_on` |
 | **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `updated_at` |

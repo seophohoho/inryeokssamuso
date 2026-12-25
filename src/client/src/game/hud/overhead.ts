@@ -34,6 +34,8 @@ export class Overhead {
   private readonly box: Phaser.GameObjects.Container;
   private readonly timer: Phaser.GameObjects.Container;
   private readonly time: Phaser.GameObjects.Text;
+  private readonly name: Phaser.GameObjects.Text;
+  private readonly plate: Phaser.GameObjects.Container;
   private readonly mark: Phaser.GameObjects.Image | null;
   private readonly lift: number;
   private bubble: Phaser.GameObjects.Container | null = null;
@@ -50,14 +52,21 @@ export class Overhead {
     this.timer = this.tag([icon(scene, "clock", 2), this.time]).setY(-TAG * 2 - GAP - this.lift).setVisible(false);
     this.mark = self ? icon(scene, "marker") : null;
     this.mark?.setX(-Math.round(this.mark.displayWidth / 2));
-    const tag = this.tag([this.label(name)]).setY(-TAG - this.lift);
-    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [...(this.mark ? [this.mark] : []), tag, this.timer]);
+    this.name = this.label(name);
+    this.plate = this.tag([this.name]).setY(-TAG - this.lift);
+    this.box = new Phaser.GameObjects.Container(scene, 0, 0, [...(this.mark ? [this.mark] : []), this.plate, this.timer]);
     frame.add(this.box);
   }
 
   destroy() {
     if (this.bubble) this.scene.tweens.killTweensOf(this.bubble);
     this.box.destroy();
+  }
+
+  rename(name: string) {
+    if (name === this.name.text) return;
+    this.name.setText(name);
+    this.lay(this.plate);
   }
 
   follow({ x, y }: Spot) {

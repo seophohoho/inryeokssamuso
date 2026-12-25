@@ -1,6 +1,7 @@
 import * as Phaser from "phaser";
 import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
+import { fetchMe } from "@/shared/auth/api";
 import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
@@ -11,7 +12,7 @@ import type { ClosetFile, Slot } from "../character/closet";
 import { DRINKS, type Drink } from "../character/drinks";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild } from "../data/guild";
-import { buyItem, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
+import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
@@ -148,6 +149,31 @@ export class World {
   async wear(look: Look) {
     await saveCharacter(outfitOf(look));
     this.dress(look);
+    this.report();
+  }
+
+  get nickname() {
+    return this.me.nickname ?? "";
+  }
+
+  get isNaming() {
+    return !this.me.has_character || this.me.nickname === null;
+  }
+
+  async rename(wanted: string) {
+    try {
+      this.takeName(await changeNickname(wanted));
+    } catch (error) {
+      await fetchMe().then(({ data }) => this.takeName(data)).catch(() => {});
+      if (this.me.nickname !== wanted) throw error;
+    }
+  }
+
+  private takeName({ nickname, nickname_changes_left }: Pick<Me, "nickname" | "nickname_changes_left">) {
+    const isNew = nickname !== this.me.nickname;
+    Object.assign(this.me, { nickname, nickname_changes_left });
+    if (!isNew) return;
+    this.events.emit("renamed");
     this.report();
   }
 

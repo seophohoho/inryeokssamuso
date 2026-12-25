@@ -11,6 +11,7 @@ from django.test import SimpleTestCase, TransactionTestCase, override_settings
 from django.utils import timezone
 from rest_framework.test import APIClient, APITestCase
 
+from accounts import services as account_services
 from accounts.models import User
 from common.exceptions import ApiError
 from github_data import crypto
@@ -376,6 +377,22 @@ class NicknameTest(ApiCase):
         self.assertEqual(self.user.nickname, "buyer")
         self.assertFalse(Character.objects.exists())
 
+    def test_first_nickname_cannot_be_the_mattermost_name_of_others(self):
+        User.objects.filter(pk=make_user("seller").pk).update(nickname="판매자")
+        self.assert_error(self.put(nickname="seller"), 409, "NICKNAME_TAKEN")
+        self.assertFalse(Character.objects.exists())
+
+    def test_nameless_user_with_a_character_names_themselves_again(self):
+        self.put(nickname="처음")
+        User.objects.filter(pk=self.user.pk).update(nickname=None, nickname_change_count=2)
+        self.user.refresh_from_db()
+        self.assert_error(self.put(), 400, "NICKNAME_REQUIRED")
+        self.assert_error(self.client.post("/api/v1/realtime/tickets"), 409, "NICKNAME_REQUIRED")
+        self.assertEqual(self.put(nickname="다시").status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual((self.user.nickname, self.user.nickname_change_count), ("다시", 2))
+        self.assert_error(self.put(nickname="또"), 409, "NICKNAME_LOCKED")
+
     def test_nickname_is_set_only_once(self):
         self.put(nickname="처음")
         self.assert_error(self.put(nickname="나중"), 409, "NICKNAME_LOCKED")
@@ -447,6 +464,16 @@ class OnboardingCompletionTest(ApiCase):
         )
         self.assert_error(response, 409, "NICKNAME_TAKEN")
         self.assert_nothing_saved()
+
+    def test_rejoined_user_names_themselves_and_keeps_profile_and_clothes(self):
+        self.assertEqual(self.post({"campus": "DAEJEON"}, nickname="처음").status_code, 200)
+        points = PointTransaction.objects.count()
+        User.objects.filter(pk=self.user.pk).update(nickname=None)
+        self.assertEqual(self.post({}, nickname="다시").status_code, 200)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.nickname, "다시")
+        self.assertEqual(Profile.objects.get(user=self.user).campus, "DAEJEON")
+        self.assertEqual(PointTransaction.objects.count(), points)
 
     def test_missing_github_authorization_saves_nothing(self):
         response = self.post({"github": "connect", "github_consent": True}, nickname="새 이름")
@@ -1178,6 +1205,26 @@ class RaceTest(TransactionTestCase):
         )
         self.assertEqual(results, ["NICKNAME_TAKEN", "OK"])
 
+    def test_nickname_changed_at_once_stops_at_the_limit(self):
+        user = make_user()
+        account_services.use_nickname_change(user.pk, "하나")
+        results = self.race(
+            *[lambda name=name: account_services.use_nickname_change(user.pk, name) for name in ("둘", "셋", "넷", "다섯")]
+        )
+        self.assertEqual(results, ["NICKNAME_CHANGES_USED_UP"] * 3 + ["OK"])
+        user.refresh_from_db()
+        self.assertEqual(user.nickname_change_count, 2)
+
+    def test_two_users_changing_to_one_nickname_spend_one_change(self):
+        users = [make_user("first"), make_user("second")]
+        results = self.race(
+            *[lambda user=user: account_services.use_nickname_change(user.pk, "같은 이름") for user in users]
+        )
+        self.assertEqual(results, ["NICKNAME_TAKEN", "OK"])
+        for user in users:
+            user.refresh_from_db()
+        self.assertEqual(sorted(user.nickname_change_count for user in users), [0, 1])
+
     def test_only_one_session_stays_open(self):
         user = make_user()
         self.race(*[lambda: services.start_study(user.pk)] * 4)
@@ -1398,6 +1445,12 @@ class ChatMessageTest(InternalCase):
         self.assertEqual([m["content"] for m in third.data["data"]["items"]], ["m0"])
         self.assertIsNone(third.data["meta"]["next_cursor"])
 
+    def test_history_shows_a_sender_without_a_nickname_as_nameless(self):
+        self.send("hi")
+        User.objects.filter(pk=self.user.pk).update(nickname=None)
+        items = self.history(channel_no=1).data["data"]["items"]
+        self.assertEqual(items[0]["sender"], {"user_id": str(self.user.pk), "nickname": "이름 없음"})
+
     def test_history_hides_the_name_of_a_withdrawn_sender(self):
         sender = make_user("api_gone")
         self.send("bye", sender_id=sender.pk)
@@ -1454,6 +1507,7 @@ class InternalPositionTest(InternalCase):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
         data = self.client.get(path).data["data"]
         self.assertEqual((data["avatar_key"], data["outfit"]), ("base", SAVED_OUTFIT))
+        self.assertEqual(data["nickname"], self.user.nickname)
 
 
 class PositionRaceTest(TransactionTestCase):

@@ -378,6 +378,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private show(remote: Remote, player: Player) {
+    remote.overhead.rename(player.nickname);
     void remote.dress(closetFile(this), player)?.then(() => {
       if (this.scene.isActive()) this.sweep();
     });
