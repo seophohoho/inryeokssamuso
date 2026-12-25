@@ -1,5 +1,6 @@
 <script setup lang="ts">
 import { nextTick, ref, useTemplateRef } from "vue";
+import { PATCH_NOTES } from "@/game/links";
 import type { Link } from "@/game/net/link";
 import { appVersion } from "@/game/version";
 import PixelCityCanvas from "@/features/accounts/PixelCityCanvas.vue";
@@ -59,7 +60,21 @@ function logout() {
         로그아웃
       </button>
     </div>
-    <RepositoryLink class="repository" />
+    <div class="links">
+      <RepositoryLink class="link" />
+      <a
+        class="link"
+        :href="PATCH_NOTES"
+        target="_blank"
+        rel="noopener noreferrer"
+        aria-label="패치노트 (새 탭에서 열림)"
+      >
+        <svg width="22" height="26" viewBox="0 0 11 13" fill="currentColor" fill-rule="evenodd" shape-rendering="crispEdges" aria-hidden="true">
+          <path d="M0 0h8v1h1v1h1v1h1v10H0zM2 3h4v1H2zM2 6h7v1H2zM2 9h7v1H2z" />
+        </svg>
+        <span>패치노트</span>
+      </a>
+    </div>
   </main>
 </template>
 
@@ -174,7 +189,7 @@ img {
   filter: drop-shadow(0 5px 0 rgb(14 22 52 / 24%));
 }
 
-button, .repository {
+button, .link {
   --face: #f4f7ff;
   --top: white;
   --base: #97a6c9;
@@ -206,10 +221,18 @@ button, .repository {
   text-shadow: 0 3px #183999;
 }
 
-.repository {
+.links {
   grid-row: 5;
+  position: relative;
   align-self: end;
-  margin-bottom: 24px;
+  display: flex;
+  justify-content: center;
+  gap: 12px;
+  margin-bottom: 20px;
+}
+
+.link {
+  flex: none;
   gap: 10px;
   height: 52px;
   padding-inline: 12px;
@@ -228,21 +251,21 @@ button svg {
   filter: drop-shadow(0 3px #183999);
 }
 
-button:is(:hover, :focus-visible):enabled, .repository:is(:hover, :focus-visible) {
+button:is(:hover, :focus-visible):enabled, .link:is(:hover, :focus-visible) {
   transform: translateY(-3px);
   filter: brightness(1.1);
 }
 
-button:focus-visible, .repository:focus-visible {
+button:focus-visible, .link:focus-visible {
   outline: 4px solid #ffdc63;
   outline-offset: -4px;
 }
 
-button:active:enabled, .repository:active {
+button:active:enabled, .link:active {
   transform: translateY(3px);
 }
 
-.picking :is(.actions, .repository) {
+.picking :is(.actions, .links) {
   visibility: hidden;
 }
 
@@ -284,9 +307,12 @@ button:active:enabled, .repository:active {
     font-size: 20px;
   }
 
-  .repository {
+  .links {
+    margin-bottom: 8px;
+  }
+
+  .link {
     height: 40px;
-    margin-bottom: 12px;
   }
 }
 </style>
