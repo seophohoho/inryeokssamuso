@@ -12799,6 +12799,66 @@
       "hat_file": "out/characters/hair_hat/male_hightail.png"
     },
     {
+      "name": "male_bob",
+      "body": "base",
+      "file": "out/characters/hair/male_bob.png",
+      "hat_file": "out/characters/hair_hat/male_bob.png"
+    },
+    {
+      "name": "male_broccoli",
+      "body": "base",
+      "file": "out/characters/hair/male_broccoli.png",
+      "hat_file": "out/characters/hair_hat/male_broccoli.png"
+    },
+    {
+      "name": "male_halfup",
+      "body": "base",
+      "file": "out/characters/hair/male_halfup.png",
+      "hat_file": "out/characters/hair_hat/male_halfup.png"
+    },
+    {
+      "name": "male_twinbraids",
+      "body": "base",
+      "file": "out/characters/hair/male_twinbraids.png",
+      "hat_file": "out/characters/hair_hat/male_twinbraids.png"
+    },
+    {
+      "name": "male_flow",
+      "body": "base",
+      "file": "out/characters/hair/male_flow.png",
+      "hat_file": "out/characters/hair_hat/male_flow.png"
+    },
+    {
+      "name": "male_sideshave",
+      "body": "base",
+      "file": "out/characters/hair/male_sideshave.png",
+      "hat_file": "out/characters/hair_hat/male_sideshave.png"
+    },
+    {
+      "name": "male_shortdreads",
+      "body": "base",
+      "file": "out/characters/hair/male_shortdreads.png",
+      "hat_file": "out/characters/hair_hat/male_shortdreads.png"
+    },
+    {
+      "name": "male_frohawk",
+      "body": "base",
+      "file": "out/characters/hair/male_frohawk.png",
+      "hat_file": "out/characters/hair_hat/male_frohawk.png"
+    },
+    {
+      "name": "male_lowpony",
+      "body": "base",
+      "file": "out/characters/hair/male_lowpony.png",
+      "hat_file": "out/characters/hair_hat/male_lowpony.png"
+    },
+    {
+      "name": "male_straight",
+      "body": "base",
+      "file": "out/characters/hair/male_straight.png",
+      "hat_file": "out/characters/hair_hat/male_straight.png"
+    },
+    {
       "name": "female_pixie",
       "body": "base_female",
       "file": "out/characters/hair/female_pixie.png",
@@ -12973,16 +13033,16 @@
       "hat_file": "out/characters/hair_hat/female_apple.png"
     },
     {
-      "name": "female_catbuns",
+      "name": "female_asym",
       "body": "base_female",
-      "file": "out/characters/hair/female_catbuns.png",
-      "hat_file": "out/characters/hair_hat/female_catbuns.png"
+      "file": "out/characters/hair/female_asym.png",
+      "hat_file": "out/characters/hair_hat/female_asym.png"
     },
     {
-      "name": "female_beehive",
+      "name": "female_sidepony",
       "body": "base_female",
-      "file": "out/characters/hair/female_beehive.png",
-      "hat_file": "out/characters/hair_hat/female_beehive.png"
+      "file": "out/characters/hair/female_sidepony.png",
+      "hat_file": "out/characters/hair_hat/female_sidepony.png"
     },
     {
       "name": "female_boxbraids",
@@ -13001,6 +13061,66 @@
       "body": "base_female",
       "file": "out/characters/hair/female_parted.png",
       "hat_file": "out/characters/hair_hat/female_parted.png"
+    },
+    {
+      "name": "female_lowpony",
+      "body": "base_female",
+      "file": "out/characters/hair/female_lowpony.png",
+      "hat_file": "out/characters/hair_hat/female_lowpony.png"
+    },
+    {
+      "name": "female_curlypony",
+      "body": "base_female",
+      "file": "out/characters/hair/female_curlypony.png",
+      "hat_file": "out/characters/hair_hat/female_curlypony.png"
+    },
+    {
+      "name": "female_permbob",
+      "body": "base_female",
+      "file": "out/characters/hair/female_permbob.png",
+      "hat_file": "out/characters/hair_hat/female_permbob.png"
+    },
+    {
+      "name": "female_sidebun",
+      "body": "base_female",
+      "file": "out/characters/hair/female_sidebun.png",
+      "hat_file": "out/characters/hair_hat/female_sidebun.png"
+    },
+    {
+      "name": "female_verylong",
+      "body": "base_female",
+      "file": "out/characters/hair/female_verylong.png",
+      "hat_file": "out/characters/hair_hat/female_verylong.png"
+    },
+    {
+      "name": "female_wolf",
+      "body": "base_female",
+      "file": "out/characters/hair/female_wolf.png",
+      "hat_file": "out/characters/hair_hat/female_wolf.png"
+    },
+    {
+      "name": "female_pigtails",
+      "body": "base_female",
+      "file": "out/characters/hair/female_pigtails.png",
+      "hat_file": "out/characters/hair_hat/female_pigtails.png"
+    },
+    {
+      "name": "female_aline",
+      "body": "base_female",
+      "file": "out/characters/hair/female_aline.png",
+      "hat_file": "out/characters/hair_hat/female_aline.png"
+    },
+    {
+      "name": "female_braidtail",
+      "body": "base_female",
+      "file": "out/characters/hair/female_braidtail.png",
+      "hat_file": "out/characters/hair_hat/female_braidtail.png"
+    },
+    {
+      "name": "female_twist",
+      "body": "base_female",
+      "file": "out/characters/hair/female_twist.png",
+      "hat_file": "out/characters/hair_hat/female_twist.png"
     }
   ],
   "tops": [
@@ -14964,6 +15084,17 @@
       "frame_ms": 70
     }
   },
+  "steed": {
+    "frame_width": 88,
+    "frame_height": 80,
+    "anchor": {
+      "x": 44,
+      "y": 63
+    },
+    "rest": 1,
+    "phases": 8,
+    "fps": 20
+  },
   "vehicles": [
     {
       "name": "kickboard",
@@ -15440,16 +15571,5 @@
         "ahead": 0
       }
     }
-  ],
-  "steed": {
-    "frame_width": 88,
-    "frame_height": 80,
-    "anchor": {
-      "x": 44,
-      "y": 63
-    },
-    "rest": 1,
-    "phases": 8,
-    "fps": 20
-  }
+  ]
 }
