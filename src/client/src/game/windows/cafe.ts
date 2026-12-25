@@ -16,7 +16,7 @@ import { LEFT, RACK, STAGE, TOP, UNDER } from "./stage";
 
 const TITLE = "카페";
 const CALM = "";
-const KEEPER = { picture: "cafe_cashier", scale: 5, sink: 36 };
+const KEEPER = { picture: "cafe_cashier", scale: 5, lift: 24 };
 const SCENE = UNDER - TOP - 18;
 const ASK = { w: 600, button: 192, tall: 60 };
 
@@ -59,7 +59,7 @@ export class Cafe implements App {
       title: TITLE,
       calm: CALM,
       fixed: (box) => {
-        const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + SCENE + KEEPER.sink, "hall", KEEPER.picture);
+        const keeper = new Phaser.GameObjects.Image(shell, LEFT + STAGE.w / 2, TOP + SCENE - KEEPER.lift, "hall", KEEPER.picture);
         this.purse = new Phaser.GameObjects.Container(shell);
         this.label = new Phaser.GameObjects.Container(shell, LEFT, UNDER);
         this.deal = new Button(shell, "구매하기", () => this.buy(), { look: "main", width: STAGE.w }).setPosition(LEFT, UNDER + 108);
