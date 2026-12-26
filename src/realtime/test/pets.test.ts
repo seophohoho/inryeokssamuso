@@ -121,6 +121,40 @@ test("주인이 좌우로 짧게 오가면 펫은 거의 제자리에 있다", (
   assert.ok(Math.max(...paced) - Math.min(...paced) < 12, `${Math.min(...paced)}~${Math.max(...paced)}`);
 });
 
+function strayed(sent: ReturnType<typeof stroll>["sent"]) {
+  return Math.max(...sent.slice(1).map(({ at, x, y }, i) => {
+    const { at: from, x: fromX, y: fromY, vx, vy } = sent[i]!;
+    const seconds = (at - from) / 1000;
+    return Math.hypot(fromX + vx * seconds - x, fromY + vy * seconds - y);
+  }));
+}
+
+test("주인의 보고가 끊기면 펫은 제자리에 서고 걷는다고 알리지 않는다", () => {
+  const { player, leash } = outside();
+  player.assign({ moving: true });
+  const told: ReturnType<typeof stroll>["sent"] = [];
+  for (let ms = TICK; ms <= 1500; ms += TICK) {
+    leash.follow();
+    leash.walk(ms);
+    const { x, y, vx, vy, moved_at: at } = leash.pet;
+    if (told.at(-1)?.at !== at) told.push({ at, x, y, vx, vy });
+  }
+  assert.deepEqual([leash.pet.vx, leash.pet.vy], [0, 0]);
+  assert.ok(strayed(told) < 8, String(strayed(told)));
+});
+
+test("줄이 가구에 막힌 동안 펫이 앞으로 나갔다가 되돌아오지 않는다", () => {
+  for (const speed of [96, 160]) {
+    for (const from of [30, 50, 70, 90]) {
+      const walked = outside(speed > 96);
+      const room = { solids: [[from, 8, from + 60, 40]], grounded: () => true } as unknown as Room;
+      const leash = new Leash(room, walked.player, PUPPY, 0);
+      const { sent } = stroll({ ...walked, leash }, straight(speed));
+      assert.ok(strayed(sent) < 12, `${speed} ${from} ${strayed(sent)}`);
+    }
+  }
+});
+
 test("펫은 주인이 꺾은 자리까지 와서 꺾는다", () => {
   const walked = outside();
   const { seen } = stroll(walked, (ms) => ({ x: Math.min(96, (96 * ms) / 1000), y: Math.max(0, (96 * (ms - 1000)) / 1000) }), { turns: [1000] });

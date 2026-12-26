@@ -15,6 +15,7 @@ const TALL = 24;
 const REST_MS = 1500;
 const LEAP = 160;
 const LAPSE = 60_000;
+const RETRY_MS = 3000;
 const SLIP = 0.75;
 const HOVER = { ms: 2400, sway: 2, pace: 0.4, perch: 4 };
 const SHADOW = { key: "pet_shadow", width: 14, height: 7, color: 0x21151a, alpha: 0.4 };
@@ -181,6 +182,7 @@ export class PetFigure {
     if (!item || !this.scene.textures.exists(item.file)) {
       this.image?.destroy();
       this.image = null;
+      if (item) this.scene.time.delayedCall(RETRY_MS, () => !this.isGone && kind === this.kind && void this.dress(kind));
       return;
     }
     const { anchor, frame_width: w, frame_height: h } = this.closet.shape.pet;

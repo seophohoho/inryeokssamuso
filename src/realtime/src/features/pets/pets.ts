@@ -128,11 +128,14 @@ export class Leash {
     const speed = this.pace();
     if (!speed) return { path: last.path, vx: 0, vy: 0 };
     const way = COMPASS[player.heading]!;
+    const since = at - last.time;
     let to = { x: last.x, y: last.y, half: roomsFile.half };
-    for (let left = Math.min(at - last.time, GUESS_MS); left > 0; left -= MAX_STEP_MS) to = stride(room, to, ...way, speed, left);
-    const next = stride(room, to, ...way, speed, MAX_STEP_MS);
+    for (let left = Math.min(since, GUESS_MS); left > 0; left -= MAX_STEP_MS) to = stride(room, to, ...way, speed, left);
     const path = { x: last.path.x + to.x - last.x, y: last.path.y + to.y - last.y };
-    return { path: isOpen(room, last.path, path) ? path : last.path, vx: ((next.x - to.x) * 1000) / MAX_STEP_MS, vy: ((next.y - to.y) * 1000) / MAX_STEP_MS };
+    if (!isOpen(room, last.path, path)) return { path: last.path, vx: 0, vy: 0 };
+    if (since > GUESS_MS) return { path, vx: 0, vy: 0 };
+    const next = stride(room, to, ...way, speed, MAX_STEP_MS);
+    return { path, vx: ((next.x - to.x) * 1000) / MAX_STEP_MS, vy: ((next.y - to.y) * 1000) / MAX_STEP_MS };
   }
 
   private tighten(end: Spot) {
