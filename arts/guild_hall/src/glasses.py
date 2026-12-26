@@ -151,7 +151,85 @@ def eyepatch(v):
     return out
 
 
-GLASSES = (("wire", wire), ("square", square), ("cat", cat), ("sun", sun), ("monocle", monocle), ("goggles", goggles), ("round", big), ("eyepatch", eyepatch))
+def brow(v):
+    out = {q: "G3" for q in v["bridge"] + v["arm"]}
+    for side in SWAP:
+        if side in v:
+            x0, x1, y = v[side]
+            out.update({(x, y): "S0" for x in range(x0, x1 + 1)})
+            out.update({(x, y + 1): "S0" for x in (x0, x1)})
+            out.update({(x, y + 2): "G2" for x in (x0, x1)})
+    return out
+
+
+def wide(rows, rim, glass, other=None):
+    def paint(v):
+        facing = v["facing"]
+        v = view(facing, BIG)
+        out = {q: rim for q in v["arm"]}
+        for side in SWAP:
+            if side not in v:
+                continue
+            x0, x1, y = v[side]
+            if facing == "S":
+                if side == "right":
+                    x0 = x1 - len(rows[0]) + 1
+                else:
+                    x1 = x0 + len(rows[0]) - 1
+            colors = {"#": rim, "+": "L3", "o": other if other and side == "left" else glass}
+            for j, row in enumerate(rows):
+                for x in range(x0, x1 + 1):
+                    mark = row[round((x - x0) * (len(row) - 1) / (x1 - x0))]
+                    if mark != ".":
+                        out[x, y + j] = colors[mark]
+        return out
+    return paint
+
+
+def visor(v):
+    v = view(v["facing"], BIG)
+    out = {q: "B0" for q in v["arm"]}
+    for side in SWAP:
+        if side in v:
+            x0, x1, y = v[side]
+            for x in range(x0, x1 + 1):
+                for j, color in enumerate(("B0", "A1", "A3", "L2", "A2", "B0")):
+                    out[x, y + j] = "L3" if 0 < j < 4 and (x + j) % 7 == 1 else color
+    return out
+
+
+def variant(paint, **colors):
+    return lambda v: {q: colors.get(ink, ink) for q, ink in paint(v).items()}
+
+
+GLASSES = (
+    ("wire", wire), ("square", square), ("cat", cat), ("sun", sun),
+    ("monocle", monocle), ("goggles", goggles), ("round", big), ("eyepatch", eyepatch),
+    ("brow", brow),
+    ("slim", wide(("......", "......", "######", "#+ooo#", ".####."), "OUT", "U1")),
+    ("cinema", wide(("######", "#+ooo#", "#oooo#", "#oooo#", "#oooo#", "######"), "E3", "R2", "A2")),
+    ("heart", wide((".##.##.", "#+o#oo#", "#ooooo#", ".#ooo#.", "..#o#..", "...#..."), "R1", "Q1")),
+    ("shutter", wide(("######", "#oooo#", "######", "#oooo#", "######", ".####."), "L3", "U1")),
+    ("visor", visor),
+    ("wire_silver", variant(wire, G2="C1", G3="L3")),
+    ("wire_green", variant(wire, G2="N1", G3="N2")),
+    ("square_brown", variant(square, B1="W3", B0="W1")),
+    ("square_white", variant(square, B1="L2", B0="L3")),
+    ("square_cobalt", variant(square, B1="A2", B0="A1")),
+    ("cat_violet", variant(cat, R1="U1", R2="U2")),
+    ("cat_honey", variant(cat, R1="W2", R2="G3")),
+    ("sun_sunset", variant(sun, OUT="R1", S0="F1", S3="F3")),
+    ("sun_forest", variant(sun, OUT="V0", S0="N1", S3="N2")),
+    ("sun_ocean", variant(sun, OUT="B0", S0="A2", S3="L2")),
+    ("goggles_orange", variant(goggles, W3="S1", W2="S0", G2="B0", B2="F2", B1="F1")),
+    ("goggles_violet", variant(goggles, W3="U1", W2="B0", G2="L2", B2="U2", B1="U1")),
+    ("goggles_green", variant(goggles, W3="V1", W2="V0", G2="S0", B2="N2", B1="N1")),
+    ("round_gold", variant(big, S0="G3")),
+    ("round_red", variant(big, S0="R2")),
+    ("round_blue", variant(big, S0="A2")),
+    ("monocle_silver", variant(monocle, G2="C1", G3="C2", F3="L3")),
+    ("eyepatch_white", variant(eyepatch, S0="L2", OUT="C1", S2="L3", S1="C2")),
+)
 
 
 def draw(paint, direction, frame):

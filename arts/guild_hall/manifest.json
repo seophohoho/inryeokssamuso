@@ -16400,6 +16400,198 @@
       "file": "out/characters/hat/santa_frost.png"
     },
     {
+      "name": "panda",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/panda.png"
+    },
+    {
+      "name": "chick",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/chick.png"
+    },
+    {
+      "name": "cake",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/cake.png"
+    },
+    {
+      "name": "pudding",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/pudding.png"
+    },
+    {
+      "name": "ufo",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ufo.png"
+    },
+    {
+      "name": "tophat",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/tophat.png"
+    },
+    {
+      "name": "cap_lemon",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/cap_lemon.png"
+    },
+    {
+      "name": "ballcap_wine",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/ballcap_wine.png"
+    },
+    {
+      "name": "camp_denim",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/camp_denim.png"
+    },
+    {
+      "name": "backcap_violet",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/backcap_violet.png"
+    },
+    {
+      "name": "snapback_ocean",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/snapback_ocean.png"
+    },
+    {
+      "name": "bucket_sunset",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/bucket_sunset.png"
+    },
+    {
+      "name": "fluffy_panda",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fluffy_panda.png"
+    },
+    {
+      "name": "beanie_candy",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beanie_candy.png"
+    },
+    {
+      "name": "watch_argyle",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/watch_argyle.png"
+    },
+    {
+      "name": "headphones_blue",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/headphones_blue.png"
+    },
+    {
+      "name": "balaclava_camo",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/balaclava_camo.png"
+    },
+    {
+      "name": "beret_blossom",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/beret_blossom.png"
+    },
+    {
+      "name": "newsboy_forest",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/newsboy_forest.png"
+    },
+    {
+      "name": "trapper_sky",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/trapper_sky.png"
+    },
+    {
+      "name": "straw_lavender",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/straw_lavender.png"
+    },
+    {
+      "name": "fedora_snow",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/fedora_snow.png"
+    },
+    {
+      "name": "helmet_flame",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/helmet_flame.png"
+    },
+    {
+      "name": "graduate_royal",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/hat/graduate_royal.png"
+    },
+    {
       "name": "headband_star",
       "bodies": [
         "base",
@@ -16528,6 +16720,198 @@
         "base_female"
       ],
       "file": "out/characters/glasses/eyepatch.png"
+    },
+    {
+      "name": "brow",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/brow.png"
+    },
+    {
+      "name": "slim",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/slim.png"
+    },
+    {
+      "name": "cinema",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/cinema.png"
+    },
+    {
+      "name": "heart",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/heart.png"
+    },
+    {
+      "name": "shutter",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/shutter.png"
+    },
+    {
+      "name": "visor",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/visor.png"
+    },
+    {
+      "name": "wire_silver",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/wire_silver.png"
+    },
+    {
+      "name": "wire_green",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/wire_green.png"
+    },
+    {
+      "name": "square_brown",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/square_brown.png"
+    },
+    {
+      "name": "square_white",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/square_white.png"
+    },
+    {
+      "name": "square_cobalt",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/square_cobalt.png"
+    },
+    {
+      "name": "cat_violet",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/cat_violet.png"
+    },
+    {
+      "name": "cat_honey",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/cat_honey.png"
+    },
+    {
+      "name": "sun_sunset",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/sun_sunset.png"
+    },
+    {
+      "name": "sun_forest",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/sun_forest.png"
+    },
+    {
+      "name": "sun_ocean",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/sun_ocean.png"
+    },
+    {
+      "name": "goggles_orange",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/goggles_orange.png"
+    },
+    {
+      "name": "goggles_violet",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/goggles_violet.png"
+    },
+    {
+      "name": "goggles_green",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/goggles_green.png"
+    },
+    {
+      "name": "round_gold",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/round_gold.png"
+    },
+    {
+      "name": "round_red",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/round_red.png"
+    },
+    {
+      "name": "round_blue",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/round_blue.png"
+    },
+    {
+      "name": "monocle_silver",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/monocle_silver.png"
+    },
+    {
+      "name": "eyepatch_white",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "file": "out/characters/glasses/eyepatch_white.png"
     }
   ],
   "laptops": [
