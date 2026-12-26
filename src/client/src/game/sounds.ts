@@ -12,23 +12,22 @@ export const SCOUT = [
   "scout_fall", "scout_spot", "scout_land", "scout_slam", "scout_blip", "scout_chime", "scout_cut", "scout_turn", "scout_fail",
 ] as const;
 export const CLICK = "ui_click" as const;
-const ENGINES = ["engine_car_idle", "engine_car_run", "engine_sports_idle", "engine_sports_run", "engine_bike_idle", "engine_bike_run"] as const;
-export const EFFECTS = [CLICK, ...ENGINES] as const;
+const ENGINE = "engine" as const;
+export const EFFECTS = [CLICK, ENGINE] as const;
 const CUE = "click";
 const UNLOCKED = "unlocked";
 const BEAT = 4;
 const MURMUR = 0.4;
 const STEP = 0.14;
 const LEAD = 0.25;
-const ROAR = 0.13;
-const PUSH = 1.6;
+const ROAR = 0.36;
+const LOWEST = 0.46;
 const GLIDE = 0.04;
 const FADE = 0.3;
-const GEARS = { idle: 1, run: 1.2 };
+const LAP = 3;
 const SPANS = { scout_tense: 5.581406, scout_theme: 14.545465, scout_tear: 0.9 };
 
 export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | (typeof EFFECTS)[number];
-export type EngineKind = "car" | "sports" | "bike";
 
 export interface Loop {
   turn: (amount: number) => void;
@@ -36,11 +35,9 @@ export interface Loop {
 }
 
 export interface Motor {
-  turn: (rev: number, gas: number, pitch: number, volume: number) => void;
+  turn: (rev: number, pitch: number, volume: number) => void;
   stop: () => void;
 }
-
-const LOWEST: Record<EngineKind, number> = { car: 34 / 125, sports: 52 / 265, bike: 30 / 170 };
 
 const keyOf = (name: SoundName) => `sound:${name}`;
 const fileOf = (name: SoundName) => assetUrl(`sounds/${name}.mp3`);
@@ -65,36 +62,27 @@ export function playClicks(scene: Phaser.Scene, options: Options) {
   });
 }
 
-export function motorOf({ cache, sound }: Phaser.Scene, kind: EngineKind): Motor | null {
-  if (sound.locked || !("context" in sound)) return null;
-  const [idle, run]: (AudioBuffer | undefined)[] = [cache.audio.get(keyOf(`engine_${kind}_idle`)), cache.audio.get(keyOf(`engine_${kind}_run`))];
-  if (!idle || !run) return null;
+export function motorOf({ cache, sound }: Phaser.Scene): Motor | null {
+  const buffer: AudioBuffer | undefined = cache.audio.get(keyOf(ENGINE));
+  if (!buffer || sound.locked || !("context" in sound)) return null;
   const { context, destination } = sound;
-  const track = (buffer: AudioBuffer, span: number) => {
-    const source = context.createBufferSource();
-    const gain = context.createGain();
-    Object.assign(source, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + span });
-    gain.gain.value = 0;
-    source.connect(gain).connect(destination);
-    source.start(0, LEAD + Math.random() * span);
-    return { source, gain: gain.gain };
-  };
-  const [slow, fast] = [track(idle, GEARS.idle), track(run, GEARS.run)];
+  const source = context.createBufferSource();
+  const out = context.createGain();
+  Object.assign(source, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + LAP });
+  source.playbackRate.value = LOWEST;
+  out.gain.value = 0;
+  source.connect(out).connect(destination);
+  source.start(0, LEAD + Math.random() * LAP);
   const glide = (param: AudioParam, value: number) => param.setTargetAtTime(value, context.currentTime, GLIDE);
   return {
-    turn: (rev, gas, pitch, volume) => {
-      const loud = volume * STEP * ROAR;
-      glide(slow.source.playbackRate, pitch * (1 + rev));
-      glide(fast.source.playbackRate, pitch * LOWEST[kind] ** (1 - rev));
-      glide(slow.gain, loud * Math.cos((gas * Math.PI) / 2));
-      glide(fast.gain, loud * Math.sin((gas * Math.PI) / 2) * (1 + PUSH * (1 - rev)));
+    turn: (rev, pitch, volume) => {
+      glide(source.playbackRate, pitch * LOWEST ** (1 - rev));
+      glide(out.gain, volume * STEP * ROAR);
     },
     stop: () => {
-      for (const { source, gain } of [slow, fast]) {
-        gain.cancelScheduledValues(context.currentTime);
-        glide(gain, 0);
-        source.stop(context.currentTime + FADE);
-      }
+      out.gain.cancelScheduledValues(context.currentTime);
+      glide(out.gain, 0);
+      source.stop(context.currentTime + FADE);
     },
   };
 }
