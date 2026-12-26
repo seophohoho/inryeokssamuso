@@ -8,6 +8,7 @@ import type { Link, LinkState } from "./net/link";
 import { OnboardingScene } from "./onboarding/scene";
 import { ScoutScene } from "./scout/show";
 import { HEIGHT, WIDTH } from "./size";
+import { click } from "./sounds";
 import { PopupScene } from "./ui/popup";
 import { WindowScene } from "./ui/window";
 import { HallScene } from "./world/hall";
@@ -58,7 +59,7 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced,
   };
   window.addEventListener("pagehide", hide);
   window.addEventListener("pageshow", show);
-  return () => {
+  const stop = () => {
     unwatch();
     window.removeEventListener("pagehide", hide);
     window.removeEventListener("pageshow", show);
@@ -66,4 +67,5 @@ export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced,
     world.link.leave();
     game.destroy(true);
   };
+  return { stop, click: () => click({ game }) };
 }

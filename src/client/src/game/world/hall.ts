@@ -7,9 +7,11 @@ import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
+import { click } from "../sounds";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
+import { Engines, type Rider } from "./engines";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
@@ -117,6 +119,8 @@ export class HallScene extends Phaser.Scene {
   private cursor = "";
   private at!: Walker;
   private riding = false;
+  private vehicle: string | null = null;
+  private engines!: Engines;
   private pace = WALK;
   private release = () => {};
   private readonly onPlayer = () => this.figure.spot;
@@ -161,6 +165,7 @@ export class HallScene extends Phaser.Scene {
     this.hud = this.scene.get("hud") as HudScene;
     const { room, x, y } = this.trip;
     this.room = buildRoom(roomsFile(this), room);
+    this.engines = new Engines(this, this.world.options, closet);
     this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
     this.figure = this.newFigure();
@@ -200,6 +205,7 @@ export class HallScene extends Phaser.Scene {
       this.held.clear();
       this.stop();
     };
+    const hush = () => this.engines.stop();
     const sync = () => this.sync();
     const settled = () => (this.traveling = false);
     const resumed = () => {
@@ -213,12 +219,13 @@ export class HallScene extends Phaser.Scene {
     const { link } = this.world;
     this.world.events.on("option", change).on("wear", wear);
     link.events.on("patch", sync).on("travel_failed", settled).on("resumed", resumed).on("entered", quit);
-    this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur);
+    this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur).on(Phaser.Core.Events.HIDDEN, hush);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.world.events.off("option", change).off("wear", wear);
       link.events.off("patch", sync).off("travel_failed", settled).off("resumed", resumed).off("entered", quit);
       this.unbind();
-      this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur);
+      this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur).off(Phaser.Core.Events.HIDDEN, hush);
+      hush();
       for (const remote of this.remotes.values()) remote.overhead.destroy();
     });
     this.sync();
@@ -278,6 +285,7 @@ export class HallScene extends Phaser.Scene {
     if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
     else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, this.riding ? ms : (ms * speed) / WALK);
     this.others(ms);
+    this.engines.update(this.leaving || this.scene.isActive("scout") ? [] : this.riders(), ms);
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
@@ -292,6 +300,7 @@ export class HallScene extends Phaser.Scene {
     const vehicle = ridden(me ? me.outfit : this.world.look);
     const half = bodyHalf(vehicle, sizes(closetFile(this).shape.half));
     this.pace = rideSpeed(vehicle, realtime.ride_speeds_px_per_s, WALK);
+    this.vehicle = vehicle;
     if (!!vehicle === this.riding && half === this.at.half) return;
     this.riding = !!vehicle;
     this.at = { ...this.at, half };
@@ -401,8 +410,10 @@ export class HallScene extends Phaser.Scene {
     if (userId === this.world.me.user_id) {
       const perch = this.chairs.get(seatId);
       if (!perch || this.world.link.wishedSeat !== seatId) return;
+      const isNew = this.seated?.seat.id !== seatId;
       this.getUp();
       this.seated = this.sitDown(perch, this.world.look.laptop);
+      if (isNew) click(this);
       return;
     }
     const perch = this.chairs.get(seatId);
@@ -432,6 +443,14 @@ export class HallScene extends Phaser.Scene {
       const { x, y, direction, moving, run } = remote.view(now);
       remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && !remote.isRiding ? (ms * remote.onFootSpeed(run, now)) / WALK : ms);
     }
+  }
+
+  private riders(): Rider[] {
+    const others = [...this.remotes].filter(([id]) => !this.sitters.has(id));
+    return [
+      ...(this.seated ? [] : [{ id: this.world.me.user_id, vehicle: this.vehicle, far: 0, moving: this.walking }]),
+      ...others.map(([id, { vehicle, at, isMoving }]) => ({ id, vehicle, far: Math.hypot(at.x - this.at.x, at.y - this.at.y), moving: isMoving })),
+    ];
   }
 
   private adopt() {
@@ -619,6 +638,7 @@ export class HallScene extends Phaser.Scene {
 
   private rise() {
     if (!this.isSitting) return;
+    if (this.seated) click(this);
     this.getUp();
     this.world.link.rise();
   }
@@ -666,7 +686,9 @@ export class HallScene extends Phaser.Scene {
   private greet(userId: string) {
     const look = this.remotes.get(userId)?.look;
     const player = this.mapState()?.players.get(userId);
-    if (look && player) this.hud.meet({ userId, nickname: player.nickname, look });
+    if (!look || !player) return;
+    click(this);
+    this.hud.meet({ userId, nickname: player.nickname, look });
   }
 
   private click(point: Spot) {
@@ -684,11 +706,13 @@ export class HallScene extends Phaser.Scene {
     } else if (thing.trip) {
       this.travel(thing.trip);
     } else {
+      click(this);
       this.hud.use(thing.facility, this.titleOf(thing));
     }
   }
 
   private travel({ room }: Trip) {
+    if (!this.seated) click(this);
     this.rise();
     this.traveling = true;
     this.world.link.send("map_travel", { map_key: room });

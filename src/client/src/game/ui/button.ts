@@ -47,9 +47,10 @@ export class Button extends Phaser.GameObjects.Container {
     this.skin = new Skin(scene, look, width, height);
     this.add([this.skin, ...(this.sign ? [this.sign] : []), ...(this.label ? [this.label] : [])]);
     this.setSize(width, height);
-    onTap(this.skin, (pointer) => {
+    const tap = (pointer: Phaser.Input.Pointer) => {
       if (!this.disabled) done(pointer);
-    });
+    };
+    onTap(this.skin, tap, () => this.disabled);
     const watch = (event: string, change: () => void) =>
       this.skin.on(event, () => {
         change();
@@ -60,6 +61,10 @@ export class Button extends Phaser.GameObjects.Container {
     watch("pointerdown", () => (this.pressed = true));
     watch("pointerup", () => (this.pressed = false));
     this.refresh();
+  }
+
+  get isOff() {
+    return this.disabled;
   }
 
   setOn(on: boolean) {
