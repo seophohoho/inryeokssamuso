@@ -380,6 +380,8 @@ def check_pets(m):
             continue
         if set(p["bodies"]) != {c["name"] for c in m["characters"]}:
             wrong.append(p["name"] + " does not follow every body")
+        if p != pets.meta(p["name"]):
+            wrong.append(p["name"] + " manifest differs from source")
         if any(q[3] not in (0, 255) or (q[3] and q[:3] not in inks) for _, q in sheet.getcolors(1 << 16)):
             wrong.append(p["name"] + " has a color outside the palette")
         for j, d in enumerate(turns):
@@ -391,8 +393,13 @@ def check_pets(m):
                     continue
                 if any(x in (0, w - 1) or y in (0, h - 1) for x, y in spots):
                     wrong.append(name + " touches the frame edge")
-                if f in ("idle", "sit") and not (y0 <= max(y for _, y in spots) <= y0 + 4 and any(abs(x - x0) < 4 and y >= y0 - 4 for x, y in spots)):
+                if f.startswith(("idle", "sit")) and not (y0 <= max(y for _, y in spots) <= y0 + 4 and any(abs(x - x0) < 4 and y >= y0 - 4 for x, y in spots)):
                     wrong.append(name + " does not stand on the anchor")
+                if f.endswith("blink") and d.startswith("N"):
+                    still = pets.FRAMES.index(f.removesuffix("_blink")) * w
+                    if cell.tobytes() != sheet.crop((still, j * h, still + w, j * h + h)).tobytes():
+                        wrong.append(name + " blinks from behind")
+                    continue
                 if cell.tobytes() in seen:
                     wrong.append("%s equals %s" % (name, seen[cell.tobytes()]))
                 seen[cell.tobytes()] = name

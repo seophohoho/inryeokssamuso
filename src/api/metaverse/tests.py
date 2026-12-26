@@ -736,7 +736,7 @@ class PetTest(ApiCase):
         other = make_user("other")
         self.buy(PET, user=other)
         self.assert_error(self.rename("콩이"), 404, "NOT_FOUND")
-        self.assert_error(self.rename("콩이", "dragon"), 404, "NOT_FOUND")
+        self.assert_error(self.rename("콩이", "retired_pet"), 404, "NOT_FOUND")
         self.assertIsNone(Pet.objects.get(user=other).nickname)
 
     def test_a_pet_is_taken_out_swapped_and_left_home(self):
@@ -753,7 +753,7 @@ class PetTest(ApiCase):
         self.buy(OTHER_PET, user=make_user("other"))
         self.walk("puppy")
         self.assert_error(self.walk("chick"), 409, "PET_NOT_OWNED")
-        self.assert_error(self.walk("dragon"), 409, "PET_NOT_OWNED")
+        self.assert_error(self.walk("retired_pet"), 409, "PET_NOT_OWNED")
         self.assertEqual(self.mine()["active_pet_key"], "puppy")
 
     def test_bad_requests_are_refused(self):
@@ -770,11 +770,11 @@ class PetTest(ApiCase):
 
     def test_a_pet_no_longer_in_the_catalog_is_hidden_but_kept(self):
         self.buy(PET)
-        gone = Pet.objects.create(user=self.user, pet_key="dragon")
+        gone = Pet.objects.create(user=self.user, pet_key="retired_pet")
         Character.objects.update(active_pet=gone)
         self.assertEqual(self.mine(), {"items": [{"pet_key": "puppy", "nickname": None}], "active_pet_key": None})
-        self.assert_error(self.rename("콩이", "dragon"), 404, "NOT_FOUND")
-        self.assert_error(self.walk("dragon"), 409, "PET_NOT_OWNED")
+        self.assert_error(self.rename("콩이", "retired_pet"), 404, "NOT_FOUND")
+        self.assert_error(self.walk("retired_pet"), 409, "PET_NOT_OWNED")
         self.assertEqual(Character.objects.get().active_pet, gone)
         self.assertEqual(self.walk("puppy").data["data"]["active_pet_key"], "puppy")
         self.assertTrue(Pet.objects.filter(pk=gone.pk).exists())
@@ -1507,7 +1507,7 @@ class RealtimeTicketTest(ApiCase):
         self.assertIsNone(self.claims()["pet"])
 
     def test_a_pet_no_longer_in_the_catalog_does_not_stop_the_entry(self):
-        gone = Pet.objects.create(user=self.user, pet_key="dragon", nickname="용용이")
+        gone = Pet.objects.create(user=self.user, pet_key="retired_pet", nickname="용용이")
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT, active_pet=gone)
         self.assertIsNone(self.claims()["pet"])
 
@@ -1816,7 +1816,7 @@ class InternalPositionTest(InternalCase):
         services.save_active_pet(self.user.pk, "puppy")
         data = self.client.get(f"/internal/v1/characters/{self.user.pk}").data["data"]
         self.assertEqual(data["pet"], {"pet_key": "puppy", "nickname": "콩이"})
-        Pet.objects.update(pet_key="dragon")
+        Pet.objects.update(pet_key="retired_pet")
         self.assertIsNone(self.client.get(f"/internal/v1/characters/{self.user.pk}").data["data"]["pet"])
 
 

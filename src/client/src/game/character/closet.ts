@@ -30,6 +30,7 @@ export interface VehicleItem extends ClosetItem {
 
 export interface PetItem extends ClosetItem {
   file: string;
+  lift: number;
 }
 
 export interface PetShape {
