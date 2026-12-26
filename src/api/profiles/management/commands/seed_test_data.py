@@ -12,7 +12,7 @@ from accounts.models import User
 from activity.models import ActivityEvent
 from contests.models import Contest
 from profiles import affiliations, choices, seed_data
-from profiles.models import Profile, ProfileProject, ProfileTechnology
+from profiles.models import PopularityVote, Profile, ProfileProject, ProfileTechnology
 from recommendations.models import RecommendationItem, RecommendationRequest
 from recruitment.models import RecruitmentPost, RecruitmentPostTechnology
 from technologies.models import Technology
@@ -72,6 +72,7 @@ class Command(BaseCommand):
             models.Q(request__in=requests) | models.Q(target_user__in=users) | models.Q(target_post__in=posts)
         )
         hard_delete(ActivityEvent.objects.filter(user__in=users))
+        hard_delete(PopularityVote.objects.filter(models.Q(voter__in=users) | models.Q(target__in=users)))
         hard_delete(items)
         hard_delete(requests)
         hard_delete(RecruitmentPostTechnology.objects.filter(post__in=posts))

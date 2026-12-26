@@ -1,13 +1,14 @@
 import { CloseCode, Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
 import { COMPASS, ridden, type Sip } from "../../../../shared/logic/room.js";
-import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
+import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, PopularityVote, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
 import { Chat } from "../chat/chat.js";
 import { doorTo, halt, move, remember, rest, rested, swapMount } from "../movement/movement.js";
 import { recallPosition, savePositions } from "../movement/positions.js";
+import { vote } from "../popularity/popularity.js";
 import { Seating } from "../study/study.js";
 import { ENTRANCE, maps } from "./maps.js";
 import { tell, type Member } from "./member.js";
@@ -52,6 +53,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     this.listen("seat_take", (member, message) => this.sit(member, (message as SeatTake | null)?.seat_id));
     this.listen("seat_leave", (member) => void this.seating.leave(member, this.mapOf(member)));
     this.listen("map_travel", (member, message) => this.travel(member, (message as MapTravel | null)?.map_key));
+    this.listen("popularity_vote", (member, message) => vote(member, this.mapOf(member), message as PopularityVote | null));
     this.listen("character_changed", (member) => void this.refresh(member));
     this.listen("time_sync_request", (member, message) => {
       tell(member, "time_sync_result", { client_sent: (message as TimeSyncRequest | null)?.client_sent, server_now: Date.now() });

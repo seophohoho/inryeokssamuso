@@ -21,6 +21,15 @@
       "enum": [1, 2, 3, 4, 5, 6],
       "examples": [2]
     },
+    "popularity": {
+      "type": "integer",
+      "examples": [3, -2]
+    },
+    "vote_value": {
+      "type": "integer",
+      "enum": [1, -1],
+      "examples": [1]
+    },
     "photo_url": {
       "type": ["string", "null"],
       "examples": ["/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", null]
@@ -77,11 +86,12 @@
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
         "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
         "study_minutes": { "type": "integer", "minimum": 0 },
+        "popularity": { "$ref": "#/$defs/popularity" },
         "updated_at": { "$ref": "common.json#/$defs/timestamp" }
       },
-      "required": ["user_id", "photo_url", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "study_minutes", "updated_at"],
+      "required": ["user_id", "photo_url", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "study_minutes", "popularity", "updated_at"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }], "projects": [], "study_minutes": 754, "updated_at": "2026-12-15T14:30:00+09:00" }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [{ "id": "1d9e8f7a-6b5c-4d3e-9a1b-2c3d4e5f6a7b", "name": "Django", "aliases": ["장고"] }], "projects": [], "study_minutes": 754, "popularity": 3, "updated_at": "2026-12-15T14:30:00+09:00" }
       ]
     },
     "profile_input": {
@@ -268,11 +278,12 @@
         "interest_domains": { "type": "array", "items": { "type": "string" } },
         "technologies": { "type": "array", "items": { "$ref": "common.json#/$defs/technology" } },
         "projects": { "type": "array", "items": { "$ref": "#/$defs/project" } },
+        "popularity": { "$ref": "#/$defs/popularity" },
         "github": { "anyOf": [{ "$ref": "#/$defs/github_summary" }, { "type": "null" }] }
       },
-      "required": ["user_id", "nickname", "photo_url", "mattermost_username", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "github"],
+      "required": ["user_id", "nickname", "photo_url", "mattermost_username", "introduction", "participation_status", "campus", "cohort", "class_no", "desired_roles", "interest_domains", "technologies", "projects", "popularity", "github"],
       "examples": [
-        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "mattermost_username": "kim_backend", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [], "projects": [], "github": null }
+        { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "nickname": "api_kim", "photo_url": "/api/v1/profile-photos/7c9e6679-7425-40de-944b-e07fc1f90ae7", "mattermost_username": "kim_backend", "introduction": "API 설계를 좋아합니다.", "participation_status": "SEEKING", "campus": "DAEJEON", "cohort": 16, "class_no": 2, "desired_roles": ["백엔드"], "interest_domains": ["교육", "데이터"], "technologies": [], "projects": [], "popularity": -2, "github": null }
       ]
     }
   }

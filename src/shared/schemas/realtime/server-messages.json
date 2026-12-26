@@ -54,6 +54,28 @@
       "required": ["map_key", "code"],
       "examples": [{ "map_key": "nowhere", "code": "INVALID_MAP" }]
     },
+    "popularity_voted": {
+      "type": "object",
+      "properties": {
+        "client_vote_id": { "type": "string" },
+        "popularity": { "$ref": "../profile.json#/$defs/popularity" }
+      },
+      "required": ["client_vote_id", "popularity"],
+      "examples": [{ "client_vote_id": "vote-1", "popularity": 4 }]
+    },
+    "popularity_failed": {
+      "type": "object",
+      "properties": {
+        "client_vote_id": { "type": "string" },
+        "code": { "type": "string", "enum": ["SELF_VOTE", "NOT_HERE", "TOO_FAST", "VOTE_COOLDOWN", "VOTE_FAILED"] },
+        "message": { "type": "string" }
+      },
+      "required": ["client_vote_id", "code"],
+      "examples": [
+        { "client_vote_id": "vote-1", "code": "VOTE_COOLDOWN", "message": "12분 뒤에 다시 할 수 있습니다." },
+        { "client_vote_id": "vote-1", "code": "NOT_HERE" }
+      ]
+    },
     "time_sync_result": {
       "type": "object",
       "properties": {

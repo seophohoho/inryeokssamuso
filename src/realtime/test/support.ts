@@ -19,6 +19,7 @@ export interface Call {
 export const calls: Call[] = [];
 export const failing = new Set<string>();
 export const slow = new Map<string, number>();
+export const refusing = new Map<string, { code: string; message: string }>();
 export const outfit = { hair: null, hair_color: null, hat: null, glasses: null, top: "hoodie_01", bottom: "jeans_01", shoes: null, laptop: "basic" };
 export const drunk = { active_drink: { drink_key: null, until: null } as ActiveDrink };
 export const renamed = { nickname: "처음 이름" };
@@ -38,11 +39,16 @@ const fake = createServer(async (request, response) => {
     response.statusCode = 500;
     return response.end(JSON.stringify({ data: null, error: { code: "BOOM", message: "" }, meta: {} }));
   }
+  if (refusing.has(kind)) {
+    response.statusCode = 409;
+    return response.end(JSON.stringify({ data: null, error: refusing.get(kind), meta: {} }));
+  }
   const now = new Date().toISOString();
   const data = {
     "PUT /positions": () => ({ saved_count: call.body.positions.length, failed: [] }),
     "GET /characters": () => ({ avatar_key: "cat_02", skin_color: "#3a2b1c", outfit: newOutfit, updated_at: now, ...renamed, ...drunk }),
     "POST /chat-messages": () => ({ id: randomUUID() }),
+    "POST /popularity-votes": () => ({ popularity: 4 }),
     "POST /study-sessions": () => ({ id: randomUUID(), started_at: now }),
     "PATCH /study-sessions": () => ({ id: path.split("/")[2], started_at: now, ended_at: now, minutes: 1, earned_points: 1, bonus_points: 0, points: 11 }),
   }[kind]!();
@@ -189,6 +195,7 @@ export async function leaveAll() {
   for (const { roomId } of await matchMaker.query({})) (matchMaker.getLocalRoomById(roomId) as any)._rejectPendingReconnections("test");
   failing.clear();
   slow.clear();
+  refusing.clear();
   drunk.active_drink = { drink_key: null, until: null };
   delete newOutfit.vehicle;
   delete newOutfit.vehicle_color;

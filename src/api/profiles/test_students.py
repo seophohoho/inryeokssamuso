@@ -401,6 +401,7 @@ class StudentDetailApiTest(APITestCase):
                         "ended_on": None,
                     }
                 ],
+                "popularity": 0,
                 "github": None,
             },
         )

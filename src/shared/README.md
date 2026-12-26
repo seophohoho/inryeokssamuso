@@ -120,6 +120,7 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
 | 화면 → 실시간 | `seat_take` | 의자 가까이에서 앉을 때 |
 | 화면 → 실시간 | `seat_leave` | 일어날 때 |
+| 화면 → 실시간 | `popularity_vote` | 같은 맵에 있는 사람의 인기도를 올리거나 내릴 때 |
 | 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤, 탈것을 타거나 내린 뒤, 음료를 산 뒤, 닉네임을 바꾼 뒤 |
 | 화면 → 실시간 | `time_sync_request` | 서버와 시계 차이를 잴 때 |
 | 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널 전체에 |
@@ -128,6 +129,8 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 실시간 → 화면 | `travel_failed` | 맵을 옮기지 못함. 보낸 사람에게만 |
 | 실시간 → 화면 | `study_ended` | 일어나서 공부가 끝남. 일어난 사람에게만 |
 | 실시간 → 화면 | `study_end_failed` | 공부 끝을 저장하지 못함. 일어난 사람에게만 |
+| 실시간 → 화면 | `popularity_voted` | 저장에 성공한 인기도와 바뀐 합계. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만 |
+| 실시간 → 화면 | `popularity_failed` | 인기도를 바꾸지 못함. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만. `VOTE_COOLDOWN`이면 `message`에 남은 시간 |
 | 실시간 → 화면 | `time_sync_result` | `time_sync_request`의 답 |
 
 ### 룸과 맵

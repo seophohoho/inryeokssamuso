@@ -16,6 +16,7 @@ from metaverse.serializers import (
     GachaPullSerializer,
     ItemPurchaseSerializer,
     OnboardingCompletionSerializer,
+    PopularityVoteSerializer,
     PositionsSaveSerializer,
     StudyEndSerializer,
     StudyStartSerializer,
@@ -23,6 +24,7 @@ from metaverse.serializers import (
     chat_message_data,
     gacha_pull_data,
 )
+from profiles import services as profile_services
 
 
 class MyCharacterView(APIView):
@@ -145,6 +147,13 @@ class InternalStudySessionView(InternalAPIView):
         serializer = StudyEndSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return success(services.end_study_session(session_id))
+
+
+class InternalPopularityVotesView(InternalAPIView):
+    def post(self, request):
+        serializer = PopularityVoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(profile_services.vote_popularity(**serializer.validated_data), status=201)
 
 
 class InternalPositionsView(InternalAPIView):

@@ -42,6 +42,8 @@ export type ContestRegion =
   | "제주";
 export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
+export type Popularity = number;
+export type VoteValue = 1 | -1;
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type InternalCharacter = Character & {
   nickname: string;
@@ -368,6 +370,7 @@ export interface Profile {
   technologies: Technology[];
   projects: Project[];
   study_minutes: number;
+  popularity: Popularity;
   updated_at: Timestamp;
 }
 export interface ProfileInput {
@@ -460,6 +463,7 @@ export interface StudentDetail {
   interest_domains: string[];
   technologies: Technology[];
   projects: Project[];
+  popularity: Popularity;
   github: GithubSummary | null;
 }
 export interface Channel {
@@ -492,6 +496,11 @@ export interface SeatLeave {}
 export interface MapTravel {
   map_key: string;
 }
+export interface PopularityVote {
+  client_vote_id: string;
+  target_id: Uuid;
+  value: VoteValue;
+}
 export interface CharacterChanged {}
 export interface TimeSyncRequest {
   client_sent: number;
@@ -522,6 +531,14 @@ export interface ChatCreateRequest {
 }
 export interface ChatCreateResult {
   id: Uuid;
+}
+export interface PopularityVoteRequest {
+  voter_id: Uuid;
+  target_id: Uuid;
+  value: VoteValue;
+}
+export interface PopularityVoteResult {
+  popularity: Popularity;
 }
 export interface StudyStartRequest {
   user_id: Uuid;
@@ -594,6 +611,15 @@ export interface StudyEndFailed {
 export interface TravelFailed {
   map_key: string;
   code: "INVALID_MAP";
+}
+export interface PopularityVoted {
+  client_vote_id: string;
+  popularity: Popularity;
+}
+export interface PopularityFailed {
+  client_vote_id: string;
+  code: "SELF_VOTE" | "NOT_HERE" | "TOO_FAST" | "VOTE_COOLDOWN" | "VOTE_FAILED";
+  message?: string;
 }
 export interface TimeSyncResult {
   client_sent: number;

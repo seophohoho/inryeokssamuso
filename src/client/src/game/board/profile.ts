@@ -59,6 +59,7 @@ function mine(flow: Flow, board: Board, me: Me, profile: Profile, state: { armed
   flow.y += 24;
   flow.pair("소속", placeOf(profile), { label: LABEL });
   flow.pair("Mattermost", me.mattermost_username, { label: LABEL });
+  flow.pair("인기도", String(profile.popularity), { label: LABEL });
   flow.pair("총 공부 시간", lasted(profile.study_minutes), { label: LABEL });
   flow.pair("희망 직무", listed(profile.desired_roles), { label: LABEL });
   flow.pair("관심 분야", listed(profile.interest_domains), { label: LABEL });

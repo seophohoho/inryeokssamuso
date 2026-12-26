@@ -169,6 +169,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | 위치 저장<br>`PUT /positions` | `positions*:[]` (`user_id*` `map_key*` `x*:float` `y*:float` `direction*` `updated_at*:datetime`) | 200 `saved_count:int` `failed:[]` | |
 | 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `nickname` `active_drink:ActiveDrink` | 404 |
 | 채팅 저장<br>`POST /chat-messages` | `sender_id*` `channel_no*:int` `content*` `sent_at*:datetime` | 201 `id` | 404 |
+| 인기도 올리기·내리기<br>`POST /popularity-votes` | `voter_id*` `target_id*` `value*:int` (`1`, `-1`) | 201 `popularity:int` | 400 `SELF_VOTE`<br>404<br>409 `VOTE_COOLDOWN` (누른 지 30분이 안 됨) |
 | 공부 시작<br>`POST /study-sessions` | `user_id*` | 201 `id` `started_at` | 404<br>409 `STUDY_ALREADY_STARTED` |
 | 공부 종료<br>`PATCH /study-sessions/{session_id}` | `status*` | 200 `id` `started_at` `ended_at` `minutes:int` `earned_points:int` (보너스 포함) `bonus_points:int` `points:int` | 404<br>409 `STUDY_ALREADY_ENDED` |
 
@@ -185,14 +186,14 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /me/nickname-availability` | `users` | 입력 |
 | `PUT /me/nickname` | `users` `profiles` `recruitment_posts` | 입력 |
 | `DELETE /me` | `users` `refresh_tokens` `profiles` `github_accounts` `github_authorizations` `github_repositories` `recruitment_posts` | 입력 |
-| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `github_accounts` `github_authorizations` | 입력. `study_minutes`는 공부 종료 때 더함 |
+| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `popularity_votes` `github_accounts` `github_authorizations` | 입력. `study_minutes`는 공부 종료 때 더함. `popularity`는 `popularity_votes`의 합 |
 | `POST /me/onboarding/completion` | 위와 같음, `characters` `users` `point_transactions` | 입력 |
 | `POST /me/profile/projects`<br>`PUT /me/profile/projects/{project_id}`<br>`DELETE /me/profile/projects/{project_id}` | `profiles` `profile_projects` | 입력 |
 | `GET /profile-photos/{photo_key}` | `profiles`, 사진 파일 | 프로필 저장 |
 | `GET /technologies` | `technologies` `technology_aliases` | 초기 데이터 |
 | `GET /choices` | `profiles` `recruitment_posts` | 입력 |
 | `GET /students` | `users` `profiles` `profile_projects` `profile_technologies` | 입력 |
-| `GET /students/{user_id}` | 위와 같음, `github_accounts` `github_repositories` `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) |
+| `GET /students/{user_id}` | 위와 같음, `popularity_votes` `github_accounts` `github_repositories` `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) |
 | `GET /recruitment-posts`<br>`GET /recruitment-posts/{post_id}`<br>`GET /me/recruitment-posts`<br>`POST /recruitment-posts`<br>`PUT /recruitment-posts/{post_id}`<br>`PATCH /recruitment-posts/{post_id}`<br>`DELETE /recruitment-posts/{post_id}` | `recruitment_posts` `recruitment_post_technologies` `contests` `users` | 입력 |
 | `POST /recruitment-posts/{post_id}/contacts` | `recruitment_posts` `users` `notification_logs`, Mattermost | 즉시 발송 |
 | `POST /students/{user_id}/contacts` | `profiles` `users` `notification_logs`, Mattermost | 즉시 발송 |
@@ -219,6 +220,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `PUT /internal/v1/positions` | `character_positions` `users` | Colyseus |
 | `GET /internal/v1/characters/{user_id}` | `characters` `users` `drink_orders` | 캐릭터 저장, 닉네임 변경, 음료 주문 |
 | `POST /internal/v1/chat-messages` | `chat_messages` `users` | Colyseus |
+| `POST /internal/v1/popularity-votes` | `popularity_votes` `users` | Colyseus |
 | `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` `profiles` | Colyseus |
 | 로그인, 교육생·모집글·공모전 검색과 상세 | 활동 로그 파일 → `activity_events` | `activity_log_load` (30분) |
 
@@ -231,9 +233,9 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | **Me** | **UserSummary** + `nickname_changes_left:int` `nickname_change_limit:int` `mattermost_username` `is_staff:bool` `has_profile:bool` `needs_onboarding:bool` `has_character:bool` |
 | **Technology** | `id` `name` `aliases:[]` |
 | **Project** | `id` `title` `description` `role` `url` `started_on` `ended_on` |
-| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `study_minutes:int` `updated_at` |
+| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `study_minutes:int` `popularity:int` `updated_at` |
 | **StudentSummary** | `user_id` `nickname` `photo_url` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` |
-| **Student** | **StudentSummary** + `mattermost_username` `introduction` `projects:Project[]` `github:Github` |
+| **Student** | **StudentSummary** + `mattermost_username` `introduction` `projects:Project[]` `popularity:int` `github:Github` |
 | **Github** | `login` `last_synced_at` `total_contributions:int` `contributions:[]` (`date` `count:int`) `repositories:[]` (`name` `description` `primary_language` `topics:[]` `html_url` `pushed_at`) |
 | **GithubLink** | `login` `consented_at` `sync_status` `last_synced_at` `repository_count:int` `total_contributions:int` `error_message` |
 | **PostSummary** | `id` `kind` `title` `status` `roles:[]` `technologies:Technology[]` `author` (`user_id` `nickname`) `contest_id` `contest_title` `contest_url` `external_url` `created_at` |

@@ -51,7 +51,7 @@ interface LiveState {
 type Live = Room<any, LiveState>;
 
 const BACKOFF = [1000, 2000, 4000, 8000, 16000];
-const RELAYED = ["chat_message", "chat_failed", "study_ended", "study_end_failed", "travel_failed"];
+const RELAYED = ["chat_message", "chat_failed", "study_ended", "study_end_failed", "travel_failed", "popularity_voted", "popularity_failed"];
 const FULL = /is locked|already full/;
 
 const codeOf = (error: unknown) => (error as { code?: number } | null)?.code;

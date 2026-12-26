@@ -4,7 +4,7 @@ import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, ridden, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
-import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, endSwap, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
+import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, endSwap, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, refusing, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -99,6 +99,67 @@ test("멀리 있어도 문이 있는 맵으로 옮긴다", async () => {
   a.room.send("map_travel", { map_key: "guild_hall_example" });
   await until(() => a.map()?.players.get(a.userId) && !a.map("cafe"));
   assert.deepEqual([a.me().x, a.me().y, a.me().direction], [16, 448, "SE"]);
+});
+
+const voteCalls = () => calls.filter((call) => call.path === "/popularity-votes");
+
+test("같은 맵에 있는 사람의 인기도를 바꾸면 바뀐 값을 누른 사람에게만 보낸다", async () => {
+  const a = await join();
+  const b = await join();
+  a.room.send("popularity_vote", { client_vote_id: "v1", target_id: b.userId, value: -1 });
+  assert.deepEqual(await a.got("popularity_voted"), { client_vote_id: "v1", popularity: 4 });
+  assert.deepEqual(voteCalls().map(({ method, body }) => [method, body]), [["POST", { voter_id: a.userId, target_id: b.userId, value: -1 }]]);
+  await sleep(100);
+  assert.deepEqual(b.inbox.filter(({ type }) => type.startsWith("popularity")), []);
+});
+
+test("자신이나 다른 맵, 다른 채널에 있는 사람의 인기도는 저장하러 가지 않고 거절한다", async () => {
+  const a = await join();
+  const reader = await join({ position: LIBRARY });
+  const away = await join({ channel: 2 });
+  for (const [target_id, code] of [[a.userId, "SELF_VOTE"], [reader.userId, "NOT_HERE"], [away.userId, "NOT_HERE"], [randomUUID(), "NOT_HERE"]]) {
+    a.room.send("popularity_vote", { client_vote_id: "v1", target_id, value: 1 });
+    assert.deepEqual(await a.got("popularity_failed"), { client_vote_id: "v1", code });
+  }
+  assert.equal(voteCalls().length, 0);
+});
+
+test("1과 -1이 아닌 인기도나 잘못된 메시지는 버린다", async () => {
+  const a = await join();
+  const b = await join();
+  const good = { client_vote_id: "v1", target_id: b.userId, value: 1 };
+  for (const wrong of [{ value: undefined }, { value: 2 }, { value: "1" }, { target_id: 3 }, { client_vote_id: undefined }, { client_vote_id: 1 }, { client_vote_id: "v".repeat(51) }]) a.room.send("popularity_vote", { ...good, ...wrong });
+  for (const message of [null, {}]) a.room.send("popularity_vote", message);
+  await sleep(150);
+  assert.equal(voteCalls().length, 0);
+  assert.deepEqual(a.inbox.filter(({ type }) => type.startsWith("popularity")), []);
+});
+
+test("앞의 인기도를 저장하는 동안 또 누르면 거절하고 끝나면 다시 받는다", async () => {
+  slow.set("POST /popularity-votes", 200);
+  const a = await join();
+  const b = await join();
+  a.room.send("popularity_vote", { client_vote_id: "v1", target_id: b.userId, value: 1 });
+  a.room.send("popularity_vote", { client_vote_id: "v2", target_id: b.userId, value: -1 });
+  assert.deepEqual(await a.got("popularity_failed"), { client_vote_id: "v2", code: "TOO_FAST" });
+  assert.equal((await a.got("popularity_voted")).client_vote_id, "v1");
+  assert.equal(voteCalls().length, 1);
+  a.room.send("popularity_vote", { client_vote_id: "v3", target_id: b.userId, value: 1 });
+  await a.got("popularity_voted");
+  assert.equal(voteCalls().length, 2);
+});
+
+test("30분이 지나지 않았으면 남은 시간을, 저장에 실패하면 실패를 알린다", async () => {
+  const a = await join();
+  const b = await join();
+  const message = "12분 뒤에 다시 할 수 있습니다.";
+  refusing.set("POST /popularity-votes", { code: "VOTE_COOLDOWN", message });
+  a.room.send("popularity_vote", { client_vote_id: "v3", target_id: b.userId, value: 1 });
+  assert.deepEqual(await a.got("popularity_failed"), { client_vote_id: "v3", code: "VOTE_COOLDOWN", message });
+  refusing.clear();
+  failing.add("POST /popularity-votes");
+  a.room.send("popularity_vote", { client_vote_id: "v3", target_id: b.userId, value: 1 });
+  assert.deepEqual(await a.got("popularity_failed"), { client_vote_id: "v3", code: "VOTE_FAILED" });
 });
 
 test("보고한 자리로 옮기고 남에게는 걷는 방향과 시각이 함께 보인다", async () => {
