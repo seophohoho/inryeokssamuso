@@ -17,7 +17,7 @@ import { LEFT, RACK, Stage, STAGE, TOP, UNDER, type Showing } from "./stage";
 const TITLE = "옷장";
 const SHOWING: Partial<Record<Goods, Showing>> = { laptop: "gear", vehicle: "ride", pet: "pet" };
 const IN_USE: Partial<Record<Goods, string>> = { laptop: "지금 쓰고 있습니다.", vehicle: "지금 타고 있습니다.", pet: "지금 데리고 있습니다." };
-const CALM = "입기를 눌러야 갈아입습니다. 새 옷은 상점에서 살 수 있습니다.";
+const CALM = "선택을 눌러야 바뀝니다. 새 물건은 상점에서 살 수 있습니다.";
 const UNDO = 138;
 const NAMING = 66;
 
@@ -90,7 +90,7 @@ export class Wardrobe implements App {
       },
       fixed: (box) => {
         this.stage.draw(box);
-        this.wearing = new Button(this.shell, "입기", () => void this.wear(), { look: "main", width: STAGE.w - UNDO - 9 }).setPosition(LEFT, UNDER);
+        this.wearing = new Button(this.shell, "선택", () => void this.wear(), { look: "main", width: STAGE.w - UNDO - 9 }).setPosition(LEFT, UNDER);
         this.undoing = new Button(this.shell, "되돌리기", () => this.undo(), { width: UNDO }).setPosition(LEFT + STAGE.w - UNDO, UNDER);
         box.add([this.wearing, this.undoing]);
         this.naming = this.slot === "pet" ? new Button(this.shell, "이름 짓기", () => this.name(), { width: STAGE.w }).setPosition(LEFT, UNDER + NAMING) : null;
