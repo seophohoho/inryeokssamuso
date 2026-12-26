@@ -161,9 +161,9 @@ curl -b "access_token=$TOKEN" http://localhost:8000/api/v1/students
 worktree마다 컨테이너 묶음과 데이터를 따로 쓴다.
 
 ```sh
-git worktree add ../final-pjt-<작업> -b <브랜치> dev
-cd ../final-pjt-<작업>
-cp ../final-pjt/.env .env
+git worktree add ../inryeokssamuso-<작업> -b <브랜치> dev
+cd ../inryeokssamuso-<작업>
+cp ../inryeokssamuso/.env .env
 ```
 
 `.env`에서 겹치지 않게 바꾼다.
@@ -184,13 +184,13 @@ cp ../final-pjt/.env .env
 PR이 `dev`에 merge된 뒤 정리한다. 컨테이너는 그 worktree 폴더에서 내린다.
 
 ```sh
-cd ../final-pjt-<작업>
+cd ../inryeokssamuso-<작업>
 git status --short
 docker compose down
-cd ../final-pjt
+cd ../inryeokssamuso
 git fetch origin --prune
 git merge --ff-only origin/dev
-git worktree remove ../final-pjt-<작업>
+git worktree remove ../inryeokssamuso-<작업>
 git branch -d <브랜치>
 ```
 

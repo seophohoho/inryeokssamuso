@@ -1,7 +1,7 @@
 # 인력싸무소 배포 시나리오 및 단계별 실행 계획서
 
 작성일: 2026-12-21 (수정: 2026-12-24)  
-대상 프로젝트: 인력싸무소 (`final-pjt`)  
+대상 프로젝트: 인력싸무소 (`inryeokssamuso`)  
 메인 GitHub 저장소: `https://github.com/seophohoho/inryeokssamuso` (`Public`, 개발 브랜치 `dev` / 배포 브랜치 `main`)  
 미러 GitLab 저장소: `https://lab.ssafy.com/seop0937/final-pjt`
 
@@ -29,7 +29,7 @@
 
 ```mermaid
 flowchart TD
-  Dev["개발자 로컬 (final-pjt)"] -->|"1. 작업 브랜치 push / PR"| GH["GitHub 메인 저장소 (seophohoho/inryeokssamuso, Public)"]
+  Dev["개발자 로컬 (inryeokssamuso)"] -->|"1. 작업 브랜치 push / PR"| GH["GitHub 메인 저장소 (seophohoho/inryeokssamuso, Public)"]
   GH -->|"2-A. 모든 push/delete 즉시 실행"| MirrorWF["Actions: mirror-to-gitlab"]
   MirrorWF -->|"브랜치·태그 전체 자동 복제"| GL["SSAFY GitLab (lab.ssafy.com/seop0937/final-pjt)"]
 
@@ -134,7 +134,7 @@ flowchart LR
 
 ### 1-3. SSAFY GitLab의 모든 커밋·브랜치·태그를 GitHub로 이관 (`master` → `main` 변환)
 
-기존 로컬 작업 폴더(`final-pjt`)나 worktree를 건드리지 않고, `/tmp` 임시 폴더에서 GitLab의 `master` 브랜치를 **`main`**으로 이름을 바꾼 뒤 통째로 올립니다. 맥 터미널에서 그대로 복사해 실행하세요.
+기존 로컬 작업 폴더(`inryeokssamuso`)나 worktree를 건드리지 않고, `/tmp` 임시 폴더에서 GitLab의 `master` 브랜치를 **`main`**으로 이름을 바꾼 뒤 통째로 올립니다. 맥 터미널에서 그대로 복사해 실행하세요.
 
 ```sh
 git clone --bare https://lab.ssafy.com/seop0937/final-pjt.git /tmp/final-pjt-migrate.git
@@ -168,7 +168,7 @@ rm -rf /tmp/final-pjt-migrate.git
 이제부터 `git push origin ...`을 치면 GitHub(`seophohoho/inryeokssamuso`)로 올라가도록 로컬 원격 주소를 바꾸고, 로컬의 옛날 `master` 브랜치 이름도 `main`으로 맞춥니다. 팀원 컴퓨터에서도 똑같이 실행해야 합니다.
 
 ```sh
-cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/final-pjt
+cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/inryeokssamuso
 git remote set-url origin https://github.com/seophohoho/inryeokssamuso.git
 git branch -m master main
 git fetch origin --prune
@@ -1057,7 +1057,7 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
 2. 맥북 터미널 #2에서 인덱스 생성 스크립트 실행:
 
    ```sh
-   cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/final-pjt
+   cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/inryeokssamuso
    ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh
    ```
 
@@ -1144,9 +1144,9 @@ Phase 8-1까지 **회색 구름(`DNS only`)**으로 모든 기능이 완벽히 �
 ### 일상적인 코드 개발 & 배포 흐름
 
 ```text
-1. 로컬(final-pjt)에서 dev 최신화 → worktree & 작업 브랜치 생성
+1. 로컬(inryeokssamuso)에서 dev 최신화 → worktree & 작업 브랜치 생성
    git fetch origin --prune && git merge --ff-only origin/dev
-   git worktree add ../final-pjt-<작업> -b feat/<작업> dev
+   git worktree add ../inryeokssamuso-<작업> -b feat/<작업> dev
 
 2. 작업 후 GitHub로 push
    git push -u origin feat/<작업>
