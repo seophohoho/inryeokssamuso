@@ -9,6 +9,7 @@ from common.internal import InternalAPIView
 from common.responses import success
 from metaverse import selectors, services
 from metaverse.serializers import (
+    ActivePetSerializer,
     CharacterSerializer,
     ChatMessageCreateSerializer,
     ChatMessageQuerySerializer,
@@ -16,6 +17,8 @@ from metaverse.serializers import (
     GachaPullSerializer,
     ItemPurchaseSerializer,
     OnboardingCompletionSerializer,
+    PetRenameSerializer,
+    PopularityVoteSerializer,
     PositionsSaveSerializer,
     StudyEndSerializer,
     StudyStartSerializer,
@@ -23,6 +26,7 @@ from metaverse.serializers import (
     chat_message_data,
     gacha_pull_data,
 )
+from profiles import services as profile_services
 
 
 class MyCharacterView(APIView):
@@ -69,6 +73,31 @@ class MyItemsView(APIView):
         serializer = ItemPurchaseSerializer(data=request.data)
         serializer.is_valid(raise_exception=True)
         return success(services.buy_item(request.user.pk, serializer.validated_data["item_key"]), status=201)
+
+
+class MyPetsView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def get(self, request):
+        return success(selectors.get_my_pets(request.user.pk))
+
+
+class MyPetView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def patch(self, request, pet_key):
+        serializer = PetRenameSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(services.rename_pet(request.user.pk, pet_key, serializer.validated_data["nickname"]))
+
+
+class MyActivePetView(APIView):
+    permission_classes = [IsAuthenticated]
+
+    def put(self, request):
+        serializer = ActivePetSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(services.save_active_pet(request.user.pk, serializer.validated_data["pet_key"]))
 
 
 class MyDrinkOrdersView(APIView):
@@ -147,6 +176,13 @@ class InternalStudySessionView(InternalAPIView):
         return success(services.end_study_session(session_id))
 
 
+class InternalPopularityVotesView(InternalAPIView):
+    def post(self, request):
+        serializer = PopularityVoteSerializer(data=request.data)
+        serializer.is_valid(raise_exception=True)
+        return success(profile_services.vote_popularity(**serializer.validated_data), status=201)
+
+
 class InternalPositionsView(InternalAPIView):
     def put(self, request):
         serializer = PositionsSaveSerializer(data=request.data)
@@ -164,5 +200,6 @@ class InternalCharacterView(InternalAPIView):
                 **character_data(character),
                 "nickname": character.user.shown_nickname,
                 "active_drink": selectors.get_active_drink(user_id),
+                "pet": selectors.get_active_pet(user_id),
             }
         )

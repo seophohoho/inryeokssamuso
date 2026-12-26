@@ -1,7 +1,8 @@
+from django.db.models import Sum
 from django.utils import timezone
 
 from profiles import photos
-from profiles.models import Profile, ProfileTechnology
+from profiles.models import PopularityVote, Profile, ProfileTechnology
 from technologies import selectors as technology_selectors
 
 
@@ -25,6 +26,14 @@ def named_technologies():
     )
 
 
+def get_popularity(user_id):
+    return PopularityVote.objects.filter(target_id=user_id).aggregate(total=Sum("value", default=0))["total"]
+
+
+def get_last_vote(voter_id):
+    return PopularityVote.objects.filter(voter_id=voter_id).order_by("-created_at").first()
+
+
 def get_profile_detail(user_id):
     profile = get_profile_by_user_id(user_id)
     if profile is None:
@@ -43,6 +52,8 @@ def get_profile_detail(user_id):
         "interest_domains": profile.interest_domains,
         "technologies": [technology_selectors.to_item(item.technology) for item in technologies],
         "projects": [project_data(project) for project in projects],
+        "study_minutes": profile.study_minutes,
+        "popularity": get_popularity(profile.user_id),
         "updated_at": timezone.localtime(profile.updated_at).isoformat(),
     }
 

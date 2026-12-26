@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { closetFile, queueAssets } from "./assets";
 import { HEIGHT, WIDTH } from "./size";
-import { queueSounds } from "./sounds";
+import { playClicks, queueSounds } from "./sounds";
 import { text } from "./ui/flow";
 import { BLUE, IVORY, LINEN, RIM } from "./ui/theme";
 import type { World } from "./world/world";
@@ -15,6 +15,7 @@ export class BootScene extends Phaser.Scene {
 
   init() {
     this.textures.on(Phaser.Textures.Events.ADD, (_key: string, texture: Phaser.Textures.Texture) => texture.setFilter(Phaser.Textures.FilterMode.NEAREST));
+    playClicks(this, this.world.options);
   }
 
   preload() {

@@ -6,6 +6,7 @@ import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
 import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
+import { EFFECTS, click, Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { closeField, openedField, steerField } from "../ui/field";
 import { icon, paper, text } from "../ui/flow";
@@ -18,8 +19,10 @@ import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
+import { levelOf, type OptionKey } from "../world/options";
 import type { World } from "../world/world";
 import { Cafe } from "../windows/cafe";
+import { openCard, type Met } from "../windows/card";
 import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
@@ -32,6 +35,7 @@ import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
 import type { ScoutScene } from "../scout/show";
+import { NameTag } from "./nametag";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
 import { Status } from "./status";
@@ -136,7 +140,10 @@ export class HudScene extends Phaser.Scene {
     };
     mark();
     const rename = () => this.overhead.rename(this.world.nickname);
-    events.on("say", say).on("keys", mark).on("renamed", rename);
+    const tune = (key: OptionKey) => {
+      if ((key === "effect" || key === "master") && levelOf(this.world.options, "effect")) new Speaker(this, this.world.options).load(...EFFECTS);
+    };
+    events.on("say", say).on("keys", mark).on("renamed", rename).on("option", tune);
     const heard = {
       state: (state: LinkState) => this.block(state),
       entered: () => this.arrive(),
@@ -155,7 +162,7 @@ export class HudScene extends Phaser.Scene {
     };
     for (const [name, handler] of Object.entries(heard)) link.events.on(name, handler);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
-      events.off("say", say).off("keys", mark).off("renamed", rename);
+      events.off("say", say).off("keys", mark).off("renamed", rename).off("option", tune);
       for (const [name, handler] of Object.entries(heard)) link.events.off(name, handler);
     });
     this.setMenu(link);
@@ -187,8 +194,18 @@ export class HudScene extends Phaser.Scene {
     else this.talk(title, "아직 연결한 기능이 없습니다.");
   }
 
+  meet(met: Met) {
+    this.hall.rest();
+    this.hush();
+    openCard(this, this.world, met, (student) => this.show(this.world.profileOf(student)));
+  }
+
   stranger(name: string, since: () => number | null) {
     return new Overhead(this, this.others, name, since);
+  }
+
+  nameTag() {
+    return new NameTag(this, this.others);
   }
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
@@ -217,7 +234,7 @@ export class HudScene extends Phaser.Scene {
     this.hall.rest();
     this.hush();
     const cover = new Phaser.GameObjects.Zone(this, 0, 0, WIDTH, HEIGHT).setOrigin(0).setInteractive();
-    cover.on("pointerup", () => this.hush());
+    cover.on("pointerup", () => this.wave());
     const { box } = paper(this, "panel", TALK.w, 36, (flow) => {
       flow.text(title, { size: SIZE.body, bold: true });
       flow.text(words, {}, 6);
@@ -233,6 +250,11 @@ export class HudScene extends Phaser.Scene {
     const total = events.reduce((sum, { ticket_count }) => sum + ticket_count, 0);
     for (const { kind, name, ticket_count } of grants) if (kind === "DAILY") this.say(`${name} ${ticket_count}장을 받았습니다.`);
     if (total) this.talk(events.map(({ name }) => name).join(", "), `뽑기 티켓 ${total}장을 받았습니다. 뽑기기계에서 쓸 수 있습니다.`);
+  }
+
+  private wave() {
+    click(this);
+    this.hush();
   }
 
   private hush() {
@@ -428,17 +450,19 @@ export class HudScene extends Phaser.Scene {
       if (!closing) return;
       event.preventDefault();
       if (event.repeat) return;
-      if (this.popup.isOpen) this.popup.close();
+      if (this.popup.isOpen) this.popup.dismiss();
       else if (this.scout.isOpen) this.scout.close();
-      else this.window.close();
+      else this.window.dismiss();
       return;
     }
     const action = keys.actionOf(event.code);
     if (action || (this.talking && (sending || closing))) event.preventDefault();
     if (this.talking) {
-      if (!event.repeat && (action === "use" || sending || closing)) this.hush();
+      if (!event.repeat && (action === "use" || sending || closing)) this.wave();
     } else if (action && isMenuKey(action)) {
-      if (!event.repeat) this.run(action);
+      if (event.repeat || this.buttons.get(action)?.isOff) return;
+      click(this);
+      this.run(action);
     } else if (action) {
       this.hall.press(action, event);
     }

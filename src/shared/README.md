@@ -14,6 +14,7 @@
 | `schemas/contest.json` | 공모전·행사 | api, client, pipeline |
 | `schemas/recommendation.json` | AI 추천 요청과 결과 | api, client |
 | `schemas/character.json` | 캐릭터와 옷차림, 쓰는 노트북, 타는 탈것, 남은 튜토리얼 | api, client |
+| `schemas/pet.json` | 가진 펫과 이름, 데리고 다니는 펫 | api, client, realtime |
 | `schemas/choice.json` | 직무·관심 분야 선택지 | api, client |
 | `schemas/shop.json` | 가진 포인트와 상품, 구매 | api, client |
 | `schemas/study.json` | 공부 모드 시작과 끝 | api, client, realtime |
@@ -36,7 +37,7 @@
 | `config/realtime.json` | 룸 이름, 채널 수와 정원, 동기화 주기, 걷기·뛰기·탈것 속도, 탈것의 충돌 크기, 이동 보고·채팅·Django 호출의 시간 제한, 종료 코드 | client, realtime |
 | `config/rooms.json` | 맵마다 바닥, 가구, 충돌 영역, 문 | client, realtime |
 | `config/avatars.json` | 캐릭터 목록 | api, client, realtime |
-| `config/items.json` | 상품 목록(옷, 노트북, 탈것), 쓸 수 있는 캐릭터, 가격, 가챠 등급(`grade`), 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
+| `config/items.json` | 상품 목록(옷, 노트북, 탈것, 펫), 쓸 수 있는 캐릭터, 가격, 가챠 등급(`grade`), 아바타를 처음 만들 때 받을 수 있는지(`starter`) | api, client |
 | `config/points.json` | 아바타를 처음 만들 때 주는 포인트, 공부 모드의 분당 포인트 | api, client |
 | `config/drinks.json` | 카페 음료 목록, 이름, 가격, 효과 | api, client, realtime |
 | `config/gacha.json` | 가챠 한 장의 값, 매일 주는 티켓 수, 티켓 이벤트(키, 이름, 장수), 등급별 이름과 확률(%) | api, client |
@@ -60,6 +61,7 @@
 - `realtime.json`의 `ride_slim_vehicles`는 좁은 탈것(이륜, 장난감 말, 낙타, 말)의 이름 목록이다. 이름은 `outfit.vehicle`에 담기는 값과 같다. 여기 든 탈것은 속도는 다른 탈것과 같고, 충돌 상자만 걷는 사람 크기(`rooms.json`의 `half`)를 쓴다. 그림을 내보낼 때(`arts/guild_hall/src/export.py`) 이 목록이 그림 쪽의 좁은 탈것과 같은지 검사한다.
 - `realtime.json`의 `ride_mid_vehicles`는 가운데 크기(`ride_mid_half_px`)를 쓰는 탈것(유니콘, 페가수스, 적토마)의 이름 목록이다. 한 탈것을 두 목록에 함께 적지 않는다. 그림을 내보낼 때 이 목록도 그림 쪽과 같은지 검사한다.
 - 탄 사람의 충돌 크기는 `logic/room.ts`의 `bodyHalf` 하나로 정한다. 좁은 탈것, 가운데 크기, 차 순서로 본다. 실시간 서버와 화면이 같이 쓴다.
+- 펫의 부위는 `pet`이다. `outfit`에 넣지 않고 `pet.json`의 계약으로 따로 다룬다. `pet_key`는 `item_key`에서 `pet/`를 뺀 이름이다. 시작 아이템인 펫은 없다.
 - `rooms.json`의 좌석은 노트북 종류마다 펴는 그림과 타이핑 그림의 이름을 `laptop.kinds`에 담는다. 종류 이름은 `items.json`의 노트북 이름과 같다.
 - `drinks.json`의 음료는 살 때마다 포인트를 낸다. 옷과 달리 가진 것으로 남지 않는다. 서버는 이 파일의 가격으로 포인트를 깎고, 화면은 같은 파일로 메뉴를 그린다.
 - 음료를 더하면 `arts/guild_hall/src/drinks.py`에 같은 키의 그림도 그린다. 그림이 빠지거나 남으면 그림 내보내기가 멈춘다.
@@ -80,7 +82,7 @@
 
 | 파일 | 내용 | 쓰는 서비스 |
 |---|---|---|
-| `logic/room.ts` | `rooms.json`으로 맵 만들기, 걷기와 벽 충돌, 8방향 | client, realtime |
+| `logic/room.ts` | `rooms.json`으로 맵 만들기, 걷기와 벽 충돌, 8방향, 움직임에서 방향 고르기 | client, realtime |
 
 - 입력만으로 답이 정해지는 계산만 둔다. 네트워크, 파일, DB, 시계를 읽지 않고 값을 저장해 두지 않는다.
 - Phaser, Colyseus, Node 모듈을 가져오지 않는다.
@@ -120,7 +122,8 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 화면 → 실시간 | `chat_send` | 채팅을 보낼 때 |
 | 화면 → 실시간 | `seat_take` | 의자 가까이에서 앉을 때 |
 | 화면 → 실시간 | `seat_leave` | 일어날 때 |
-| 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤, 탈것을 타거나 내린 뒤, 음료를 산 뒤, 닉네임을 바꾼 뒤 |
+| 화면 → 실시간 | `popularity_vote` | 같은 맵에 있는 사람의 인기도를 올리거나 내릴 때 |
+| 화면 → 실시간 | `character_changed` | 룸에 있는 동안 캐릭터나 옷을 바꿔 저장한 뒤, 탈것을 타거나 내린 뒤, 음료를 산 뒤, 닉네임을 바꾼 뒤, 펫을 데려가거나 집에 두거나 이름을 지은 뒤 |
 | 화면 → 실시간 | `time_sync_request` | 서버와 시계 차이를 잴 때 |
 | 실시간 → 화면 | `chat_message` | 저장에 성공한 채팅. 같은 채널 전체에 |
 | 실시간 → 화면 | `chat_failed` | 저장이나 검사에 실패. 보낸 사람에게만 |
@@ -128,12 +131,17 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 실시간 → 화면 | `travel_failed` | 맵을 옮기지 못함. 보낸 사람에게만 |
 | 실시간 → 화면 | `study_ended` | 일어나서 공부가 끝남. 일어난 사람에게만 |
 | 실시간 → 화면 | `study_end_failed` | 공부 끝을 저장하지 못함. 일어난 사람에게만 |
+| 실시간 → 화면 | `popularity_voted` | 저장에 성공한 인기도와 바뀐 합계. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만 |
+| 실시간 → 화면 | `popularity_failed` | 인기도를 바꾸지 못함. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만. `VOTE_COOLDOWN`이면 `message`에 남은 시간 |
 | 실시간 → 화면 | `time_sync_result` | `time_sync_request`의 답 |
 
 ### 룸과 맵
 
 - 룸 하나가 채널 하나다. 룸은 서버가 시작할 때 채널 수만큼 만들고 없애지 않는다.
-- 상태는 `maps[map_key]`마다 `players`와 `seats`로 나뉜다. 화면은 자기가 있는 맵의 묶음만 받는다.
+- 상태는 `maps[map_key]`마다 `players`, `seats`, `pets`로 나뉜다. `players`와 `pets`의 키는 주인의 `user_id`다. 펫을 데리고 있지 않으면 `pets`에 없다.
+- 펫의 `x`, `y`는 `moved_at`(서버 시각, ms)의 자리다. 다음 값이 올 때까지 화면이 `vx`, `vy`(초당 px)로 이어 그린다. 둘 다 0이면 멈춘 것이다. 이름이 없으면 `nickname`은 빈 문자열이다.
+- 펫의 `carried`가 참이면 주인 머리 위에 있다(주인이 탈것을 탔거나 `seats`에 앉은 동안). 이때 `x`, `y`는 쓰지 않고 화면이 주인을 그린 자리에서 구한다. 거짓으로 바뀔 때 주인 곁의 새 자리가 함께 온다.
+- 화면은 자기가 있는 맵의 묶음만 받는다.
 - 채팅은 맵과 상관없이 채널 전체에 간다.
 - 가득 찬 채널은 Colyseus가 접속을 거절한다. 화면은 채널 목록을 다시 받는다.
 - 같은 사용자가 다시 접속하면 옛 접속을 `close_codes.session_replaced`로 끊는다. 화면은 로그아웃하고 로그인 화면에서 다른 곳에서 접속했다고 안내한다. 들어가려는 채널이 가득 차 있으면 새 접속이 거절되고 옛 접속은 남는다.

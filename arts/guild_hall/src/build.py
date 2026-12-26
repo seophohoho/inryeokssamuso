@@ -27,6 +27,7 @@ import modern_wallprops
 import modern_walls
 import modern_xmas
 import outlines
+import pets
 import props
 import shoes_female
 import shoes_male
@@ -112,6 +113,8 @@ def main():
         "ride": vehicles.shape(),
         "steed": vehicles.STEEDS.shape(),
         "vehicles": vehicles.save(),
+        "pet": pets.shape(),
+        "pets": pets.save(),
     }
     (ROOT / "manifest.json").write_text(json.dumps(manifest, ensure_ascii=False, indent=2) + "\n", encoding="utf-8")
 

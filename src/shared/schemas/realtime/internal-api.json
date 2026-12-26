@@ -48,13 +48,14 @@
           "type": "object",
           "properties": {
             "nickname": { "type": "string" },
-            "active_drink": { "$ref": "../cafe.json#/$defs/active_drink" }
+            "active_drink": { "$ref": "../cafe.json#/$defs/active_drink" },
+            "pet": { "anyOf": [{ "$ref": "../pet.json#/$defs/pet" }, { "type": "null" }] }
           },
-          "required": ["nickname", "active_drink"]
+          "required": ["nickname", "active_drink", "pet"]
         }
       ],
       "examples": [
-        { "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null, "riding": false }, "pending_guides": [], "updated_at": "2026-12-17T13:00:00+09:00", "nickname": "api_kim", "active_drink": { "drink_key": "energy_drink", "until": "2026-12-24T17:30:00+09:00" } }
+        { "avatar_key": "base", "skin_color": "#dea57c", "outfit": { "hair": "male_crop", "hair_color": null, "hat": null, "glasses": null, "top": "male_tee", "bottom": "male_jeans", "shoes": "male_sneakers", "laptop": "basic", "vehicle": null, "vehicle_color": null, "riding": false }, "pending_guides": [], "updated_at": "2026-12-17T13:00:00+09:00", "nickname": "api_kim", "active_drink": { "drink_key": "energy_drink", "until": "2026-12-24T17:30:00+09:00" }, "pet": { "pet_key": "puppy", "nickname": "콩이" } }
       ]
     },
     "chat_create_request": {
@@ -75,6 +76,24 @@
       },
       "required": ["id"],
       "examples": [{ "id": "f6a7b8c9-d0e1-4f2a-b4c5-d6e7f8a9b0c1" }]
+    },
+    "popularity_vote_request": {
+      "type": "object",
+      "properties": {
+        "voter_id": { "$ref": "../common.json#/$defs/uuid" },
+        "target_id": { "$ref": "../common.json#/$defs/uuid" },
+        "value": { "$ref": "../profile.json#/$defs/vote_value" }
+      },
+      "required": ["voter_id", "target_id", "value"],
+      "examples": [{ "voter_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "target_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "value": 1 }]
+    },
+    "popularity_vote_result": {
+      "type": "object",
+      "properties": {
+        "popularity": { "$ref": "../profile.json#/$defs/popularity" }
+      },
+      "required": ["popularity"],
+      "examples": [{ "popularity": 4 }]
     },
     "study_start_request": {
       "type": "object",

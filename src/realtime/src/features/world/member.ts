@@ -1,5 +1,6 @@
 import type { Client, Room } from "@colyseus/core";
 import type { Pace } from "../movement/movement.js";
+import type { Leash } from "../pets/pets.js";
 import type { Sitting } from "../study/study.js";
 import type { Player } from "./state.js";
 
@@ -11,6 +12,7 @@ export interface Member {
   pace: Pace;
   reportedAt: number;
   sitting: Sitting | null;
+  leash: Leash | null;
   held: ReturnType<Room["allowReconnection"]> | null;
   gone: boolean;
   refreshing: boolean;

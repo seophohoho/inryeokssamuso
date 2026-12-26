@@ -8,11 +8,13 @@ from PIL import Image
 from collision import HALF, Room, shapes, touches
 from export import seat_ids, seat_order
 from modern_floor import CREST_C, CREST_R, crest_color
+from modern_study import FACES, LAPTOPS, laptop_frames
 from floor import emblem_color, plank_tone, rug_color
 from hair import TONES, specks
 from iso import in_diamond, texel
 from palette import PALETTE, hexes
 from wear import CLOTH
+import pets
 import vehicles
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -51,7 +53,6 @@ REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "ca
                                                   "lamp", "cup", "pen_cup", "fruit", "vase", "cake", "cafe_cup", "cafe_grinder", "cafe_sprig", "cafe_blender", "cafe_dispenser",
                                                   "cafe_tower", "cafe_cups", "cafe_dripper", "cafe_kettle", "cafe_jar", "cafe_tumbler", "succulent")})
 REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo", "espresso", "cafe_register", "espresso_back", "cafe_brewer", "cafe_syrups", "cafe_stand", "magazines") for f in "cr"})
-LAPTOPS = ("basic", "baekbook", "baekbook_gray", "baekbook_black", "baekbook_midnight", "baekbook_sky", "baekbook_starlight", "baekbook_red")
 REQUIRED_PROPS.update({"laptop_%s_%s%s_%s" % (kind, turn, stage, f): (0, 0) for kind in LAPTOPS for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
 REQUIRED_PROPS.update({"laptop_%s_back_open_%d_%s" % (kind, k, f): (0, 0) for kind in LAPTOPS for k in (2, 3) for f in "cr"})
 SEATED = ("SW", "NW", "NE", "SE")
@@ -252,6 +253,8 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
     bodies, inks, seen = {c["name"]: c for c in m["characters"]}, {PALETTE[t] for t in tones} | {PALETTE["OUT"]}, {}
     for h in items:
         c, sheet = bodies[h["body"]], load(h["file"])
+        style = h["name"].partition("_")[0]
+        expected_hidden = 2 if style in shades else int(style in patches)
         body, w, hh = load(c["file"]), c["frame_width"], c["frame_height"]
         if sheet.size != body.size:
             wrong.append("%s does not match the body sheet" % h["name"])
@@ -280,11 +283,11 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
                 if gap:
                     wrong.append("%s leaves a gap against the body: %s" % (name, sorted(gap)))
                 a, b = img.getchannel("A").load(), under.load()
-                if d == "S" and h["name"] not in shades:
+                if d == "S":
                     eyes = {(x, y) for y in range(18, 30) for x in range(18, 30) if b[x, y][:3] == PALETTE["OUT"] and b[x - 1, y][3] and b[x + 1, y][3]
                             and PALETTE["OUT"] not in (b[x - 1, y][:3], b[x + 1, y][:3])}
                     hidden = sum(sum(side(x) and not a[x, y] for x, y in eyes) < 2 for side in (lambda x: x < 24, lambda x: x >= 24))
-                    if hidden != (h["name"] in patches):
+                    if hidden != expected_hidden:
                         wrong.append("%s hides %d eyes" % (name, hidden))
     check("%s sheets line up with the body and keep the eyes visible" % kind, wrong)
 
@@ -360,6 +363,49 @@ def check_smoke(m):
                   if l == 0 and any(not {(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)} & spots[k, 1, i] for x, y in here)]
         wrong += ["kind %d has two equal body frames" % k for k in range(kinds) if len({cells[k, 1, i].tobytes() for i in range(frames)}) != frames]
     check("ride smoke layers are in palette, stacked and inside their cells", wrong)
+
+
+def check_pets(m):
+    shape, inks, seen = m["pet"], set(PALETTE.values()), {}
+    w, h, (x0, y0), turns, n = shape["frame_width"], shape["frame_height"], shape["anchor"].values(), shape["directions"], len(pets.FRAMES)
+    wrong = sorted({f.name for f in (ROOT / "out/characters/pet").glob("*.png")} ^ {Path(p["file"]).name for p in m["pets"]})
+    if shape != pets.shape():
+        wrong.append("manifest shape differs from source")
+    if turns != m["characters"][0]["directions"]:
+        wrong.append("turns are %s" % turns)
+    if set(shape["animations"]) != {"%s_%s" % (kind, d) for kind in ("idle", "walk", "sit") for d in turns}:
+        wrong.append("animations are %s" % sorted(shape["animations"]))
+    for p in m["pets"]:
+        sheet = load(p["file"])
+        if sheet.size != (w * n, h * len(turns)):
+            wrong.append("%s sheet is %s" % (p["name"], sheet.size))
+            continue
+        if set(p["bodies"]) != {c["name"] for c in m["characters"]}:
+            wrong.append(p["name"] + " does not follow every body")
+        if p != pets.meta(p["name"]):
+            wrong.append(p["name"] + " manifest differs from source")
+        if any(q[3] not in (0, 255) or (q[3] and q[:3] not in inks) for _, q in sheet.getcolors(1 << 16)):
+            wrong.append(p["name"] + " has a color outside the palette")
+        for j, d in enumerate(turns):
+            for i, f in enumerate(pets.FRAMES):
+                cell = sheet.crop((i * w, j * h, i * w + w, j * h + h))
+                spots, name = set(opaque(cell)), "%s %s %s" % (p["name"], d, f)
+                if not spots:
+                    wrong.append(name + " is empty")
+                    continue
+                if any(x in (0, w - 1) or y in (0, h - 1) for x, y in spots):
+                    wrong.append(name + " touches the frame edge")
+                if f.startswith(("idle", "sit")) and not (y0 <= max(y for _, y in spots) <= y0 + 4 and any(abs(x - x0) < 4 and y >= y0 - 4 for x, y in spots)):
+                    wrong.append(name + " does not stand on the anchor")
+                if f.endswith("blink") and d.startswith("N"):
+                    still = pets.FRAMES.index(f.removesuffix("_blink")) * w
+                    if cell.tobytes() != sheet.crop((still, j * h, still + w, j * h + h)).tobytes():
+                        wrong.append(name + " blinks from behind")
+                    continue
+                if cell.tobytes() in seen:
+                    wrong.append("%s equals %s" % (name, seen[cell.tobytes()]))
+                seen[cell.tobytes()] = name
+    check("pets are whole, distinct, in palette and stand on the anchor", wrong)
 
 
 def check_tucked(m):
@@ -576,6 +622,26 @@ def check_travel(m, maps, sets):
         check("the %s seats %d and every chair has a desk and a way in" % (title, count), wrong)
 
 
+def check_laptops(m, props):
+    catalog = json.loads((SEATS.parent / "items.json").read_text(encoding="utf-8"))
+    items = {item["item_key"] for item in catalog["items"] if item["slot"] == "laptop"}
+    wrong = sorted(items ^ {"laptop/" + kind for kind in LAPTOPS})
+    wrong += sorted({item["name"] for item in m["laptops"]} ^ set(LAPTOPS))
+    frames = {direction: laptop_frames(away, facing) for (facing, away), direction in FACES.items()}
+    for p in m["props"]:
+        for seat in p.get("seats", []):
+            if seat["laptop"]["kinds"] != frames[seat["facing"]]:
+                wrong.append(p["name"])
+    check("laptop catalog and seat animations match every model", wrong)
+    still = []
+    for direction in ("NW", "NE"):
+        for kind, stages in frames[direction].items():
+            images = {props[key][1].tobytes() for key in stages["typing"] if key in props}
+            if len(images) != 3:
+                still.append("%s %s" % (kind, direction))
+    check("each visible laptop screen has three different typing frames", still)
+
+
 def check_fires(props):
     wrong = []
     sets = json.loads((ROOT / "tiled/tabletop.tsj").read_text(encoding="utf-8"))["tiles"]
@@ -770,6 +836,7 @@ def main():
             if not any(a[x, y] for x in range(half - 4, half + 4) for y in range(img.height - 4, img.height)):
                 loose.append("%s does not touch its anchor" % n)
     check("tabletop items are trimmed and stand on their anchor", loose)
+    check_laptops(m, props)
     check_fires(props)
     check_outlines(m, props)
     check_characters(m)
@@ -780,9 +847,11 @@ def main():
     check_worn(m, "bottom", m["bottoms"], dyes)
     check_worn(m, "shoe", m["shoes"], dyes, blank=(("N", "sit"),))
     check_worn(m, "hat", shared(m["hats"]), dyes)
-    check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles"), blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
+    check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles", "slim", "cinema", "heart", "shutter", "visor"),
+               blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
     check_vehicles(m)
     check_smoke(m)
+    check_pets(m)
     check_tucked(m)
     check_dye()
     check_tiled(m)

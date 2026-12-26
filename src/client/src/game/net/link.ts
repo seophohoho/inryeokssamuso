@@ -1,7 +1,7 @@
 import { Callbacks, Client, type Room } from "@colyseus/sdk";
 import * as Phaser from "phaser";
 import { realtime } from "../realtime";
-import type { GachaTicketGrant, Player, Seat, SeatFailed, TimeSyncResult } from "@shared/types/contracts";
+import type { GachaTicketGrant, Player, Seat, SeatFailed, TimeSyncResult, WalkingPet } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import { issueTicket } from "../data/server";
@@ -17,6 +17,7 @@ export interface Keyed<T> {
 export interface LiveMap {
   players: Keyed<Player>;
   seats: Keyed<Seat>;
+  pets: Keyed<WalkingPet>;
 }
 
 export interface Place {
@@ -36,6 +37,8 @@ export interface MapEvents {
   part(userId: string): void;
   take(userId: string, seatId: string): void;
   free(userId: string, seatId: string): void;
+  lead(pet: WalkingPet, userId: string): void;
+  unleash(userId: string): void;
 }
 
 interface Hooks {
@@ -51,7 +54,7 @@ interface LiveState {
 type Live = Room<any, LiveState>;
 
 const BACKOFF = [1000, 2000, 4000, 8000, 16000];
-const RELAYED = ["chat_message", "chat_failed", "study_ended", "study_end_failed", "travel_failed"];
+const RELAYED = ["chat_message", "chat_failed", "study_ended", "study_end_failed", "travel_failed", "popularity_voted", "popularity_failed"];
 const FULL = /is locked|already full/;
 
 const codeOf = (error: unknown) => (error as { code?: number } | null)?.code;
@@ -95,6 +98,7 @@ export class Link {
   watchMap(map: LiveMap, on: MapEvents) {
     const hooks = this.hooks!;
     const watched = new Map<string, () => void>();
+    const leashed = new Map<string, () => void>();
     const offs = [
       hooks.onAdd<Seat>(map, "seats", ({ user_id }, seatId) => on.take(user_id, seatId)),
       hooks.onRemove<Seat>(map, "seats", ({ user_id }, seatId) => on.free(user_id, seatId)),
@@ -107,8 +111,17 @@ export class Link {
         watched.delete(userId);
         on.part(userId);
       }),
+      hooks.onAdd<WalkingPet>(map, "pets", (pet, userId) => {
+        on.lead(pet, userId);
+        leashed.set(userId, hooks.onChange(pet, () => on.lead(pet, userId)));
+      }),
+      hooks.onRemove<WalkingPet>(map, "pets", (_, userId) => {
+        leashed.get(userId)?.();
+        leashed.delete(userId);
+        on.unleash(userId);
+      }),
     ];
-    return () => [...offs, ...watched.values()].forEach((off) => off());
+    return () => [...offs, ...watched.values(), ...leashed.values()].forEach((off) => off());
   }
 
   localTime(serverTime: string) {

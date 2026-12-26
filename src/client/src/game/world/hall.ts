@@ -1,18 +1,22 @@
 import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
-import type { Player } from "@shared/types/contracts";
+import type { Player, WalkingPet } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
 import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
+import { click } from "../sounds";
 import { BLUE } from "../ui/theme";
+import { Clock } from "./clock";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
+import { Engines, type Rider } from "./engines";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
+import { PetFigure } from "./pet";
 import { Remote } from "./remote";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
@@ -77,7 +81,7 @@ interface Seated extends Perch {
 
 interface Person {
   thing: Thing | null;
-  figure: Figure | null;
+  figure: Figure | PetFigure | null;
   box: Box;
 }
 
@@ -99,6 +103,8 @@ export class HallScene extends Phaser.Scene {
   private seated: Seated | null = null;
   private readonly remotes = new Map<string, Remote>();
   private readonly sitters = new Map<string, Seated>();
+  private readonly pets = new Map<string, PetFigure>();
+  private readonly clock = new Clock();
   private chairs = new Map<string, Perch>();
   private bound: LiveMap | null = null;
   private unbind = () => {};
@@ -117,6 +123,8 @@ export class HallScene extends Phaser.Scene {
   private cursor = "";
   private at!: Walker;
   private riding = false;
+  private vehicle: string | null = null;
+  private engines!: Engines;
   private pace = WALK;
   private release = () => {};
   private readonly onPlayer = () => this.figure.spot;
@@ -138,6 +146,7 @@ export class HallScene extends Phaser.Scene {
     this.seated = null;
     this.remotes.clear();
     this.sitters.clear();
+    this.pets.clear();
     this.world.crowd.clear();
     this.bound = null;
     this.sent = "";
@@ -161,6 +170,7 @@ export class HallScene extends Phaser.Scene {
     this.hud = this.scene.get("hud") as HudScene;
     const { room, x, y } = this.trip;
     this.room = buildRoom(roomsFile(this), room);
+    this.engines = new Engines(this, this.world.options, closet);
     this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
     this.figure = this.newFigure();
@@ -191,7 +201,7 @@ export class HallScene extends Phaser.Scene {
         this.view.zoomBy(factor, now, before);
       },
       wheel: (factor, p) => this.view.zoomBy(factor, this.walking ? null : p),
-      tap: (p) => this.click(this.aim(p)),
+      tap: (p) => this.click(p),
     });
 
     const change = () => this.drawBodies();
@@ -200,6 +210,7 @@ export class HallScene extends Phaser.Scene {
       this.held.clear();
       this.stop();
     };
+    const hush = () => this.engines.stop();
     const sync = () => this.sync();
     const settled = () => (this.traveling = false);
     const resumed = () => {
@@ -213,13 +224,15 @@ export class HallScene extends Phaser.Scene {
     const { link } = this.world;
     this.world.events.on("option", change).on("wear", wear);
     link.events.on("patch", sync).on("travel_failed", settled).on("resumed", resumed).on("entered", quit);
-    this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur);
+    this.game.events.on(Phaser.Core.Events.BLUR, blur).on(Phaser.Core.Events.HIDDEN, blur).on(Phaser.Core.Events.HIDDEN, hush);
     this.events.once(Phaser.Scenes.Events.SHUTDOWN, () => {
       this.world.events.off("option", change).off("wear", wear);
       link.events.off("patch", sync).off("travel_failed", settled).off("resumed", resumed).off("entered", quit);
       this.unbind();
-      this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur);
+      this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur).off(Phaser.Core.Events.HIDDEN, hush);
+      hush();
       for (const remote of this.remotes.values()) remote.overhead.destroy();
+      for (const { tag } of this.pets.values()) tag.destroy();
     });
     this.sync();
     this.sweep();
@@ -277,13 +290,22 @@ export class HallScene extends Phaser.Scene {
     this.report(from, this.walking && way ? way : this.facing, ms);
     if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
     else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, this.riding ? ms : (ms * speed) / WALK);
-    this.others(ms);
+    const now = this.clock.tick(this.world.link.now(), ms);
+    this.others(now, ms);
+    for (const [userId, pet] of this.pets) {
+      const owner = this.figureOf(userId);
+      if (pet.isCarried && owner) pet.ride(owner.crown, ms);
+      else pet.walk(now, ms, owner === this.figure ? project(this.at.x, this.at.y) : undefined);
+    }
+    this.engines.update(this.leaving || this.scene.isActive("scout") ? [] : this.riders(), ms);
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
-    this.hud.follow(this.over(this.figure));
-    for (const remote of this.remotes.values()) remote.overhead.follow(this.over(remote.figure));
-    if (!this.leaving) this.light();
+    this.hud.follow(this.over(this.figure, this.pets.get(this.world.me.user_id)));
+    for (const [userId, remote] of this.remotes) remote.overhead.follow(this.over(remote.figure, this.pets.get(userId)));
+    for (const pet of this.pets.values()) pet.tag.follow(this.view.toScreen(pet.top));
+    if (this.leaving) this.glow(null);
+    else this.light();
   }
 
   private mount() {
@@ -291,6 +313,7 @@ export class HallScene extends Phaser.Scene {
     const vehicle = ridden(me ? me.outfit : this.world.look);
     const half = bodyHalf(vehicle, sizes(closetFile(this).shape.half));
     this.pace = rideSpeed(vehicle, realtime.ride_speeds_px_per_s, WALK);
+    this.vehicle = vehicle;
     if (!!vehicle === this.riding && half === this.at.half) return;
     this.riding = !!vehicle;
     this.at = { ...this.at, half };
@@ -309,12 +332,24 @@ export class HallScene extends Phaser.Scene {
   }
 
   private newFigure() {
-    const figure = new Figure(this, closetFile(this), this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
+    const figure = new Figure(this, closetFile(this), this.floor);
     this.world.crowd.add(figure);
     return figure;
   }
 
-  private over({ spot, rise }: Figure) {
+  private get floor() {
+    return this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5;
+  }
+
+  private figureOf(userId: string) {
+    return userId === this.world.me.user_id ? this.figure : this.remotes.get(userId)?.figure;
+  }
+
+  private over({ spot, rise }: Figure, pet?: PetFigure) {
+    if (pet?.isCarried) {
+      const { x, y } = this.view.toScreen(pet.top);
+      return { x, y: y - pet.tag.height };
+    }
     return this.view.toScreen({ x: spot.x, y: spot.y - HEAD - rise });
   }
 
@@ -347,6 +382,7 @@ export class HallScene extends Phaser.Scene {
     this.unbind();
     for (const userId of [...this.remotes.keys()]) this.part(userId);
     for (const userId of [...this.sitters.keys()]) this.stopSitting(userId);
+    for (const userId of [...this.pets.keys()]) this.unleash(userId);
     this.bound = map;
     this.unbind = this.world.link.watchMap(map, {
       join: (player, userId) => this.join(player, userId),
@@ -360,6 +396,8 @@ export class HallScene extends Phaser.Scene {
       },
       take: (userId, seatId) => this.take(userId, seatId),
       free: (userId, seatId) => this.free(userId, seatId),
+      lead: (pet, userId) => this.lead(pet, userId),
+      unleash: (userId) => this.unleash(userId),
     });
     if (this.seated && map.seats.get(this.seated.seat.id)?.user_id !== this.world.me.user_id) this.getUp();
     this.sweep();
@@ -396,12 +434,25 @@ export class HallScene extends Phaser.Scene {
     this.remotes.delete(userId);
   }
 
+  private lead(pet: WalkingPet, userId: string) {
+    let figure = this.pets.get(userId);
+    if (!figure) this.pets.set(userId, (figure = new PetFigure(this, closetFile(this), this.floor, this.hud.nameTag())));
+    figure.sample(pet);
+  }
+
+  private unleash(userId: string) {
+    this.pets.get(userId)?.destroy();
+    this.pets.delete(userId);
+  }
+
   private take(userId: string, seatId: string) {
     if (userId === this.world.me.user_id) {
       const perch = this.chairs.get(seatId);
       if (!perch || this.world.link.wishedSeat !== seatId) return;
+      const isNew = this.seated?.seat.id !== seatId;
       this.getUp();
       this.seated = this.sitDown(perch, this.world.look.laptop);
+      if (isNew) click(this);
       return;
     }
     const perch = this.chairs.get(seatId);
@@ -420,8 +471,7 @@ export class HallScene extends Phaser.Scene {
     }
   }
 
-  private others(ms: number) {
-    const now = this.world.link.now();
+  private others(now: number, ms: number) {
     for (const [userId, remote] of this.remotes) {
       const seated = this.sitters.get(userId);
       if (seated) {
@@ -431,6 +481,14 @@ export class HallScene extends Phaser.Scene {
       const { x, y, direction, moving, run } = remote.view(now);
       remote.figure.stand(project(x, y), (moving ? "walk_" : "idle_") + direction, moving && !remote.isRiding ? (ms * remote.onFootSpeed(run, now)) / WALK : ms);
     }
+  }
+
+  private riders(): Rider[] {
+    const others = [...this.remotes].filter(([id]) => !this.sitters.has(id));
+    return [
+      ...(this.seated ? [] : [{ id: this.world.me.user_id, vehicle: this.vehicle, far: 0, moving: this.walking }]),
+      ...others.map(([id, { vehicle, at, isMoving }]) => ({ id, vehicle, far: Math.hypot(at.x - this.at.x, at.y - this.at.y), moving: isMoving })),
+    ];
   }
 
   private adopt() {
@@ -566,6 +624,7 @@ export class HallScene extends Phaser.Scene {
     for (const [userId, remote] of this.remotes) {
       if (!this.sitters.has(userId)) people.push(person(remote.figure, remote.at, remote.half));
     }
+    for (const pet of this.pets.values()) if (!pet.isCarried) people.push({ thing: null, figure: pet, box: pet.box });
     const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.box! }));
     sortByFloor([...furniture, ...people]).forEach(({ thing, figure }, i) => {
       if (thing) this.raise(thing, SORTED + i);
@@ -576,6 +635,7 @@ export class HallScene extends Phaser.Scene {
       const remote = this.remotes.get(userId);
       if (remote) this.lean(seated, remote.figure);
     }
+    for (const [userId, pet] of this.pets) if (pet.isCarried) pet.lift(this.figureOf(userId)?.crown.depth ?? SORTED);
   }
 
   private lean({ chair, seat, desk, laptop }: Seated, figure: Figure) {
@@ -618,6 +678,7 @@ export class HallScene extends Phaser.Scene {
 
   private rise() {
     if (!this.isSitting) return;
+    if (this.seated) click(this);
     this.getUp();
     this.world.link.rise();
   }
@@ -652,8 +713,30 @@ export class HallScene extends Phaser.Scene {
     return top?.host?.unit ? top.host : null;
   }
 
-  private click(thing: Thing | null) {
-    if (thing && !thing.seats.length && !this.leaving && !this.traveling) this.use(thing);
+  private meet(point: Spot, thing: Thing | null) {
+    const spot = this.view.toWorld(point);
+    let met: { userId: string; depth: number } | null = null;
+    for (const [userId, { figure }] of this.remotes) {
+      if (figure.depth > (met?.depth ?? -Infinity) && figure.covers(spot)) met = { userId, depth: figure.depth };
+    }
+    if (!met || (thing && !thing.seats.length && thing.depth > met.depth)) return null;
+    return met.userId;
+  }
+
+  private greet(userId: string) {
+    const look = this.remotes.get(userId)?.look;
+    const player = this.mapState()?.players.get(userId);
+    if (!look || !player) return;
+    click(this);
+    this.hud.meet({ userId, nickname: player.nickname, look });
+  }
+
+  private click(point: Spot) {
+    if (this.leaving || this.traveling) return;
+    const thing = this.aim(point);
+    const userId = this.meet(point, thing);
+    if (userId) this.greet(userId);
+    else if (thing && !thing.seats.length) this.use(thing);
   }
 
   private use(thing: Thing) {
@@ -663,11 +746,13 @@ export class HallScene extends Phaser.Scene {
     } else if (thing.trip) {
       this.travel(thing.trip);
     } else {
+      click(this);
       this.hud.use(thing.facility, this.titleOf(thing));
     }
   }
 
   private travel({ room }: Trip) {
+    if (!this.seated) click(this);
     this.rise();
     this.traveling = true;
     this.world.link.send("map_travel", { map_key: room });
@@ -729,12 +814,19 @@ export class HallScene extends Phaser.Scene {
     this.turning = 0;
   }
 
+  private glow(met: string | null) {
+    for (const [userId, { figure }] of this.remotes) figure.glow(userId === met);
+  }
+
   private light() {
     const [x, y] = COMPASS[this.facing];
     const size = Math.hypot(x + y, y - x);
     const { activePointer: mouse, manager } = this.input;
     const aimed = mouse.event && !mouse.wasTouch && manager.isOver && !this.dragging && !this.hud.isBusy && !this.hud.covers(mouse);
-    const hovered = aimed ? this.aim(mouse) : null;
+    const under = aimed ? this.aim(mouse) : null;
+    const met = aimed ? this.meet(mouse, under) : null;
+    const hovered = met ? null : under;
+    this.glow(met);
     const lit = this.seated ? new Set(hovered ? [hovered] : []) : lightUp(this.usables, this.at, hovered);
     for (const { things } of this.units) {
       const on = things.some((thing) => lit.has(thing));
@@ -745,7 +837,7 @@ export class HallScene extends Phaser.Scene {
     }
     const ahead = { x: (x + y) / size, y: (y - x) / size };
     this.target = this.seated ? null : pickTarget(lit, this.at, ahead, hovered);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seats.length ? "pointer" : "grab");
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : met ? "help" : hovered && !hovered.seats.length ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
     this.hud.label(

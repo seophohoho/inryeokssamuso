@@ -21,6 +21,7 @@ PROFILE_FIELDS = (
     "interest_domains",
     "technologies",
     "projects",
+    "popularity",
 )
 LATEST = ("-updated_at", "user_id")
 CHOICE_FIELDS = {"student_roles": "desired_roles", "interest_domains": "interest_domains"}

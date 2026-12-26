@@ -636,3 +636,16 @@ erDiagram
 | 12/23    | 보낸 사람에게도 확인 DM (D568)                   | 보낸 사람의 Mattermost에도 기록 | `receipt_status` 추가         |
 | 12/23    | AI 호출: GMS → Anthropic·OpenAI 직접 (D641~D644) | GMS 토큰 다 씀                  | API 키 2개, `.env` 변경       |
 | 12/24    | Cloudflare: DNS만 → 프록시 (D667)                | 무료 DDoS 방어·캐시             | 그림 교체 배포 시 캐시 비우기 |
+
+# 라이선스
+
+Copyright (C) 2026 인력싸무소 (seophohoho, sohyang00)
+
+| 대상 | 라이선스 | 조건 |
+| --- | --- | --- |
+| 코드와 문서 (아래 항목 제외) | [AGPL-3.0](LICENSE) | 배포하거나, 고쳐서 서비스하면 소스를 AGPL-3.0으로 공개 |
+| 그림과 소리 (`arts/`, `src/client/public/`, `docs/screenshots/`) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) | 출처를 밝히고 비영리로만 사용 |
+| Galmuri 폰트 (`src/client/public/game/fonts/`) | [OFL 1.1](src/client/public/game/fonts/LICENSE.txt) | 폰트 라이선스를 따름 |
+
+- `arts/`는 그림과 소리를 만드는 코드까지 폴더 전체가 CC BY-NC 4.0이다.
+- GitHub, Mattermost, SSAFY의 이름, 로고, 화면은 각 소유자의 것이며 위 라이선스에 포함되지 않는다.

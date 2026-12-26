@@ -1,19 +1,25 @@
+from datetime import timedelta
+from math import ceil
+
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import NotAuthenticated, ValidationError
 
 from accounts import selectors as account_selectors
+from accounts.models import User
 from common.exceptions import ApiError
 from github_data import services as github_services
 from profiles import photos, selectors
 from profiles.choices import GITHUB_CONNECT, GITHUB_DISCONNECT
-from profiles.models import Profile, ProfileProject, ProfileTechnology
+from profiles.models import PopularityVote, Profile, ProfileProject, ProfileTechnology
 from technologies import selectors as technology_selectors
 
 AFFILIATION_FIELDS = ("campus", "cohort", "class_no")
 PROFILE_FIELDS = (*AFFILIATION_FIELDS, "introduction", "participation_status", "desired_roles", "interest_domains")
 ONBOARDING_FIELDS = (*AFFILIATION_FIELDS, "desired_roles", "interest_domains")
 PROJECT_FIELDS = ("title", "description", "role", "url", "started_on", "ended_on")
+VOTE_COOLDOWN = timedelta(minutes=30)
 
 
 def create_for_signup(user, affiliation, photo_key=None):
@@ -67,6 +73,27 @@ def remove_photo(user_id):
 
 def mark_updated(user_id, at):
     Profile.objects.filter(user_id=user_id).update(updated_at=at)
+
+
+def add_study_minutes(user_id, minutes):
+    Profile.objects.filter(user_id=user_id).update(study_minutes=F("study_minutes") + minutes)
+
+
+def vote_popularity(voter_id, target_id, value):
+    if voter_id == target_id:
+        raise ApiError("SELF_VOTE", "자신의 인기도는 바꿀 수 없습니다.", 400)
+    with transaction.atomic():
+        voter = User.objects.select_for_update(no_key=True).filter(pk=voter_id).first()
+        if voter is None or account_selectors.get_active_user(target_id) is None:
+            raise ApiError("NOT_FOUND", "사용자가 없습니다.", 404)
+        now = timezone.now()
+        last = selectors.get_last_vote(voter_id)
+        left = last.created_at + VOTE_COOLDOWN - now if last else timedelta(0)
+        if left > timedelta(0):
+            minutes = ceil(left / timedelta(minutes=1))
+            raise ApiError("VOTE_COOLDOWN", f"{minutes}분 뒤에 다시 할 수 있습니다.", 409)
+        PopularityVote.objects.create(voter_id=voter_id, target_id=target_id, value=value, created_at=now)
+        return {"popularity": selectors.get_popularity(target_id)}
 
 
 def add_project(user_id, data):

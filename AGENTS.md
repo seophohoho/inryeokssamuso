@@ -1,4 +1,4 @@
-# 인력싸무소 (final-pjt)
+# 인력싸무소 (inryeokssamuso)
 
 ## 구조
 
@@ -71,12 +71,12 @@
 
 ## 작업 폴더 (worktree)
 
-- 기준 폴더는 `final-pjt` 하나다. 항상 `dev`를 열어 둔다.
-- worktree는 기능 추가, 버그 수정, 리팩터링처럼 코드를 바꾸는 작업에만 만든다. 문서만 고칠 때는 만들지 않고 `final-pjt`에서 바로 고친다.
-- 코드 작업을 새로 시작할 때마다 `dev`를 최신화한 뒤 worktree `../final-pjt-<작업>`을 작업 브랜치와 함께 만들어 그 안에서 작업한다. 방법은 `docs/DEVELOPMENT.md`를 따른다.
+- 기준 폴더는 `inryeokssamuso` 하나다. 항상 `dev`를 열어 둔다.
+- worktree는 기능 추가, 버그 수정, 리팩터링처럼 코드를 바꾸는 작업에만 만든다. 문서만 고칠 때는 만들지 않고 `inryeokssamuso`에서 바로 고친다.
+- 코드 작업을 새로 시작할 때마다 `dev`를 최신화한 뒤 worktree `../inryeokssamuso-<작업>`을 작업 브랜치와 함께 만들어 그 안에서 작업한다. 방법은 `docs/DEVELOPMENT.md`를 따른다.
 - 작업 하나에 worktree 하나, 브랜치 하나만 쓴다. 끝난 worktree를 다음 작업에 다시 쓰지 않는다.
 - PR이 `dev`에 merge되면 작업이 끝난 것으로 본다. 따로 묻지 않고 바로 정리한다.
-  1. `final-pjt`의 `dev`를 최신화하고, 작업이 모두 들어갔는지 확인한다.
+  1. `inryeokssamuso`의 `dev`를 최신화하고, 작업이 모두 들어갔는지 확인한다.
   2. 그 worktree에서 띄운 서버와 컨테이너를 내린다.
   3. worktree를 지운 다음 브랜치를 지운다.
 - 커밋하지 않은 수정이나 merge되지 않은 커밋이 남아 있으면 지우지 않고 먼저 알린다. 강제 삭제(`--force`, `-D`)는 쓰지 않는다.

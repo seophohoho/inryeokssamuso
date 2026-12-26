@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { cutOf, type ClosetFile, type VehicleItem } from "../character/closet";
 import { rideOf, type Look } from "../character/look";
-import { bringSheets, dropSheets, rideKey, sheetKeys } from "../character/sheets";
+import { bringPet, bringSheets, dropSheets, petFile, rideKey, sheetKeys } from "../character/sheets";
 import { Button } from "../ui/button";
 import { text } from "../ui/flow";
 import { Skin } from "../ui/skin";
@@ -11,8 +11,9 @@ const SCALE = 5;
 const FLOOR = 18;
 const GEAR = { scale: 8, views: ["laptop", "laptop_screen"] };
 const RIDE = { scale: 4, up: 24 };
+const PET = { scale: 8, up: 36 };
 
-export type Showing = "wear" | "gear" | "ride";
+export type Showing = "wear" | "gear" | "ride" | "pet";
 
 export const LEFT = MAIN.x + PAD;
 export const TOP = MAIN.y + 6;
@@ -27,6 +28,7 @@ export class Stage {
   private turn = 0;
   private look!: Look;
   private showing: Showing = "wear";
+  private pet: string | null = null;
 
   constructor(
     private readonly shell: WindowScene,
@@ -47,12 +49,14 @@ export class Stage {
     box.add([back, this.glass, left, right, label]);
   }
 
-  async show(look: Look, showing: Showing = "wear") {
+  async show(look: Look, showing: Showing = "wear", pet: string | null = null) {
     const turn = ++this.turn;
     const { shell, closet } = this;
     this.look = { ...look };
     this.showing = showing;
-    await bringSheets(shell, closet, look);
+    this.pet = pet;
+    const animal = showing === "pet" && pet ? petFile(closet, pet) : null;
+    await Promise.all([bringSheets(shell, closet, look), animal && bringPet(shell, closet, animal)]);
     if (turn !== this.turn) return;
     const { directions, animations, frame_width: w, frame_height: h } = closet.shape;
     const frame = animations[`idle_${directions[this.side]}`].frames[0];
@@ -64,6 +68,8 @@ export class Stage {
       this.glass.add(picture.setScale(GEAR.scale));
     } else if (car && paint) {
       this.ride(paint, car);
+    } else if (animal && shell.textures.exists(animal)) {
+      this.stand(animal);
     } else {
       for (const key of sheetKeys(shell, closet, this.look)) this.glass.add(new Phaser.GameObjects.Image(shell, 0, 0, key, frame).setOrigin(0).setScale(SCALE));
     }
@@ -85,6 +91,13 @@ export class Stage {
     this.glass.add([car(first), ...rider, car(first + 1)]);
   }
 
+  private stand(file: string) {
+    const { anchor, directions, pet } = this.closet.shape;
+    const frame = pet.animations[`idle_${directions[this.side]}`].frames[0];
+    const picture = new Phaser.GameObjects.Image(this.shell, anchor.x * SCALE, anchor.y * SCALE - PET.up, file, frame);
+    this.glass.add(picture.setOrigin(pet.anchor.x / pet.frame_width, pet.anchor.y / pet.frame_height).setScale(PET.scale));
+  }
+
   shut() {
     this.turn++;
     this.glass?.removeAll(true);
@@ -94,6 +107,6 @@ export class Stage {
   private rotate(step: number) {
     const { length } = this.closet.shape.directions;
     this.side = (this.side + step + length) % length;
-    void this.show(this.look, this.showing);
+    void this.show(this.look, this.showing, this.pet);
   }
 }

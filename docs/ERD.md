@@ -32,6 +32,7 @@
 erDiagram
     users ||--o| profiles : "프로필"
     users ||--o{ refresh_tokens : "재발급 토큰"
+    users ||--o{ popularity_votes : "준 인기도, 받은 인기도"
     profiles ||--o{ profile_projects : "프로젝트 경험"
     profiles ||--o{ profile_technologies : "보유 기술"
     technologies ||--o{ profile_technologies : ""
@@ -57,6 +58,11 @@ erDiagram
         uuid id PK
         uuid user_id FK, UK
         uuid photo_key UK
+    }
+    popularity_votes {
+        uuid id PK
+        uuid voter_id FK
+        uuid target_id FK
     }
     profile_projects {
         uuid id PK
@@ -137,10 +143,22 @@ erDiagram
 | class_no | smallint | | O | 반. 1~6. 본인이 입력 |
 | onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
 | photo_key | uuid | UK | O | 프로필 사진 파일 이름. 파일은 볼륨 `profile-photos`의 `<photo_key>.webp`. 비면 사진 없음 |
+| study_minutes | integer | | | 끝난 공부의 총합(분). 공부 종료 때 더한다. 기본 0 |
 | desired_roles | text[] | | | 희망 직무. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | interest_domains | text[] | | | 관심 분야. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
+
+#### popularity_votes
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| voter_id | uuid | FK | | users. 누른 사람 |
+| target_id | uuid | FK | | users. 받은 사람. 누른 사람과 같을 수 없다(CHECK) |
+| value | smallint | | | `1`, `-1`(CHECK) |
+| created_at | timestamptz | | | 누른 시각. 30분 제한의 기준 |
+
+인덱스: `(voter_id, created_at DESC)`, `(target_id)`
 
 #### profile_projects
 
@@ -260,6 +278,8 @@ erDiagram
 erDiagram
     users ||--o| characters : "외형"
     users ||--o| character_positions : "마지막 위치"
+    users ||--o{ pets : "가진 펫"
+    pets |o--o{ characters : "데리고 다니는 펫"
     users ||--o{ chat_messages : "작성"
     users ||--o{ study_sessions : "공부"
     users ||--o{ point_transactions : "포인트"
@@ -273,6 +293,12 @@ erDiagram
     characters {
         uuid id PK
         uuid user_id FK, UK
+        uuid active_pet_id FK
+    }
+    pets {
+        uuid id PK
+        uuid user_id FK, UK
+        varchar pet_key UK
     }
     character_positions {
         uuid id PK
@@ -323,8 +349,24 @@ erDiagram
 | skin_color | varchar(7) | | | 피부색. `#rrggbb` 소문자. 몸 그림에 그려진 색은 `#dea57c` |
 | outfit | jsonb | | | 부위별 옷 이름, 머리색, 노트북 이름(`laptop`), 탈것 이름(`vehicle`), 탈것 색(`vehicle_color`), 타는 중인지(`riding`). 기본값 `{}`. 값이 없으면 기본 노트북, 탈것 없음, 원래 색. `riding`이 없으면 탈것이 있을 때 타는 중 |
 | pending_guides | jsonb | | | 남은 튜토리얼. `MOVE`, `BOARD`, `STUDY`. 기본값 `[]`, 캐릭터 생성 시 셋 모두 |
+| active_pet_id | uuid | FK | O | 데리고 다니는 펫. pets. 집에 두면 NULL |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
+
+#### pets
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| user_id | uuid | FK | | users |
+| pet_key | varchar(50) | | | 펫 이름표. `config/items.json`의 `pet/` 뒤 |
+| nickname | varchar(30) | | O | 붙인 이름. 중복 허용. 없으면 NULL |
+| created_at | timestamptz | | | 사거나 뽑은 시각 |
+| updated_at | timestamptz | | | |
+
+UNIQUE: `(user_id, pet_key)`
+
+- 상품 구매와 뽑기에서 `point_transactions`와 같은 트랜잭션으로 만든다
+- `config/items.json`에서 빠진 펫은 행을 남기고 조회에서만 뺀다
 
 #### character_positions
 
@@ -812,16 +854,16 @@ erDiagram
 | M15 실시간 처리 | chat_messages, character_positions |
 | M16 저장·검색 | 원천·가공 테이블. 색인과 장기 보관은 별도 문서 |
 | M17 랜딩 페이지 | 전용 테이블 없음 |
-| M18 메타버스 | characters, character_positions |
+| M18 메타버스 | characters, character_positions, pets |
 | M19 캐릭터 | characters, character_positions |
 | M20 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
 | M21 시설 상호작용 | 시설 목록은 정적 설정 |
-| S05 사용자 상호작용 | profiles, notification_logs, activity_events |
+| S05 사용자 상호작용 | profiles, popularity_votes, notification_logs, activity_events |
 | S06 실시간 채팅 | chat_messages |
 | S07 팀 추천 | recommendation_requests, recommendation_items |
 | S08 공모전 추천 | recommendation_requests, recommendation_items |
-| C04 공부 모드·포인트 | study_sessions, point_transactions |
-| C05 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
-| C06 뽑기 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters. 확률과 뽑는 값, 상품 등급은 정적 설정 |
+| C04 공부 모드·포인트 | study_sessions, point_transactions, profiles |
+| C05 상점 | point_transactions, characters, pets. 상품 목록과 가격은 정적 설정 |
+| C06 뽑기 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters, pets. 확률과 뽑는 값, 상품 등급은 정적 설정 |
 | C07 온보딩·튜토리얼 | profiles, characters |
 | 카페 음료 주문 | drink_orders, point_transactions |

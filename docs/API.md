@@ -149,6 +149,9 @@
 | 튜토리얼 닫기<br>`DELETE /me/pending-guides/{guide_key}` | O | | 200 | 400 `UNKNOWN_GUIDE`<br>404 |
 | 포인트·가진 상품<br>`GET /me/items` | O | | 200 `points:int` `item_keys:[]` | |
 | 상품 구매<br>`POST /me/items` | O | `item_key*` | 201 `item_key` `points:int` | 400 `UNKNOWN_ITEM`<br>409 `ALREADY_OWNED` `NOT_ENOUGH_POINTS` |
+| 내 펫<br>`GET /me/pets` | O | | 200 **MyPets** | |
+| 펫 이름 짓기<br>`PATCH /me/pets/{pet_key}` | O | `nickname*` (최대 30자, null이면 이름을 지움) | 200 **Pet** | 404 |
+| 펫 데리고 나가기<br>`PUT /me/active-pet` | O | `pet_key*` (null이면 집에 두기) | 200 **MyPets** | 409 `PET_NOT_OWNED` `CHARACTER_REQUIRED` |
 | 음료 주문<br>`POST /me/drink-orders` | O | `drink_key*` `replaces_until:datetime` (다른 음료를 버리고 바꿀 때, 버릴 음료의 `until`) | 201 `id` `drink_key` `price:int` `points:int` `active_drink:ActiveDrink` | 400 `UNKNOWN_DRINK`<br>409 `NOT_ENOUGH_POINTS` `OTHER_DRINK_ACTIVE` |
 | 마신 음료<br>`GET /me/active-drink` | O | | 200 **ActiveDrink** (`drink_key` `until:datetime`, 효과가 남은 음료가 없으면 둘 다 null) | |
 | 뽑기 정보<br>`GET /me/gacha` | O | | 200 `tickets:int` `duplicate_percent:float` | |
@@ -167,8 +170,9 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | API | 요청 | 응답 | 오류 |
 |---|---|---|---|
 | 위치 저장<br>`PUT /positions` | `positions*:[]` (`user_id*` `map_key*` `x*:float` `y*:float` `direction*` `updated_at*:datetime`) | 200 `saved_count:int` `failed:[]` | |
-| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `nickname` `active_drink:ActiveDrink` | 404 |
+| 캐릭터 조회<br>`GET /characters/{user_id}` | | 200 **Character**, `nickname` `active_drink:ActiveDrink` `pet:Pet` (없으면 null) | 404 |
 | 채팅 저장<br>`POST /chat-messages` | `sender_id*` `channel_no*:int` `content*` `sent_at*:datetime` | 201 `id` | 404 |
+| 인기도 올리기·내리기<br>`POST /popularity-votes` | `voter_id*` `target_id*` `value*:int` (`1`, `-1`) | 201 `popularity:int` | 400 `SELF_VOTE`<br>404<br>409 `VOTE_COOLDOWN` (누른 지 30분이 안 됨) |
 | 공부 시작<br>`POST /study-sessions` | `user_id*` | 201 `id` `started_at` | 404<br>409 `STUDY_ALREADY_STARTED` |
 | 공부 종료<br>`PATCH /study-sessions/{session_id}` | `status*` | 200 `id` `started_at` `ended_at` `minutes:int` `earned_points:int` (보너스 포함) `bonus_points:int` `points:int` | 404<br>409 `STUDY_ALREADY_ENDED` |
 
@@ -185,14 +189,14 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /me/nickname-availability` | `users` | 입력 |
 | `PUT /me/nickname` | `users` `profiles` `recruitment_posts` | 입력 |
 | `DELETE /me` | `users` `refresh_tokens` `profiles` `github_accounts` `github_authorizations` `github_repositories` `recruitment_posts` | 입력 |
-| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `github_accounts` `github_authorizations` | 입력 |
+| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `popularity_votes` `github_accounts` `github_authorizations` | 입력. `study_minutes`는 공부 종료 때 더함. `popularity`는 `popularity_votes`의 합 |
 | `POST /me/onboarding/completion` | 위와 같음, `characters` `users` `point_transactions` | 입력 |
 | `POST /me/profile/projects`<br>`PUT /me/profile/projects/{project_id}`<br>`DELETE /me/profile/projects/{project_id}` | `profiles` `profile_projects` | 입력 |
 | `GET /profile-photos/{photo_key}` | `profiles`, 사진 파일 | 프로필 저장 |
 | `GET /technologies` | `technologies` `technology_aliases` | 초기 데이터 |
 | `GET /choices` | `profiles` `recruitment_posts` | 입력 |
 | `GET /students` | `users` `profiles` `profile_projects` `profile_technologies` | 입력 |
-| `GET /students/{user_id}` | 위와 같음, `github_accounts` `github_repositories` `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) |
+| `GET /students/{user_id}` | 위와 같음, `popularity_votes` `github_accounts` `github_repositories` `github_daily_contributions` | `github_collection` (매일 03:00, 연동 직후) |
 | `GET /recruitment-posts`<br>`GET /recruitment-posts/{post_id}`<br>`GET /me/recruitment-posts`<br>`POST /recruitment-posts`<br>`PUT /recruitment-posts/{post_id}`<br>`PATCH /recruitment-posts/{post_id}`<br>`DELETE /recruitment-posts/{post_id}` | `recruitment_posts` `recruitment_post_technologies` `contests` `users` | 입력 |
 | `POST /recruitment-posts/{post_id}/contacts` | `recruitment_posts` `users` `notification_logs`, Mattermost | 즉시 발송 |
 | `POST /students/{user_id}/contacts` | `profiles` `users` `notification_logs`, Mattermost | 즉시 발송 |
@@ -204,22 +208,25 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /recommendations/{recommendation_id}` | `recommendation_requests` `recommendation_items`, ES | 추천 |
 | `GET /agent/conversations`<br>`POST /agent/conversations`<br>`DELETE /agent/conversations/{conversation_id}`<br>`GET /agent/conversations/{conversation_id}/messages` | `agent_conversations` `agent_messages` | 입력 |
 | `POST /agent/conversations/{conversation_id}/messages` | `agent_conversations` `agent_messages`, ES `students` `contests`, 추천과 같음 | 추천과 같음 |
-| `POST /realtime/tickets` | `characters` `character_positions` `gacha_ticket_grants` `drink_orders` | 입장할 때 티켓 지급 |
+| `POST /realtime/tickets` | `characters` `character_positions` `gacha_ticket_grants` `drink_orders` `pets` | 입장할 때 티켓 지급 |
 | `GET /realtime/channels` | Colyseus 메모리 | 실시간 |
 | `GET /chat-messages` | `chat_messages` `users` | `POST /chat-messages` (내부) |
 | `GET /me/character`<br>`DELETE /me/pending-guides/{guide_key}` | `characters` | 입력 |
 | `PUT /me/character` | `characters` `users` `point_transactions` | 입력 |
-| `GET /me/items`<br>`POST /me/items` | `point_transactions` | 공부 종료 때 적립 |
+| `GET /me/items`<br>`POST /me/items` | `point_transactions`, 펫을 사면 `pets` | 공부 종료 때 적립 |
+| `GET /me/pets`<br>`PUT /me/active-pet` | `pets` `characters` | 상품 구매, 뽑기 |
+| `PATCH /me/pets/{pet_key}` | `pets` | 입력 |
 | `POST /me/drink-orders` | `drink_orders` `point_transactions` | 입력 |
 | `GET /me/active-drink` | `drink_orders` | 음료 주문 |
 | `GET /me/gacha` | `gacha_ticket_grants` `characters` `point_transactions` | 입장할 때 티켓 지급 |
-| `POST /me/gacha/pulls` | 위와 같음, `gacha_pulls` `gacha_draws` | 입력 |
+| `POST /me/gacha/pulls` | 위와 같음, `gacha_pulls` `gacha_draws`, 펫이 나오면 `pets` | 입력 |
 | `GET /auth/csrf-token` | 없음 | |
 | `GET /health` | DB 연결 | |
 | `PUT /internal/v1/positions` | `character_positions` `users` | Colyseus |
-| `GET /internal/v1/characters/{user_id}` | `characters` `users` `drink_orders` | 캐릭터 저장, 닉네임 변경, 음료 주문 |
+| `GET /internal/v1/characters/{user_id}` | `characters` `users` `drink_orders` `pets` | 캐릭터 저장, 닉네임 변경, 음료 주문, 펫 데리고 나가기, 펫 이름 짓기 |
 | `POST /internal/v1/chat-messages` | `chat_messages` `users` | Colyseus |
-| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` | Colyseus |
+| `POST /internal/v1/popularity-votes` | `popularity_votes` `users` | Colyseus |
+| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` `profiles` | Colyseus |
 | 로그인, 교육생·모집글·공모전 검색과 상세 | 활동 로그 파일 → `activity_events` | `activity_log_load` (30분) |
 
 ## 응답 객체
@@ -231,9 +238,9 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | **Me** | **UserSummary** + `nickname_changes_left:int` `nickname_change_limit:int` `mattermost_username` `is_staff:bool` `has_profile:bool` `needs_onboarding:bool` `has_character:bool` |
 | **Technology** | `id` `name` `aliases:[]` |
 | **Project** | `id` `title` `description` `role` `url` `started_on` `ended_on` |
-| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `updated_at` |
+| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `study_minutes:int` `popularity:int` `updated_at` |
 | **StudentSummary** | `user_id` `nickname` `photo_url` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` |
-| **Student** | **StudentSummary** + `mattermost_username` `introduction` `projects:Project[]` `github:Github` |
+| **Student** | **StudentSummary** + `mattermost_username` `introduction` `projects:Project[]` `popularity:int` `github:Github` |
 | **Github** | `login` `last_synced_at` `total_contributions:int` `contributions:[]` (`date` `count:int`) `repositories:[]` (`name` `description` `primary_language` `topics:[]` `html_url` `pushed_at`) |
 | **GithubLink** | `login` `consented_at` `sync_status` `last_synced_at` `repository_count:int` `total_contributions:int` `error_message` |
 | **PostSummary** | `id` `kind` `title` `status` `roles:[]` `technologies:Technology[]` `author` (`user_id` `nickname`) `contest_id` `contest_title` `contest_url` `external_url` `created_at` |
@@ -246,6 +253,8 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | **ChatMessage** | `id` `sender` (`user_id` `nickname`) `channel_no:int` `content` `sent_at` |
 | **Character** | `avatar_key` `skin_color` `outfit:Outfit` `pending_guides:[]` `updated_at` |
 | **Outfit** | `hair` `hair_color` `hat` `glasses` `top` `bottom` `shoes` `laptop` `vehicle` `vehicle_color` `riding:bool` |
+| **Pet** | `pet_key` `nickname` (이름이 없으면 null) |
+| **MyPets** | `items:Pet[]` `active_pet_key` (데리고 있는 펫이 없으면 null). `config/items.json`에 없는 펫은 뺀다 |
 
 ## 정해진 값
 

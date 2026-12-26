@@ -1,7 +1,7 @@
 # 인력싸무소 배포 시나리오 및 단계별 실행 계획서
 
 작성일: 2026-12-21 (수정: 2026-12-24)  
-대상 프로젝트: 인력싸무소 (`final-pjt`)  
+대상 프로젝트: 인력싸무소 (`inryeokssamuso`)  
 메인 GitHub 저장소: `https://github.com/seophohoho/inryeokssamuso` (`Public`, 개발 브랜치 `dev` / 배포 브랜치 `main`)  
 미러 GitLab 저장소: `https://lab.ssafy.com/seop0937/final-pjt`
 
@@ -29,7 +29,7 @@
 
 ```mermaid
 flowchart TD
-  Dev["개발자 로컬 (final-pjt)"] -->|"1. 작업 브랜치 push / PR"| GH["GitHub 메인 저장소 (seophohoho/inryeokssamuso, Public)"]
+  Dev["개발자 로컬 (inryeokssamuso)"] -->|"1. 작업 브랜치 push / PR"| GH["GitHub 메인 저장소 (seophohoho/inryeokssamuso, Public)"]
   GH -->|"2-A. 모든 push/delete 즉시 실행"| MirrorWF["Actions: mirror-to-gitlab"]
   MirrorWF -->|"브랜치·태그 전체 자동 복제"| GL["SSAFY GitLab (lab.ssafy.com/seop0937/final-pjt)"]
 
@@ -78,7 +78,7 @@ flowchart LR
 | **Phase 4** | Oracle 서버 초기 세팅 (Swap, Docker, ES 설정, `.env`, 백업 버킷)                    |      30분 | Phase 2, Phase 3                        |
 | **Phase 5** | 외부 서비스 연동 (GitHub OAuth App, PAT, Mattermost 슬래시 커맨드, AI 키)        |      20분 | Phase 3 (도메인 확정)                   |
 | **Phase 6** | 코드 준비 + GitHub Actions(미러/CI/배포) + Self-Hosted Runner 설치                  |      30분 | Phase 1, Phase 4                        |
-| **Phase 7** | 첫 자동 배포 + SSL 인증서 발급 + ES 색인 + 관리자 생성 + 백업 테스트                |      25분 | Phase 5, Phase 6                        |
+| **Phase 7** | 첫 자동 배포 + SSL 인증서 발급 + ES 색인 + 백업 테스트                              |      25분 | Phase 5, Phase 6                        |
 | **Phase 8** | 최종 동작 검증 + Cloudflare 프록시 전환(선택) + 운영·롤백 가이드                    |      15분 | Phase 7                                 |
 
 ---
@@ -134,7 +134,7 @@ flowchart LR
 
 ### 1-3. SSAFY GitLab의 모든 커밋·브랜치·태그를 GitHub로 이관 (`master` → `main` 변환)
 
-기존 로컬 작업 폴더(`final-pjt`)나 worktree를 건드리지 않고, `/tmp` 임시 폴더에서 GitLab의 `master` 브랜치를 **`main`**으로 이름을 바꾼 뒤 통째로 올립니다. 맥 터미널에서 그대로 복사해 실행하세요.
+기존 로컬 작업 폴더(`inryeokssamuso`)나 worktree를 건드리지 않고, `/tmp` 임시 폴더에서 GitLab의 `master` 브랜치를 **`main`**으로 이름을 바꾼 뒤 통째로 올립니다. 맥 터미널에서 그대로 복사해 실행하세요.
 
 ```sh
 git clone --bare https://lab.ssafy.com/seop0937/final-pjt.git /tmp/final-pjt-migrate.git
@@ -168,7 +168,7 @@ rm -rf /tmp/final-pjt-migrate.git
 이제부터 `git push origin ...`을 치면 GitHub(`seophohoho/inryeokssamuso`)로 올라가도록 로컬 원격 주소를 바꾸고, 로컬의 옛날 `master` 브랜치 이름도 `main`으로 맞춥니다. 팀원 컴퓨터에서도 똑같이 실행해야 합니다.
 
 ```sh
-cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/final-pjt
+cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/inryeokssamuso
 git remote set-url origin https://github.com/seophohoho/inryeokssamuso.git
 git branch -m master main
 git fetch origin --prune
@@ -1057,7 +1057,7 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
 2. 맥북 터미널 #2에서 인덱스 생성 스크립트 실행:
 
    ```sh
-   cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/final-pjt
+   cd /Users/ihoseob/Desktop/seophohoho/workspace/ssafy_/inryeokssamuso
    ELASTICSEARCH_URL=http://localhost:9200 sh infra/elasticsearch/create-indices.sh
    ```
 
@@ -1067,17 +1067,14 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
    - **Grafana (모니터링)**: `http://localhost:3000` (로그인 없음)
    - **Airflow**: `http://localhost:8090`
 
-### 7-4. Django 관리자 계정 만들기 & DB 백업 1회 테스트
+### 7-4. DB 백업 1회 테스트
 
 Oracle 서버 SSH 터미널에서 실행합니다.
 
 ```sh
 cd /srv/insa
 
-# 1. Django 관리자(/admin/) 계정 생성
-sudo -u deployer docker compose -f docker-compose.prod.yml exec api python manage.py createsuperuser
-
-# 2. DB 백업 DAG 1회 수동 실행
+# DB 백업 DAG 1회 수동 실행
 sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-scheduler airflow dags trigger database_backup
 ```
 
@@ -1097,7 +1094,6 @@ sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-sched
   - `curl https://<내_도메인>/api/v1/health` → 200 OK
   - `curl https://<내_도메인>/realtime/health` → 200 OK
 - [ ] **내부 API 외부 차단 확인**: `curl -I https://<내_도메인>/internal/v1/health` → 반드시 `404`
-- [ ] **관리자 화면 CSS 확인**: `https://<내_도메인>/admin/` 접속 시 스타일이 깨지지 않고 로그인 가능
 - [ ] **민감 포트 외부 차단 확인** (내 맥북 터미널에서 실행, 모두 타임아웃/거부되어야 정상!):
   - `nc -vz -w 3 <서버_고정_IP> 9200` (차단)
   - `nc -vz -w 3 <서버_고정_IP> 8090` (차단)
@@ -1144,9 +1140,9 @@ Phase 8-1까지 **회색 구름(`DNS only`)**으로 모든 기능이 완벽히 �
 ### 일상적인 코드 개발 & 배포 흐름
 
 ```text
-1. 로컬(final-pjt)에서 dev 최신화 → worktree & 작업 브랜치 생성
+1. 로컬(inryeokssamuso)에서 dev 최신화 → worktree & 작업 브랜치 생성
    git fetch origin --prune && git merge --ff-only origin/dev
-   git worktree add ../final-pjt-<작업> -b feat/<작업> dev
+   git worktree add ../inryeokssamuso-<작업> -b feat/<작업> dev
 
 2. 작업 후 GitHub로 push
    git push -u origin feat/<작업>

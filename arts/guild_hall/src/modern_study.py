@@ -25,6 +25,18 @@ def baekbook(top, lit, shade, keys=("S0", "S1")):
             "bezel": "S0", "screen": "B0", "asleep": "S0", "back": (top, lit), "logo": GRAPE, "lines": CODE}
 
 
+def gaming(top, lit, shade, glow, light):
+    wing = ("aa...aa", ".ab.ba.", "..aba..", "...a...")
+    logo = {(x - 3, y - 1): glow if c == "a" else light for y, row in enumerate(wing) for x, c in enumerate(row) if c != "."}
+    bars = ((2, 4, 5, 3, 2, 2, 4, 3, 2, 1), (1, 2, 3, 4, 5, 3, 2, 2, 3, 2), (3, 2, 1, 2, 3, 4, 5, 3, 2, 3))
+    lines = {stage: [(z, x, 1, "L3" if z == height else light if z == height - 1 else glow)
+                     for x, height in enumerate(heights, 1) for z in range(1, height + 1)]
+             for stage, heights in zip(TYPING[True], bars)}
+    return {"base": (top, lit, shade), "cover": (top, lit, shade), "keys": ("A3", "U2", "Q1", "F2"), "pad": lit,
+            "tall": LID + 2, "bezel": "S0", "screen": "OUT", "asleep": "S0", "back": (top, lit), "logo": logo,
+            "lines": lines, "glow": glow}
+
+
 LAPTOPS = {
     "basic": {
         "base": ("S4", "S3", "S2"), "cover": ("S4", "S4", "S3"), "keys": ("S1", "S2"), "pad": "S4", "tall": LID,
@@ -38,6 +50,18 @@ LAPTOPS = {
     "baekbook_sky": baekbook("L1", "B2", "B1"),
     "baekbook_starlight": baekbook("E3", "E2", "E1"),
     "baekbook_red": baekbook("R2", "R1", "R0"),
+    "gaming_black": gaming("S0", "S1", "OUT", "A3", "L3"),
+    "gaming_white": gaming("L3", "C2", "C1", "A2", "A3"),
+    "gaming_gray": gaming("S3", "S2", "S0", "F3", "F4"),
+    "gaming_red": gaming("R2", "R1", "R0", "Q2", "L3"),
+    "gaming_orange": gaming("F1", "R3", "R1", "F3", "L3"),
+    "gaming_gold": gaming("F3", "G3", "W3", "W2", "F2"),
+    "gaming_green": gaming("N1", "V1", "V0", "N2", "F4"),
+    "gaming_ice": gaming("L1", "B2", "B1", "C2", "L3"),
+    "gaming_blue": gaming("A2", "A1", "B0", "L2", "L3"),
+    "gaming_navy": gaming("B1", "B0", "OUT", "U2", "Q2"),
+    "gaming_purple": gaming("U1", "U2", "B0", "Q1", "Q2"),
+    "gaming_pink": gaming("Q2", "Q1", "R2", "U1", "U2"),
 }
 
 
@@ -123,8 +147,10 @@ def desk(facing):
 
 
 def laptop(kind, stage, away):
-    wide, deep = PAD[1] - PAD[0], PAD[3] - PAD[2]
     look = LAPTOPS[kind]
+    glow = look.get("glow")
+    wide = 12 if glow else PAD[1] - PAD[0]
+    deep = PAD[3] - PAD[2]
     exact = lambda tone: "!" + tone
 
     def draw(p, l, d):
@@ -135,6 +161,8 @@ def laptop(kind, stage, away):
         def deck(x, y):
             if x in (0, wide - 1) or y in rest:
                 return exact(look["pad"] if y in rest and 3 <= x < wide - 3 else look["base"][0])
+            if glow:
+                return exact(look["keys"][x // 3] if y % 2 == rest[0] % 2 else "S0")
             return exact(look["keys"][0 if y % 2 == rest[0] % 2 else 1])
 
         def stamp(at, depth, height):
@@ -142,7 +170,9 @@ def laptop(kind, stage, away):
             for (dx, dy), tone in look["logo"].items():
                 p.c.put(x + dx, y + dy, tone)
 
-        p.box(l, l + wide, d, d + deep, 0, 1, exact(look["base"][0]) if stage == "closed" else deck, *sides(look["base"]))
+        front, side = sides(look["base"])
+        strip = lambda x, z: exact(glow) if x in (1, 2, wide - 3, wide - 2) else front
+        p.box(l, l + wide, d, d + deep, 0, 1, exact(look["base"][0]) if stage == "closed" else deck, strip if glow else front, side)
         if stage == "closed":
             p.box(l, l + wide, d, d + deep, 1, 2, exact(look["cover"][0]), *sides(look["cover"]))
             stamp(l + wide // 2 + 0.5, d + deep // 2 + 0.5, 2)
@@ -153,10 +183,14 @@ def laptop(kind, stage, away):
         typed = look["lines"][stage] if opened else ()
         edge = lambda x, z: min(x, wide - 1 - x, z, tall - 1 - z) == 0
         ink = lambda x, z: next((tone for row, start, n, tone in typed if z == row and start <= x < start + n), look["screen"])
-        glow = lambda x, z: exact(look["bezel"] if edge(x, z) else ink(x, z))
+        display = lambda x, z: exact(look["bezel"] if edge(x, z) else ink(x, z))
         back = lambda x, z: exact(look["back"][1 if edge(x, z) else 0])
-        face = (glow if away else back) if opened else exact(look["asleep"] if away else look["back"][0])
-        p.box(l, l + wide, hinge, hinge + 1, 1, 1 + tall, exact(look["base"][0]), face, sides(look["base"])[1])
+        face = (display if away else back) if opened else exact(look["asleep"] if away else look["back"][0])
+        if glow:
+            p.box(l, l + wide, hinge, hinge + 1, 1, tall, exact(look["back"][1]), face, side)
+            p.box(l + 1, l + wide - 1, hinge, hinge + 1, tall, tall + 1, exact(look["base"][0]), exact(look["bezel"] if away else look["back"][1]), side)
+        else:
+            p.box(l, l + wide, hinge, hinge + 1, 1, 1 + tall, exact(look["base"][0]), face, side)
         if opened and not away:
             stamp(l + wide // 2 - 0.5, hinge + 1, 1 + tall // 2 + 0.5)
 

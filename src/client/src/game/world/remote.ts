@@ -30,7 +30,7 @@ export class Remote {
   look: Look | null = null;
   at = { x: 0, y: 0 };
   isRiding = false;
-  private vehicle: string | null = null;
+  vehicle: string | null = null;
   private shown: Mark | null = null;
   private latest: Mark | null = null;
   private ahead: Mark[] = [];
@@ -42,6 +42,10 @@ export class Remote {
     private readonly room: Room,
     private readonly onFoot: number,
   ) {}
+
+  get isMoving() {
+    return !!this.shown?.moving;
+  }
 
   get half() {
     return bodyHalf(this.vehicle, sizes(this.onFoot));

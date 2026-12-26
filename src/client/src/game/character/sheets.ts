@@ -4,7 +4,8 @@ import { cutOf, type ClosetFile } from "./closet";
 import { dyeOnto, type Tint } from "./dye";
 import { layersOf, paintOf, rideOf, vehicleOf, type Look } from "./look";
 
-const isSheet = (key: string) => key.startsWith("characters/");
+const PETS = "characters/pet/";
+const isSheet = (key: string) => key.startsWith("characters/") && !key.startsWith(PETS);
 
 export function queueSheets(scene: Phaser.Scene, closet: ClosetFile, look: Look) {
   const { frame_width: frameWidth, frame_height: frameHeight, ride } = closet.shape;
@@ -22,6 +23,20 @@ export function queueSheets(scene: Phaser.Scene, closet: ClosetFile, look: Look)
 
 export async function bringSheets(scene: Phaser.Scene, closet: ClosetFile, look: Look) {
   if (!queueSheets(scene, closet, look)) return;
+  await new Promise<void>((done) => {
+    scene.load.once("complete", () => done());
+    scene.load.start();
+  });
+}
+
+export const petItem = (closet: ClosetFile, name: string) => closet.items.pet.find((item) => item.name === name) ?? null;
+
+export const petFile = (closet: ClosetFile, name: string) => petItem(closet, name)?.file ?? null;
+
+export async function bringPet(scene: Phaser.Scene, { shape }: ClosetFile, file: string) {
+  if (scene.textures.exists(file)) return;
+  const { frame_width: frameWidth, frame_height: frameHeight } = shape.pet;
+  scene.load.spritesheet(file, assetUrl(file + ".png"), { frameWidth, frameHeight });
   await new Promise<void>((done) => {
     scene.load.once("complete", () => done());
     scene.load.start();
