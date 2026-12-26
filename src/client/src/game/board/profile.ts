@@ -21,6 +21,7 @@ const POLL_EVERY = 3000;
 const POLL_LIMIT = 60000;
 
 const listed = (names: string[]) => names.join(", ") || "-";
+const lasted = (minutes: number) => [minutes >= 60 && `${Math.floor(minutes / 60)}시간`, (minutes % 60 || !minutes) && `${minutes % 60}분`].filter(Boolean).join(" ");
 
 export const profilePage =
   (me: Me): Draw =>
@@ -58,6 +59,7 @@ function mine(flow: Flow, board: Board, me: Me, profile: Profile, state: { armed
   flow.y += 24;
   flow.pair("소속", placeOf(profile), { label: LABEL });
   flow.pair("Mattermost", me.mattermost_username, { label: LABEL });
+  flow.pair("총 공부 시간", lasted(profile.study_minutes), { label: LABEL });
   flow.pair("희망 직무", listed(profile.desired_roles), { label: LABEL });
   flow.pair("관심 분야", listed(profile.interest_domains), { label: LABEL });
   if (profile.technologies.length) flow.pair("기술", tagBox(scene, flow.width - LABEL, techNames(profile.technologies)), { label: LABEL });

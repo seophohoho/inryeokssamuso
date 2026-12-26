@@ -1212,11 +1212,13 @@ class RaceTest(TransactionTestCase):
 
     def test_study_ended_at_once_pays_once(self):
         user = make_user()
+        Profile.objects.create(user=user, participation_status="SEEKING")
         session = services.start_study(user.pk)
         StudySession.objects.filter(pk=session.pk).update(started_at=timezone.now() - timedelta(minutes=7, seconds=1))
         results = self.race(*[lambda: services.end_study(user.pk, session.pk)] * 4)
         self.assertEqual(results, ["OK"] + ["STUDY_ALREADY_ENDED"] * 3)
         self.assertEqual(selectors.get_point_balance(user.pk), 7)
+        self.assertEqual(Profile.objects.get(user=user).study_minutes, 7)
 
     def test_avatar_made_at_once_is_granted_once(self):
         user = make_user()
@@ -1337,7 +1339,7 @@ class InternalKeyTest(InternalCase):
         self.assert_error(response, 401, "INTERNAL_AUTH_FAILED")
 
 
-class InternalStudyTest(InternalCase):
+class StudyCase(InternalCase):
     path = "/internal/v1/study-sessions"
 
     def start(self, user_id):
@@ -1351,15 +1353,6 @@ class InternalStudyTest(InternalCase):
         started_at = timezone.now() - timedelta(minutes=minutes, seconds=1)
         StudySession.objects.filter(pk=session_id).update(started_at=started_at)
         return session_id
-
-    def test_less_than_a_minute_gives_nothing(self):
-        data = self.end(self.studied(0)).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
-        self.assertFalse(PointTransaction.objects.exists())
-
-    def test_long_study_gives_points_for_every_minute(self):
-        data = self.end(self.studied(1500)).data["data"]
-        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (1500, 1500, 1500))
 
     def drink(self, starts, ends, user=None, drink_key="ice_americano"):
         now = timezone.now()
@@ -1375,6 +1368,17 @@ class InternalStudyTest(InternalCase):
         self.assertEqual((data["minutes"], data["bonus_points"], data["earned_points"]), (minutes, bonus, minutes + bonus))
         self.assertEqual(data["points"], minutes + bonus)
         self.assertEqual(PointTransaction.objects.get().amount, minutes + bonus)
+
+
+class InternalStudyTest(StudyCase):
+    def test_less_than_a_minute_gives_nothing(self):
+        data = self.end(self.studied(0)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"]), (0, 0))
+        self.assertFalse(PointTransaction.objects.exists())
+
+    def test_long_study_gives_points_for_every_minute(self):
+        data = self.end(self.studied(1500)).data["data"]
+        self.assertEqual((data["minutes"], data["earned_points"], data["points"]), (1500, 1500, 1500))
 
     def test_a_drink_over_the_whole_study_doubles_the_points(self):
         self.drink(20, -10)
@@ -1439,6 +1443,56 @@ class InternalStudyTest(InternalCase):
     def test_unknown_user_and_session(self):
         self.assert_error(self.start(uuid.uuid4()), 404, "NOT_FOUND")
         self.assert_error(self.end(uuid.uuid4()), 404, "NOT_FOUND")
+
+
+class StudyTotalTest(StudyCase):
+    def setUp(self):
+        super().setUp()
+        self.profile = Profile.objects.create(user=self.user, participation_status="SEEKING")
+
+    def total(self):
+        return Profile.objects.get(pk=self.profile.pk).study_minutes
+
+    def test_each_study_is_added_without_its_leftover_seconds(self):
+        self.end(self.studied(0.9))
+        self.assertEqual(self.total(), 0)
+        self.end(self.studied(1.9))
+        self.end(self.studied(2.9))
+        self.assertEqual(self.total(), 3)
+
+    def test_the_drink_bonus_is_not_study_time(self):
+        self.drink(20, -10)
+        self.assert_bonus(10, 10)
+        self.assertEqual(self.total(), 10)
+
+    def test_open_and_discarded_studies_are_left_out(self):
+        self.studied(600)
+        self.studied(30)
+        self.assertEqual(self.total(), 0)
+
+    def test_ending_twice_adds_once(self):
+        session_id = self.studied(5)
+        self.end(session_id)
+        self.end(session_id)
+        self.assertEqual(self.total(), 5)
+
+    def test_only_the_student_who_studied_gets_it(self):
+        other = Profile.objects.create(user=make_user("other"), participation_status="SEEKING")
+        self.end(self.studied(5))
+        self.assertEqual(Profile.objects.get(pk=other.pk).study_minutes, 0)
+
+    def test_the_profile_does_not_look_edited(self):
+        self.end(self.studied(5))
+        self.assertEqual(Profile.objects.get(pk=self.profile.pk).updated_at, self.profile.updated_at)
+
+    def test_a_failed_total_undoes_the_end_and_the_points(self):
+        session_id = self.studied(5)
+        with mock.patch("profiles.services.add_study_minutes", side_effect=RuntimeError):
+            with self.assertRaises(RuntimeError):
+                services.end_study(self.user.pk, session_id)
+        self.assertIsNone(StudySession.objects.get(pk=session_id).ended_at)
+        self.assertFalse(PointTransaction.objects.exists())
+        self.assertEqual(self.total(), 0)
 
 
 class ChatMessageTest(InternalCase):

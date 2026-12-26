@@ -367,6 +367,7 @@ export interface Profile {
   interest_domains: string[];
   technologies: Technology[];
   projects: Project[];
+  study_minutes: number;
   updated_at: Timestamp;
 }
 export interface ProfileInput {

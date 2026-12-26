@@ -185,7 +185,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `GET /me/nickname-availability` | `users` | 입력 |
 | `PUT /me/nickname` | `users` `profiles` `recruitment_posts` | 입력 |
 | `DELETE /me` | `users` `refresh_tokens` `profiles` `github_accounts` `github_authorizations` `github_repositories` `recruitment_posts` | 입력 |
-| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `github_accounts` `github_authorizations` | 입력 |
+| `GET /me/profile`<br>`PUT /me/profile`<br>`PATCH /me/profile`<br>`PUT /me/onboarding` | `profiles` `profile_projects` `profile_technologies` `github_accounts` `github_authorizations` | 입력. `study_minutes`는 공부 종료 때 더함 |
 | `POST /me/onboarding/completion` | 위와 같음, `characters` `users` `point_transactions` | 입력 |
 | `POST /me/profile/projects`<br>`PUT /me/profile/projects/{project_id}`<br>`DELETE /me/profile/projects/{project_id}` | `profiles` `profile_projects` | 입력 |
 | `GET /profile-photos/{photo_key}` | `profiles`, 사진 파일 | 프로필 저장 |
@@ -219,7 +219,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | `PUT /internal/v1/positions` | `character_positions` `users` | Colyseus |
 | `GET /internal/v1/characters/{user_id}` | `characters` `users` `drink_orders` | 캐릭터 저장, 닉네임 변경, 음료 주문 |
 | `POST /internal/v1/chat-messages` | `chat_messages` `users` | Colyseus |
-| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` | Colyseus |
+| `POST /internal/v1/study-sessions`<br>`PATCH /internal/v1/study-sessions/{session_id}` | `study_sessions` `point_transactions` `drink_orders` `users` `profiles` | Colyseus |
 | 로그인, 교육생·모집글·공모전 검색과 상세 | 활동 로그 파일 → `activity_events` | `activity_log_load` (30분) |
 
 ## 응답 객체
@@ -231,7 +231,7 @@ Colyseus → Django. 주소 `/internal/v1`, 인증 `X-Internal-Key`(실패 시 4
 | **Me** | **UserSummary** + `nickname_changes_left:int` `nickname_change_limit:int` `mattermost_username` `is_staff:bool` `has_profile:bool` `needs_onboarding:bool` `has_character:bool` |
 | **Technology** | `id` `name` `aliases:[]` |
 | **Project** | `id` `title` `description` `role` `url` `started_on` `ended_on` |
-| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `updated_at` |
+| **Profile** | `user_id` `photo_url` `introduction` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` `projects:Project[]` `study_minutes:int` `updated_at` |
 | **StudentSummary** | `user_id` `nickname` `photo_url` `participation_status` `campus` `cohort:int` `class_no:int` `desired_roles:[]` `interest_domains:[]` `technologies:Technology[]` |
 | **Student** | **StudentSummary** + `mattermost_username` `introduction` `projects:Project[]` `github:Github` |
 | **Github** | `login` `last_synced_at` `total_contributions:int` `contributions:[]` (`date` `count:int`) `repositories:[]` (`name` `description` `primary_language` `topics:[]` `html_url` `pushed_at`) |
