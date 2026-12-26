@@ -56,7 +56,7 @@
             "type": "object",
             "properties": {
               "item_key": { "type": "string", "pattern": "^[a-z]+/[a-z0-9_]+$", "maxLength": 80 },
-              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle"] },
+              "slot": { "type": "string", "enum": ["hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle", "pet"] },
               "avatar_keys": { "type": "array", "minItems": 1, "items": { "type": "string", "maxLength": 50 } },
               "price": { "type": "integer", "minimum": 1 },
               "grade": { "$ref": "gacha.json#/$defs/gacha_grade" },

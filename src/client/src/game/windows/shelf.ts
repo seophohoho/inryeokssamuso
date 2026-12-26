@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { gradeOf } from "../character/catalog";
-import type { Slot } from "../character/closet";
+import type { Goods } from "../character/closet";
 import { dyeOnto, HAIR, PAINT, type Shades } from "../character/dye";
 import { icon, outline, text, type Flow, type Node } from "../ui/flow";
 import { Skin } from "../ui/skin";
@@ -10,8 +10,9 @@ import type { WindowScene } from "../ui/window";
 import { gradeRim, gradeText, isRimmed } from "./grade";
 
 const DYED = { hair: { from: "shelf_hair", onto: "shelf_hair_dyed", shades: HAIR }, vehicle: { from: "shelf_vehicle", onto: "shelf_vehicle_dyed", shades: PAINT } } satisfies Partial<
-  Record<Slot, { from: string; onto: string; shades: Shades }>
+  Record<Goods, { from: string; onto: string; shades: Shades }>
 >;
+const STANDLESS = new Set<Goods>(["body", "laptop", "vehicle", "pet"]);
 const SMALL = { box: 108, picture: 96, columns: 6 };
 const LARGE = { box: 222, picture: 192, columns: 3 };
 const PRICE = 30;
@@ -32,8 +33,8 @@ interface Tiles {
   grade?: (name: string) => string | undefined;
 }
 
-interface Goods extends Omit<Tiles, "pictures" | "grade"> {
-  slot: Slot;
+interface Rack extends Omit<Tiles, "pictures" | "grade"> {
+  slot: Goods;
   body: string;
   graded?: boolean;
 }
@@ -54,11 +55,11 @@ export function dyeShelf({ textures }: Phaser.Scene, slot: keyof typeof DYED, co
   canvas.refresh().setFilter(Phaser.Textures.FilterMode.NEAREST);
 }
 
-export function picturesOf(slot: Slot, body: string, name: string | null) {
-  return [...(slot === "body" || slot === "laptop" || slot === "vehicle" ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
+export function picturesOf(slot: Goods, body: string, name: string | null) {
+  return [...(STANDLESS.has(slot) ? [] : [["shelf", `stand/${slot}/${body}`]]), ...(name ? [[slot === "hair" || slot === "vehicle" ? DYED[slot].onto : "shelf", `${slot}/${name}`]] : [])];
 }
 
-export function drawShelf(flow: Flow, { slot, body, graded, ...tiles }: Goods) {
+export function drawShelf(flow: Flow, { slot, body, graded, ...tiles }: Rack) {
   return drawTiles(flow, { ...tiles, pictures: (name) => picturesOf(slot, body, name), grade: graded ? (name) => gradeOf(slot, name) : undefined });
 }
 

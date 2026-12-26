@@ -1,0 +1,45 @@
+{
+  "$schema": "https://json-schema.org/draft/2020-12/schema",
+  "$defs": {
+    "pet_nickname": {
+      "type": ["string", "null"],
+      "minLength": 1,
+      "maxLength": 30,
+      "examples": ["콩이"]
+    },
+    "pet": {
+      "type": "object",
+      "properties": {
+        "pet_key": { "type": "string", "maxLength": 50 },
+        "nickname": { "$ref": "#/$defs/pet_nickname" }
+      },
+      "required": ["pet_key", "nickname"],
+      "examples": [{ "pet_key": "puppy", "nickname": "콩이" }]
+    },
+    "my_pets": {
+      "type": "object",
+      "properties": {
+        "items": { "type": "array", "items": { "$ref": "#/$defs/pet" } },
+        "active_pet_key": { "type": ["string", "null"], "maxLength": 50 }
+      },
+      "required": ["items", "active_pet_key"],
+      "examples": [{ "items": [{ "pet_key": "puppy", "nickname": "콩이" }, { "pet_key": "chick", "nickname": null }], "active_pet_key": "puppy" }]
+    },
+    "pet_rename": {
+      "type": "object",
+      "properties": {
+        "nickname": { "$ref": "#/$defs/pet_nickname" }
+      },
+      "required": ["nickname"],
+      "examples": [{ "nickname": "콩이" }]
+    },
+    "active_pet_save": {
+      "type": "object",
+      "properties": {
+        "pet_key": { "type": ["string", "null"], "maxLength": 50 }
+      },
+      "required": ["pet_key"],
+      "examples": [{ "pet_key": "puppy" }, { "pet_key": null }]
+    }
+  }
+}

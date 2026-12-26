@@ -2,7 +2,7 @@ import type * as Phaser from "phaser";
 import { describeError } from "@/shared/api/errors";
 import { closetFile } from "../assets";
 import { priceOf } from "../character/catalog";
-import { fitting, SLOTS, SLOT_TITLES, type ClosetFile, type Slot } from "../character/closet";
+import { fitting, GOODS, SLOT_TITLES, type ClosetFile, type Goods } from "../character/closet";
 import { putOn, wornIn, type Look } from "../character/look";
 import { wearName } from "../character/names";
 import { Button } from "../ui/button";
@@ -19,14 +19,15 @@ const WORDS = {
   wear: { ask: "옷을 골라 보세요", use: "입기", used: "갈아입었습니다.", bought: "샀습니다. 바로 입거나 옷장에서 입을 수 있습니다." },
   gear: { ask: "노트북을 골라 보세요", use: "쓰기", used: "노트북을 바꿨습니다.", bought: "샀습니다. 바로 쓰거나 옷장에서 바꿀 수 있습니다." },
   ride: { ask: "탈것을 골라 보세요", use: "타기", used: "탈것에 탔습니다. 걸을 때와 같은 키로 움직입니다.", bought: "샀습니다. 바로 타거나 옷장에서 탈 수 있습니다." },
+  pet: { ask: "펫을 골라 보세요", use: "데려가기", used: "펫을 데려왔습니다. 뒤를 따라다닙니다.", bought: "샀습니다. 바로 데려가거나 옷장에서 데려갈 수 있습니다." },
 };
-const SHOWING: Partial<Record<Slot, Showing>> = { laptop: "gear", vehicle: "ride" };
+const SHOWING: Partial<Record<Goods, Showing>> = { laptop: "gear", vehicle: "ride", pet: "pet" };
 
 export class Shop implements App {
   private shell!: WindowScene;
   private closet!: ClosetFile;
   private stage!: Stage;
-  private slot: Slot = "top";
+  private slot: Goods = "top";
   private picked: string | null = null;
   private isShut = false;
   private isBusy = false;
@@ -55,7 +56,17 @@ export class Shop implements App {
 
   private get trying(): Look {
     const { look } = this.world;
-    return this.picked ? putOn(look, this.slot, this.picked) : look;
+    return this.picked && this.slot !== "pet" ? putOn(look, this.slot, this.picked) : look;
+  }
+
+  private isUsing(name: string) {
+    const { world, slot } = this;
+    return (slot === "pet" ? world.activePet : wornIn(world.look, slot)) === name;
+  }
+
+  private use(name: string) {
+    const { world, slot } = this;
+    return slot === "pet" ? world.walkPet(name) : world.wear(putOn(world.look, slot, name));
   }
 
   private async load() {
@@ -81,10 +92,10 @@ export class Shop implements App {
         title: TITLE,
         calm: CALM,
         tabs: {
-          items: SLOTS.filter((each) => each !== "body").map((each) => ({ key: each, title: SLOT_TITLES[each], icon: "tab_" + each })),
+          items: GOODS.filter((each) => each !== "body").map((each) => ({ key: each, title: SLOT_TITLES[each], icon: "tab_" + each })),
           at: slot,
           pick: (each) => {
-            this.slot = each as Slot;
+            this.slot = each as Goods;
             this.picked = null;
             this.draw();
           },
@@ -145,11 +156,11 @@ export class Shop implements App {
       const words = owned ? "이미 가진 상품입니다." : short > 0 ? `${price}포인트 (${short} 모자람)` : `${price}포인트`;
       const y = name.height + 6;
       this.label.add([icon(shell, owned ? "tick" : "coin").setPosition(0, y), text(shell, words, { size: SIZE.small }).setPosition(36, y)]);
-      this.deal.setWords(owned ? this.words.use : "사기").setOff(this.isBusy || (owned ? wornIn(world.look, slot) === picked : short > 0));
+      this.deal.setWords(owned ? this.words.use : "사기").setOff(this.isBusy || (owned ? this.isUsing(picked) : short > 0));
     } else {
       this.deal.setWords("사기").setOff(true);
     }
-    void this.stage.show(this.trying, SHOWING[slot]);
+    void this.stage.show(this.trying, SHOWING[slot], picked ?? world.activePet);
   }
 
   private async trade() {
@@ -160,7 +171,7 @@ export class Shop implements App {
     this.reflect();
     let words = owned ? this.words.used : this.words.bought;
     try {
-      await (owned ? world.wear(putOn(world.look, slot, picked)) : world.buy(slot, picked));
+      await (owned ? this.use(picked) : world.buy(slot, picked));
     } catch (error) {
       words = describeError(error).message;
     }

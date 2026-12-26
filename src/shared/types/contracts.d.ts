@@ -42,12 +42,14 @@ export type ContestRegion =
   | "제주";
 export type GachaGrade = "COMMON" | "RARE" | "EPIC" | "LEGENDARY";
 export type GachaPayment = "POINT" | "TICKET";
+export type PetNickname = string | null;
 export type Popularity = number;
 export type VoteValue = 1 | -1;
 export type GithubSyncStatus = "PENDING" | "COLLECTING" | "SUCCEEDED" | "FAILED";
 export type InternalCharacter = Character & {
   nickname: string;
   active_drink: ActiveDrink;
+  pet: Pet | null;
 };
 export type StudyEnded = StudyEndResult;
 export type RecommendationKind = "TEAMMATE" | "TEAM" | "CONTEST";
@@ -340,6 +342,20 @@ export interface GachaPullResult {
   tickets: number;
   duplicate_percent: number | null;
 }
+export interface Pet {
+  pet_key: string;
+  nickname: PetNickname;
+}
+export interface MyPets {
+  items: Pet[];
+  active_pet_key: string | null;
+}
+export interface PetRename {
+  nickname: PetNickname;
+}
+export interface ActivePetSave {
+  pet_key: string | null;
+}
 export interface Project {
   id: Uuid;
   title: string;
@@ -567,12 +583,26 @@ export interface Seat {
   user_id: Uuid;
   started_at: Timestamp;
 }
+export interface WalkingPet {
+  pet_key: string;
+  nickname: string;
+  x: number;
+  y: number;
+  vx: number;
+  vy: number;
+  direction: Direction;
+  moved_at: number;
+  carried: boolean;
+}
 export interface MapState {
   players: {
     [k: string]: Player;
   };
   seats: {
     [k: string]: Seat;
+  };
+  pets: {
+    [k: string]: WalkingPet;
   };
 }
 export interface RoomState {
@@ -639,6 +669,7 @@ export interface TicketClaims {
   outfit: Outfit;
   position: Position | null;
   active_drink: ActiveDrink;
+  pet: Pet | null;
   iat: number;
   exp: number;
 }
@@ -795,7 +826,7 @@ export interface AvatarsConfig {
 export interface ItemsConfig {
   items: {
     item_key: string;
-    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop" | "vehicle";
+    slot: "hair" | "hat" | "glasses" | "top" | "bottom" | "shoes" | "laptop" | "vehicle" | "pet";
     avatar_keys: string[];
     price: number;
     grade: GachaGrade;

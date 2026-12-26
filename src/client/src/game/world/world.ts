@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput, StudentDetail } from "@shared/types/contracts";
+import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, MyPets, OnboardingInput, Pet, StudentDetail } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchMe } from "@/shared/auth/api";
@@ -9,11 +9,11 @@ import { postList } from "../board/posts";
 import { profilePage } from "../board/profile";
 import { studentDetail, studentList } from "../board/students";
 import { itemKey } from "../character/catalog";
-import type { ClosetFile, Slot } from "../character/closet";
+import type { ClosetFile, Goods } from "../character/closet";
 import { DRINKS, type Drink } from "../character/drinks";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
 import { createGuild, type Guild } from "../data/guild";
-import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
+import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, fetchPets, finishGuide, orderDrink, pullGacha, renamePet, saveCharacter, setActivePet } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
@@ -41,6 +41,8 @@ export class World {
   isLoaded = false;
   duplicatePercent: number | null = null;
   tickets = 0;
+  pets: Pet[] = [];
+  activePet: string | null = null;
   readonly guides = new Set<GuideKey>();
   private readonly finished = new Set<GuideKey>();
   private readonly owned = new Set<string>();
@@ -48,6 +50,7 @@ export class World {
   private sip: ActiveDrink = { drink_key: null, until: null };
   private orders = 0;
   private settled = 0;
+  private petted = 0;
   private unreported = false;
   private saving: Promise<void> | null = null;
   private mounting: Promise<void> | null = null;
@@ -101,14 +104,57 @@ export class World {
     this.events.emit("wear");
   }
 
-  owns(slot: Slot, name: string) {
+  owns(slot: Goods, name: string) {
     return slot === "body" || this.owned.has(itemKey(slot, name));
   }
 
-  async buy(slot: Slot, name: string) {
+  async buy(slot: Goods, name: string) {
     const { item_key, points } = await buyItem(itemKey(slot, name));
-    this.owned.add(item_key);
+    this.gain(item_key);
     this.settle(points);
+  }
+
+  private gain(key: string) {
+    this.owned.add(key);
+    const [slot, name] = key.split("/");
+    if (slot !== "pet" || this.petOf(name)) return;
+    this.petted++;
+    this.pets = [...this.pets, { pet_key: name, nickname: null }];
+  }
+
+  petOf(name: string) {
+    return this.pets.find(({ pet_key }) => pet_key === name);
+  }
+
+  walkPet(name: string | null) {
+    return this.hold(this.changePets(async () => this.keepPets(await setActivePet(name))));
+  }
+
+  namePet(name: string, nickname: string | null) {
+    return this.hold(
+      this.changePets(async () => {
+        const named = await renamePet(name, nickname);
+        this.pets = this.pets.map((pet) => (pet.pet_key === named.pet_key ? named : pet));
+      }),
+    );
+  }
+
+  private async changePets(change: () => Promise<void>) {
+    await this.saving?.catch(() => {});
+    try {
+      await change();
+      this.petted++;
+    } catch (error) {
+      this.isLoaded = false;
+      throw error;
+    } finally {
+      this.report();
+    }
+  }
+
+  private keepPets({ items, active_pet_key }: MyPets) {
+    this.pets = items;
+    this.activePet = active_pet_key;
   }
 
   get drinking() {
@@ -152,7 +198,7 @@ export class World {
     try {
       const { draws, points, tickets, duplicate_percent } = await pullGacha(pull);
       this.pulls.delete(key);
-      for (const { item_key } of draws) this.owned.add(item_key);
+      for (const { item_key } of draws) this.gain(item_key);
       this.settle(points);
       this.tickets = tickets;
       this.duplicatePercent = duplicate_percent;
@@ -168,7 +214,11 @@ export class World {
   }
 
   wear(look: Look) {
-    const saving = this.save(look).finally(() => {
+    return this.hold(this.save(look));
+  }
+
+  private hold(job: Promise<void>) {
+    const saving = job.finally(() => {
       if (this.saving === saving) this.saving = null;
     });
     this.saving = saving;
@@ -258,10 +308,11 @@ export class World {
   }
 
   private async recount() {
-    const { orders, settled } = this;
-    const [items, sip] = await Promise.all([fetchItems(), fetchActiveDrink().catch(() => this.sip)]);
+    const { orders, settled, petted } = this;
+    const [items, sip, pets] = await Promise.all([fetchItems(), fetchActiveDrink().catch(() => this.sip), fetchPets()]);
     this.keep(settled === this.settled ? items : { ...items, points: this.points });
     if (orders === this.orders) this.sip = sip;
+    if (petted === this.petted) this.keepPets(pets);
   }
 
   private settle(points: number) {

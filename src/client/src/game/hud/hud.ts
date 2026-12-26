@@ -35,6 +35,7 @@ import { centered, openChannels } from "./channels";
 import { Chat, CHAT_AREA } from "./chat";
 import type { CurtainScene } from "./curtain";
 import type { ScoutScene } from "../scout/show";
+import { NameTag } from "./nametag";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
 import { Status } from "./status";
@@ -201,6 +202,10 @@ export class HudScene extends Phaser.Scene {
 
   stranger(name: string, since: () => number | null) {
     return new Overhead(this, this.others, name, since);
+  }
+
+  nameTag() {
+    return new NameTag(this, this.others);
   }
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {

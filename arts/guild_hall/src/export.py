@@ -29,9 +29,10 @@ DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
 CROP = {"body": (8, 0, 32), "hair": (8, 1, 32), "hat": (8, 0, 32), "glasses": (8, 4, 32), "top": (8, 19, 32), "bottom": (8, 31, 32), "shoes": (16, 43, 16)}
 LISTS = {"body": "characters", "hair": "hairs", "hat": "hats", "glasses": "glasses", "top": "tops", "bottom": "bottoms", "shoes": "shoes", "laptop": "laptops",
-         "vehicle": "vehicles"}
+         "vehicle": "vehicles", "pet": "pets"}
 THUMB = 32
 PARKED = 64
+PERCHED = 24
 PARKED_FACING = "SE"
 VIEWS = {"laptop": ("open", False), "laptop_screen": ("open_3", True)}
 STANDS = {"hair": "cloth", "hat": "cloth", "glasses": "cloth", "top": "wood", "bottom": "wood", "shoes": "wood"}
@@ -235,7 +236,7 @@ def export_closet(manifest):
     ride = {**manifest["ride"], "smoke": {**smoke, "file": stem(smoke["file"])}}
     closet = {
         "shape": {"frame_width": shape["frame_width"], "frame_height": shape["frame_height"], "anchor": shape["anchor"], "directions": shape["directions"],
-                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride, "steed": manifest["steed"]},
+                  "animations": shape["animations"], "half": shape["body_half"], "ride": ride, "steed": manifest["steed"], "pet": manifest["pet"]},
         "items": {},
     }
     bodies = [c["name"] for c in manifest["characters"]]
@@ -280,6 +281,12 @@ def export_closet(manifest):
         car.alpha_composite(img.crop((w, top, w * 2, top + h)))
         return centered(car.crop(car.getbbox()), PARKED)
 
+    def perched(img):
+        w, h = manifest["pet"]["frame_width"], manifest["pet"]["frame_height"]
+        top = manifest["pet"]["directions"].index(PARKED_FACING) * h
+        pet = img.crop((0, top, w, top + h))
+        return centered(pet.crop(pet.getbbox()), PERCHED)
+
     shelf, hairs, cars = {}, {}, {}
     for item in closet["items"]["laptop"]:
         for view, (stage, away) in VIEWS.items():
@@ -291,6 +298,9 @@ def export_closet(manifest):
             img = load(OUT / (item["file"] + ".png"))
             if slot == "vehicle":
                 cars["%s/%s" % (slot, item["name"])] = parked(img, item["steed"])
+                continue
+            if slot == "pet":
+                shelf["%s/%s" % (slot, item["name"])] = perched(img)
                 continue
             if slot == "body":
                 for part in STARTER:

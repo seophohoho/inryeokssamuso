@@ -10,6 +10,7 @@ from metaverse.models import (
     ChatMessage,
     DrinkOrder,
     GachaTicketGrant,
+    Pet,
     PointTransaction,
     StudySession,
 )
@@ -30,6 +31,26 @@ def get_owned_item_keys(user_id):
 
 def get_my_items(user_id):
     return {"points": get_point_balance(user_id), "item_keys": get_owned_item_keys(user_id)}
+
+
+def get_pets(user_id):
+    return Pet.objects.filter(user_id=user_id, pet_key__in=catalog.pet_keys())
+
+
+def get_pet(user_id, pet_key):
+    return get_pets(user_id).filter(pet_key=pet_key).first()
+
+
+def get_active_pet(user_id):
+    return get_pets(user_id).filter(active_characters__user_id=user_id).values("pet_key", "nickname").first()
+
+
+def get_my_pets(user_id):
+    active = get_active_pet(user_id)
+    return {
+        "items": list(get_pets(user_id).order_by("created_at", "id").values("pet_key", "nickname")),
+        "active_pet_key": active and active["pet_key"],
+    }
 
 
 def get_last_active_order(user_id, now):
