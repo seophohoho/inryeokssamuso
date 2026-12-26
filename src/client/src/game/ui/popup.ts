@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { HEIGHT, WIDTH } from "../size";
-import { cue } from "../sounds";
+import { click } from "../sounds";
 import { closeField, Field, openedField } from "./field";
 import { icon, text } from "./flow";
 import { matches } from "./match";
@@ -58,7 +58,7 @@ export class PopupScene extends Phaser.Scene {
 
   dismiss() {
     if (!this.isOpen || this.sticky) return;
-    cue(this, "ui_click");
+    click(this);
     this.close();
   }
 

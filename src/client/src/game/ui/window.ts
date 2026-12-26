@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { HEIGHT, WIDTH } from "../size";
-import { cue } from "../sounds";
+import { click } from "../sounds";
 import { Button } from "./button";
 import { closeField } from "./field";
 import { Flow, icon, paper, text, type Node } from "./flow";
@@ -185,7 +185,7 @@ export class WindowScene extends Phaser.Scene {
 
   dismiss() {
     if (!this.isOpen) return;
-    cue(this, "ui_click");
+    click(this);
     this.close();
   }
 

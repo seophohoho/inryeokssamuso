@@ -7,7 +7,7 @@ import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
-import { cue, type Effect } from "../sounds";
+import { click } from "../sounds";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
@@ -33,14 +33,6 @@ const HEAD = 54;
 const OPENING = 220;
 const ROW = 0.2;
 const TYPED = 450;
-const TOUCHES: Record<string, Effect> = {
-  recruitment_board: "ui_board",
-  contest_board: "ui_board",
-  student_board: "ui_board",
-  reception: "ui_desk",
-  gacha: "ui_coin",
-  cafe: "ui_cup",
-};
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
@@ -413,7 +405,7 @@ export class HallScene extends Phaser.Scene {
       const isNew = this.seated?.seat.id !== seatId;
       this.getUp();
       this.seated = this.sitDown(perch, this.world.look.laptop);
-      if (isNew) cue(this, "ui_sit");
+      if (isNew) click(this);
       return;
     }
     const perch = this.chairs.get(seatId);
@@ -630,7 +622,7 @@ export class HallScene extends Phaser.Scene {
 
   private rise() {
     if (!this.isSitting) return;
-    if (this.seated) cue(this, "ui_rise");
+    if (this.seated) click(this);
     this.getUp();
     this.world.link.rise();
   }
@@ -679,7 +671,7 @@ export class HallScene extends Phaser.Scene {
     const look = this.remotes.get(userId)?.look;
     const player = this.mapState()?.players.get(userId);
     if (!look || !player) return;
-    cue(this, "ui_pick");
+    click(this);
     this.hud.meet({ userId, nickname: player.nickname, look });
   }
 
@@ -698,15 +690,15 @@ export class HallScene extends Phaser.Scene {
     } else if (thing.trip) {
       this.travel(thing.trip);
     } else {
-      cue(this, TOUCHES[thing.facility ?? ""] ?? "ui_pick");
+      click(this);
       this.hud.use(thing.facility, this.titleOf(thing));
     }
   }
 
   private travel({ room }: Trip) {
+    if (!this.seated) click(this);
     this.rise();
     this.traveling = true;
-    cue(this, "ui_door");
     this.world.link.send("map_travel", { map_key: room });
   }
 

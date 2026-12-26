@@ -78,7 +78,7 @@ export class DyeRow {
     const pick = () => {
       if (!dye.isOff?.()) openPicker(shell, { x: left, y, below: 63 }, this.shown, (color) => dye.tint(color));
     };
-    onTap(frame, pick, () => (dye.isOff?.() ? null : "ui_pick"));
+    onTap(frame, pick, () => dye.isOff?.() ?? false);
     this.code = new Field(shell, {
       width: 162,
       max: 7,

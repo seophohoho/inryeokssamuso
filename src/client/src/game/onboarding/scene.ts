@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { PX, WIDTH } from "../size";
-import { babble, cue } from "../sounds";
+import { babble, click } from "../sounds";
 import { steerField } from "../ui/field";
 import { icon, text } from "../ui/flow";
 import type { PopupScene } from "../ui/popup";
@@ -68,7 +68,7 @@ export class OnboardingScene extends Phaser.Scene {
 
   private advance() {
     if (!this.isGreeting) return;
-    cue(this, "ui_pick");
+    click(this);
     if (this.words.text !== this.whole) return this.reveal();
     const next = this.waiting.shift();
     if (next) return this.say(next);

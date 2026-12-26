@@ -6,7 +6,7 @@ import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
 import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
-import { cue, EFFECTS, Speaker } from "../sounds";
+import { CLICK, click, Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { closeField, openedField, steerField } from "../ui/field";
 import { icon, paper, text } from "../ui/flow";
@@ -140,7 +140,7 @@ export class HudScene extends Phaser.Scene {
     mark();
     const rename = () => this.overhead.rename(this.world.nickname);
     const tune = (key: OptionKey) => {
-      if (key === "effect" && this.world.options.effect) new Speaker(this, this.world.options).load(...EFFECTS);
+      if (key === "effect" && this.world.options.effect) new Speaker(this, this.world.options).load(CLICK);
     };
     events.on("say", say).on("keys", mark).on("renamed", rename).on("option", tune);
     const heard = {
@@ -248,7 +248,7 @@ export class HudScene extends Phaser.Scene {
   }
 
   private wave() {
-    cue(this, "ui_click");
+    click(this);
     this.hush();
   }
 
@@ -456,7 +456,7 @@ export class HudScene extends Phaser.Scene {
       if (!event.repeat && (action === "use" || sending || closing)) this.wave();
     } else if (action && isMenuKey(action)) {
       if (event.repeat || this.buttons.get(action)?.isOff) return;
-      cue(this, "ui_click");
+      click(this);
       this.run(action);
     } else if (action) {
       this.hall.press(action, event);

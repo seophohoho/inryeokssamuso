@@ -50,7 +50,7 @@ export class Button extends Phaser.GameObjects.Container {
     const tap = (pointer: Phaser.Input.Pointer) => {
       if (!this.disabled) done(pointer);
     };
-    onTap(this.skin, tap, () => (this.disabled ? null : "ui_click"));
+    onTap(this.skin, tap, () => this.disabled);
     const watch = (event: string, change: () => void) =>
       this.skin.on(event, () => {
         change();
