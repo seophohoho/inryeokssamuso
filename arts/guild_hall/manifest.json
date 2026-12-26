@@ -16432,12 +16432,12 @@
       "file": "out/characters/hat/pudding.png"
     },
     {
-      "name": "ufo",
+      "name": "blackcat",
       "bodies": [
         "base",
         "base_female"
       ],
-      "file": "out/characters/hat/ufo.png"
+      "file": "out/characters/hat/blackcat.png"
     },
     {
       "name": "tophat",
@@ -16512,12 +16512,12 @@
       "file": "out/characters/hat/beanie_candy.png"
     },
     {
-      "name": "watch_argyle",
+      "name": "watermelon",
       "bodies": [
         "base",
         "base_female"
       ],
-      "file": "out/characters/hat/watch_argyle.png"
+      "file": "out/characters/hat/watermelon.png"
     },
     {
       "name": "headphones_blue",
@@ -16544,12 +16544,12 @@
       "file": "out/characters/hat/beret_blossom.png"
     },
     {
-      "name": "newsboy_forest",
+      "name": "bonnet",
       "bodies": [
         "base",
         "base_female"
       ],
-      "file": "out/characters/hat/newsboy_forest.png"
+      "file": "out/characters/hat/bonnet.png"
     },
     {
       "name": "trapper_sky",
@@ -16584,12 +16584,12 @@
       "file": "out/characters/hat/helmet_flame.png"
     },
     {
-      "name": "graduate_royal",
+      "name": "captain",
       "bodies": [
         "base",
         "base_female"
       ],
-      "file": "out/characters/hat/graduate_royal.png"
+      "file": "out/characters/hat/captain.png"
     },
     {
       "name": "headband_star",
