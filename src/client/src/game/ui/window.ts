@@ -158,6 +158,10 @@ export class WindowScene extends Phaser.Scene {
     return this.scroll.at;
   }
 
+  set at(y: number) {
+    this.scroll.scrollTo(y);
+  }
+
   readonly place = (node: Phaser.GameObjects.Components.Transform & { parentContainer: Phaser.GameObjects.Container }) => {
     let top = node.parentContainer;
     while (top?.parentContainer) top = top.parentContainer;

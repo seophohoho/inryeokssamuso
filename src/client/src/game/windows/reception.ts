@@ -30,6 +30,7 @@ const FACE = { x: 64, y: 11, h: 44 };
 const LONGEST = 300;
 const HEADLINE = 100;
 const TYPE = 28;
+const NEAR = 12;
 const SLOP = 14;
 
 const WAITING = "답을 만드는 중입니다.";
@@ -280,7 +281,7 @@ export class Reception implements App {
     while (letters < whole.length && !whole[letters - 1].trim()) letters += 1;
     line.said = whole.slice(0, letters);
     line.status = undefined;
-    if (!before || line.said.slice(before.length).includes("\n")) this.refresh();
+    if (!before || line.said.split("\n").length !== before.split("\n").length) this.refresh();
     else typing.label?.setText(line.said);
     if (!isHurried) babble(shell, letters);
   }
@@ -297,13 +298,15 @@ export class Reception implements App {
   private refresh() {
     const { shell, typing } = this;
     if (!typing) return shell.redraw();
-    const isFollowing = typing.at === null || typing.at === shell.at;
-    shell.redraw(isFollowing ? Infinity : shell.at);
-    if (!isFollowing || !typing.label) return;
+    const kept = shell.at;
+    const isFollowing = typing.at === null || Math.abs(typing.at - kept) <= NEAR;
+    shell.redraw();
+    if (!typing.label) return;
     let top = typing.label.parentContainer;
     while (top.parentContainer) top = top.parentContainer;
     top.emit("reveal", typing.label);
     typing.at = shell.at;
+    if (!isFollowing) shell.at = kept;
   }
 
   private restart() {
