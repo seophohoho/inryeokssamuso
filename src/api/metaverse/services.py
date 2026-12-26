@@ -313,6 +313,8 @@ def end_study(user_id, session_id):
                 amount=earned,
                 study_session=session,
             )
+        if minutes > 0:
+            profile_services.add_study_minutes(user_id, minutes)
         return {
             "id": str(session.pk),
             "started_at": timezone.localtime(session.started_at).isoformat(),

@@ -1,9 +1,11 @@
 import threading
 import uuid
 from datetime import timedelta
+from importlib import import_module
 from unittest import mock
 
 from cryptography.fernet import Fernet
+from django.apps import apps
 from django.db import connection
 from django.test import TransactionTestCase, override_settings
 from django.utils import timezone
@@ -13,11 +15,14 @@ from accounts.models import User
 from common.exceptions import ApiError
 from github_data import crypto
 from github_data.models import GithubAccount, GithubAuthorization
+from metaverse.models import StudySession
 from profiles import services
 from profiles import choices
 from profiles.models import Profile, ProfileProject, ProfileTechnology
 from profiles.serializers import INTRODUCTION_MAX_LENGTH, PROJECT_DESCRIPTION_MAX_LENGTH, TAG_MAX_COUNT, TAG_MAX_LENGTH
 from technologies.models import Technology
+
+study_minutes = import_module("profiles.migrations.0005_profile_study_minutes")
 
 PROFILE_PATH = "/api/v1/me/profile"
 PROJECTS_PATH = "/api/v1/me/profile/projects"
@@ -102,6 +107,24 @@ class LoginRequiredTest(APITestCase):
             self.assertEqual(response.status_code, 401, path)
 
 
+class FillStudyMinutesTest(APITestCase):
+    def study(self, user, seconds, **values):
+        started_at = timezone.now() - timedelta(days=1)
+        ended = {"ended_at": started_at + timedelta(seconds=seconds)} if not values else values
+        StudySession.objects.create(user=user, started_at=started_at, **ended)
+
+    def test_past_studies_are_summed_like_new_ones(self):
+        studied, idle = make_user("studied"), make_user("idle")
+        for seconds in (59, 119, 3600):
+            self.study(studied, seconds)
+        self.study(studied, 0, discarded_at=timezone.now())
+        self.study(studied, 0, ended_at=None)
+        self.study(make_user("no_profile", with_profile=False), 600)
+        study_minutes.fill(apps, None)
+        self.assertEqual(Profile.objects.get(user=studied).study_minutes, 61)
+        self.assertEqual(Profile.objects.get(user=idle).study_minutes, 0)
+
+
 class PutProfileTest(ApiCase):
     def put(self, **changes):
         return self.send("put", PROFILE_PATH, profile_body(**changes))
@@ -128,6 +151,12 @@ class PutProfileTest(ApiCase):
         self.put()
         data = self.detail()
         self.assertEqual((data["campus"], data["cohort"], data["class_no"]), (None, None, None))
+
+    def test_study_minutes_survive_and_cannot_be_written(self):
+        Profile.objects.filter(user=self.user).update(study_minutes=754)
+        self.put(study_minutes=9999)
+        self.send("patch", PROFILE_PATH, {"study_minutes": 9999, "participation_status": "IN_TEAM"})
+        self.assertEqual(self.detail()["study_minutes"], 754)
 
     def test_projects_survive(self):
         self.send("post", PROJECTS_PATH, PROJECT)

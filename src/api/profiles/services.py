@@ -1,4 +1,5 @@
 from django.db import transaction
+from django.db.models import F
 from django.utils import timezone
 from rest_framework.exceptions import NotAuthenticated, ValidationError
 
@@ -67,6 +68,10 @@ def remove_photo(user_id):
 
 def mark_updated(user_id, at):
     Profile.objects.filter(user_id=user_id).update(updated_at=at)
+
+
+def add_study_minutes(user_id, minutes):
+    Profile.objects.filter(user_id=user_id).update(study_minutes=F("study_minutes") + minutes)
 
 
 def add_project(user_id, data):

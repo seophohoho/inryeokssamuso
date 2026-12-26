@@ -137,6 +137,7 @@ erDiagram
 | class_no | smallint | | O | 반. 1~6. 본인이 입력 |
 | onboarded_at | timestamptz | | O | 가입 직후 질문을 끝내거나 건너뛴 시각. 비면 아직 |
 | photo_key | uuid | UK | O | 프로필 사진 파일 이름. 파일은 볼륨 `profile-photos`의 `<photo_key>.webp`. 비면 사진 없음 |
+| study_minutes | integer | | | 끝난 공부의 총합(분). 공부 종료 때 더한다. 기본 0 |
 | desired_roles | text[] | | | 희망 직무. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | interest_domains | text[] | | | 관심 분야. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | created_at | timestamptz | | | |
@@ -820,7 +821,7 @@ erDiagram
 | S06 실시간 채팅 | chat_messages |
 | S07 팀 추천 | recommendation_requests, recommendation_items |
 | S08 공모전 추천 | recommendation_requests, recommendation_items |
-| C04 공부 모드·포인트 | study_sessions, point_transactions |
+| C04 공부 모드·포인트 | study_sessions, point_transactions, profiles |
 | C05 상점 | point_transactions, characters. 상품 목록과 가격은 정적 설정 |
 | C06 뽑기 | gacha_ticket_grants, gacha_pulls, gacha_draws, point_transactions, characters. 확률과 뽑는 값, 상품 등급은 정적 설정 |
 | C07 온보딩·튜토리얼 | profiles, characters |

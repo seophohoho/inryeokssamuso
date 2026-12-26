@@ -21,6 +21,7 @@ class Profile(UUIDModel, CreatedModel, UpdatedModel):
     desired_roles = ArrayField(models.TextField(), default=list, blank=True)
     interest_domains = ArrayField(models.TextField(), default=list, blank=True)
     photo_key = models.UUIDField(unique=True, null=True, blank=True)
+    study_minutes = models.PositiveIntegerField(db_default=0)
 
     class Meta:
         db_table = "profiles"

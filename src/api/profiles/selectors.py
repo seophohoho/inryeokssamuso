@@ -43,6 +43,7 @@ def get_profile_detail(user_id):
         "interest_domains": profile.interest_domains,
         "technologies": [technology_selectors.to_item(item.technology) for item in technologies],
         "projects": [project_data(project) for project in projects],
+        "study_minutes": profile.study_minutes,
         "updated_at": timezone.localtime(profile.updated_at).isoformat(),
     }
 
