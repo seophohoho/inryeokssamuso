@@ -162,7 +162,7 @@
     { "item_key": "hat/watermelon", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
     { "item_key": "hat/headphones_blue", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
     { "item_key": "hat/balaclava_camo", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
-    { "item_key": "hat/beret_blossom", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
+    { "item_key": "hat/bee", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
     { "item_key": "hat/bonnet", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
     { "item_key": "hat/trapper_sky", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },
     { "item_key": "hat/straw_lavender", "slot": "hat", "avatar_keys": ["base", "base_female"], "price": 100, "grade": "COMMON" },

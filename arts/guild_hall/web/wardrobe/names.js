@@ -37,7 +37,7 @@ const NAMES = {
     panda: '판다 모자', chick: '병아리 모자', cake: '딸기 케이크 모자', pudding: '푸딩 모자', blackcat: '검은 고양이 모자', tophat: '마술사 모자',
     cap_lemon: '레몬 챙 모자', ballcap_wine: '와인색 볼캡', camp_denim: '데님 캠프캡', backcap_violet: '뒤로 쓴 보라 모자',
     snapback_ocean: '파도 스냅백', bucket_sunset: '노을 버킷햇', fluffy_panda: '흑백 뽀글이 버킷햇', beanie_candy: '캔디 방울 비니',
-    watermelon: '수박 모자', headphones_blue: '파랑 헤드폰 비니', balaclava_camo: '위장무늬 바라클라바', beret_blossom: '벚꽃 베레모',
+    watermelon: '수박 모자', headphones_blue: '파랑 헤드폰 비니', balaclava_camo: '위장무늬 바라클라바', bee: '꿀벌 모자',
     bonnet: '리본 보닛', trapper_sky: '하늘색 귀달이 모자', straw_lavender: '라벤더 띠 밀짚모자', fedora_snow: '하얀 중절모',
     helmet_flame: '불꽃 헬멧', captain: '선장 모자',
     headband_star: '별 머리띠', headband_heart: '하트 머리띠', headband_cat: '고양이 머리띠', headband_dog: '강아지 머리띠',

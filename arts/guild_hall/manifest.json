@@ -16536,12 +16536,12 @@
       "file": "out/characters/hat/balaclava_camo.png"
     },
     {
-      "name": "beret_blossom",
+      "name": "bee",
       "bodies": [
         "base",
         "base_female"
       ],
-      "file": "out/characters/hat/beret_blossom.png"
+      "file": "out/characters/hat/bee.png"
     },
     {
       "name": "bonnet",

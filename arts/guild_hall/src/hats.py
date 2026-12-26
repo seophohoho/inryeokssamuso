@@ -469,6 +469,18 @@ def watermelon(s):
     return hue(PINK, -1) if s.z > 44.6 else WINE
 
 
+def bee(s):
+    if s.part == "antenna":
+        return BLACK
+    if s.part == "wing":
+        return WHITE if s.z > 43.4 else LIGHT
+    if s.z < 39.6:
+        return None
+    if s.z < 41 or s.band(43, 45):
+        return BLACK
+    return street.BUTTER
+
+
 def bonnet(s):
     if s.part == "lace":
         return WHITE
@@ -645,7 +657,10 @@ HATS = CLASSICS + (
     Hat("watermelon", watermelon, dome(40, 10.6, 10.4, 49.2)),
     variant("headphones", "blue", coal=street.COBALT, snow=BLACK, ash=GOLD),
     variant("balaclava", "camo", ash=remix.camo(KHAKI, BROWN, BLACK)),
-    variant("beret", "blossom", red=remix.speckle(PINK, WHITE, RED)),
+    Hat("bee", bee, dome(40, 10, 9.6, 46.6),
+        *(rope(((side * 2, -0.6, 46.6, 0.65), (side * 4.6, -0.6, 50.8, 0.7)), "antenna", 4) for side in (-1, 1)),
+        [((side * 4.6, -0.6, 50.8), (1.4, 1.4, 1.4), "antenna") for side in (-1, 1)],
+        *(rope(((side * 8.6, -2.6, 41, 1.6), (side * 11.6, -4.6, 45.6, 2.2)), "wing", 5) for side in (-1, 1))),
     Hat("bonnet", bonnet, dome(41, 10, 9.6, 48),
         [((9.4 * math.sin(i * math.pi / 10), 9.2 * math.cos(i * math.pi / 10), 41.4), (1.9, 1.9, 1.6), "lace") for i in range(20)],
         [((-6.6, 9.8, 46), (1.5, 1.6, 1.6), "knot")],
