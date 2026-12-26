@@ -387,6 +387,133 @@ def party(s):
     return (PINK, street.VIOLET, street.BUTTER, street.COBALT)[int((s.z + 10 * s.turn / math.tau) / 2.5) % 4]
 
 
+def panda(s):
+    if s.part == "ear":
+        return BLACK
+    if s.z < 39.8:
+        return None
+    if s.front:
+        x = abs(s.x)
+        if math.hypot(x - 4.3, s.z - 44.4) < 0.9:
+            return WHITE
+        if math.hypot(x - 4.6, s.z - 45.4 + x * 0.36) < 2.2 or x < 1.4 and s.band(41.8, 43.4):
+            return BLACK
+        if 5 < x < 7.4 and s.band(40.8, 42):
+            return PINK
+    return WHITE
+
+
+def chick(s):
+    if s.part == "beak":
+        return hue(ORANGE, -1 if s.z < 42 else 0)
+    if s.part == "tuft":
+        return GOLD
+    if s.z < 39.8:
+        return None
+    if s.front:
+        if 3 < abs(s.x) < 5 and s.band(43, 45.6):
+            return BLACK
+        if 5 < abs(s.x) < 7.8 and s.band(41.6, 43):
+            return PINK
+    return street.BUTTER
+
+
+def cake(s):
+    if s.part == "berry":
+        return hue(RED, 1 if seam(s, 12, 0.2) else -1)
+    if s.part == "cream" or s.z > 46 + math.cos(8 * s.turn):
+        return WHITE
+    if s.z < 40:
+        return None
+    return RED if s.band(42.2, 43.6) else CREAM
+
+
+def pudding(s):
+    if s.part == "plate":
+        return WHITE
+    if s.part == "cherry":
+        return RED
+    if s.part == "cream":
+        return CREAM
+    if s.z > 45.6 + 0.8 * math.sin(s.turn * 6):
+        return BROWN
+    return street.BUTTER
+
+
+def blackcat(s):
+    x = abs(s.x)
+    if s.part == "ear":
+        return PINK if s.y > 1 and 46.2 < s.z < 49 and abs(x - 7.6) < (50 - s.z) * 0.45 else BLACK
+    if s.z < 39.8:
+        return None
+    if s.front:
+        if 3 < x < 5 and s.band(43, 45.6):
+            return street.BUTTER
+        if x < 1.3 and s.band(41.7, 43):
+            return PINK
+        if 6 < x < 8.6 and (s.band(41, 42) or s.band(43, 44)):
+            return WHITE
+    return BLACK
+
+
+def watermelon(s):
+    if s.z < 39.6:
+        return None
+    if s.z < 42.2:
+        return street.LEAF if seam(s, 14, 0.3) else hue(street.LEAF, 1)
+    if s.z < 43.6:
+        return CREAM
+    for count, height, phase in ((10, 45.7, 0.5), (7, 48.2, 0)):
+        if abs(s.z - height) < 0.65 and seam(s, count, 0.19, phase + 0.095):
+            return hue(BLACK, -2)
+    return hue(PINK, -1) if s.z > 44.6 else WINE
+
+
+def bee(s):
+    if s.part == "antenna":
+        return BLACK
+    if s.part == "wing":
+        return WHITE if s.z > 43.4 else LIGHT
+    if s.z < 39.6:
+        return None
+    if s.z < 41 or s.band(43, 45):
+        return BLACK
+    return street.BUTTER
+
+
+def bonnet(s):
+    if s.part == "lace":
+        return WHITE
+    if s.part == "knot":
+        return WINE
+    if s.part == "bow":
+        return RED if abs(s.z - 46) < 0.7 else PINK
+    return NAVY if s.z < 44 else BLACK
+
+
+def captain(s):
+    if s.part == "visor":
+        return BLACK if s.y < 12.6 else NAVY
+    if s.part == "badge":
+        x = abs(s.x)
+        stem = x < 1 and s.band(44, 48.6) or x < 2 and s.band(47, 48)
+        flukes = x < 2 and s.band(44, 45) or 2 < x < 3 and s.band(45, 46.6)
+        return street.BUTTER if stem or flukes else NAVY
+    if s.z < 40:
+        return None
+    if s.z < 43.6:
+        return GOLD if s.front and (s.band(41.6, 42.6) or 6 < abs(s.x) < 8) else NAVY
+    return WHITE
+
+
+def tophat(s):
+    if s.part == "brim":
+        return CHARCOAL
+    if s.band(42, 45):
+        return GOLD if s.front and abs(s.x + 4) < 1.4 else RED
+    return street.INK if s.z > 49.6 else BLACK
+
+
 def dome(low, wide, deep, top, y=-0.2, bulge=0.62):
     return stack(((low, wide, deep, y, 0), (low + (top - low) * 0.4, wide, deep, y, 0), (low + (top - low) * bulge, wide * 0.9, deep * 0.9, y, 0),
                   (low + (top - low) * 0.86, wide * 0.62, deep * 0.62, y, 0), (top, wide * 0.2, deep * 0.2, y, 0)))
@@ -504,6 +631,48 @@ HATS = CLASSICS + (
     variant("hardhat", "hazard", gold=hazard, green=NAVY),
     variant("chef", "bistro", white=bistro),
     variant("santa", "frost", red=remix.polka(street.COBALT, WHITE, 5), white=LIGHT),
+    Hat("panda", panda, dome(40, 10, 9.8, 48),
+        [((side * 7, 0, 48.2), (3.4, 2.5, 3.3), "ear") for side in (-1, 1)]),
+    Hat("chick", chick, dome(40, 10, 9.8, 48.4),
+        [((0, 9.4, 42), (2.6, 2.4, 1.3), "beak")],
+        [((side * 1.2, 0, 49.6), (1.1, 1.4, 1.8 + side * 0.6), "tuft") for side in (-1, 1)]),
+    Hat("cake", cake, stack(((40, 10, 9.8, 0, 0), (47.2, 10, 9.8, 0, 0)), thick=0.8),
+        [((6.8 * math.sin(i * math.pi / 6), 6.8 * math.cos(i * math.pi / 6), 48.6),
+          (1.8, 1.8, 1.5 if i % 2 else 2.2), "cream" if i % 2 else "berry") for i in range(12)]),
+    Hat("pudding", pudding, [((0, 0, 41), (12, 11.4, 0.9), "plate")],
+        stack(((41.4, 9.6, 9.2, 0, 0), (47.4, 7.6, 7.2, 0, 0)), thick=0.8),
+        [((0, 0, 48.4), (4, 3.6, 1.8), "cream"), ((0, 0, 50.6), (2, 2, 2), "cherry")]),
+    Hat("blackcat", blackcat, dome(40, 10, 9.8, 47.8),
+        *(stack(((45, 4, 3, 0, side * 6.2), (50.4, 0.6, 0.6, 0, side * 9)), "ear", 0.8) for side in (-1, 1))),
+    Hat("tophat", tophat, [((0, 0, 41.4), (12, 11.6, 0.8), "brim")],
+        stack(((41.6, 8.6, 8.4, 0, 0), (46, 8, 7.8, 0, 0), (50, 9, 8.6, 0, 0)), thick=0.8)),
+    variant("cap", "lemon", red=street.BUTTER, linen=street.LEAF),
+    variant("ballcap", "wine", coal=WINE, snow=street.BUTTER),
+    variant("camp", "denim", green=remix.speckle(NAVY, BLUE, LIGHT), linen=CAMEL),
+    variant("backcap", "violet", green=street.VIOLET, white=street.BUTTER),
+    variant("snapback", "ocean", coal=remix.dip(NAVY, LIGHT, 44), orange=street.COBALT),
+    variant("bucket", "sunset", sky=remix.dip(PINK, ORANGE, 44), white=CREAM),
+    variant("fluffy", "panda", linen=remix.dip(WHITE, BLACK, 43)),
+    variant("beanie", "candy", mustard=remix.bars(RED, WHITE, 4.8, 2.4), linen=street.LEAF),
+    Hat("watermelon", watermelon, dome(40, 10.6, 10.4, 49.2)),
+    variant("headphones", "blue", coal=street.COBALT, snow=BLACK, ash=GOLD),
+    variant("balaclava", "camo", ash=remix.camo(KHAKI, BROWN, BLACK)),
+    Hat("bee", bee, dome(40, 10, 9.6, 46.6),
+        *(rope(((side * 2, -0.6, 46.6, 0.65), (side * 4.6, -0.6, 50.8, 0.7)), "antenna", 4) for side in (-1, 1)),
+        [((side * 4.6, -0.6, 50.8), (1.4, 1.4, 1.4), "antenna") for side in (-1, 1)],
+        *(rope(((side * 8.6, -2.6, 41, 1.6), (side * 11.6, -4.6, 45.6, 2.2)), "wing", 5) for side in (-1, 1))),
+    Hat("bonnet", bonnet, dome(41, 10, 9.6, 48),
+        [((9.4 * math.sin(i * math.pi / 10), 9.2 * math.cos(i * math.pi / 10), 41.4), (1.9, 1.9, 1.6), "lace") for i in range(20)],
+        [((-6.6, 9.8, 46), (1.5, 1.6, 1.6), "knot")],
+        *(stack(((43.4, 0.9, 1, 8.6 + side, -6.6 + side * 4), (46, 2.2, 1.5, 8.6 + side, -6.6 + side * 2.8),
+                 (48.6, 0.9, 1, 8.6 + side, -6.6 + side * 4)), "bow", 0.8) for side in (-1, 1))),
+    variant("trapper", "sky", leather=LIGHT, white=WHITE),
+    variant("straw", "lavender", mustard=street.OAT, red=street.VIOLET),
+    variant("fedora", "snow", camel=WHITE, bark=BLACK),
+    variant("helmet", "flame", white=RED, red=street.BUTTER, navy=BLACK),
+    Hat("captain", captain, stack(((40, 9.4, 9.2, 0, 0), (43, 9.6, 9.4, 0, 0)), "band", 0.8),
+        stack(((43, 9.8, 9.6, 0, 0), (46.4, 11.4, 11, 0.6, 0), (48.8, 9.8, 9.4, 0.8, 0)), thick=0.8),
+        [((0, 9, 40.8), (7.6, 4.4, 0.8), "visor"), ((0, 11.4, 46), (3.6, 1.2, 3.2), "badge")]),
 )
 
 

@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { HEIGHT, WIDTH } from "../size";
+import { click } from "../sounds";
 import { closeField, Field, openedField } from "./field";
 import { icon, text } from "./flow";
 import { matches } from "./match";
@@ -39,7 +40,7 @@ export class PopupScene extends Phaser.Scene {
     if (!this.isOpen) return;
     this.frame = this.add.container();
     const cover = new Phaser.GameObjects.Zone(this, 0, 0, WIDTH, HEIGHT).setOrigin(0).setInteractive();
-    cover.on("pointerdown", () => this.close());
+    cover.on("pointerdown", () => this.dismiss());
     this.frame.add(cover);
     this.events.once("shutdown", () => dropSkins(this));
     this.input.setPollRate(100);
@@ -53,6 +54,12 @@ export class PopupScene extends Phaser.Scene {
     this.shut = shut;
     this.sticky = sticky;
     from.scene.launch("popup");
+  }
+
+  dismiss() {
+    if (!this.isOpen || this.sticky) return;
+    click(this);
+    this.close();
   }
 
   close(force = false) {

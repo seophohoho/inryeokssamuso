@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { PX, WIDTH } from "../size";
+import { babble, click } from "../sounds";
 import { steerField } from "../ui/field";
 import { icon, text } from "../ui/flow";
 import type { PopupScene } from "../ui/popup";
@@ -67,6 +68,7 @@ export class OnboardingScene extends Phaser.Scene {
 
   private advance() {
     if (!this.isGreeting) return;
+    click(this);
     if (this.words.text !== this.whole) return this.reveal();
     const next = this.waiting.shift();
     if (next) return this.say(next);
@@ -96,6 +98,7 @@ export class OnboardingScene extends Phaser.Scene {
       repeat: this.whole.length - 1,
       callback: () => {
         this.words.setText(this.whole.slice(0, ++shown));
+        babble(this, shown);
         if (shown === this.whole.length) this.reveal();
       },
     });
@@ -122,7 +125,7 @@ export class OnboardingScene extends Phaser.Scene {
     const popup = this.scene.get("popup") as PopupScene;
     if (!closing || !popup.isOpen) return;
     event.preventDefault();
-    popup.close();
+    popup.dismiss();
   }
 
   private leave() {

@@ -9,6 +9,7 @@ import { contactStudent } from "../data/server";
 import { Roster, wantsPeople } from "../scout/roster";
 import type { ScoutScene } from "../scout/show";
 import { HEIGHT, PX, WIDTH } from "../size";
+import { babble } from "../sounds";
 import { Button } from "../ui/button";
 import { Field } from "../ui/field";
 import { group, paper, text, type Flow } from "../ui/flow";
@@ -28,11 +29,15 @@ const THEIRS = 780;
 const FACE = { x: 64, y: 11, h: 44 };
 const LONGEST = 300;
 const HEADLINE = 100;
+const TYPE = 28;
+const NEAR = 12;
+const SLOP = 14;
 
 const WAITING = "답을 만드는 중입니다.";
 const EMPTY = "답을 만들지 못했습니다.";
 const CUT = "답을 끝까지 만들지 못했습니다.";
 const FAILED = "안내원을 잠시 사용할 수 없습니다. 잠시 후 다시 시도해 주세요.";
+const HURRY = "화면을 누르면 답이 한 번에 나옵니다.";
 const ALERT = { title: "서류를 꺼내지 못했습니다", wide: 660, ms: 2600 };
 
 const SUGGESTIONS = [
@@ -54,9 +59,20 @@ type Mail = "sending" | "sent";
 interface Line {
   mine: boolean;
   words: string;
+  said?: string;
   status?: string;
   note?: string;
   cards?: StudentSummary[];
+}
+
+interface Typing {
+  line: Line;
+  timer: Phaser.Time.TimerEvent;
+  words: string;
+  whole: string;
+  label: Phaser.GameObjects.Text | null;
+  at: number | null;
+  isHurried: boolean;
 }
 
 export class Reception implements App {
@@ -67,12 +83,16 @@ export class Reception implements App {
   private lines: Line[] = [];
   private conversation: string | null = null;
   private pending: AbortController | null = null;
+  private typing: Typing | null = null;
   private tall = 0;
   private mails = new Map<string, Mail>();
 
   open(shell: WindowScene) {
     this.shell = shell;
     shell.show({ title: TITLE, calm: CALM, fixed: (box) => this.desk(box), body: (flow) => this.draw(flow) });
+    shell.input.on("pointerup", (pointer: Phaser.Input.Pointer) => {
+      if (this.typing && pointer.getDistance() <= SLOP) this.typing.isHurried = true;
+    });
     void this.restore();
   }
 
@@ -108,6 +128,8 @@ export class Reception implements App {
 
   shut() {
     this.pending?.abort();
+    this.typing?.timer.remove();
+    this.typing = null;
   }
 
   private desk(box: Phaser.GameObjects.Container) {
@@ -149,19 +171,22 @@ export class Reception implements App {
     SUGGESTIONS.forEach(({ icon, words, paint }, i) => flow.middle(new Button(scene, words, () => void this.ask(words), { icon, paint }), i ? BETWEEN : 0));
   }
 
-  private bubble(flow: Flow, { mine, words, status, note, cards }: Line, gap: number) {
+  private bubble(flow: Flow, line: Line, gap: number) {
     const { scene } = flow;
+    const { mine, said, status, note, cards } = line;
+    const words = said ?? line.words;
     if (mine) {
-      const said = text(scene, words, { width: MINE - INSIDE * 2 });
-      const { box } = paper(scene, "card_old", ceil3(said.width + INSIDE * 2), INSIDE, (inner) => inner.put(said));
+      const label = text(scene, words, { width: MINE - INSIDE * 2 });
+      const { box } = paper(scene, "card_old", ceil3(label.width + INSIDE * 2), INSIDE, (inner) => inner.put(label));
       flow.right(box, gap);
       return;
     }
     const { box } = paper(scene, "card", THEIRS, INSIDE, (inner) => {
-      if (words) inner.text(words);
+      const label = words ? inner.text(words) : null;
+      if (this.typing?.line === line) this.typing.label = label;
       cards?.forEach((card) => this.card(inner, card, words ? SPACE * 2 : 0));
       if (status) inner.text(status, { size: SIZE.small, color: SOFT }, words ? SPACE : 0);
-      if (note) inner.text(note, { size: SIZE.small, color: SOFT }, SPACE);
+      if (note && said === undefined) inner.text(note, { size: SIZE.small, color: SOFT }, SPACE);
     });
     flow.put(box, gap);
   }
@@ -184,7 +209,7 @@ export class Reception implements App {
 
   private async mail(id: string) {
     this.mails.set(id, "sending");
-    this.shell.redraw();
+    this.refresh();
     let words = "";
     try {
       words = contactWords(await contactStudent(id));
@@ -197,7 +222,7 @@ export class Reception implements App {
       }
     }
     if (words) this.shell.say(words);
-    this.shell.redraw();
+    this.refresh();
     return words;
   }
 
@@ -224,7 +249,68 @@ export class Reception implements App {
     });
   }
 
+  private type(line: Line) {
+    if (this.typing) return;
+    if (window.matchMedia("(prefers-reduced-motion: reduce)").matches) {
+      line.status = undefined;
+      return this.shell.redraw();
+    }
+    line.said = "";
+    const timer = this.shell.time.addEvent({ delay: TYPE, loop: true, callback: () => this.step() });
+    this.typing = { line, timer, words: "", whole: "", label: null, at: null, isHurried: false };
+  }
+
+  private step() {
+    const { typing, shell } = this;
+    if (!typing || this.scout.isOpen || shell.input.activePointer.isDown) return;
+    const { line, isHurried } = typing;
+    if (typing.words !== line.words) {
+      const ruler = text(shell, line.words, { width: THEIRS - INSIDE * 2 });
+      typing.words = line.words;
+      typing.whole = ruler.getWrappedText().join("\n");
+      ruler.destroy();
+    }
+    const { whole } = typing;
+    const before = line.said ?? "";
+    if (before.length >= whole.length) {
+      if (!this.pending) this.finish();
+      return;
+    }
+    if (!before && !isHurried) shell.say(HURRY);
+    let letters = isHurried ? whole.length : before.length + 1;
+    while (letters < whole.length && !whole[letters - 1].trim()) letters += 1;
+    line.said = whole.slice(0, letters);
+    line.status = undefined;
+    if (!before || line.said.split("\n").length !== before.split("\n").length) this.refresh();
+    else typing.label?.setText(line.said);
+    if (!isHurried) babble(shell, letters);
+  }
+
+  private finish() {
+    const { typing } = this;
+    if (!typing) return;
+    typing.timer.remove();
+    typing.line.said = typing.line.status = undefined;
+    this.refresh();
+    this.typing = null;
+  }
+
+  private refresh() {
+    const { shell, typing } = this;
+    if (!typing) return shell.redraw();
+    const kept = shell.at;
+    const isFollowing = typing.at === null || Math.abs(typing.at - kept) <= NEAR;
+    shell.redraw();
+    if (!typing.label) return;
+    let top = typing.label.parentContainer;
+    while (top.parentContainer) top = top.parentContainer;
+    top.emit("reveal", typing.label);
+    typing.at = shell.at;
+    if (!isFollowing) shell.at = kept;
+  }
+
   private restart() {
+    this.finish();
     this.lines = [];
     this.conversation = null;
     this.field.setValue("");
@@ -235,12 +321,13 @@ export class Reception implements App {
     this.pending = pending;
     this.fresh.setOff(pending !== null);
     this.send.setOff(pending !== null);
-    this.shell.redraw();
+    this.refresh();
   }
 
   private async ask(question: string) {
     const content = question.trim();
     if (!content || this.pending) return;
+    this.finish();
     if (this.conversation && this.conversation !== keptConversation()) {
       this.conversation = null;
       this.lines = [];
@@ -266,8 +353,7 @@ export class Reception implements App {
           text: (words) => {
             judge();
             reply.words += words;
-            reply.status = undefined;
-            this.shell.redraw();
+            this.type(reply);
           },
           tool: (name) => {
             reply.status = searching(name);
@@ -296,7 +382,7 @@ export class Reception implements App {
       roster.close();
       this.alert(FAILED);
     }
-    reply.status = undefined;
+    if (!this.typing) reply.status = undefined;
     this.hold(null);
   }
 }

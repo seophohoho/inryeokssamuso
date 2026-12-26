@@ -253,6 +253,8 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
     bodies, inks, seen = {c["name"]: c for c in m["characters"]}, {PALETTE[t] for t in tones} | {PALETTE["OUT"]}, {}
     for h in items:
         c, sheet = bodies[h["body"]], load(h["file"])
+        style = h["name"].partition("_")[0]
+        expected_hidden = 2 if style in shades else int(style in patches)
         body, w, hh = load(c["file"]), c["frame_width"], c["frame_height"]
         if sheet.size != body.size:
             wrong.append("%s does not match the body sheet" % h["name"])
@@ -281,11 +283,11 @@ def check_worn(m, kind, items, tones, shades=(), blank=(), patches=()):
                 if gap:
                     wrong.append("%s leaves a gap against the body: %s" % (name, sorted(gap)))
                 a, b = img.getchannel("A").load(), under.load()
-                if d == "S" and h["name"] not in shades:
+                if d == "S":
                     eyes = {(x, y) for y in range(18, 30) for x in range(18, 30) if b[x, y][:3] == PALETTE["OUT"] and b[x - 1, y][3] and b[x + 1, y][3]
                             and PALETTE["OUT"] not in (b[x - 1, y][:3], b[x + 1, y][:3])}
                     hidden = sum(sum(side(x) and not a[x, y] for x, y in eyes) < 2 for side in (lambda x: x < 24, lambda x: x >= 24))
-                    if hidden != (h["name"] in patches):
+                    if hidden != expected_hidden:
                         wrong.append("%s hides %d eyes" % (name, hidden))
     check("%s sheets line up with the body and keep the eyes visible" % kind, wrong)
 
@@ -824,7 +826,8 @@ def main():
     check_worn(m, "bottom", m["bottoms"], dyes)
     check_worn(m, "shoe", m["shoes"], dyes, blank=(("N", "sit"),))
     check_worn(m, "hat", shared(m["hats"]), dyes)
-    check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles"), blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
+    check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles", "slim", "cinema", "heart", "shutter", "visor"),
+               blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
     check_vehicles(m)
     check_smoke(m)
     check_pets(m)
