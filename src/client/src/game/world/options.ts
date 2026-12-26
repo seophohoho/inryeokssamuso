@@ -11,7 +11,7 @@ export const CHOICES = {
   },
 } as const;
 export const VOLUMES = {
-  sound: { title: "연출 소리", words: "뽑기와 교육생 소개 연출에서 나는 소리입니다." },
+  sound: { title: "배경음악", words: "뽑기와 교육생 소개 연출에서 나는 소리입니다." },
   effect: { title: "효과음", words: "버튼과 사물을 누를 때, 안내원이 말할 때 나는 소리입니다." },
 } as const;
 export const LOUDEST = 10;
