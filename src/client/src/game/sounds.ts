@@ -12,26 +12,41 @@ export const SCOUT = [
   "scout_fall", "scout_spot", "scout_land", "scout_slam", "scout_blip", "scout_chime", "scout_cut", "scout_turn", "scout_fail",
 ] as const;
 export const CLICK = "ui_click" as const;
+const ENGINES = ["engine_car_idle", "engine_car_run", "engine_sports_idle", "engine_sports_run", "engine_bike_idle", "engine_bike_run"] as const;
+export const EFFECTS = [CLICK, ...ENGINES] as const;
 const CUE = "click";
 const UNLOCKED = "unlocked";
 const BEAT = 4;
 const MURMUR = 0.4;
 const STEP = 0.14;
 const LEAD = 0.25;
+const ROAR = 0.4;
+const PUSH = 1.6;
+const GLIDE = 0.04;
+const FADE = 0.3;
+const GEARS = { idle: 1, run: 1.2 };
 const SPANS = { scout_tense: 5.581406, scout_theme: 14.545465, scout_tear: 0.9 };
 
-export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | typeof CLICK;
+export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | (typeof EFFECTS)[number];
+export type EngineKind = "car" | "sports" | "bike";
 
 export interface Loop {
   turn: (amount: number) => void;
   stop: () => void;
 }
 
+export interface Motor {
+  turn: (rev: number, gas: number, pitch: number, volume: number) => void;
+  stop: () => void;
+}
+
+const LOWEST: Record<EngineKind, number> = { car: 34 / 125, sports: 52 / 265, bike: 30 / 170 };
+
 const keyOf = (name: SoundName) => `sound:${name}`;
 const fileOf = (name: SoundName) => assetUrl(`sounds/${name}.mp3`);
 
 export function queueSounds(scene: Phaser.Scene, options: Options) {
-  const names: SoundName[] = [...(levelOf(options, "sound") ? SCOUT : []), ...(levelOf(options, "effect") ? [CLICK] : [])];
+  const names: SoundName[] = [...(levelOf(options, "sound") ? SCOUT : []), ...(levelOf(options, "effect") ? EFFECTS : [])];
   for (const name of names) scene.load.audio(keyOf(name), fileOf(name));
 }
 
@@ -48,6 +63,40 @@ export function playClicks(scene: Phaser.Scene, options: Options) {
     if (!sound.locked) speaker.play(CLICK, 0, gain);
     else if (gain === 1 && !sound.listenerCount(UNLOCKED)) sound.once(UNLOCKED, () => speaker.play(CLICK));
   });
+}
+
+export function motorOf({ cache, sound }: Phaser.Scene, kind: EngineKind): Motor | null {
+  if (sound.locked || !("context" in sound)) return null;
+  const [idle, run]: (AudioBuffer | undefined)[] = [cache.audio.get(keyOf(`engine_${kind}_idle`)), cache.audio.get(keyOf(`engine_${kind}_run`))];
+  if (!idle || !run) return null;
+  const { context, destination } = sound;
+  const track = (buffer: AudioBuffer, span: number) => {
+    const source = context.createBufferSource();
+    const gain = context.createGain();
+    Object.assign(source, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + span });
+    gain.gain.value = 0;
+    source.connect(gain).connect(destination);
+    source.start(0, LEAD + Math.random() * span);
+    return { source, gain: gain.gain };
+  };
+  const [slow, fast] = [track(idle, GEARS.idle), track(run, GEARS.run)];
+  const glide = (param: AudioParam, value: number) => param.setTargetAtTime(value, context.currentTime, GLIDE);
+  return {
+    turn: (rev, gas, pitch, volume) => {
+      const loud = volume * STEP * ROAR;
+      glide(slow.source.playbackRate, pitch * (1 + rev));
+      glide(fast.source.playbackRate, pitch * LOWEST[kind] ** (1 - rev));
+      glide(slow.gain, loud * Math.cos((gas * Math.PI) / 2));
+      glide(fast.gain, loud * Math.sin((gas * Math.PI) / 2) * (1 + PUSH * (1 - rev)));
+    },
+    stop: () => {
+      for (const { source, gain } of [slow, fast]) {
+        gain.cancelScheduledValues(context.currentTime);
+        glide(gain, 0);
+        source.stop(context.currentTime + FADE);
+      }
+    },
+  };
 }
 
 export class Speaker {

@@ -6,7 +6,7 @@ import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
 import type { Link, LinkState } from "../net/link";
 import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
-import { CLICK, click, Speaker } from "../sounds";
+import { EFFECTS, click, Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { closeField, openedField, steerField } from "../ui/field";
 import { icon, paper, text } from "../ui/flow";
@@ -140,7 +140,7 @@ export class HudScene extends Phaser.Scene {
     mark();
     const rename = () => this.overhead.rename(this.world.nickname);
     const tune = (key: OptionKey) => {
-      if ((key === "effect" || key === "master") && levelOf(this.world.options, "effect")) new Speaker(this, this.world.options).load(CLICK);
+      if ((key === "effect" || key === "master") && levelOf(this.world.options, "effect")) new Speaker(this, this.world.options).load(...EFFECTS);
     };
     events.on("say", say).on("keys", mark).on("renamed", rename).on("option", tune);
     const heard = {
