@@ -10,10 +10,7 @@ export const CHOICES = {
     choices: [["off", "숨기기"], ["on", "보기"]],
   },
 } as const;
-export const VOLUMES = {
-  sound: { title: "배경음악", words: "뽑기와 교육생 소개 연출에서 나는 소리입니다." },
-  effect: { title: "효과음", words: "버튼과 사물을 누를 때, 안내원이 말할 때 나는 소리입니다." },
-} as const;
+export const VOLUMES = { sound: "배경음악", effect: "효과음" } as const;
 export const LOUDEST = 10;
 
 const USUAL = 5;

@@ -197,10 +197,8 @@ export class Settings implements App {
   }
 
   private volume(flow: Flow, key: VolumeKey) {
-    const { title, words } = VOLUMES[key];
     const sample = SAMPLES[key];
-    flow.text(title, { size: SIZE.small, color: SOFT, bold: true }, 27);
-    flow.text(words, { size: SIZE.small, color: SOFT }, 3);
+    flow.text(VOLUMES[key], { size: SIZE.body, bold: true }, 27);
     const pick = (value: number) => {
       if (!this.world.choose(key, value)) this.shell.say(UNSAVED);
       this.speaker.stop(sample);
