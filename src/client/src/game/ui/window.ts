@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import { HEIGHT, WIDTH } from "../size";
+import { cue } from "../sounds";
 import { Button } from "./button";
 import { closeField } from "./field";
 import { Flow, icon, paper, text, type Node } from "./flow";
@@ -88,7 +89,7 @@ export class WindowScene extends Phaser.Scene {
     const { locked, bare } = this.app;
     const cover = new Phaser.GameObjects.Rectangle(this, 0, 0, WIDTH, HEIGHT, SHADE, locked ? 0 : bare ? 0.85 : 0.5).setOrigin(0).setInteractive();
     if (bare) cover.on("pointerdown", () => this.app.tap?.());
-    else if (!locked) cover.on("pointerdown", () => this.close());
+    else if (!locked) cover.on("pointerdown", () => this.dismiss());
     const body = new Skin(this, "window", W, H).setPosition(X, Y).setInteractive({ cursor: "default" }).setVisible(!bare);
     this.title = text(this, "", { size: SIZE.title, bold: true }).setOrigin(0, 0.5).setPosition(MAIN.x + PAD, LINE);
     this.note = text(this, "", { size: SIZE.small, color: SOFT }).setPosition(MAIN.x + PAD, MAIN.y + MAIN.h + 12);
@@ -180,6 +181,12 @@ export class WindowScene extends Phaser.Scene {
     this.quiet?.remove();
     this.note.setText(words).setColor(ACCENT).setFontStyle("bold");
     this.quiet = this.time.delayedCall(FRESH, () => this.hush());
+  }
+
+  dismiss() {
+    if (!this.isOpen) return;
+    cue(this, "ui_click");
+    this.close();
   }
 
   close() {

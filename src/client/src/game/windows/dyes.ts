@@ -75,9 +75,10 @@ export class DyeRow {
     const left = x + label.width + 15;
     const frame = new Skin(shell, "field", 84, 57).setPosition(left, y);
     this.swatch = new Phaser.GameObjects.Rectangle(shell, left + 9, y + 9, 66, 39, 0).setOrigin(0);
-    onTap(frame, () => {
+    const pick = () => {
       if (!dye.isOff?.()) openPicker(shell, { x: left, y, below: 63 }, this.shown, (color) => dye.tint(color));
-    });
+    };
+    onTap(frame, pick, () => (dye.isOff?.() ? null : "ui_pick"));
     this.code = new Field(shell, {
       width: 162,
       max: 7,

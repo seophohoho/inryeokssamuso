@@ -7,6 +7,7 @@ import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
+import { cue, type Effect } from "../sounds";
 import { BLUE } from "../ui/theme";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
@@ -32,6 +33,14 @@ const HEAD = 54;
 const OPENING = 220;
 const ROW = 0.2;
 const TYPED = 450;
+const TOUCHES: Record<string, Effect> = {
+  recruitment_board: "ui_board",
+  contest_board: "ui_board",
+  student_board: "ui_board",
+  reception: "ui_desk",
+  gacha: "ui_coin",
+  cafe: "ui_cup",
+};
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
@@ -401,8 +410,10 @@ export class HallScene extends Phaser.Scene {
     if (userId === this.world.me.user_id) {
       const perch = this.chairs.get(seatId);
       if (!perch || this.world.link.wishedSeat !== seatId) return;
+      const isNew = this.seated?.seat.id !== seatId;
       this.getUp();
       this.seated = this.sitDown(perch, this.world.look.laptop);
+      if (isNew) cue(this, "ui_sit");
       return;
     }
     const perch = this.chairs.get(seatId);
@@ -619,6 +630,7 @@ export class HallScene extends Phaser.Scene {
 
   private rise() {
     if (!this.isSitting) return;
+    if (this.seated) cue(this, "ui_rise");
     this.getUp();
     this.world.link.rise();
   }
@@ -666,7 +678,9 @@ export class HallScene extends Phaser.Scene {
   private greet(userId: string) {
     const look = this.remotes.get(userId)?.look;
     const player = this.mapState()?.players.get(userId);
-    if (look && player) this.hud.meet({ userId, nickname: player.nickname, look });
+    if (!look || !player) return;
+    cue(this, "ui_pick");
+    this.hud.meet({ userId, nickname: player.nickname, look });
   }
 
   private click(point: Spot) {
@@ -684,6 +698,7 @@ export class HallScene extends Phaser.Scene {
     } else if (thing.trip) {
       this.travel(thing.trip);
     } else {
+      cue(this, TOUCHES[thing.facility ?? ""] ?? "ui_pick");
       this.hud.use(thing.facility, this.titleOf(thing));
     }
   }
@@ -691,6 +706,7 @@ export class HallScene extends Phaser.Scene {
   private travel({ room }: Trip) {
     this.rise();
     this.traveling = true;
+    cue(this, "ui_door");
     this.world.link.send("map_travel", { map_key: room });
   }
 
