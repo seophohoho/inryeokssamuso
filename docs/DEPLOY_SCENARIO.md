@@ -78,7 +78,7 @@ flowchart LR
 | **Phase 4** | Oracle 서버 초기 세팅 (Swap, Docker, ES 설정, `.env`, 백업 버킷)                    |      30분 | Phase 2, Phase 3                        |
 | **Phase 5** | 외부 서비스 연동 (GitHub OAuth App, PAT, Mattermost 슬래시 커맨드, AI 키)        |      20분 | Phase 3 (도메인 확정)                   |
 | **Phase 6** | 코드 준비 + GitHub Actions(미러/CI/배포) + Self-Hosted Runner 설치                  |      30분 | Phase 1, Phase 4                        |
-| **Phase 7** | 첫 자동 배포 + SSL 인증서 발급 + ES 색인 + 관리자 생성 + 백업 테스트                |      25분 | Phase 5, Phase 6                        |
+| **Phase 7** | 첫 자동 배포 + SSL 인증서 발급 + ES 색인 + 백업 테스트                              |      25분 | Phase 5, Phase 6                        |
 | **Phase 8** | 최종 동작 검증 + Cloudflare 프록시 전환(선택) + 운영·롤백 가이드                    |      15분 | Phase 7                                 |
 
 ---
@@ -1067,17 +1067,14 @@ sudo -u deployer sh scripts/deploy/init-cert.sh
    - **Grafana (모니터링)**: `http://localhost:3000` (로그인 없음)
    - **Airflow**: `http://localhost:8090`
 
-### 7-4. Django 관리자 계정 만들기 & DB 백업 1회 테스트
+### 7-4. DB 백업 1회 테스트
 
 Oracle 서버 SSH 터미널에서 실행합니다.
 
 ```sh
 cd /srv/insa
 
-# 1. Django 관리자(/admin/) 계정 생성
-sudo -u deployer docker compose -f docker-compose.prod.yml exec api python manage.py createsuperuser
-
-# 2. DB 백업 DAG 1회 수동 실행
+# DB 백업 DAG 1회 수동 실행
 sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-scheduler airflow dags trigger database_backup
 ```
 
@@ -1097,7 +1094,6 @@ sudo -u deployer docker compose -f docker-compose.prod.yml exec -T airflow-sched
   - `curl https://<내_도메인>/api/v1/health` → 200 OK
   - `curl https://<내_도메인>/realtime/health` → 200 OK
 - [ ] **내부 API 외부 차단 확인**: `curl -I https://<내_도메인>/internal/v1/health` → 반드시 `404`
-- [ ] **관리자 화면 CSS 확인**: `https://<내_도메인>/admin/` 접속 시 스타일이 깨지지 않고 로그인 가능
 - [ ] **민감 포트 외부 차단 확인** (내 맥북 터미널에서 실행, 모두 타임아웃/거부되어야 정상!):
   - `nc -vz -w 3 <서버_고정_IP> 9200` (차단)
   - `nc -vz -w 3 <서버_고정_IP> 8090` (차단)
