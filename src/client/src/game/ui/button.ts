@@ -1,5 +1,4 @@
 import * as Phaser from "phaser";
-import { hover } from "../sounds";
 import { clip, icon, text } from "./flow";
 import { Skin } from "./skin";
 import { onTap } from "./tap";
@@ -21,12 +20,6 @@ export interface ButtonLook {
 }
 
 const tint = (color: string) => Phaser.Display.Color.HexStringToColor(color).color;
-
-function isEntering(skin: Skin, { camera, prevPosition, isDown, wasTouch }: Phaser.Input.Pointer) {
-  if (isDown || wasTouch) return false;
-  const { x, y } = camera.getWorldPoint(prevPosition.x, prevPosition.y);
-  return !skin.getBounds().contains(x, y);
-}
 
 export class Button extends Phaser.GameObjects.Container {
   readonly skin: Skin;
@@ -58,9 +51,6 @@ export class Button extends Phaser.GameObjects.Container {
       if (!this.disabled) done(pointer);
     };
     onTap(this.skin, tap, () => this.disabled);
-    this.skin.on("pointerover", (pointer: Phaser.Input.Pointer) => {
-      if (!this.disabled && isEntering(this.skin, pointer)) hover(scene);
-    });
     const watch = (event: string, change: () => void) =>
       this.skin.on(event, () => {
         change();

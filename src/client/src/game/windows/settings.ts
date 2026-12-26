@@ -1,4 +1,4 @@
-import { Speaker, type SoundName } from "../sounds";
+import { CLICK, Speaker, type SoundName } from "../sounds";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
 import { Slider } from "../ui/inputs";
@@ -15,7 +15,7 @@ const COLUMNS = 3;
 const KEY = 132;
 const ROW = 36;
 const ROW_GAP = 3;
-const SAMPLES: Record<VolumeKey, SoundName> = { sound: "land_common", effect: "ui_click" };
+const SAMPLES: Record<VolumeKey, SoundName> = { sound: "land_common", effect: CLICK };
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
 const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
 const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
