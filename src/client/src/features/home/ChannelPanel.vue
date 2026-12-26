@@ -42,7 +42,7 @@ async function join(channel: number) {
 }
 
 function exit(event: KeyboardEvent) {
-  if (event.key === "Escape" && !joining.value) emit("back");
+  if (event.key === "Escape") close.value?.click();
 }
 
 onMounted(() => {

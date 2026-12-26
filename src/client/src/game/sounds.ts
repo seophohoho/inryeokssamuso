@@ -13,6 +13,7 @@ export const SCOUT = [
 ] as const;
 export const CLICK = "ui_click" as const;
 const CUE = "click";
+const UNLOCKED = "unlocked";
 const BEAT = 4;
 const MURMUR = 0.4;
 const STEP = 0.14;
@@ -34,16 +35,18 @@ export function queueSounds(scene: Phaser.Scene, { sound, effect }: Options) {
   for (const name of names) scene.load.audio(keyOf(name), fileOf(name));
 }
 
-export const click = (scene: Phaser.Scene, gain = 1) => void scene.game.events.emit(CUE, gain);
+export const click = ({ game }: Pick<Phaser.Scene, "game">, gain = 1) => void game.events.emit(CUE, gain);
 
 export function babble(scene: Phaser.Scene, letters: number) {
   if (letters % BEAT === 1) click(scene, MURMUR);
 }
 
 export function playClicks(scene: Phaser.Scene, options: Options) {
+  const { game, sound } = scene;
   const speaker = new Speaker(scene, options);
-  scene.game.events.on(CUE, (gain: number) => {
-    if (!scene.sound.locked) speaker.play(CLICK, 0, gain);
+  game.events.on(CUE, (gain: number) => {
+    if (!sound.locked) speaker.play(CLICK, 0, gain);
+    else if (gain === 1 && !sound.listenerCount(UNLOCKED)) sound.once(UNLOCKED, () => speaker.play(CLICK));
   });
 }
 
