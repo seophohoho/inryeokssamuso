@@ -497,6 +497,7 @@ export interface MapTravel {
   map_key: string;
 }
 export interface PopularityVote {
+  client_vote_id: string;
   target_id: Uuid;
   value: VoteValue;
 }
@@ -612,11 +613,11 @@ export interface TravelFailed {
   code: "INVALID_MAP";
 }
 export interface PopularityVoted {
-  target_id: Uuid;
+  client_vote_id: string;
   popularity: Popularity;
 }
 export interface PopularityFailed {
-  target_id: Uuid;
+  client_vote_id: string;
   code: "SELF_VOTE" | "NOT_HERE" | "TOO_FAST" | "VOTE_COOLDOWN" | "VOTE_FAILED";
   message?: string;
 }

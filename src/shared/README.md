@@ -129,8 +129,8 @@ Colyseus 메시지 타입 이름은 `$defs`의 키와 같다.
 | 실시간 → 화면 | `travel_failed` | 맵을 옮기지 못함. 보낸 사람에게만 |
 | 실시간 → 화면 | `study_ended` | 일어나서 공부가 끝남. 일어난 사람에게만 |
 | 실시간 → 화면 | `study_end_failed` | 공부 끝을 저장하지 못함. 일어난 사람에게만 |
-| 실시간 → 화면 | `popularity_voted` | 저장에 성공한 인기도와 바뀐 합계. 누른 사람에게만 |
-| 실시간 → 화면 | `popularity_failed` | 인기도를 바꾸지 못함. 누른 사람에게만. `VOTE_COOLDOWN`이면 `message`에 남은 시간 |
+| 실시간 → 화면 | `popularity_voted` | 저장에 성공한 인기도와 바뀐 합계. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만 |
+| 실시간 → 화면 | `popularity_failed` | 인기도를 바꾸지 못함. `client_vote_id`로 어느 요청의 답인지 알린다. 누른 사람에게만. `VOTE_COOLDOWN`이면 `message`에 남은 시간 |
 | 실시간 → 화면 | `time_sync_result` | `time_sync_request`의 답 |
 
 ### 룸과 맵

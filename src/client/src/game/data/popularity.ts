@@ -17,18 +17,19 @@ export type Vote = (value: VoteValue) => Promise<number>;
 export function voteFor(link: Link, target: string): Vote {
   return (value) =>
     new Promise((resolve, reject) => {
+      const id = crypto.randomUUID();
       const settle = (finish: () => void) => {
         link.events.off("popularity_voted", voted).off("popularity_failed", failed).off("state", cut);
         finish();
       };
-      const voted = ({ target_id, popularity }: PopularityVoted) => {
-        if (target_id === target) settle(() => resolve(popularity));
+      const voted = ({ client_vote_id, popularity }: PopularityVoted) => {
+        if (client_vote_id === id) settle(() => resolve(popularity));
       };
-      const failed = ({ target_id, code, message }: PopularityFailed) => {
-        if (target_id === target) settle(() => reject(refusal(code, message)));
+      const failed = ({ client_vote_id, code, message }: PopularityFailed) => {
+        if (client_vote_id === id) settle(() => reject(refusal(code, message)));
       };
       const cut = () => settle(() => reject(refusal("VOTE_FAILED")));
       link.events.on("popularity_voted", voted).on("popularity_failed", failed).on("state", cut);
-      link.send("popularity_vote", { target_id: target, value });
+      link.send("popularity_vote", { client_vote_id: id, target_id: target, value });
     });
 }
