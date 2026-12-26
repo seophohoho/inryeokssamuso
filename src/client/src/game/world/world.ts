@@ -1,5 +1,5 @@
 import * as Phaser from "phaser";
-import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput } from "@shared/types/contracts";
+import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, OnboardingInput, StudentDetail } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchMe } from "@/shared/auth/api";
@@ -7,12 +7,12 @@ import { Board } from "../board/board";
 import { contestList } from "../board/contests";
 import { postList } from "../board/posts";
 import { profilePage } from "../board/profile";
-import { studentList } from "../board/students";
+import { studentDetail, studentList } from "../board/students";
 import { itemKey } from "../character/catalog";
 import type { ClosetFile, Slot } from "../character/closet";
 import { DRINKS, type Drink } from "../character/drinks";
 import { lookOf, outfitOf, sameLook, type Look } from "../character/look";
-import { createGuild } from "../data/guild";
+import { createGuild, type Guild } from "../data/guild";
 import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiveDrink, fetchGacha, fetchItems, finishGuide, orderDrink, pullGacha, saveCharacter } from "../data/server";
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
@@ -31,8 +31,10 @@ export class World {
   readonly events = new Phaser.Events.EventEmitter();
   readonly boards: Record<string, Board>;
   readonly profile: Board;
+  readonly guild: Guild;
   readonly link: Link;
   readonly crowd = new Set<Figure>();
+  met: Look | null = null;
   look!: Look;
   points = 0;
   running = false;
@@ -68,13 +70,17 @@ export class World {
         this.recount().catch(() => {});
       })
       .on("resumed", () => this.report(this.unreported));
-    const guild = createGuild(me.user_id);
+    const guild = (this.guild = createGuild(me.user_id));
     this.boards = {
       recruitment_board: new Board("팀원 모집 게시판", postList, guild),
       contest_board: new Board("공모전 게시판", contestList, guild),
       student_board: new Board("교육생 목록 게시판", studentList, guild),
     };
     this.profile = new Board("프로필", profilePage(me), guild);
+  }
+
+  profileOf(student: StudentDetail) {
+    return new Board("프로필", studentDetail(student.user_id, { title: "프로필", known: student }), this.guild);
   }
 
   async load(closet: ClosetFile) {
@@ -282,7 +288,7 @@ export class World {
   }
 
   get inUse() {
-    return [...this.crowd].flatMap((figure) => figure.looks);
+    return [...[...this.crowd].flatMap((figure) => figure.looks), ...(this.met ? [this.met] : [])];
   }
 
   async moveTo(channel: number) {

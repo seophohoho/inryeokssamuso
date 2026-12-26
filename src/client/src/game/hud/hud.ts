@@ -20,6 +20,7 @@ import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
 import type { World } from "../world/world";
 import { Cafe } from "../windows/cafe";
+import { openCard, type Met } from "../windows/card";
 import { Gacha } from "../windows/gacha";
 import { guideIn, openGuide } from "../windows/guide";
 import { Reception } from "../windows/reception";
@@ -185,6 +186,12 @@ export class HudScene extends Phaser.Scene {
     else if (facility === "cafe") this.show(new Cafe(this.world));
     else if (facility && this.world.boards[facility]) this.show(this.world.boards[facility]);
     else this.talk(title, "아직 연결한 기능이 없습니다.");
+  }
+
+  meet(met: Met) {
+    this.hall.rest();
+    this.hush();
+    openCard(this, this.world, met, (student) => this.show(this.world.profileOf(student)));
   }
 
   stranger(name: string, since: () => number | null) {

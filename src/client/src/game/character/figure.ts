@@ -1,5 +1,6 @@
 import type * as Phaser from "phaser";
 import { COMPASS, type Spot } from "@shared/logic/room";
+import { BLUE } from "../ui/theme";
 import { cutOf, type ClosetFile, type VehicleItem } from "./closet";
 import { rideOf, type Look } from "./look";
 import { bringSheets, rideKey, sheetKeys } from "./sheets";
@@ -11,6 +12,8 @@ const UNDER = 0.1;
 const OVER = 0.5;
 const SMOKE = { gap: 6, up: 3, sway: 1, leap: 48, over: 0.1, step: 0.05 };
 const HEADROOM = 10;
+const BODY = { half: 11, tall: 48 };
+const RIM = { under: 1e-3, sides: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
 
 interface Puff {
   images: Phaser.GameObjects.Image[];
@@ -72,6 +75,7 @@ function rideShadowTexture(scene: Phaser.Scene, { long, wide, ahead: lead }: Veh
 export class Figure {
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly images: Phaser.GameObjects.Image[] = [];
+  private readonly rim: Phaser.GameObjects.Image[] = [];
   private car: Car | null = null;
   private readonly puffs: Puff[] = [];
   private trail = SMOKE.gap;
@@ -80,7 +84,7 @@ export class Figure {
   private clock = 0;
   private frame = 0;
   private riding = false;
-  private depth = 0;
+  depth = 0;
   private worn: Look | null = null;
   private wanted: Look | null = null;
 
@@ -98,6 +102,12 @@ export class Figure {
 
   get rise() {
     return this.riding && this.car ? Math.max(0, this.car.item.lift - HEADROOM) : 0;
+  }
+
+  covers({ x, y }: Spot) {
+    const { spot } = this;
+    const foot = spot.y - (this.riding && this.car ? this.car.item.lift : 0);
+    return Math.abs(x - spot.x) <= BODY.half && y >= foot - BODY.tall && y <= spot.y;
   }
 
   get looks() {
@@ -126,8 +136,20 @@ export class Figure {
     this.lift(this.depth);
   }
 
+  glow(on: boolean) {
+    const car = this.riding && this.car ? [this.car.back, this.car.front] : [];
+    const copies = on ? [...this.images, ...car].flatMap((image) => RIM.sides.map(([dx, dy]) => ({ image, dx, dy }))) : [];
+    while (this.rim.length > copies.length) this.rim.pop()!.destroy();
+    copies.forEach(({ image, dx, dy }, i) => {
+      const { x, y, originX, originY } = image;
+      this.rim[i] ??= this.scene.add.image(0, 0, image.texture.key).setTintFill(BLUE);
+      this.rim[i].setTexture(image.texture.key, image.frame.name).setOrigin(originX, originY).setPosition(x + dx, y + dy).setDepth(this.depth - RIM.under);
+    });
+  }
+
   destroy() {
     this.turn++;
+    this.glow(false);
     this.shadow.destroy();
     for (const { images } of this.puffs.splice(0)) images.forEach((image) => image.destroy());
     for (const image of this.images.splice(0)) image.destroy();

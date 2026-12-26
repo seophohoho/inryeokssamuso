@@ -191,7 +191,7 @@ export class HallScene extends Phaser.Scene {
         this.view.zoomBy(factor, now, before);
       },
       wheel: (factor, p) => this.view.zoomBy(factor, this.walking ? null : p),
-      tap: (p) => this.click(this.aim(p)),
+      tap: (p) => this.click(p),
     });
 
     const change = () => this.drawBodies();
@@ -283,7 +283,8 @@ export class HallScene extends Phaser.Scene {
     this.view.update(ms);
     this.hud.follow(this.over(this.figure));
     for (const remote of this.remotes.values()) remote.overhead.follow(this.over(remote.figure));
-    if (!this.leaving) this.light();
+    if (this.leaving) this.glow(null);
+    else this.light();
   }
 
   private mount() {
@@ -652,8 +653,28 @@ export class HallScene extends Phaser.Scene {
     return top?.host?.unit ? top.host : null;
   }
 
-  private click(thing: Thing | null) {
-    if (thing && !thing.seats.length && !this.leaving && !this.traveling) this.use(thing);
+  private meet(point: Spot, thing: Thing | null) {
+    const spot = this.view.toWorld(point);
+    let met: { userId: string; depth: number } | null = null;
+    for (const [userId, { figure }] of this.remotes) {
+      if (figure.depth > (met?.depth ?? -Infinity) && figure.covers(spot)) met = { userId, depth: figure.depth };
+    }
+    if (!met || (thing && !thing.seats.length && thing.depth > met.depth)) return null;
+    return met.userId;
+  }
+
+  private greet(userId: string) {
+    const look = this.remotes.get(userId)?.look;
+    const player = this.mapState()?.players.get(userId);
+    if (look && player) this.hud.meet({ userId, nickname: player.nickname, look });
+  }
+
+  private click(point: Spot) {
+    if (this.leaving || this.traveling) return;
+    const thing = this.aim(point);
+    const userId = this.meet(point, thing);
+    if (userId) this.greet(userId);
+    else if (thing && !thing.seats.length) this.use(thing);
   }
 
   private use(thing: Thing) {
@@ -729,12 +750,19 @@ export class HallScene extends Phaser.Scene {
     this.turning = 0;
   }
 
+  private glow(met: string | null) {
+    for (const [userId, { figure }] of this.remotes) figure.glow(userId === met);
+  }
+
   private light() {
     const [x, y] = COMPASS[this.facing];
     const size = Math.hypot(x + y, y - x);
     const { activePointer: mouse, manager } = this.input;
     const aimed = mouse.event && !mouse.wasTouch && manager.isOver && !this.dragging && !this.hud.isBusy && !this.hud.covers(mouse);
-    const hovered = aimed ? this.aim(mouse) : null;
+    const under = aimed ? this.aim(mouse) : null;
+    const met = aimed ? this.meet(mouse, under) : null;
+    const hovered = met ? null : under;
+    this.glow(met);
     const lit = this.seated ? new Set(hovered ? [hovered] : []) : lightUp(this.usables, this.at, hovered);
     for (const { things } of this.units) {
       const on = things.some((thing) => lit.has(thing));
@@ -745,7 +773,7 @@ export class HallScene extends Phaser.Scene {
     }
     const ahead = { x: (x + y) / size, y: (y - x) / size };
     this.target = this.seated ? null : pickTarget(lit, this.at, ahead, hovered);
-    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : hovered && !hovered.seats.length ? "pointer" : "grab");
+    this.point(this.hud.isBusy ? "default" : this.dragging ? "grabbing" : met ? "help" : hovered && !hovered.seats.length ? "pointer" : "grab");
     const keyed = this.hud.isBusy ? null : (this.target?.unit ?? null);
     const shown = this.units.filter((unit) => !unit.seat || unit.things.some((thing) => lit.has(thing)));
     this.hud.label(

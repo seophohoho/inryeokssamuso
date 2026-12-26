@@ -8,4 +8,5 @@ urlpatterns = [
     path("chat-messages", views.InternalChatMessagesView.as_view()),
     path("study-sessions", views.InternalStudySessionsView.as_view()),
     path("study-sessions/<uuid:session_id>", views.InternalStudySessionView.as_view()),
+    path("popularity-votes", views.InternalPopularityVotesView.as_view()),
 ]

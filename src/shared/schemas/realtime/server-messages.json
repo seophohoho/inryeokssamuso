@@ -54,6 +54,28 @@
       "required": ["map_key", "code"],
       "examples": [{ "map_key": "nowhere", "code": "INVALID_MAP" }]
     },
+    "popularity_voted": {
+      "type": "object",
+      "properties": {
+        "target_id": { "$ref": "../common.json#/$defs/uuid" },
+        "popularity": { "$ref": "../profile.json#/$defs/popularity" }
+      },
+      "required": ["target_id", "popularity"],
+      "examples": [{ "target_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "popularity": 4 }]
+    },
+    "popularity_failed": {
+      "type": "object",
+      "properties": {
+        "target_id": { "$ref": "../common.json#/$defs/uuid" },
+        "code": { "type": "string", "enum": ["SELF_VOTE", "NOT_HERE", "TOO_FAST", "VOTE_COOLDOWN", "VOTE_FAILED"] },
+        "message": { "type": "string" }
+      },
+      "required": ["target_id", "code"],
+      "examples": [
+        { "target_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "code": "VOTE_COOLDOWN", "message": "12분 뒤에 다시 할 수 있습니다." },
+        { "target_id": "8a2d4e6f-1b3c-4d5e-8f9a-0b1c2d3e4f5a", "code": "NOT_HERE" }
+      ]
+    },
     "time_sync_result": {
       "type": "object",
       "properties": {

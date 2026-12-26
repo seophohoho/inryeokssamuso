@@ -32,6 +32,7 @@
 erDiagram
     users ||--o| profiles : "프로필"
     users ||--o{ refresh_tokens : "재발급 토큰"
+    users ||--o{ popularity_votes : "준 인기도, 받은 인기도"
     profiles ||--o{ profile_projects : "프로젝트 경험"
     profiles ||--o{ profile_technologies : "보유 기술"
     technologies ||--o{ profile_technologies : ""
@@ -57,6 +58,11 @@ erDiagram
         uuid id PK
         uuid user_id FK, UK
         uuid photo_key UK
+    }
+    popularity_votes {
+        uuid id PK
+        uuid voter_id FK
+        uuid target_id FK
     }
     profile_projects {
         uuid id PK
@@ -142,6 +148,17 @@ erDiagram
 | interest_domains | text[] | | | 관심 분야. 선택지는 `config/choices.json`, API는 자유 문자열 |
 | created_at | timestamptz | | | |
 | updated_at | timestamptz | | | |
+
+#### popularity_votes
+
+| 컬럼 | 타입 | 키 | NULL | 설명 |
+|---|---|---|---|---|
+| voter_id | uuid | FK | | users. 누른 사람 |
+| target_id | uuid | FK | | users. 받은 사람. 누른 사람과 같을 수 없다(CHECK) |
+| value | smallint | | | `1`, `-1`(CHECK) |
+| created_at | timestamptz | | | 누른 시각. 30분 제한의 기준 |
+
+인덱스: `(voter_id, created_at DESC)`, `(target_id)`
 
 #### profile_projects
 
@@ -817,7 +834,7 @@ erDiagram
 | M19 캐릭터 | characters, character_positions |
 | M20 실시간 동기화 | character_positions. 접속 상태는 실시간 서버 메모리 |
 | M21 시설 상호작용 | 시설 목록은 정적 설정 |
-| S05 사용자 상호작용 | profiles, notification_logs, activity_events |
+| S05 사용자 상호작용 | profiles, popularity_votes, notification_logs, activity_events |
 | S06 실시간 채팅 | chat_messages |
 | S07 팀 추천 | recommendation_requests, recommendation_items |
 | S08 공모전 추천 | recommendation_requests, recommendation_items |

@@ -85,6 +85,12 @@ class StudyStartSerializer(serializers.Serializer):
     user_id = serializers.UUIDField()
 
 
+class PopularityVoteSerializer(serializers.Serializer):
+    voter_id = serializers.UUIDField()
+    target_id = serializers.UUIDField()
+    value = serializers.ChoiceField(choices=[1, -1])
+
+
 def chat_message_data(message):
     nickname = message.sender.shown_nickname if message.sender.deleted_at is None else WITHDRAWN_NICKNAME
     return {

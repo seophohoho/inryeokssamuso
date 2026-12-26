@@ -1,6 +1,7 @@
 from django.conf import settings
 from django.contrib.postgres.fields import ArrayField
 from django.db import models
+from django.db.models import F, Q
 
 from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
 
@@ -49,3 +50,19 @@ class ProfileTechnology(UUIDModel):
         constraints = [
             models.UniqueConstraint(fields=["profile", "technology"], name="profile_technologies_uniq"),
         ]
+
+
+class PopularityVote(UUIDModel, CreatedModel):
+    voter = models.ForeignKey(
+        settings.AUTH_USER_MODEL, models.PROTECT, related_name="given_popularity_votes", db_index=False
+    )
+    target = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="received_popularity_votes")
+    value = models.SmallIntegerField()
+
+    class Meta:
+        db_table = "popularity_votes"
+        constraints = [
+            models.CheckConstraint(condition=Q(value__in=[1, -1]), name="popularity_votes_value_check"),
+            models.CheckConstraint(condition=~Q(voter=F("target")), name="popularity_votes_self_check"),
+        ]
+        indexes = [models.Index(fields=["voter", "-created_at"], name="popularity_votes_voter_idx")]

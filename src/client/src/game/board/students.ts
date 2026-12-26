@@ -1,4 +1,4 @@
-import type { ParticipationStatus, StudentSummary, Technology } from "@shared/types/contracts";
+import type { ParticipationStatus, StudentDetail, StudentSummary, Technology } from "@shared/types/contracts";
 import type { StudentSearch } from "../data/server";
 import { paper, text } from "../ui/flow";
 import { Select, TAG_TALL } from "../ui/inputs";
@@ -16,6 +16,7 @@ const TECH = "사용 기술";
 const TECHS_SHOWN = 8;
 const NAME = 105;
 const FACE = 66;
+const LABEL = 162;
 
 const JOINING: Record<ParticipationStatus, string> = { SEEKING: "팀 구하는 중", IN_TEAM: "팀 있음", NOT_SEEKING: "구하지 않음" };
 
@@ -83,14 +84,14 @@ export const studentList: Draw = async (board) => {
 };
 
 export const studentDetail =
-  (id: string): Draw =>
+  (id: string, { title = TITLE, known }: { title?: string; known?: StudentDetail } = {}): Draw =>
   async (board) => {
-    const student = await board.guild.student(id);
+    const student = known ?? (await board.guild.student(id));
     const busy = student.participation_status !== "SEEKING";
     const shelf = { open: false };
     const letter: Letter = { words: "MatterMost 보내기", send: () => board.guild.contactStudent(id), off: busy, state: "fresh" };
     return {
-      title: TITLE,
+      title,
       calm: "",
       body: (flow) => {
         const { scene } = flow;
@@ -99,11 +100,12 @@ export const studentDetail =
           stateRow(inner, JOINING[student.participation_status], null, busy, 12);
           inner.text(student.introduction ?? "소개가 없습니다.", {}, 30);
           inner.y += 30;
-          inner.pair("소속", placeOf(student), { label: 162 });
-          inner.pair("Mattermost", student.mattermost_username ?? "-", { label: 162 });
-          inner.pair("희망 직무", listed(student.desired_roles), { label: 162 });
-          inner.pair("관심 분야", listed(student.interest_domains), { label: 162 });
-          if (student.technologies.length) inner.pair(TECH, tagBox(scene, inner.width - 162, techNames(student.technologies)), { label: 162 });
+          inner.pair("인기도", String(student.popularity), { label: LABEL });
+          inner.pair("소속", placeOf(student), { label: LABEL });
+          inner.pair("Mattermost", student.mattermost_username ?? "-", { label: LABEL });
+          inner.pair("희망 직무", listed(student.desired_roles), { label: LABEL });
+          inner.pair("관심 분야", listed(student.interest_domains), { label: LABEL });
+          if (student.technologies.length) inner.pair(TECH, tagBox(scene, inner.width - LABEL, techNames(student.technologies)), { label: LABEL });
           works(inner, student.projects);
           if (student.github) activity(inner, board, student.github, shelf);
           if (busy) inner.put(text(scene, "지금은 팀 제안을 받지 않습니다.", { size: SIZE.small, width: inner.width, align: "center" }), 36);
