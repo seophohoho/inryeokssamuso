@@ -29,7 +29,9 @@ export async function bringSheets(scene: Phaser.Scene, closet: ClosetFile, look:
   });
 }
 
-export const petFile = (closet: ClosetFile, name: string) => closet.items.pet.find((item) => item.name === name)?.file ?? null;
+export const petItem = (closet: ClosetFile, name: string) => closet.items.pet.find((item) => item.name === name) ?? null;
+
+export const petFile = (closet: ClosetFile, name: string) => petItem(closet, name)?.file ?? null;
 
 export async function bringPet(scene: Phaser.Scene, { shape }: ClosetFile, file: string) {
   if (scene.textures.exists(file)) return;

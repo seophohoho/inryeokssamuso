@@ -49,6 +49,7 @@ export class WalkingPet extends Schema {
   @type("float32") vy!: number;
   @type("string") direction!: string;
   @type("float64") moved_at!: number;
+  @type("boolean") carried!: boolean;
 }
 
 export class MapState extends Schema {

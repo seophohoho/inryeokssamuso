@@ -8,6 +8,7 @@ import { dropSheets, queueSheets } from "../character/sheets";
 import type { HudScene } from "../hud/hud";
 import type { LiveMap, Place } from "../net/link";
 import { BLUE } from "../ui/theme";
+import { Clock } from "./clock";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
 import { listen } from "./gestures";
@@ -101,6 +102,7 @@ export class HallScene extends Phaser.Scene {
   private readonly remotes = new Map<string, Remote>();
   private readonly sitters = new Map<string, Seated>();
   private readonly pets = new Map<string, PetFigure>();
+  private readonly clock = new Clock();
   private chairs = new Map<string, Perch>();
   private bound: LiveMap | null = null;
   private unbind = () => {};
@@ -281,13 +283,18 @@ export class HallScene extends Phaser.Scene {
     this.report(from, this.walking && way ? way : this.facing, ms);
     if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
     else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, this.riding ? ms : (ms * speed) / WALK);
-    this.others(ms);
-    for (const pet of this.pets.values()) pet.walk(this.world.link.now(), ms);
+    const now = this.clock.tick(this.world.link.now(), ms);
+    this.others(now, ms);
+    for (const [userId, pet] of this.pets) {
+      const owner = this.figureOf(userId);
+      if (pet.isCarried && owner) pet.ride(owner.crown, ms);
+      else pet.walk(now, ms, owner === this.figure ? project(this.at.x, this.at.y) : undefined);
+    }
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
-    this.hud.follow(this.over(this.figure));
-    for (const remote of this.remotes.values()) remote.overhead.follow(this.over(remote.figure));
+    this.hud.follow(this.over(this.figure, this.pets.get(this.world.me.user_id)));
+    for (const [userId, remote] of this.remotes) remote.overhead.follow(this.over(remote.figure, this.pets.get(userId)));
     for (const pet of this.pets.values()) pet.tag.follow(this.view.toScreen(pet.top));
     if (this.leaving) this.glow(null);
     else this.light();
@@ -325,7 +332,15 @@ export class HallScene extends Phaser.Scene {
     return this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5;
   }
 
-  private over({ spot, rise }: Figure) {
+  private figureOf(userId: string) {
+    return userId === this.world.me.user_id ? this.figure : this.remotes.get(userId)?.figure;
+  }
+
+  private over({ spot, rise }: Figure, pet?: PetFigure) {
+    if (pet?.isCarried) {
+      const { x, y } = this.view.toScreen(pet.top);
+      return { x, y: y - pet.tag.height };
+    }
     return this.view.toScreen({ x: spot.x, y: spot.y - HEAD - rise });
   }
 
@@ -445,8 +460,7 @@ export class HallScene extends Phaser.Scene {
     }
   }
 
-  private others(ms: number) {
-    const now = this.world.link.now();
+  private others(now: number, ms: number) {
     for (const [userId, remote] of this.remotes) {
       const seated = this.sitters.get(userId);
       if (seated) {
@@ -591,7 +605,7 @@ export class HallScene extends Phaser.Scene {
     for (const [userId, remote] of this.remotes) {
       if (!this.sitters.has(userId)) people.push(person(remote.figure, remote.at, remote.half));
     }
-    for (const pet of this.pets.values()) people.push({ thing: null, figure: pet, box: pet.box });
+    for (const pet of this.pets.values()) if (!pet.isCarried) people.push({ thing: null, figure: pet, box: pet.box });
     const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.box! }));
     sortByFloor([...furniture, ...people]).forEach(({ thing, figure }, i) => {
       if (thing) this.raise(thing, SORTED + i);
@@ -602,6 +616,7 @@ export class HallScene extends Phaser.Scene {
       const remote = this.remotes.get(userId);
       if (remote) this.lean(seated, remote.figure);
     }
+    for (const [userId, pet] of this.pets) if (pet.isCarried) pet.lift(this.figureOf(userId)?.crown.depth ?? SORTED);
   }
 
   private lean({ chair, seat, desk, laptop }: Seated, figure: Figure) {

@@ -11,6 +11,10 @@ export class NameTag {
     frame.add(this.words.setVisible(false));
   }
 
+  get height() {
+    return this.words.visible ? this.words.displayHeight : 0;
+  }
+
   rename(name: string) {
     if (name !== this.words.text) this.words.setText(name);
     this.words.setVisible(name !== "");

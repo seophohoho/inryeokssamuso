@@ -592,6 +592,7 @@ export interface WalkingPet {
   vy: number;
   direction: Direction;
   moved_at: number;
+  carried: boolean;
 }
 export interface MapState {
   players: {

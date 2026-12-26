@@ -42,10 +42,11 @@
         "vx": { "type": "number" },
         "vy": { "type": "number" },
         "direction": { "$ref": "../common.json#/$defs/direction" },
-        "moved_at": { "type": "number" }
+        "moved_at": { "type": "number" },
+        "carried": { "type": "boolean" }
       },
-      "required": ["pet_key", "nickname", "x", "y", "vx", "vy", "direction", "moved_at"],
-      "examples": [{ "pet_key": "puppy", "nickname": "콩이", "x": 300.0, "y": 240.0, "vx": 0, "vy": 0, "direction": "S", "moved_at": 1797312600000 }]
+      "required": ["pet_key", "nickname", "x", "y", "vx", "vy", "direction", "moved_at", "carried"],
+      "examples": [{ "pet_key": "puppy", "nickname": "콩이", "x": 300.0, "y": 240.0, "vx": 0, "vy": 0, "direction": "S", "moved_at": 1797312600000, "carried": false }]
     },
     "map_state": {
       "type": "object",

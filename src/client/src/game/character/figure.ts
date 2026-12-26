@@ -13,12 +13,18 @@ const OVER = 0.5;
 const SMOKE = { gap: 6, up: 3, sway: 1, leap: 48, over: 0.1, step: 0.05 };
 const HEADROOM = 10;
 const BODY = { half: 11, tall: 48 };
+const CROWN = { stand: 46, sit: 41, over: 0.09 };
 const RIM = { under: 1e-3, sides: [[1, 0], [-1, 0], [0, 1], [0, -1]] };
 
 interface Puff {
   images: Phaser.GameObjects.Image[];
   kind: number;
   born: number;
+}
+
+export interface Crown extends Spot {
+  facing: string;
+  depth: number;
 }
 
 interface Car {
@@ -102,6 +108,14 @@ export class Figure {
 
   get rise() {
     return this.riding && this.car ? Math.max(0, this.car.item.lift - HEADROOM) : 0;
+  }
+
+  get crown(): Crown {
+    const { x, y } = this.spot;
+    const [pose, facing] = this.action.split("_");
+    const car = this.riding && this.car ? this.car.item : null;
+    const tall = (car?.pose ?? pose) === "sit" ? CROWN.sit : CROWN.stand;
+    return { x, y: y - (car?.lift ?? 0) - tall, facing, depth: this.depth + (car ? OVER : 0) + CROWN.over };
   }
 
   covers({ x, y }: Spot) {

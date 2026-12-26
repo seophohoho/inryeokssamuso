@@ -66,6 +66,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       const now = Date.now();
       for (const member of this.members.values()) {
         rest(member, now);
+        this.perch(member, now);
         member.leash?.follow();
         member.leash?.walk(now);
       }
@@ -197,8 +198,14 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     const { pets } = this.mapOf(member);
     if (pet && member.leash) return member.leash.name(pet);
     member.leash = pet && new Leash(maps.get(member.mapKey)!, member.player, pet, Date.now());
+    this.perch(member, Date.now());
     if (member.leash) pets.set(member.userId, member.leash.pet);
     else pets.delete(member.userId);
+  }
+
+  private perch(member: Member, now: number) {
+    const { leash, player, sitting } = member;
+    leash?.carry(!!ridden(player.outfit) || (!!sitting && this.mapOf(member).seats.has(sitting.seatId)), now);
   }
 
   private async refresh(member: Member) {

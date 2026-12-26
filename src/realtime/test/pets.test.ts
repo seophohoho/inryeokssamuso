@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
 import { COMPASS, buildRoom, facingOf, stride, touches, type Room } from "../../shared/logic/room.js";
 import { roomsFile } from "../src/config.js";
-import { Leash, Outfit, PlayerState, behind, standBeside as beside, calls, failing, join, kept, leaveAll, onServer, realtimeConfig, shutdown, sleep, slow, until, type Player } from "./support.js";
+import { Leash, Outfit, PlayerState, behind, standBeside as beside, beside as nextTo, calls, failing, join, kept, newOutfit, leaveAll, onServer, realtimeConfig, shutdown, sleep, slow, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
 after(shutdown);
@@ -12,8 +12,8 @@ const PUPPY = { pet_key: "puppy", nickname: "콩이" };
 const TICK = realtimeConfig.patch_rate_ms;
 const REPORT = realtimeConfig.report_repeat_ms;
 
-function outside(vehicle?: string) {
-  const player = new PlayerState().assign({ x: 0, y: 0, direction: "SE", heading: "SE", moving: false, run: false, moved_at: 0, drink_key: "", drink_until: 0, outfit: new Outfit().assign(vehicle ? { vehicle, riding: true } : {}) });
+function outside(run = false) {
+  const player = new PlayerState().assign({ x: 0, y: 0, direction: "SE", heading: "SE", moving: false, run, moved_at: 0, drink_key: "", drink_until: 0, outfit: new Outfit() });
   return { player, leash: new Leash(OPEN, player, PUPPY, 0) };
 }
 
@@ -21,7 +21,7 @@ type Path = (ms: number) => { x: number; y: number };
 
 function stroll({ player, leash }: ReturnType<typeof outside>, path: Path, { from = 0, walk = 2000, rest = 2000, late = 40, turns = [] as number[] } = {}) {
   const sent: { at: number; x: number; y: number; vx: number; vy: number }[] = [];
-  const seen: { at: number; x: number; y: number }[] = [];
+  const seen: { at: number; x: number; y: number; direction: string }[] = [];
   const reports = [...Array.from({ length: Math.ceil(walk / REPORT) }, (_, i) => i * REPORT), ...turns].sort((a, b) => a - b).map((ms) => ({ ms, moving: true }));
   reports.push({ ms: walk, moving: false });
   let before = leash.pet.moved_at;
@@ -38,7 +38,7 @@ function stroll({ player, leash }: ReturnType<typeof outside>, path: Path, { fro
     const { x, y, vx, vy, moved_at } = leash.pet;
     if (moved_at !== before) sent.push({ at: ms, x, y, vx, vy });
     before = moved_at;
-    seen.push({ at: ms, x: x + (vx * (from + ms - moved_at)) / 1000, y: y + (vy * (from + ms - moved_at)) / 1000 });
+    seen.push({ at: ms, x: x + (vx * (from + ms - moved_at)) / 1000, y: y + (vy * (from + ms - moved_at)) / 1000, direction: leash.pet.direction });
   }
   return { sent, seen };
 }
@@ -58,25 +58,67 @@ test("펫은 주인이 멈추면 뒤에 떨어져 서고 더 보내지 않는다
   assert.ok(sent.at(-1)!.at < 2500);
 });
 
-test("펫의 위치는 출발과 멈춤, 그 사이 250ms마다만 보낸다", () => {
-  for (const [vehicle, speed] of [[undefined, 96], ["speedster", 288]] as const) {
-    const { sent } = stroll(outside(vehicle), straight(speed));
-    assert.ok(sent.length <= 2000 / REPORT + 4, `${vehicle} ${sent.length}`);
+test("주인이 가만히 있으면 어느 쪽을 보고 나타나도 펫이 제자리걸음을 하지 않는다", () => {
+  for (const direction of Object.keys(COMPASS)) {
+    for (const [x, y] of [[0, 0], [357.3, 412.9], [1000.1, 33.7]] as const) {
+      const { player } = outside();
+      player.assign({ x, y, direction, heading: direction });
+      const leash = new Leash(OPEN, player, PUPPY, 0);
+      for (let ms = TICK; ms <= 1000; ms += TICK) {
+        leash.follow();
+        leash.walk(ms);
+        assert.deepEqual([leash.pet.vx, leash.pet.vy, leash.pet.moved_at], [0, 0, 0], `${direction} ${x},${y} ${ms}`);
+      }
+    }
   }
 });
 
-test("탈것을 타도 같은 속도로 따라오고 화면이 이어 그린 자리가 튀지 않는다", () => {
-  for (const [vehicle, speed] of [[undefined, 96], ...Object.entries(realtimeConfig.ride_speeds_px_per_s)] as [string | undefined, number][]) {
-    const { player, leash } = outside(vehicle);
-    const { sent, seen } = stroll({ player, leash }, straight(speed), { walk: 3000 });
-    const middle = sent.filter(({ at }) => at > 1000 && at < 3000);
-    for (const { vx } of middle) assert.ok(Math.abs(vx - speed) < 12, `${vehicle} ${vx}`);
-    for (const { at, x } of seen.filter(({ at }) => at > 1000 && at < 3000)) {
-      const apart = (speed * at) / 1000 - x;
-      assert.ok(apart > 20 && apart < 60 + speed * 0.2, `${vehicle} ${at} ${apart}`);
-    }
-    assert.ok(player.x - leash.pet.x < 50, `${vehicle} ${leash.pet.x}`);
+test("펫의 위치는 출발과 멈춤, 그 사이 250ms마다만 보낸다", () => {
+  for (const [run, speed] of [[false, 96], [true, 160]] as const) {
+    const { sent } = stroll(outside(run), straight(speed));
+    assert.ok(sent.length <= 2000 / REPORT + 4, `${speed} ${sent.length}`);
   }
+});
+
+test("걸어도 뛰어도, 보고가 늦어도 멈칫하지 않고 바로 뒤를 따라온다", () => {
+  for (const [run, speed] of [[false, 96], [true, 160]] as const) {
+    for (const late of [0, 40, 90]) {
+      const { player, leash } = outside(run);
+      const { sent, seen } = stroll({ player, leash }, straight(speed), { walk: 3000, late });
+      assert.ok(sent[0]!.at <= late + TICK, `${speed} ${late} ${sent[0]!.at}`);
+      const middle = sent.filter(({ at }) => at > 1000 && at < 3000);
+      for (const { vx } of middle) assert.ok(Math.abs(vx - speed) < 12, `${speed} ${late} ${vx}`);
+      for (const { at, x } of seen.filter(({ at }) => at > 1000 && at < 3000)) {
+        const apart = (speed * at) / 1000 - x;
+        assert.ok(apart > 14 && apart < 30, `${speed} ${late} ${at} ${apart}`);
+      }
+      const rest = player.x - leash.pet.x;
+      assert.ok(rest < 23 && rest > 21 - (speed * late) / 1000, `${speed} ${late} ${rest}`);
+    }
+  }
+});
+
+test("주인이 되돌아오면 펫은 반대쪽으로 달려가지 않고 기다렸다가 뒤를 따라간다", () => {
+  for (const [run, speed] of [[false, 96], [true, 160]] as const) {
+    for (const late of [0, 40, 90]) {
+      const walked = outside(run);
+      const path: Path = (ms) => ({ x: (speed * (ms < 1000 ? ms : 2000 - ms)) / 1000, y: 0 });
+      const { seen } = stroll(walked, path, { walk: 2500, late, turns: [1000] });
+      const back = seen.filter(({ at }) => at >= 1000 + late + TICK);
+      for (const [i, { x }] of back.entries()) assert.ok(!i || x <= back[i - 1]!.x + 0.01, `${speed} ${late} ${i}`);
+      assert.ok(Math.abs(walked.leash.pet.x - walked.player.x - 22) < 1 + (speed * late) / 1000, `${speed} ${late} ${walked.leash.pet.x}`);
+      assert.equal(walked.leash.pet.direction, facingOf(-1, 0));
+    }
+  }
+});
+
+test("주인이 좌우로 짧게 오가면 펫은 거의 제자리에 있다", () => {
+  const walked = outside();
+  const turns = Array.from({ length: 8 }, (_, i) => 1000 + i * 200);
+  const path: Path = (ms) => ({ x: 0.096 * (ms < 1000 ? ms : 1000 - Math.min((ms - 1000) % 400, 400 - ((ms - 1000) % 400))), y: 0 });
+  const { seen } = stroll(walked, path, { walk: 2600, turns });
+  const paced = seen.filter(({ at }) => at > 1200).map(({ x }) => x);
+  assert.ok(Math.max(...paced) - Math.min(...paced) < 12, `${Math.min(...paced)}~${Math.max(...paced)}`);
 });
 
 test("펫은 주인이 꺾은 자리까지 와서 꺾는다", () => {
@@ -101,6 +143,20 @@ test("보고한 직후에 꺾어도 펫이 걷는 속도의 두 배보다 빨리
   }
 });
 
+test("주인이 꺾으면 펫은 주인이 걸은 두 방향만 차례로 바라본다", () => {
+  const ways = Object.entries(COMPASS).map(([key, [right, down]]) => [key, (right + down) / Math.hypot(right + down, down - right), (down - right) / Math.hypot(right + down, down - right)] as const);
+  for (const [first, ax, ay] of ways) {
+    for (const [then, bx, by] of ways) {
+      for (const turn of [1001, 1100, 1249]) {
+        const path: Path = (ms) => ({ x: 0.096 * (ax * Math.min(ms, turn) + bx * Math.max(0, ms - turn)), y: 0.096 * (ay * Math.min(ms, turn) + by * Math.max(0, ms - turn)) });
+        const { seen } = stroll(outside(), path, { turns: [turn] });
+        const faced = seen.filter(({ at }) => at > 900).map(({ direction }) => direction);
+        assert.deepEqual(faced.filter((way, i) => way !== faced[i - 1]), first === then ? [first] : [first, then], `${first}>${then} ${turn}`);
+      }
+    }
+  }
+});
+
 test("펫은 어느 쪽으로 걸어도 주인 몸에 가리지 않게 옆으로 비켜 선다", () => {
   for (const [key, [right, down]] of Object.entries(COMPASS)) {
     const size = Math.hypot(right + down, down - right);
@@ -115,19 +171,25 @@ test("펫은 어느 쪽으로 걸어도 주인 몸에 가리지 않게 옆으로
   }
 });
 
-test("탈것에서 내려 간격이 줄면 순간이동하지 않고 걸어서 붙는다", () => {
-  const walked = outside("speedster");
-  stroll(walked, straight(288), { walk: 1000 });
-  const far = walked.leash.pet.x;
-  walked.player.outfit = new Outfit();
-  const steps: number[] = [];
-  for (let now = 3050; now < 5000; now += TICK) {
-    walked.leash.walk(now);
-    if (walked.leash.pet.vx) steps.push(walked.leash.pet.vx);
+test("업혀 있는 동안에는 자리를 보내지 않고 내려오면 주인 곁에 선다", () => {
+  const { player, leash } = outside();
+  stroll({ player, leash }, straight(96), { walk: 1000, rest: 0 });
+  leash.carry(true, 1050);
+  const { pet, marks } = leash;
+  assert.deepEqual([pet.carried, pet.vx, pet.vy, pet.moved_at], [true, 0, 0, 1050]);
+  for (let now = 1100; now < 5000; now += TICK) {
+    player.assign({ x: now, moving: true, moved_at: now });
+    leash.follow();
+    leash.walk(now);
+    leash.carry(true, now);
   }
-  assert.ok(steps.length && Math.max(...steps) <= 121, String(steps));
-  assert.ok(walked.leash.pet.x > far + 20);
-  assert.ok(Math.abs(walked.player.x - walked.leash.pet.x - 22) < 1);
+  assert.deepEqual([pet.moved_at, leash.marks], [1050, marks]);
+  player.assign({ x: 5000, moving: false, moved_at: 5000 });
+  leash.carry(false, 5000);
+  assert.deepEqual([pet.carried, pet.vx, pet.vy, pet.moved_at], [false, 0, 0, 5000]);
+  assert.ok(Math.hypot(player.x - pet.x, player.y - pet.y) < 30, `${pet.x},${pet.y}`);
+  const { seen } = stroll({ player, leash }, (ms) => ({ x: 5000 + 0.096 * ms, y: 0 }), { from: 5050 });
+  for (const [n, { x, y }] of seen.entries()) assert.ok(!n || Math.hypot(x - seen[n - 1]!.x, y - seen[n - 1]!.y) < 14, `${n}`);
 });
 
 test("제자리에서 보고를 되풀이해도 발자취가 쌓이지 않는다", () => {
@@ -224,7 +286,7 @@ test("주인이 걸으면 펫이 걸어서 따라온다", async () => {
   const { x, y, epoch } = onServer(a);
   const begin = Date.now();
   for (let i = 0; i <= 4; i++) {
-    a.room.send("move_report", { epoch, x: x + i * 16, y: y - i * 16, direction: "N", heading: "N", moving: i < 4, run: false, sent_at: begin + i * 240 });
+    a.room.send("move_report", { epoch, x: x + i * 16, y: y - i * 16, direction: "E", heading: "E", moving: i < 4, run: false, sent_at: begin + i * 240 });
     await sleep(240);
   }
   await until(() => petOf(watcher, a).vx === 0 && Math.hypot(petOf(watcher, a).x - start.x, petOf(watcher, a).y - start.y) > 40);
@@ -243,6 +305,36 @@ test("맵을 옮기면 펫도 함께 옮겨 간다", async () => {
   assert.equal(petOf(a, a, "cafe").nickname, "콩이");
   const { x, y } = onServer(a);
   assert.ok(Math.hypot(petOf(a, a, "cafe").x - x, petOf(a, a, "cafe").y - y) < 30);
+});
+
+test("탈것을 타면 펫이 업히고 내리면 주인 곁에 내려선다", async () => {
+  const watcher = await join();
+  kept.pet = PUPPY;
+  const a = await join({ pet: PUPPY });
+  await until(() => petOf(watcher, a)?.carried === false);
+  Object.assign(newOutfit, { vehicle: "kart", riding: true });
+  a.room.send("character_changed", {});
+  await until(() => petOf(watcher, a).carried);
+  assert.equal(watcher.map()!.players.get(a.userId).outfit.riding, true);
+  newOutfit.riding = false;
+  a.room.send("character_changed", {});
+  await until(() => !petOf(watcher, a).carried);
+  const { x, y } = onServer(a);
+  assert.ok(Math.hypot(petOf(watcher, a).x - x, petOf(watcher, a).y - y) < 30);
+});
+
+test("공부하려고 앉으면 펫이 업히고 일어나면 주인 곁에 내려선다", async () => {
+  const a = await join({ position: nextTo("13"), pet: PUPPY });
+  const mine = () => petOf(a, a, "reading_room");
+  await until(() => mine()?.carried === false);
+  a.room.send("seat_take", { seat_id: "13" });
+  await until(() => a.map("reading_room").seats.get("13"));
+  await until(() => mine().carried);
+  a.room.send("seat_leave", {});
+  await until(() => !mine().carried);
+  assert.equal(a.map("reading_room").seats.get("13"), undefined);
+  const { x, y } = onServer(a);
+  assert.ok(Math.hypot(mine().x - x, mine().y - y) < 30);
 });
 
 test("펫을 묻는 사이에 나간 사람의 펫은 남지 않는다", async () => {
