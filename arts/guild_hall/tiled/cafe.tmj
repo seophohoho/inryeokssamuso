@@ -1549,7 +1549,7 @@
          "name":"lights",
          "objects":[
                 {
-                 "gid":550,
+                 "gid":745,
                  "height":88,
                  "id":134,
                  "name":"glow_candle",
@@ -1562,7 +1562,7 @@
                  "y":3.33333333333326
                 }, 
                 {
-                 "gid":550,
+                 "gid":745,
                  "height":88,
                  "id":135,
                  "name":"glow_candle",
@@ -1575,7 +1575,7 @@
                  "y":-8.49999999999994
                 }, 
                 {
-                 "gid":550,
+                 "gid":745,
                  "height":88,
                  "id":136,
                  "name":"glow_candle",
@@ -1588,7 +1588,7 @@
                  "y":86.3333333333334
                 }, 
                 {
-                 "gid":548,
+                 "gid":743,
                  "height":128,
                  "id":138,
                  "name":"glow_lantern",
@@ -1601,7 +1601,7 @@
                  "y":133.875
                 }, 
                 {
-                 "gid":548,
+                 "gid":743,
                  "height":128,
                  "id":172,
                  "name":"",
@@ -1614,7 +1614,7 @@
                  "y":140.666666666667
                 }, 
                 {
-                 "gid":548,
+                 "gid":743,
                  "height":128,
                  "id":173,
                  "name":"",
@@ -1666,7 +1666,7 @@
          "source":"tabletop.tsj"
         }, 
         {
-         "firstgid":548,
+         "firstgid":743,
          "source":"lights.tsj"
         }],
  "tilewidth":64,

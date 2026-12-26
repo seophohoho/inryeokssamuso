@@ -8,6 +8,7 @@ from PIL import Image
 from collision import HALF, Room, shapes, touches
 from export import seat_ids, seat_order
 from modern_floor import CREST_C, CREST_R, crest_color
+from modern_study import FACES, LAPTOPS, laptop_frames
 from floor import emblem_color, plank_tone, rug_color
 from hair import TONES, specks
 from iso import in_diamond, texel
@@ -51,7 +52,6 @@ REQUIRED_PROPS.update({"item_" + n: (0, 0) for n in ("mug", "beer", "bread", "ca
                                                   "lamp", "cup", "pen_cup", "fruit", "vase", "cake", "cafe_cup", "cafe_grinder", "cafe_sprig", "cafe_blender", "cafe_dispenser",
                                                   "cafe_tower", "cafe_cups", "cafe_dripper", "cafe_kettle", "cafe_jar", "cafe_tumbler", "succulent")})
 REQUIRED_PROPS.update({"item_%s_%s" % (n, f): (0, 0) for n in ("paper", "ledger", "laptop", "book", "books_red", "books_blue", "box", "keg", "logo", "espresso", "cafe_register", "espresso_back", "cafe_brewer", "cafe_syrups", "cafe_stand", "magazines") for f in "cr"})
-LAPTOPS = ("basic", "baekbook", "baekbook_gray", "baekbook_black", "baekbook_midnight", "baekbook_sky", "baekbook_starlight", "baekbook_red")
 REQUIRED_PROPS.update({"laptop_%s_%s%s_%s" % (kind, turn, stage, f): (0, 0) for kind in LAPTOPS for turn in ("", "back_") for stage in ("closed", "half", "open") for f in "cr"})
 REQUIRED_PROPS.update({"laptop_%s_back_open_%d_%s" % (kind, k, f): (0, 0) for kind in LAPTOPS for k in (2, 3) for f in "cr"})
 SEATED = ("SW", "NW", "NE", "SE")
@@ -578,6 +578,26 @@ def check_travel(m, maps, sets):
         check("the %s seats %d and every chair has a desk and a way in" % (title, count), wrong)
 
 
+def check_laptops(m, props):
+    catalog = json.loads((SEATS.parent / "items.json").read_text(encoding="utf-8"))
+    items = {item["item_key"] for item in catalog["items"] if item["slot"] == "laptop"}
+    wrong = sorted(items ^ {"laptop/" + kind for kind in LAPTOPS})
+    wrong += sorted({item["name"] for item in m["laptops"]} ^ set(LAPTOPS))
+    frames = {direction: laptop_frames(away, facing) for (facing, away), direction in FACES.items()}
+    for p in m["props"]:
+        for seat in p.get("seats", []):
+            if seat["laptop"]["kinds"] != frames[seat["facing"]]:
+                wrong.append(p["name"])
+    check("laptop catalog and seat animations match every model", wrong)
+    still = []
+    for direction in ("NW", "NE"):
+        for kind, stages in frames[direction].items():
+            images = {props[key][1].tobytes() for key in stages["typing"] if key in props}
+            if len(images) != 3:
+                still.append("%s %s" % (kind, direction))
+    check("each visible laptop screen has three different typing frames", still)
+
+
 def check_fires(props):
     wrong = []
     sets = json.loads((ROOT / "tiled/tabletop.tsj").read_text(encoding="utf-8"))["tiles"]
@@ -772,6 +792,7 @@ def main():
             if not any(a[x, y] for x in range(half - 4, half + 4) for y in range(img.height - 4, img.height)):
                 loose.append("%s does not touch its anchor" % n)
     check("tabletop items are trimmed and stand on their anchor", loose)
+    check_laptops(m, props)
     check_fires(props)
     check_outlines(m, props)
     check_characters(m)

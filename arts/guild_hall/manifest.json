@@ -2863,6 +2863,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -2945,6 +3053,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_c"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
                 ]
               }
             }
@@ -3053,6 +3269,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_r"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
+                ]
               }
             }
           }
@@ -3135,6 +3459,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -3243,6 +3675,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -3349,6 +3889,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -3473,6 +4121,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -3595,6 +4375,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -4056,6 +4968,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -4162,6 +5182,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -4286,6 +5414,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -4408,6 +5668,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -8013,6 +9405,3270 @@
       "outline": "out/outlines/laptop_baekbook_red_back_open_3_r_outline.png"
     },
     {
+      "name": "laptop_blackcat_closed_c",
+      "file": "out/props/laptop_blackcat_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_closed_r",
+      "file": "out/props/laptop_blackcat_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_half_c",
+      "file": "out/props/laptop_blackcat_half_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_half_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_half_r",
+      "file": "out/props/laptop_blackcat_half_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_half_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_open_c",
+      "file": "out/props/laptop_blackcat_open_c.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_open_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_open_r",
+      "file": "out/props/laptop_blackcat_open_r.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_open_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_closed_c",
+      "file": "out/props/laptop_blackcat_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_closed_r",
+      "file": "out/props/laptop_blackcat_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_half_c",
+      "file": "out/props/laptop_blackcat_back_half_c.png",
+      "width": 24,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_half_r",
+      "file": "out/props/laptop_blackcat_back_half_r.png",
+      "width": 24,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_c",
+      "file": "out/props/laptop_blackcat_back_open_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_r",
+      "file": "out/props/laptop_blackcat_back_open_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_2_c",
+      "file": "out/props/laptop_blackcat_back_open_2_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_2_r",
+      "file": "out/props/laptop_blackcat_back_open_2_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_3_c",
+      "file": "out/props/laptop_blackcat_back_open_3_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_blackcat_back_open_3_r",
+      "file": "out/props/laptop_blackcat_back_open_3_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_blackcat_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_closed_c",
+      "file": "out/props/laptop_panda_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_closed_r",
+      "file": "out/props/laptop_panda_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_half_c",
+      "file": "out/props/laptop_panda_half_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_half_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_half_r",
+      "file": "out/props/laptop_panda_half_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_half_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_open_c",
+      "file": "out/props/laptop_panda_open_c.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_open_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_open_r",
+      "file": "out/props/laptop_panda_open_r.png",
+      "width": 24,
+      "height": 19,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_open_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_closed_c",
+      "file": "out/props/laptop_panda_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_closed_r",
+      "file": "out/props/laptop_panda_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_half_c",
+      "file": "out/props/laptop_panda_back_half_c.png",
+      "width": 24,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_half_r",
+      "file": "out/props/laptop_panda_back_half_r.png",
+      "width": 24,
+      "height": 18,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_c",
+      "file": "out/props/laptop_panda_back_open_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_r",
+      "file": "out/props/laptop_panda_back_open_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_2_c",
+      "file": "out/props/laptop_panda_back_open_2_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_2_r",
+      "file": "out/props/laptop_panda_back_open_2_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_3_c",
+      "file": "out/props/laptop_panda_back_open_3_c.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_panda_back_open_3_r",
+      "file": "out/props/laptop_panda_back_open_3_r.png",
+      "width": 24,
+      "height": 22,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_panda_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_closed_c",
+      "file": "out/props/laptop_bee_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_closed_r",
+      "file": "out/props/laptop_bee_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_half_c",
+      "file": "out/props/laptop_bee_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_half_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_half_r",
+      "file": "out/props/laptop_bee_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_half_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_open_c",
+      "file": "out/props/laptop_bee_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_open_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_open_r",
+      "file": "out/props/laptop_bee_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_open_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_closed_c",
+      "file": "out/props/laptop_bee_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_closed_r",
+      "file": "out/props/laptop_bee_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_half_c",
+      "file": "out/props/laptop_bee_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_half_r",
+      "file": "out/props/laptop_bee_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_c",
+      "file": "out/props/laptop_bee_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_r",
+      "file": "out/props/laptop_bee_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_2_c",
+      "file": "out/props/laptop_bee_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_2_r",
+      "file": "out/props/laptop_bee_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_3_c",
+      "file": "out/props/laptop_bee_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_bee_back_open_3_r",
+      "file": "out/props/laptop_bee_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bee_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_closed_c",
+      "file": "out/props/laptop_sprout_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_closed_r",
+      "file": "out/props/laptop_sprout_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_half_c",
+      "file": "out/props/laptop_sprout_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_half_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_half_r",
+      "file": "out/props/laptop_sprout_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_half_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_open_c",
+      "file": "out/props/laptop_sprout_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_open_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_open_r",
+      "file": "out/props/laptop_sprout_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_open_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_closed_c",
+      "file": "out/props/laptop_sprout_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_closed_r",
+      "file": "out/props/laptop_sprout_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_half_c",
+      "file": "out/props/laptop_sprout_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_half_r",
+      "file": "out/props/laptop_sprout_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_c",
+      "file": "out/props/laptop_sprout_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_r",
+      "file": "out/props/laptop_sprout_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_2_c",
+      "file": "out/props/laptop_sprout_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_2_r",
+      "file": "out/props/laptop_sprout_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_3_c",
+      "file": "out/props/laptop_sprout_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_sprout_back_open_3_r",
+      "file": "out/props/laptop_sprout_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sprout_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_closed_c",
+      "file": "out/props/laptop_heart_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_closed_r",
+      "file": "out/props/laptop_heart_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_half_c",
+      "file": "out/props/laptop_heart_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_half_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_half_r",
+      "file": "out/props/laptop_heart_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_half_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_open_c",
+      "file": "out/props/laptop_heart_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_open_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_open_r",
+      "file": "out/props/laptop_heart_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_open_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_closed_c",
+      "file": "out/props/laptop_heart_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_closed_r",
+      "file": "out/props/laptop_heart_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_half_c",
+      "file": "out/props/laptop_heart_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_half_r",
+      "file": "out/props/laptop_heart_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_c",
+      "file": "out/props/laptop_heart_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_r",
+      "file": "out/props/laptop_heart_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_2_c",
+      "file": "out/props/laptop_heart_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_2_r",
+      "file": "out/props/laptop_heart_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_3_c",
+      "file": "out/props/laptop_heart_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_heart_back_open_3_r",
+      "file": "out/props/laptop_heart_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_heart_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_closed_c",
+      "file": "out/props/laptop_sunny_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_closed_r",
+      "file": "out/props/laptop_sunny_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_half_c",
+      "file": "out/props/laptop_sunny_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_half_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_half_r",
+      "file": "out/props/laptop_sunny_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_half_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_open_c",
+      "file": "out/props/laptop_sunny_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_open_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_open_r",
+      "file": "out/props/laptop_sunny_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_open_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_closed_c",
+      "file": "out/props/laptop_sunny_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_closed_r",
+      "file": "out/props/laptop_sunny_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_half_c",
+      "file": "out/props/laptop_sunny_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_half_r",
+      "file": "out/props/laptop_sunny_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_c",
+      "file": "out/props/laptop_sunny_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_r",
+      "file": "out/props/laptop_sunny_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_2_c",
+      "file": "out/props/laptop_sunny_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_2_r",
+      "file": "out/props/laptop_sunny_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_3_c",
+      "file": "out/props/laptop_sunny_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_sunny_back_open_3_r",
+      "file": "out/props/laptop_sunny_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_sunny_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_closed_c",
+      "file": "out/props/laptop_moon_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_closed_r",
+      "file": "out/props/laptop_moon_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_half_c",
+      "file": "out/props/laptop_moon_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_half_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_half_r",
+      "file": "out/props/laptop_moon_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_half_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_open_c",
+      "file": "out/props/laptop_moon_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_open_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_open_r",
+      "file": "out/props/laptop_moon_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_open_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_closed_c",
+      "file": "out/props/laptop_moon_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_closed_r",
+      "file": "out/props/laptop_moon_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_half_c",
+      "file": "out/props/laptop_moon_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_half_r",
+      "file": "out/props/laptop_moon_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_c",
+      "file": "out/props/laptop_moon_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_r",
+      "file": "out/props/laptop_moon_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_2_c",
+      "file": "out/props/laptop_moon_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_2_r",
+      "file": "out/props/laptop_moon_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_3_c",
+      "file": "out/props/laptop_moon_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_moon_back_open_3_r",
+      "file": "out/props/laptop_moon_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_moon_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_closed_c",
+      "file": "out/props/laptop_wave_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_closed_r",
+      "file": "out/props/laptop_wave_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_half_c",
+      "file": "out/props/laptop_wave_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_half_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_half_r",
+      "file": "out/props/laptop_wave_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_half_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_open_c",
+      "file": "out/props/laptop_wave_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_open_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_open_r",
+      "file": "out/props/laptop_wave_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_open_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_closed_c",
+      "file": "out/props/laptop_wave_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_closed_r",
+      "file": "out/props/laptop_wave_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_half_c",
+      "file": "out/props/laptop_wave_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_half_r",
+      "file": "out/props/laptop_wave_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_c",
+      "file": "out/props/laptop_wave_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_r",
+      "file": "out/props/laptop_wave_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_2_c",
+      "file": "out/props/laptop_wave_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_2_r",
+      "file": "out/props/laptop_wave_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_3_c",
+      "file": "out/props/laptop_wave_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_wave_back_open_3_r",
+      "file": "out/props/laptop_wave_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_wave_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_closed_c",
+      "file": "out/props/laptop_arcade_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_closed_r",
+      "file": "out/props/laptop_arcade_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_half_c",
+      "file": "out/props/laptop_arcade_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_half_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_half_r",
+      "file": "out/props/laptop_arcade_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_half_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_open_c",
+      "file": "out/props/laptop_arcade_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_open_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_open_r",
+      "file": "out/props/laptop_arcade_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_open_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_closed_c",
+      "file": "out/props/laptop_arcade_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_closed_r",
+      "file": "out/props/laptop_arcade_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_half_c",
+      "file": "out/props/laptop_arcade_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_half_r",
+      "file": "out/props/laptop_arcade_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_c",
+      "file": "out/props/laptop_arcade_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_r",
+      "file": "out/props/laptop_arcade_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_2_c",
+      "file": "out/props/laptop_arcade_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_2_r",
+      "file": "out/props/laptop_arcade_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_3_c",
+      "file": "out/props/laptop_arcade_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_arcade_back_open_3_r",
+      "file": "out/props/laptop_arcade_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_arcade_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_closed_c",
+      "file": "out/props/laptop_bolt_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_closed_r",
+      "file": "out/props/laptop_bolt_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_half_c",
+      "file": "out/props/laptop_bolt_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_half_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_half_r",
+      "file": "out/props/laptop_bolt_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_half_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_open_c",
+      "file": "out/props/laptop_bolt_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_open_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_open_r",
+      "file": "out/props/laptop_bolt_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_open_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_closed_c",
+      "file": "out/props/laptop_bolt_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_closed_r",
+      "file": "out/props/laptop_bolt_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_half_c",
+      "file": "out/props/laptop_bolt_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_half_r",
+      "file": "out/props/laptop_bolt_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_c",
+      "file": "out/props/laptop_bolt_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_r",
+      "file": "out/props/laptop_bolt_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_2_c",
+      "file": "out/props/laptop_bolt_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_2_r",
+      "file": "out/props/laptop_bolt_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_3_c",
+      "file": "out/props/laptop_bolt_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_bolt_back_open_3_r",
+      "file": "out/props/laptop_bolt_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_bolt_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_closed_c",
+      "file": "out/props/laptop_retro_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_closed_r",
+      "file": "out/props/laptop_retro_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_half_c",
+      "file": "out/props/laptop_retro_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_half_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_half_r",
+      "file": "out/props/laptop_retro_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_half_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_open_c",
+      "file": "out/props/laptop_retro_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_open_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_open_r",
+      "file": "out/props/laptop_retro_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_open_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_closed_c",
+      "file": "out/props/laptop_retro_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_closed_r",
+      "file": "out/props/laptop_retro_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_half_c",
+      "file": "out/props/laptop_retro_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_half_r",
+      "file": "out/props/laptop_retro_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_c",
+      "file": "out/props/laptop_retro_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_r",
+      "file": "out/props/laptop_retro_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_2_c",
+      "file": "out/props/laptop_retro_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_2_r",
+      "file": "out/props/laptop_retro_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_3_c",
+      "file": "out/props/laptop_retro_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_retro_back_open_3_r",
+      "file": "out/props/laptop_retro_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_retro_back_open_3_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_closed_c",
+      "file": "out/props/laptop_terminal_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_closed_r",
+      "file": "out/props/laptop_terminal_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_half_c",
+      "file": "out/props/laptop_terminal_half_c.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_half_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_half_r",
+      "file": "out/props/laptop_terminal_half_r.png",
+      "width": 24,
+      "height": 15,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_half_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_open_c",
+      "file": "out/props/laptop_terminal_open_c.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_open_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_open_r",
+      "file": "out/props/laptop_terminal_open_r.png",
+      "width": 24,
+      "height": 17,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_open_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_closed_c",
+      "file": "out/props/laptop_terminal_back_closed_c.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_closed_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_closed_r",
+      "file": "out/props/laptop_terminal_back_closed_r.png",
+      "width": 24,
+      "height": 14,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_closed_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_half_c",
+      "file": "out/props/laptop_terminal_back_half_c.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_half_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_half_r",
+      "file": "out/props/laptop_terminal_back_half_r.png",
+      "width": 24,
+      "height": 16,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_half_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_c",
+      "file": "out/props/laptop_terminal_back_open_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_r",
+      "file": "out/props/laptop_terminal_back_open_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_2_c",
+      "file": "out/props/laptop_terminal_back_open_2_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_2_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_2_r",
+      "file": "out/props/laptop_terminal_back_open_2_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_2_r_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_3_c",
+      "file": "out/props/laptop_terminal_back_open_3_c.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "c",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_3_c_outline.png"
+    },
+    {
+      "name": "laptop_terminal_back_open_3_r",
+      "file": "out/props/laptop_terminal_back_open_3_r.png",
+      "width": 24,
+      "height": 20,
+      "footprint": {
+        "c": 0,
+        "r": 0
+      },
+      "facing": "r",
+      "mount": "table",
+      "collidable": false,
+      "tall": false,
+      "body": null,
+      "near": null,
+      "outline": "out/outlines/laptop_terminal_back_open_3_r_outline.png"
+    },
+    {
       "name": "item_fire",
       "file": "out/props/item_fire.png",
       "width": 20,
@@ -8733,6 +13389,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -8839,6 +13603,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -8963,6 +13835,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -9085,6 +14089,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -9325,6 +14461,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -9431,6 +14675,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -9555,6 +14907,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -9677,6 +15161,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -9801,6 +15417,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -9923,6 +15671,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -10185,6 +16065,114 @@
                 "typing": [
                   "laptop_baekbook_red_open_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_c",
+                  "laptop_blackcat_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_c",
+                  "laptop_panda_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_open_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_c",
+                  "laptop_bee_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_open_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_c",
+                  "laptop_sprout_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_open_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_c",
+                  "laptop_heart_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_open_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_c",
+                  "laptop_sunny_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_open_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_c",
+                  "laptop_moon_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_open_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_c",
+                  "laptop_wave_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_open_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_c",
+                  "laptop_arcade_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_open_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_c",
+                  "laptop_bolt_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_open_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_c",
+                  "laptop_retro_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_open_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_c",
+                  "laptop_terminal_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_open_c"
+                ]
               }
             }
           }
@@ -10291,6 +16279,114 @@
                 ],
                 "typing": [
                   "laptop_baekbook_red_open_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_closed_r",
+                  "laptop_blackcat_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_open_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_closed_r",
+                  "laptop_panda_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_open_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_closed_r",
+                  "laptop_bee_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_open_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_closed_r",
+                  "laptop_sprout_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_open_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_closed_r",
+                  "laptop_heart_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_open_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_closed_r",
+                  "laptop_sunny_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_open_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_closed_r",
+                  "laptop_moon_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_open_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_closed_r",
+                  "laptop_wave_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_open_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_closed_r",
+                  "laptop_arcade_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_open_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_closed_r",
+                  "laptop_bolt_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_open_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_closed_r",
+                  "laptop_retro_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_open_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_closed_r",
+                  "laptop_terminal_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_open_r"
                 ]
               }
             }
@@ -10415,6 +16511,138 @@
                   "laptop_baekbook_red_back_open_2_c",
                   "laptop_baekbook_red_back_open_3_c"
                 ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_c",
+                  "laptop_blackcat_back_half_c"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_c",
+                  "laptop_blackcat_back_open_2_c",
+                  "laptop_blackcat_back_open_3_c"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_c",
+                  "laptop_panda_back_half_c"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_c",
+                  "laptop_panda_back_open_2_c",
+                  "laptop_panda_back_open_3_c"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_c",
+                  "laptop_bee_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_c",
+                  "laptop_bee_back_open_2_c",
+                  "laptop_bee_back_open_3_c"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_c",
+                  "laptop_sprout_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_c",
+                  "laptop_sprout_back_open_2_c",
+                  "laptop_sprout_back_open_3_c"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_c",
+                  "laptop_heart_back_half_c"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_c",
+                  "laptop_heart_back_open_2_c",
+                  "laptop_heart_back_open_3_c"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_c",
+                  "laptop_sunny_back_half_c"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_c",
+                  "laptop_sunny_back_open_2_c",
+                  "laptop_sunny_back_open_3_c"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_c",
+                  "laptop_moon_back_half_c"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_c",
+                  "laptop_moon_back_open_2_c",
+                  "laptop_moon_back_open_3_c"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_c",
+                  "laptop_wave_back_half_c"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_c",
+                  "laptop_wave_back_open_2_c",
+                  "laptop_wave_back_open_3_c"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_c",
+                  "laptop_arcade_back_half_c"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_c",
+                  "laptop_arcade_back_open_2_c",
+                  "laptop_arcade_back_open_3_c"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_c",
+                  "laptop_bolt_back_half_c"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_c",
+                  "laptop_bolt_back_open_2_c",
+                  "laptop_bolt_back_open_3_c"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_c",
+                  "laptop_retro_back_half_c"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_c",
+                  "laptop_retro_back_open_2_c",
+                  "laptop_retro_back_open_3_c"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_c",
+                  "laptop_terminal_back_half_c"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_c",
+                  "laptop_terminal_back_open_2_c",
+                  "laptop_terminal_back_open_3_c"
+                ]
               }
             }
           }
@@ -10537,6 +16765,138 @@
                   "laptop_baekbook_red_back_open_r",
                   "laptop_baekbook_red_back_open_2_r",
                   "laptop_baekbook_red_back_open_3_r"
+                ]
+              },
+              "blackcat": {
+                "opening": [
+                  "laptop_blackcat_back_closed_r",
+                  "laptop_blackcat_back_half_r"
+                ],
+                "typing": [
+                  "laptop_blackcat_back_open_r",
+                  "laptop_blackcat_back_open_2_r",
+                  "laptop_blackcat_back_open_3_r"
+                ]
+              },
+              "panda": {
+                "opening": [
+                  "laptop_panda_back_closed_r",
+                  "laptop_panda_back_half_r"
+                ],
+                "typing": [
+                  "laptop_panda_back_open_r",
+                  "laptop_panda_back_open_2_r",
+                  "laptop_panda_back_open_3_r"
+                ]
+              },
+              "bee": {
+                "opening": [
+                  "laptop_bee_back_closed_r",
+                  "laptop_bee_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bee_back_open_r",
+                  "laptop_bee_back_open_2_r",
+                  "laptop_bee_back_open_3_r"
+                ]
+              },
+              "sprout": {
+                "opening": [
+                  "laptop_sprout_back_closed_r",
+                  "laptop_sprout_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sprout_back_open_r",
+                  "laptop_sprout_back_open_2_r",
+                  "laptop_sprout_back_open_3_r"
+                ]
+              },
+              "heart": {
+                "opening": [
+                  "laptop_heart_back_closed_r",
+                  "laptop_heart_back_half_r"
+                ],
+                "typing": [
+                  "laptop_heart_back_open_r",
+                  "laptop_heart_back_open_2_r",
+                  "laptop_heart_back_open_3_r"
+                ]
+              },
+              "sunny": {
+                "opening": [
+                  "laptop_sunny_back_closed_r",
+                  "laptop_sunny_back_half_r"
+                ],
+                "typing": [
+                  "laptop_sunny_back_open_r",
+                  "laptop_sunny_back_open_2_r",
+                  "laptop_sunny_back_open_3_r"
+                ]
+              },
+              "moon": {
+                "opening": [
+                  "laptop_moon_back_closed_r",
+                  "laptop_moon_back_half_r"
+                ],
+                "typing": [
+                  "laptop_moon_back_open_r",
+                  "laptop_moon_back_open_2_r",
+                  "laptop_moon_back_open_3_r"
+                ]
+              },
+              "wave": {
+                "opening": [
+                  "laptop_wave_back_closed_r",
+                  "laptop_wave_back_half_r"
+                ],
+                "typing": [
+                  "laptop_wave_back_open_r",
+                  "laptop_wave_back_open_2_r",
+                  "laptop_wave_back_open_3_r"
+                ]
+              },
+              "arcade": {
+                "opening": [
+                  "laptop_arcade_back_closed_r",
+                  "laptop_arcade_back_half_r"
+                ],
+                "typing": [
+                  "laptop_arcade_back_open_r",
+                  "laptop_arcade_back_open_2_r",
+                  "laptop_arcade_back_open_3_r"
+                ]
+              },
+              "bolt": {
+                "opening": [
+                  "laptop_bolt_back_closed_r",
+                  "laptop_bolt_back_half_r"
+                ],
+                "typing": [
+                  "laptop_bolt_back_open_r",
+                  "laptop_bolt_back_open_2_r",
+                  "laptop_bolt_back_open_3_r"
+                ]
+              },
+              "retro": {
+                "opening": [
+                  "laptop_retro_back_closed_r",
+                  "laptop_retro_back_half_r"
+                ],
+                "typing": [
+                  "laptop_retro_back_open_r",
+                  "laptop_retro_back_open_2_r",
+                  "laptop_retro_back_open_3_r"
+                ]
+              },
+              "terminal": {
+                "opening": [
+                  "laptop_terminal_back_closed_r",
+                  "laptop_terminal_back_half_r"
+                ],
+                "typing": [
+                  "laptop_terminal_back_open_r",
+                  "laptop_terminal_back_open_2_r",
+                  "laptop_terminal_back_open_3_r"
                 ]
               }
             }
@@ -16966,6 +23326,90 @@
     },
     {
       "name": "baekbook_red",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "blackcat",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "panda",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "bee",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "sprout",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "heart",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "sunny",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "moon",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "wave",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "arcade",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "bolt",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "retro",
+      "bodies": [
+        "base",
+        "base_female"
+      ]
+    },
+    {
+      "name": "terminal",
       "bodies": [
         "base",
         "base_female"

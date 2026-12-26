@@ -25,6 +25,30 @@ def baekbook(top, lit, shade, keys=("S0", "S1")):
             "bezel": "S0", "screen": "B0", "asleep": "S0", "back": (top, lit), "logo": GRAPE, "lines": CODE}
 
 
+def editor(main, accent):
+    colors = {"N2": main, "L3": "L3", "F2": accent}
+    return {stage: [(z, x, n, colors[color]) for z, x, n, color in lines] for stage, lines in CODE.items()}
+
+
+def levels(main, accent):
+    bars = ((2, 4, 3, 1, 2, 3, 2, 1), (1, 2, 4, 3, 2, 4, 3, 2), (3, 1, 2, 4, 3, 2, 1, 3))
+    return {stage: [(z, x, 1, accent if z == height else main) for x, height in enumerate(heights, 1) for z in range(1, height + 1)]
+            for stage, heights in zip(TYPING[True], bars)}
+
+
+def landscape(main, accent):
+    return {stage: [(4, x, 2, "F3"), (3, x, 2, "F3"), (3, 1, 2, "L3"), (2, 1, 8, main),
+                    (1, x - 2, 2, "L3"), (1, 1, 8, accent)] for x, stage in enumerate(TYPING[True], 4)}
+
+
+def notebook(shell, keys, logo, colors, screen, lines, ears=None):
+    top, lit, shade = shell
+    inks = {"a": colors[0], "b": colors[1], "k": "S0", "w": "L3"}
+    mark = {(x - len(row) // 2, y - len(logo) // 2): inks[c] for y, row in enumerate(logo) for x, c in enumerate(row) if c != "."}
+    return {"base": shell, "cover": (top, top, lit), "keys": keys, "pad": lit, "tall": LID + 1,
+            "bezel": shade, "screen": screen, "asleep": shade, "back": (top, lit), "logo": mark, "lines": lines, "ears": ears}
+
+
 LAPTOPS = {
     "basic": {
         "base": ("S4", "S3", "S2"), "cover": ("S4", "S4", "S3"), "keys": ("S1", "S2"), "pad": "S4", "tall": LID,
@@ -38,6 +62,30 @@ LAPTOPS = {
     "baekbook_sky": baekbook("L1", "B2", "B1"),
     "baekbook_starlight": baekbook("E3", "E2", "E1"),
     "baekbook_red": baekbook("R2", "R1", "R0"),
+    "blackcat": notebook(("S0", "S1", "OUT"), ("S1", "Q1"), (".a...a.", ".a...a.", "w..b..w", "......."), ("F3", "Q2"),
+                         "B0", editor("Q2", "F3"), ears="cat"),
+    "panda": notebook(("L3", "L2", "S0"), ("S0", "S2"), ("kk.kk", "kb.bk", "..k..", "a...a"), ("Q1", "L3"),
+                      "V0", editor("N2", "Q2"), ears="panda"),
+    "bee": notebook(("F3", "G3", "W1"), ("S0", "F2"), ("bb.bb", ".b.b.", "kakak", "kakak", ".aka."), ("F2", "L3"),
+                    "W0", levels("F2", "F4")),
+    "sprout": notebook(("N1", "V1", "V0"), ("E3", "N2"), ("...aa", "bb.aa", ".bb..", "..a..", "..a.."), ("F4", "N2"),
+                       "V0", landscape("N2", "N1")),
+    "heart": notebook(("Q2", "Q1", "R1"), ("L3", "Q1"), (".a.a.", "abaaa", "aaaaa", ".aaa.", "..a.."), ("R1", "L3"),
+                      "U1", editor("Q2", "F3")),
+    "sunny": notebook(("A3", "A2", "A1"), ("C2", "F3"), (".www.", "wwaww", "waabw", ".wbw.", "..ww."), ("F3", "F2"),
+                      "A3", landscape("V3", "N1")),
+    "moon": notebook(("B0", "B1", "OUT"), ("C1", "U2"), (".aa..", "aa..b", "aa...", "aaa.a", ".aaa."), ("F3", "L3"),
+                     "B0", landscape("U2", "U1")),
+    "wave": notebook(("L2", "L1", "B1"), ("B1", "A3"), ("..aa.", ".abaw", ".ab..", "abbaa", "bbbbb"), ("A3", "A1"),
+                     "B2", landscape("A3", "A1")),
+    "arcade": notebook(("U2", "U1", "B0"), ("A3", "Q2"), (".wa..", ".aa..", "..w..", "..w.b", "kkkkk"), ("F2", "F3"),
+                       "B0", levels("U2", "Q2")),
+    "bolt": notebook(("B1", "B0", "OUT"), ("S0", "A3"), ("..aa.", ".aa..", ".aaab", "..ab.", ".ab.."), ("F3", "F2"),
+                     "B0", levels("A3", "F3")),
+    "retro": notebook(("E3", "E1", "W3"), ("O1", "T2"), ("kaakk", "kaakk", "kkkkk", "kbbbk", "kbbbk"), ("L2", "F1"),
+                      "W0", editor("F2", "G3")),
+    "terminal": notebook(("V0", "V1", "OUT"), ("S0", "N1"), ("a....", ".a...", "a....", "..bbb"), ("N2", "L3"),
+                         "OUT", editor("N2", "N1")),
 }
 
 
@@ -157,6 +205,13 @@ def laptop(kind, stage, away):
         back = lambda x, z: exact(look["back"][1 if edge(x, z) else 0])
         face = (glow if away else back) if opened else exact(look["asleep"] if away else look["back"][0])
         p.box(l, l + wide, hinge, hinge + 1, 1, 1 + tall, exact(look["base"][0]), face, sides(look["base"])[1])
+        if look.get("ears"):
+            for start in (l, l + wide - 3):
+                p.box(start, start + 3, hinge, hinge + 1, tall + 1, tall + 2, "!S1", "!S0", "!OUT")
+                if look["ears"] == "cat":
+                    p.box(start + 1, start + 2, hinge, hinge + 1, tall + 2, tall + 3, "!S1", "!Q1", "!OUT")
+                else:
+                    p.box(start, start + 3, hinge, hinge + 1, tall + 2, tall + 3, "!S1", "!S0", "!OUT")
         if opened and not away:
             stamp(l + wide // 2 - 0.5, hinge + 1, 1 + tall // 2 + 0.5)
 
