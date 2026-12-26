@@ -4,7 +4,7 @@
  "type": "tileset",
  "name": "tabletop",
  "columns": 0,
- "tilecount": 204,
+ "tilecount": 396,
  "margin": 0,
  "spacing": 0,
  "tilewidth": 172,
@@ -7322,6 +7322,6534 @@
      "name": "outline",
      "type": "string",
      "value": "item_magazines_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 220,
+   "type": "laptop_gaming_black_closed",
+   "image": "../out/props/laptop_gaming_black_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 221,
+   "type": "laptop_gaming_black_closed",
+   "image": "../out/props/laptop_gaming_black_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 222,
+   "type": "laptop_gaming_black_half",
+   "image": "../out/props/laptop_gaming_black_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 223,
+   "type": "laptop_gaming_black_half",
+   "image": "../out/props/laptop_gaming_black_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 224,
+   "type": "laptop_gaming_black_open",
+   "image": "../out/props/laptop_gaming_black_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 225,
+   "type": "laptop_gaming_black_open",
+   "image": "../out/props/laptop_gaming_black_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 226,
+   "type": "laptop_gaming_black_back_closed",
+   "image": "../out/props/laptop_gaming_black_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 227,
+   "type": "laptop_gaming_black_back_closed",
+   "image": "../out/props/laptop_gaming_black_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 228,
+   "type": "laptop_gaming_black_back_half",
+   "image": "../out/props/laptop_gaming_black_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 229,
+   "type": "laptop_gaming_black_back_half",
+   "image": "../out/props/laptop_gaming_black_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 230,
+   "type": "laptop_gaming_black_back_open",
+   "image": "../out/props/laptop_gaming_black_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 231,
+   "type": "laptop_gaming_black_back_open",
+   "image": "../out/props/laptop_gaming_black_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 232,
+   "type": "laptop_gaming_black_back_open_2",
+   "image": "../out/props/laptop_gaming_black_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 233,
+   "type": "laptop_gaming_black_back_open_2",
+   "image": "../out/props/laptop_gaming_black_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 234,
+   "type": "laptop_gaming_black_back_open_3",
+   "image": "../out/props/laptop_gaming_black_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 235,
+   "type": "laptop_gaming_black_back_open_3",
+   "image": "../out/props/laptop_gaming_black_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_black_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 236,
+   "type": "laptop_gaming_white_closed",
+   "image": "../out/props/laptop_gaming_white_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 237,
+   "type": "laptop_gaming_white_closed",
+   "image": "../out/props/laptop_gaming_white_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 238,
+   "type": "laptop_gaming_white_half",
+   "image": "../out/props/laptop_gaming_white_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 239,
+   "type": "laptop_gaming_white_half",
+   "image": "../out/props/laptop_gaming_white_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 240,
+   "type": "laptop_gaming_white_open",
+   "image": "../out/props/laptop_gaming_white_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 241,
+   "type": "laptop_gaming_white_open",
+   "image": "../out/props/laptop_gaming_white_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 242,
+   "type": "laptop_gaming_white_back_closed",
+   "image": "../out/props/laptop_gaming_white_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 243,
+   "type": "laptop_gaming_white_back_closed",
+   "image": "../out/props/laptop_gaming_white_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 244,
+   "type": "laptop_gaming_white_back_half",
+   "image": "../out/props/laptop_gaming_white_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 245,
+   "type": "laptop_gaming_white_back_half",
+   "image": "../out/props/laptop_gaming_white_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 246,
+   "type": "laptop_gaming_white_back_open",
+   "image": "../out/props/laptop_gaming_white_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 247,
+   "type": "laptop_gaming_white_back_open",
+   "image": "../out/props/laptop_gaming_white_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 248,
+   "type": "laptop_gaming_white_back_open_2",
+   "image": "../out/props/laptop_gaming_white_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 249,
+   "type": "laptop_gaming_white_back_open_2",
+   "image": "../out/props/laptop_gaming_white_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 250,
+   "type": "laptop_gaming_white_back_open_3",
+   "image": "../out/props/laptop_gaming_white_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 251,
+   "type": "laptop_gaming_white_back_open_3",
+   "image": "../out/props/laptop_gaming_white_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_white_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 252,
+   "type": "laptop_gaming_gray_closed",
+   "image": "../out/props/laptop_gaming_gray_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 253,
+   "type": "laptop_gaming_gray_closed",
+   "image": "../out/props/laptop_gaming_gray_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 254,
+   "type": "laptop_gaming_gray_half",
+   "image": "../out/props/laptop_gaming_gray_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 255,
+   "type": "laptop_gaming_gray_half",
+   "image": "../out/props/laptop_gaming_gray_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 256,
+   "type": "laptop_gaming_gray_open",
+   "image": "../out/props/laptop_gaming_gray_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 257,
+   "type": "laptop_gaming_gray_open",
+   "image": "../out/props/laptop_gaming_gray_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 258,
+   "type": "laptop_gaming_gray_back_closed",
+   "image": "../out/props/laptop_gaming_gray_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 259,
+   "type": "laptop_gaming_gray_back_closed",
+   "image": "../out/props/laptop_gaming_gray_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 260,
+   "type": "laptop_gaming_gray_back_half",
+   "image": "../out/props/laptop_gaming_gray_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 261,
+   "type": "laptop_gaming_gray_back_half",
+   "image": "../out/props/laptop_gaming_gray_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 262,
+   "type": "laptop_gaming_gray_back_open",
+   "image": "../out/props/laptop_gaming_gray_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 263,
+   "type": "laptop_gaming_gray_back_open",
+   "image": "../out/props/laptop_gaming_gray_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 264,
+   "type": "laptop_gaming_gray_back_open_2",
+   "image": "../out/props/laptop_gaming_gray_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 265,
+   "type": "laptop_gaming_gray_back_open_2",
+   "image": "../out/props/laptop_gaming_gray_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 266,
+   "type": "laptop_gaming_gray_back_open_3",
+   "image": "../out/props/laptop_gaming_gray_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 267,
+   "type": "laptop_gaming_gray_back_open_3",
+   "image": "../out/props/laptop_gaming_gray_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gray_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 268,
+   "type": "laptop_gaming_red_closed",
+   "image": "../out/props/laptop_gaming_red_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 269,
+   "type": "laptop_gaming_red_closed",
+   "image": "../out/props/laptop_gaming_red_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 270,
+   "type": "laptop_gaming_red_half",
+   "image": "../out/props/laptop_gaming_red_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 271,
+   "type": "laptop_gaming_red_half",
+   "image": "../out/props/laptop_gaming_red_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 272,
+   "type": "laptop_gaming_red_open",
+   "image": "../out/props/laptop_gaming_red_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 273,
+   "type": "laptop_gaming_red_open",
+   "image": "../out/props/laptop_gaming_red_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 274,
+   "type": "laptop_gaming_red_back_closed",
+   "image": "../out/props/laptop_gaming_red_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 275,
+   "type": "laptop_gaming_red_back_closed",
+   "image": "../out/props/laptop_gaming_red_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 276,
+   "type": "laptop_gaming_red_back_half",
+   "image": "../out/props/laptop_gaming_red_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 277,
+   "type": "laptop_gaming_red_back_half",
+   "image": "../out/props/laptop_gaming_red_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 278,
+   "type": "laptop_gaming_red_back_open",
+   "image": "../out/props/laptop_gaming_red_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 279,
+   "type": "laptop_gaming_red_back_open",
+   "image": "../out/props/laptop_gaming_red_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 280,
+   "type": "laptop_gaming_red_back_open_2",
+   "image": "../out/props/laptop_gaming_red_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 281,
+   "type": "laptop_gaming_red_back_open_2",
+   "image": "../out/props/laptop_gaming_red_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 282,
+   "type": "laptop_gaming_red_back_open_3",
+   "image": "../out/props/laptop_gaming_red_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 283,
+   "type": "laptop_gaming_red_back_open_3",
+   "image": "../out/props/laptop_gaming_red_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_red_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 284,
+   "type": "laptop_gaming_orange_closed",
+   "image": "../out/props/laptop_gaming_orange_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 285,
+   "type": "laptop_gaming_orange_closed",
+   "image": "../out/props/laptop_gaming_orange_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 286,
+   "type": "laptop_gaming_orange_half",
+   "image": "../out/props/laptop_gaming_orange_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 287,
+   "type": "laptop_gaming_orange_half",
+   "image": "../out/props/laptop_gaming_orange_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 288,
+   "type": "laptop_gaming_orange_open",
+   "image": "../out/props/laptop_gaming_orange_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 289,
+   "type": "laptop_gaming_orange_open",
+   "image": "../out/props/laptop_gaming_orange_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 290,
+   "type": "laptop_gaming_orange_back_closed",
+   "image": "../out/props/laptop_gaming_orange_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 291,
+   "type": "laptop_gaming_orange_back_closed",
+   "image": "../out/props/laptop_gaming_orange_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 292,
+   "type": "laptop_gaming_orange_back_half",
+   "image": "../out/props/laptop_gaming_orange_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 293,
+   "type": "laptop_gaming_orange_back_half",
+   "image": "../out/props/laptop_gaming_orange_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 294,
+   "type": "laptop_gaming_orange_back_open",
+   "image": "../out/props/laptop_gaming_orange_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 295,
+   "type": "laptop_gaming_orange_back_open",
+   "image": "../out/props/laptop_gaming_orange_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 296,
+   "type": "laptop_gaming_orange_back_open_2",
+   "image": "../out/props/laptop_gaming_orange_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 297,
+   "type": "laptop_gaming_orange_back_open_2",
+   "image": "../out/props/laptop_gaming_orange_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 298,
+   "type": "laptop_gaming_orange_back_open_3",
+   "image": "../out/props/laptop_gaming_orange_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 299,
+   "type": "laptop_gaming_orange_back_open_3",
+   "image": "../out/props/laptop_gaming_orange_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_orange_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 300,
+   "type": "laptop_gaming_gold_closed",
+   "image": "../out/props/laptop_gaming_gold_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 301,
+   "type": "laptop_gaming_gold_closed",
+   "image": "../out/props/laptop_gaming_gold_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 302,
+   "type": "laptop_gaming_gold_half",
+   "image": "../out/props/laptop_gaming_gold_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 303,
+   "type": "laptop_gaming_gold_half",
+   "image": "../out/props/laptop_gaming_gold_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 304,
+   "type": "laptop_gaming_gold_open",
+   "image": "../out/props/laptop_gaming_gold_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 305,
+   "type": "laptop_gaming_gold_open",
+   "image": "../out/props/laptop_gaming_gold_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 306,
+   "type": "laptop_gaming_gold_back_closed",
+   "image": "../out/props/laptop_gaming_gold_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 307,
+   "type": "laptop_gaming_gold_back_closed",
+   "image": "../out/props/laptop_gaming_gold_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 308,
+   "type": "laptop_gaming_gold_back_half",
+   "image": "../out/props/laptop_gaming_gold_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 309,
+   "type": "laptop_gaming_gold_back_half",
+   "image": "../out/props/laptop_gaming_gold_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 310,
+   "type": "laptop_gaming_gold_back_open",
+   "image": "../out/props/laptop_gaming_gold_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 311,
+   "type": "laptop_gaming_gold_back_open",
+   "image": "../out/props/laptop_gaming_gold_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 312,
+   "type": "laptop_gaming_gold_back_open_2",
+   "image": "../out/props/laptop_gaming_gold_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 313,
+   "type": "laptop_gaming_gold_back_open_2",
+   "image": "../out/props/laptop_gaming_gold_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 314,
+   "type": "laptop_gaming_gold_back_open_3",
+   "image": "../out/props/laptop_gaming_gold_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 315,
+   "type": "laptop_gaming_gold_back_open_3",
+   "image": "../out/props/laptop_gaming_gold_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_gold_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 316,
+   "type": "laptop_gaming_green_closed",
+   "image": "../out/props/laptop_gaming_green_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 317,
+   "type": "laptop_gaming_green_closed",
+   "image": "../out/props/laptop_gaming_green_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 318,
+   "type": "laptop_gaming_green_half",
+   "image": "../out/props/laptop_gaming_green_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 319,
+   "type": "laptop_gaming_green_half",
+   "image": "../out/props/laptop_gaming_green_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 320,
+   "type": "laptop_gaming_green_open",
+   "image": "../out/props/laptop_gaming_green_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 321,
+   "type": "laptop_gaming_green_open",
+   "image": "../out/props/laptop_gaming_green_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 322,
+   "type": "laptop_gaming_green_back_closed",
+   "image": "../out/props/laptop_gaming_green_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 323,
+   "type": "laptop_gaming_green_back_closed",
+   "image": "../out/props/laptop_gaming_green_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 324,
+   "type": "laptop_gaming_green_back_half",
+   "image": "../out/props/laptop_gaming_green_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 325,
+   "type": "laptop_gaming_green_back_half",
+   "image": "../out/props/laptop_gaming_green_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 326,
+   "type": "laptop_gaming_green_back_open",
+   "image": "../out/props/laptop_gaming_green_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 327,
+   "type": "laptop_gaming_green_back_open",
+   "image": "../out/props/laptop_gaming_green_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 328,
+   "type": "laptop_gaming_green_back_open_2",
+   "image": "../out/props/laptop_gaming_green_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 329,
+   "type": "laptop_gaming_green_back_open_2",
+   "image": "../out/props/laptop_gaming_green_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 330,
+   "type": "laptop_gaming_green_back_open_3",
+   "image": "../out/props/laptop_gaming_green_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 331,
+   "type": "laptop_gaming_green_back_open_3",
+   "image": "../out/props/laptop_gaming_green_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_green_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 332,
+   "type": "laptop_gaming_ice_closed",
+   "image": "../out/props/laptop_gaming_ice_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 333,
+   "type": "laptop_gaming_ice_closed",
+   "image": "../out/props/laptop_gaming_ice_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 334,
+   "type": "laptop_gaming_ice_half",
+   "image": "../out/props/laptop_gaming_ice_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 335,
+   "type": "laptop_gaming_ice_half",
+   "image": "../out/props/laptop_gaming_ice_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 336,
+   "type": "laptop_gaming_ice_open",
+   "image": "../out/props/laptop_gaming_ice_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 337,
+   "type": "laptop_gaming_ice_open",
+   "image": "../out/props/laptop_gaming_ice_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 338,
+   "type": "laptop_gaming_ice_back_closed",
+   "image": "../out/props/laptop_gaming_ice_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 339,
+   "type": "laptop_gaming_ice_back_closed",
+   "image": "../out/props/laptop_gaming_ice_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 340,
+   "type": "laptop_gaming_ice_back_half",
+   "image": "../out/props/laptop_gaming_ice_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 341,
+   "type": "laptop_gaming_ice_back_half",
+   "image": "../out/props/laptop_gaming_ice_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 342,
+   "type": "laptop_gaming_ice_back_open",
+   "image": "../out/props/laptop_gaming_ice_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 343,
+   "type": "laptop_gaming_ice_back_open",
+   "image": "../out/props/laptop_gaming_ice_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 344,
+   "type": "laptop_gaming_ice_back_open_2",
+   "image": "../out/props/laptop_gaming_ice_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 345,
+   "type": "laptop_gaming_ice_back_open_2",
+   "image": "../out/props/laptop_gaming_ice_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 346,
+   "type": "laptop_gaming_ice_back_open_3",
+   "image": "../out/props/laptop_gaming_ice_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 347,
+   "type": "laptop_gaming_ice_back_open_3",
+   "image": "../out/props/laptop_gaming_ice_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_ice_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 348,
+   "type": "laptop_gaming_blue_closed",
+   "image": "../out/props/laptop_gaming_blue_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 349,
+   "type": "laptop_gaming_blue_closed",
+   "image": "../out/props/laptop_gaming_blue_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 350,
+   "type": "laptop_gaming_blue_half",
+   "image": "../out/props/laptop_gaming_blue_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 351,
+   "type": "laptop_gaming_blue_half",
+   "image": "../out/props/laptop_gaming_blue_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 352,
+   "type": "laptop_gaming_blue_open",
+   "image": "../out/props/laptop_gaming_blue_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 353,
+   "type": "laptop_gaming_blue_open",
+   "image": "../out/props/laptop_gaming_blue_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 354,
+   "type": "laptop_gaming_blue_back_closed",
+   "image": "../out/props/laptop_gaming_blue_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 355,
+   "type": "laptop_gaming_blue_back_closed",
+   "image": "../out/props/laptop_gaming_blue_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 356,
+   "type": "laptop_gaming_blue_back_half",
+   "image": "../out/props/laptop_gaming_blue_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 357,
+   "type": "laptop_gaming_blue_back_half",
+   "image": "../out/props/laptop_gaming_blue_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 358,
+   "type": "laptop_gaming_blue_back_open",
+   "image": "../out/props/laptop_gaming_blue_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 359,
+   "type": "laptop_gaming_blue_back_open",
+   "image": "../out/props/laptop_gaming_blue_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 360,
+   "type": "laptop_gaming_blue_back_open_2",
+   "image": "../out/props/laptop_gaming_blue_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 361,
+   "type": "laptop_gaming_blue_back_open_2",
+   "image": "../out/props/laptop_gaming_blue_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 362,
+   "type": "laptop_gaming_blue_back_open_3",
+   "image": "../out/props/laptop_gaming_blue_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 363,
+   "type": "laptop_gaming_blue_back_open_3",
+   "image": "../out/props/laptop_gaming_blue_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_blue_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 364,
+   "type": "laptop_gaming_navy_closed",
+   "image": "../out/props/laptop_gaming_navy_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 365,
+   "type": "laptop_gaming_navy_closed",
+   "image": "../out/props/laptop_gaming_navy_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 366,
+   "type": "laptop_gaming_navy_half",
+   "image": "../out/props/laptop_gaming_navy_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 367,
+   "type": "laptop_gaming_navy_half",
+   "image": "../out/props/laptop_gaming_navy_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 368,
+   "type": "laptop_gaming_navy_open",
+   "image": "../out/props/laptop_gaming_navy_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 369,
+   "type": "laptop_gaming_navy_open",
+   "image": "../out/props/laptop_gaming_navy_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 370,
+   "type": "laptop_gaming_navy_back_closed",
+   "image": "../out/props/laptop_gaming_navy_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 371,
+   "type": "laptop_gaming_navy_back_closed",
+   "image": "../out/props/laptop_gaming_navy_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 372,
+   "type": "laptop_gaming_navy_back_half",
+   "image": "../out/props/laptop_gaming_navy_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 373,
+   "type": "laptop_gaming_navy_back_half",
+   "image": "../out/props/laptop_gaming_navy_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 374,
+   "type": "laptop_gaming_navy_back_open",
+   "image": "../out/props/laptop_gaming_navy_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 375,
+   "type": "laptop_gaming_navy_back_open",
+   "image": "../out/props/laptop_gaming_navy_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 376,
+   "type": "laptop_gaming_navy_back_open_2",
+   "image": "../out/props/laptop_gaming_navy_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 377,
+   "type": "laptop_gaming_navy_back_open_2",
+   "image": "../out/props/laptop_gaming_navy_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 378,
+   "type": "laptop_gaming_navy_back_open_3",
+   "image": "../out/props/laptop_gaming_navy_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 379,
+   "type": "laptop_gaming_navy_back_open_3",
+   "image": "../out/props/laptop_gaming_navy_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_navy_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 380,
+   "type": "laptop_gaming_purple_closed",
+   "image": "../out/props/laptop_gaming_purple_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 381,
+   "type": "laptop_gaming_purple_closed",
+   "image": "../out/props/laptop_gaming_purple_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 382,
+   "type": "laptop_gaming_purple_half",
+   "image": "../out/props/laptop_gaming_purple_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 383,
+   "type": "laptop_gaming_purple_half",
+   "image": "../out/props/laptop_gaming_purple_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 384,
+   "type": "laptop_gaming_purple_open",
+   "image": "../out/props/laptop_gaming_purple_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 385,
+   "type": "laptop_gaming_purple_open",
+   "image": "../out/props/laptop_gaming_purple_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 386,
+   "type": "laptop_gaming_purple_back_closed",
+   "image": "../out/props/laptop_gaming_purple_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 387,
+   "type": "laptop_gaming_purple_back_closed",
+   "image": "../out/props/laptop_gaming_purple_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 388,
+   "type": "laptop_gaming_purple_back_half",
+   "image": "../out/props/laptop_gaming_purple_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 389,
+   "type": "laptop_gaming_purple_back_half",
+   "image": "../out/props/laptop_gaming_purple_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 390,
+   "type": "laptop_gaming_purple_back_open",
+   "image": "../out/props/laptop_gaming_purple_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 391,
+   "type": "laptop_gaming_purple_back_open",
+   "image": "../out/props/laptop_gaming_purple_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 392,
+   "type": "laptop_gaming_purple_back_open_2",
+   "image": "../out/props/laptop_gaming_purple_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 393,
+   "type": "laptop_gaming_purple_back_open_2",
+   "image": "../out/props/laptop_gaming_purple_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 394,
+   "type": "laptop_gaming_purple_back_open_3",
+   "image": "../out/props/laptop_gaming_purple_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 395,
+   "type": "laptop_gaming_purple_back_open_3",
+   "image": "../out/props/laptop_gaming_purple_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_purple_back_open_3_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 396,
+   "type": "laptop_gaming_pink_closed",
+   "image": "../out/props/laptop_gaming_pink_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 397,
+   "type": "laptop_gaming_pink_closed",
+   "image": "../out/props/laptop_gaming_pink_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 398,
+   "type": "laptop_gaming_pink_half",
+   "image": "../out/props/laptop_gaming_pink_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 399,
+   "type": "laptop_gaming_pink_half",
+   "image": "../out/props/laptop_gaming_pink_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 17,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 400,
+   "type": "laptop_gaming_pink_open",
+   "image": "../out/props/laptop_gaming_pink_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 401,
+   "type": "laptop_gaming_pink_open",
+   "image": "../out/props/laptop_gaming_pink_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 19,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 402,
+   "type": "laptop_gaming_pink_back_closed",
+   "image": "../out/props/laptop_gaming_pink_back_closed_c.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_closed_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 403,
+   "type": "laptop_gaming_pink_back_closed",
+   "image": "../out/props/laptop_gaming_pink_back_closed_r.png",
+   "imagewidth": 28,
+   "imageheight": 15,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_closed_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 404,
+   "type": "laptop_gaming_pink_back_half",
+   "image": "../out/props/laptop_gaming_pink_back_half_c.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_half_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 405,
+   "type": "laptop_gaming_pink_back_half",
+   "image": "../out/props/laptop_gaming_pink_back_half_r.png",
+   "imagewidth": 28,
+   "imageheight": 18,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_half_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 406,
+   "type": "laptop_gaming_pink_back_open",
+   "image": "../out/props/laptop_gaming_pink_back_open_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 407,
+   "type": "laptop_gaming_pink_back_open",
+   "image": "../out/props/laptop_gaming_pink_back_open_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 408,
+   "type": "laptop_gaming_pink_back_open_2",
+   "image": "../out/props/laptop_gaming_pink_back_open_2_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_2_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 409,
+   "type": "laptop_gaming_pink_back_open_2",
+   "image": "../out/props/laptop_gaming_pink_back_open_2_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_2_r_outline"
+    }
+   ]
+  },
+  {
+   "id": 410,
+   "type": "laptop_gaming_pink_back_open_3",
+   "image": "../out/props/laptop_gaming_pink_back_open_3_c.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "c"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_3_c_outline"
+    }
+   ]
+  },
+  {
+   "id": 411,
+   "type": "laptop_gaming_pink_back_open_3",
+   "image": "../out/props/laptop_gaming_pink_back_open_3_r.png",
+   "imagewidth": 28,
+   "imageheight": 22,
+   "properties": [
+    {
+     "name": "cells_c",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "cells_r",
+     "type": "int",
+     "value": 0
+    },
+    {
+     "name": "collides",
+     "type": "bool",
+     "value": false
+    },
+    {
+     "name": "facing",
+     "type": "string",
+     "value": "r"
+    },
+    {
+     "name": "outline",
+     "type": "string",
+     "value": "laptop_gaming_pink_back_open_3_r_outline"
     }
    ]
   }

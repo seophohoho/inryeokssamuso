@@ -1082,7 +1082,7 @@
          "name":"lights",
          "objects":[
                 {
-                 "gid":559,
+                 "gid":751,
                  "height":128,
                  "id":12,
                  "name":"glow_lantern",
@@ -1134,7 +1134,7 @@
          "source":"tabletop.tsj"
         }, 
         {
-         "firstgid":559,
+         "firstgid":751,
          "source":"lights.tsj"
         }],
  "tilewidth":64,
