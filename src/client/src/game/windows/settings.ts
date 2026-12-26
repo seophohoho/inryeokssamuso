@@ -1,4 +1,4 @@
-import { CLICK, Speaker, type SoundName } from "../sounds";
+import { CLICK, Speaker } from "../sounds";
 import { Button } from "../ui/button";
 import { paper, text, type Flow } from "../ui/flow";
 import { Slider } from "../ui/inputs";
@@ -15,7 +15,6 @@ const COLUMNS = 3;
 const KEY = 132;
 const ROW = 36;
 const ROW_GAP = 3;
-const SAMPLES: Record<VolumeKey, SoundName> = { master: CLICK, sound: "land_common", effect: CLICK };
 const UNSAVED = "바꿨지만 저장하지 못했습니다. 새로고침하면 처음으로 돌아갑니다.";
 const BARRED = "F1~F12, Ctrl, Alt, Cmd(Win) 같은 키는 등록할 수 없습니다. 브라우저가 쓰는 키입니다.";
 const PANEL_ONLY = "창 닫기와 채팅 보내기에는 Esc, Enter, Tab, Ins, PgUp, PgDn만 등록할 수 있습니다.";
@@ -188,7 +187,7 @@ export class Settings implements App {
   }
 
   private sound(flow: Flow) {
-    this.speaker.load(...Object.values(SAMPLES));
+    this.speaker.load(CLICK);
     const sheet = paper(flow.scene, "card", WIDE, 36, (inner) => {
       inner.text("소리", { size: SIZE.body, bold: true });
       for (const key of VOLUME_KEYS) this.volume(inner, key);
@@ -197,12 +196,11 @@ export class Settings implements App {
   }
 
   private volume(flow: Flow, key: VolumeKey) {
-    const sample = SAMPLES[key];
     flow.text(VOLUMES[key], { size: SIZE.body, bold: true }, 27);
     const pick = (value: number) => {
       if (!this.world.choose(key, value)) this.shell.say(UNSAVED);
-      this.speaker.stop(sample);
-      this.speaker.play(sample);
+      this.speaker.stop(CLICK);
+      this.speaker.play(CLICK, 0, 1, key === "sound" ? key : "effect");
     };
     flow.put(new Slider(flow.scene, this.shell.place, LOUDEST, this.world.options[key], pick), 12);
   }

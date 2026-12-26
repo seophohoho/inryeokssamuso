@@ -100,8 +100,8 @@ export class Speaker {
     load.start();
   }
 
-  play(name: SoundName, detune = 0, gain = 1) {
-    const volume = levelOf(this.options, name === CLICK ? "effect" : "sound") * STEP * gain;
+  play(name: SoundName, detune = 0, gain = 1, key: "sound" | "effect" = name === CLICK ? "effect" : "sound") {
+    const volume = levelOf(this.options, key) * STEP * gain;
     if (volume && this.scene.cache.audio.exists(keyOf(name))) this.scene.sound.play(keyOf(name), { volume, detune });
   }
 
