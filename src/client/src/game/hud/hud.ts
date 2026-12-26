@@ -19,7 +19,7 @@ import type { App, WindowScene } from "../ui/window";
 import type { HallScene } from "../world/hall";
 import { ACTIONS, isMenuKey, MENU_KEYS, type MenuKey } from "../world/keys";
 import type { Spot } from "@shared/logic/room";
-import type { OptionKey } from "../world/options";
+import { levelOf, type OptionKey } from "../world/options";
 import type { World } from "../world/world";
 import { Cafe } from "../windows/cafe";
 import { openCard, type Met } from "../windows/card";
@@ -140,7 +140,7 @@ export class HudScene extends Phaser.Scene {
     mark();
     const rename = () => this.overhead.rename(this.world.nickname);
     const tune = (key: OptionKey) => {
-      if (key === "effect" && this.world.options.effect) new Speaker(this, this.world.options).load(CLICK);
+      if ((key === "effect" || key === "master") && levelOf(this.world.options, "effect")) new Speaker(this, this.world.options).load(CLICK);
     };
     events.on("say", say).on("keys", mark).on("renamed", rename).on("option", tune);
     const heard = {

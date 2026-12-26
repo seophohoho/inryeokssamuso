@@ -1,6 +1,6 @@
 import type * as Phaser from "phaser";
 import { assetUrl } from "./assets";
-import type { Options } from "./world/options";
+import { levelOf, type Options } from "./world/options";
 
 const NAMES = [
   "work", "ticket", "drop", "pod", "tick", "spark", "open", "beam", "spin_1", "spin_10",
@@ -30,8 +30,8 @@ export interface Loop {
 const keyOf = (name: SoundName) => `sound:${name}`;
 const fileOf = (name: SoundName) => assetUrl(`sounds/${name}.mp3`);
 
-export function queueSounds(scene: Phaser.Scene, { sound, effect }: Options) {
-  const names: SoundName[] = [...(sound ? SCOUT : []), ...(effect ? [CLICK] : [])];
+export function queueSounds(scene: Phaser.Scene, options: Options) {
+  const names: SoundName[] = [...(levelOf(options, "sound") ? SCOUT : []), ...(levelOf(options, "effect") ? [CLICK] : [])];
   for (const name of names) scene.load.audio(keyOf(name), fileOf(name));
 }
 
@@ -58,18 +58,18 @@ export class Speaker {
 
   load(...names: SoundName[]) {
     const { cache, load } = this.scene;
-    if (!names.length && !this.options.sound) return;
+    if (!names.length && !levelOf(this.options, "sound")) return;
     for (const name of names.length ? names : NAMES) if (!cache.audio.exists(keyOf(name))) load.audio(keyOf(name), fileOf(name));
     load.start();
   }
 
   play(name: SoundName, detune = 0, gain = 1) {
-    const volume = (name === CLICK ? this.options.effect : this.options.sound) * STEP * gain;
+    const volume = levelOf(this.options, name === CLICK ? "effect" : "sound") * STEP * gain;
     if (volume && this.scene.cache.audio.exists(keyOf(name))) this.scene.sound.play(keyOf(name), { volume, detune });
   }
 
   loop(name: keyof typeof SPANS, gain = 1): Loop | null {
-    const volume = this.options.sound * STEP * gain;
+    const volume = levelOf(this.options, "sound") * STEP * gain;
     if (!volume || !this.scene.cache.audio.exists(keyOf(name))) return null;
     const sound = this.scene.sound.add(keyOf(name));
     sound.addMarker({ name: "span", start: LEAD, duration: SPANS[name], config: { loop: true, volume } });
