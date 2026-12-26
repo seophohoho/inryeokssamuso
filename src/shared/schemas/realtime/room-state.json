@@ -32,14 +32,30 @@
       "required": ["user_id", "started_at"],
       "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "started_at": "2026-12-17T13:00:00+09:00" }]
     },
+    "walking_pet": {
+      "type": "object",
+      "properties": {
+        "pet_key": { "type": "string", "maxLength": 50 },
+        "nickname": { "type": "string", "maxLength": 30 },
+        "x": { "type": "number" },
+        "y": { "type": "number" },
+        "vx": { "type": "number" },
+        "vy": { "type": "number" },
+        "direction": { "$ref": "../common.json#/$defs/direction" },
+        "moved_at": { "type": "number" }
+      },
+      "required": ["pet_key", "nickname", "x", "y", "vx", "vy", "direction", "moved_at"],
+      "examples": [{ "pet_key": "puppy", "nickname": "콩이", "x": 300.0, "y": 240.0, "vx": 0, "vy": 0, "direction": "S", "moved_at": 1797312600000 }]
+    },
     "map_state": {
       "type": "object",
       "properties": {
         "players": { "type": "object", "additionalProperties": { "$ref": "#/$defs/player" } },
-        "seats": { "type": "object", "additionalProperties": { "$ref": "#/$defs/seat" } }
+        "seats": { "type": "object", "additionalProperties": { "$ref": "#/$defs/seat" } },
+        "pets": { "type": "object", "additionalProperties": { "$ref": "#/$defs/walking_pet" } }
       },
-      "required": ["players", "seats"],
-      "examples": [{ "players": {}, "seats": {} }]
+      "required": ["players", "seats", "pets"],
+      "examples": [{ "players": {}, "seats": {}, "pets": {} }]
     },
     "room_state": {
       "type": "object",
@@ -48,7 +64,7 @@
         "maps": { "type": "object", "additionalProperties": { "$ref": "#/$defs/map_state" } }
       },
       "required": ["channel_no", "maps"],
-      "examples": [{ "channel_no": 1, "maps": { "cafe": { "players": {}, "seats": {} } } }]
+      "examples": [{ "channel_no": 1, "maps": { "cafe": { "players": {}, "seats": {}, "pets": {} } } }]
     }
   }
 }

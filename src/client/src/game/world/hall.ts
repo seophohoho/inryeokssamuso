@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
-import type { Player } from "@shared/types/contracts";
+import type { Player, WalkingPet } from "@shared/types/contracts";
 import { closetFile, roomsFile } from "../assets";
 import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
@@ -13,6 +13,7 @@ import { TURN_MS, veer } from "./drive";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
+import { PetFigure } from "./pet";
 import { Remote } from "./remote";
 import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
@@ -77,7 +78,7 @@ interface Seated extends Perch {
 
 interface Person {
   thing: Thing | null;
-  figure: Figure | null;
+  figure: Figure | PetFigure | null;
   box: Box;
 }
 
@@ -99,6 +100,7 @@ export class HallScene extends Phaser.Scene {
   private seated: Seated | null = null;
   private readonly remotes = new Map<string, Remote>();
   private readonly sitters = new Map<string, Seated>();
+  private readonly pets = new Map<string, PetFigure>();
   private chairs = new Map<string, Perch>();
   private bound: LiveMap | null = null;
   private unbind = () => {};
@@ -138,6 +140,7 @@ export class HallScene extends Phaser.Scene {
     this.seated = null;
     this.remotes.clear();
     this.sitters.clear();
+    this.pets.clear();
     this.world.crowd.clear();
     this.bound = null;
     this.sent = "";
@@ -220,6 +223,7 @@ export class HallScene extends Phaser.Scene {
       this.unbind();
       this.game.events.off(Phaser.Core.Events.BLUR, blur).off(Phaser.Core.Events.HIDDEN, blur);
       for (const remote of this.remotes.values()) remote.overhead.destroy();
+      for (const { tag } of this.pets.values()) tag.destroy();
     });
     this.sync();
     this.sweep();
@@ -278,11 +282,13 @@ export class HallScene extends Phaser.Scene {
     if (this.seated) this.settle(this.seated, this.figure, ms, this.world.look.laptop);
     else this.figure.stand(project(this.at.x, this.at.y), (this.walking ? "walk_" : "idle_") + this.facing, this.riding ? ms : (ms * speed) / WALK);
     this.others(ms);
+    for (const pet of this.pets.values()) pet.walk(this.world.link.now(), ms);
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
     this.hud.follow(this.over(this.figure));
     for (const remote of this.remotes.values()) remote.overhead.follow(this.over(remote.figure));
+    for (const pet of this.pets.values()) pet.tag.follow(this.view.toScreen(pet.top));
     if (this.leaving) this.glow(null);
     else this.light();
   }
@@ -310,9 +316,13 @@ export class HallScene extends Phaser.Scene {
   }
 
   private newFigure() {
-    const figure = new Figure(this, closetFile(this), this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5);
+    const figure = new Figure(this, closetFile(this), this.floor);
     this.world.crowd.add(figure);
     return figure;
+  }
+
+  private get floor() {
+    return this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5;
   }
 
   private over({ spot, rise }: Figure) {
@@ -348,6 +358,7 @@ export class HallScene extends Phaser.Scene {
     this.unbind();
     for (const userId of [...this.remotes.keys()]) this.part(userId);
     for (const userId of [...this.sitters.keys()]) this.stopSitting(userId);
+    for (const userId of [...this.pets.keys()]) this.unleash(userId);
     this.bound = map;
     this.unbind = this.world.link.watchMap(map, {
       join: (player, userId) => this.join(player, userId),
@@ -361,6 +372,8 @@ export class HallScene extends Phaser.Scene {
       },
       take: (userId, seatId) => this.take(userId, seatId),
       free: (userId, seatId) => this.free(userId, seatId),
+      lead: (pet, userId) => this.lead(pet, userId),
+      unleash: (userId) => this.unleash(userId),
     });
     if (this.seated && map.seats.get(this.seated.seat.id)?.user_id !== this.world.me.user_id) this.getUp();
     this.sweep();
@@ -395,6 +408,17 @@ export class HallScene extends Phaser.Scene {
     this.world.crowd.delete(remote.figure);
     remote.destroy();
     this.remotes.delete(userId);
+  }
+
+  private lead(pet: WalkingPet, userId: string) {
+    let figure = this.pets.get(userId);
+    if (!figure) this.pets.set(userId, (figure = new PetFigure(this, closetFile(this), this.floor, this.hud.nameTag())));
+    figure.sample(pet);
+  }
+
+  private unleash(userId: string) {
+    this.pets.get(userId)?.destroy();
+    this.pets.delete(userId);
   }
 
   private take(userId: string, seatId: string) {
@@ -567,6 +591,7 @@ export class HallScene extends Phaser.Scene {
     for (const [userId, remote] of this.remotes) {
       if (!this.sitters.has(userId)) people.push(person(remote.figure, remote.at, remote.half));
     }
+    for (const pet of this.pets.values()) people.push({ thing: null, figure: pet, box: pet.box });
     const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.box! }));
     sortByFloor([...furniture, ...people]).forEach(({ thing, figure }, i) => {
       if (thing) this.raise(thing, SORTED + i);

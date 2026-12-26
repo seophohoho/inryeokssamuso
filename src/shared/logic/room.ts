@@ -102,6 +102,13 @@ export const COMPASS: Record<string, [number, number]> = { S: [0, 1], SW: [-1, 1
 
 export const compass = (x: number, y: number) => Object.keys(COMPASS).find((key) => COMPASS[key][0] === x && COMPASS[key][1] === y)!;
 
+export function facingOf(dx: number, dy: number) {
+  const x = dx - dy;
+  const y = dx + dy;
+  const near = (key: string) => (COMPASS[key][0] * x + COMPASS[key][1] * y) / Math.hypot(...COMPASS[key]);
+  return Object.keys(COMPASS).reduce((best, key) => (near(key) > near(best) ? key : best));
+}
+
 const INSIDE = 0.5;
 const BEHIND = 1;
 const MIRROR: Record<string, string> = { SE: "SW", SW: "SE", NE: "NW", NW: "NE" };

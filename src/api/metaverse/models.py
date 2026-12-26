@@ -5,6 +5,9 @@ from django.db.models.functions import Now
 
 from common.models import CreatedModel, SoftDeleteModel, UpdatedModel, UUIDModel
 
+PET_KEY_MAX_LENGTH = 50
+PET_NICKNAME_MAX_LENGTH = 30
+
 
 class Direction(models.TextChoices):
     N = "N"
@@ -23,12 +26,23 @@ class Guide(models.TextChoices):
     STUDY = "STUDY"
 
 
+class Pet(UUIDModel, CreatedModel, UpdatedModel):
+    user = models.ForeignKey(settings.AUTH_USER_MODEL, models.PROTECT, related_name="pets")
+    pet_key = models.CharField(max_length=PET_KEY_MAX_LENGTH)
+    nickname = models.CharField(max_length=PET_NICKNAME_MAX_LENGTH, null=True, blank=True)
+
+    class Meta:
+        db_table = "pets"
+        constraints = [models.UniqueConstraint(fields=["user", "pet_key"], name="pets_user_pet_key_uniq")]
+
+
 class Character(UUIDModel, CreatedModel, UpdatedModel):
     user = models.OneToOneField(settings.AUTH_USER_MODEL, models.PROTECT, related_name="character")
     avatar_key = models.CharField(max_length=50)
     skin_color = models.CharField(max_length=7)
     outfit = models.JSONField(db_default={})
     pending_guides = models.JSONField(db_default=[])
+    active_pet = models.ForeignKey(Pet, models.PROTECT, null=True, blank=True, related_name="active_characters")
 
     class Meta:
         db_table = "characters"

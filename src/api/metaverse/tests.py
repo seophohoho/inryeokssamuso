@@ -26,6 +26,7 @@ from metaverse.models import (
     GachaDraw,
     GachaPull,
     GachaTicketGrant,
+    Pet,
     PointTransaction,
     StudySession,
 )
@@ -40,6 +41,8 @@ HAT = "hat/cap"
 STARTER_LAPTOP = "laptop/basic"
 PAID_LAPTOP = "laptop/baekbook"
 VEHICLE = "vehicle/kart"
+PET = "pet/puppy"
+OTHER_PET = "pet/chick"
 STARTER_KEYS = {"hair/male_crop", "top/male_tee", "bottom/male_jeans", "shoes/male_sneakers", STARTER_LAPTOP}
 DRINK = "latte"
 OTHER_DRINK = "energy_drink"
@@ -79,7 +82,7 @@ class CatalogTest(SimpleTestCase):
     def test_every_item_has_a_known_slot_avatar_and_price(self):
         for item_key, item in catalog.items().items():
             self.assertEqual(item_key.split("/")[0], item["slot"])
-            self.assertIn(item["slot"], catalog.SLOTS)
+            self.assertIn(item["slot"], (*catalog.SLOTS, catalog.PET_SLOT))
             self.assertTrue(set(item["avatar_keys"]) <= catalog.avatar_keys())
             self.assertGreater(item["price"], 0)
 
@@ -131,9 +134,13 @@ class CatalogTest(SimpleTestCase):
         prices = {item["price"] for item in catalog.items().values() if item["slot"] in slots}
         self.assertEqual(len(prices), 1)
 
-    def test_clothes_are_common_and_vehicles_are_not(self):
+    def test_pets_are_not_worn(self):
+        self.assertNotIn(catalog.PET_SLOT, catalog.SLOTS)
+        self.assertNotIn(catalog.PET_SLOT, catalog.full_outfit({**OUTFIT, "pet": "puppy"}))
+
+    def test_clothes_are_common_and_vehicles_and_pets_are_not(self):
         for item_key, item in catalog.items().items():
-            if item["slot"] == "vehicle":
+            if item["slot"] in ("vehicle", catalog.PET_SLOT):
                 self.assertNotEqual(item["grade"], "COMMON", item_key)
             elif item["slot"] != "laptop":
                 self.assertEqual(item["grade"], "COMMON", item_key)
@@ -158,6 +165,9 @@ class LoginRequiredTest(APITestCase):
             ("delete", "/api/v1/me/pending-guides/MOVE"),
             ("get", "/api/v1/me/items"),
             ("post", "/api/v1/me/items"),
+            ("get", "/api/v1/me/pets"),
+            ("patch", "/api/v1/me/pets/puppy"),
+            ("put", "/api/v1/me/active-pet"),
             ("post", "/api/v1/me/drink-orders"),
             ("get", "/api/v1/me/gacha"),
             ("post", "/api/v1/me/gacha/pulls"),
@@ -637,6 +647,148 @@ class ShopTest(ApiCase):
         self.assertEqual(self.client.get(self.path).data["data"], {"points": 0, "item_keys": []})
 
 
+class PetTest(ApiCase):
+    path = "/api/v1/me/pets"
+
+    def setUp(self):
+        super().setUp()
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+
+    def buy(self, *item_keys, user=None):
+        owner = user or self.user
+        give_points(owner, 1000)
+        for item_key in item_keys:
+            services.buy_item(owner.pk, item_key)
+
+    def mine(self):
+        return self.client.get(self.path).data["data"]
+
+    def rename(self, nickname, pet_key="puppy"):
+        return self.client.patch(f"{self.path}/{pet_key}", {"nickname": nickname}, format="json")
+
+    def walk(self, pet_key):
+        return self.client.put("/api/v1/me/active-pet", {"pet_key": pet_key}, format="json")
+
+    def test_new_user_has_no_pets(self):
+        self.assertEqual(self.mine(), {"items": [], "active_pet_key": None})
+
+    def test_buying_a_pet_gives_a_nameless_pet_that_stays_home(self):
+        price = catalog.items()[PET]["price"]
+        give_points(self.user, price)
+        response = self.client.post("/api/v1/me/items", {"item_key": PET}, format="json")
+        self.assertEqual((response.status_code, response.data["data"]), (201, {"item_key": PET, "points": 0}))
+        self.assertEqual(self.mine(), {"items": [{"pet_key": "puppy", "nickname": None}], "active_pet_key": None})
+
+    def test_pets_are_listed_in_the_order_they_came(self):
+        self.buy(PET, OTHER_PET)
+        self.assertEqual([pet["pet_key"] for pet in self.mine()["items"]], ["puppy", "chick"])
+
+    def test_other_items_give_no_pet(self):
+        self.buy(PAID_TOP, VEHICLE)
+        self.assertFalse(Pet.objects.exists())
+
+    def test_a_refused_purchase_gives_no_pet(self):
+        give_points(self.user, catalog.items()[PET]["price"] - 1)
+        self.assert_error(self.client.post("/api/v1/me/items", {"item_key": PET}, format="json"), 409, "NOT_ENOUGH_POINTS")
+        self.assertFalse(Pet.objects.exists())
+        self.buy(PET)
+        self.assert_error(self.client.post("/api/v1/me/items", {"item_key": PET}, format="json"), 409, "ALREADY_OWNED")
+        self.assertEqual(Pet.objects.count(), 1)
+
+    def test_a_pet_that_cannot_be_saved_undoes_the_purchase(self):
+        give_points(self.user, 1000)
+        with mock.patch.object(services, "_add_pets", side_effect=RuntimeError), self.assertRaises(RuntimeError):
+            services.buy_item(self.user.pk, PET)
+        self.assertEqual(selectors.get_my_items(self.user.pk), {"points": 1000, "item_keys": []})
+
+    def test_a_pet_is_named_renamed_and_unnamed(self):
+        self.buy(PET, OTHER_PET)
+        for nickname in ("콩이", "보리", None):
+            response = self.rename(nickname)
+            self.assertEqual((response.status_code, response.data["data"]), (200, {"pet_key": "puppy", "nickname": nickname}))
+            self.assertEqual(
+                self.mine()["items"], [{"pet_key": "puppy", "nickname": nickname}, {"pet_key": "chick", "nickname": None}]
+            )
+
+    def test_spaces_around_a_name_are_cut_off(self):
+        self.buy(PET)
+        self.assertEqual(self.rename("  우리 콩이  ").data["data"]["nickname"], "우리 콩이")
+        self.assertEqual(self.rename(f" {'가' * 30} ").data["data"]["nickname"], "가" * 30)
+
+    def test_blank_long_and_missing_names_are_refused(self):
+        self.buy(PET)
+        self.rename("콩이")
+        for nickname in ("", "   ", "가" * 31):
+            with self.subTest(nickname=nickname):
+                self.assert_error(self.rename(nickname), 400, "VALIDATION_ERROR")
+        self.assert_error(self.client.patch(f"{self.path}/puppy", {}, format="json"), 400, "VALIDATION_ERROR")
+        self.assertEqual(Pet.objects.get().nickname, "콩이")
+
+    def test_two_pets_can_share_a_name(self):
+        other = make_user("other")
+        self.buy(PET, OTHER_PET)
+        self.buy(PET, user=other)
+        services.rename_pet(other.pk, "puppy", "콩이")
+        self.assertEqual(self.rename("콩이").status_code, 200)
+        self.assertEqual(self.rename("콩이", "chick").status_code, 200)
+
+    def test_only_an_owned_pet_can_be_named(self):
+        other = make_user("other")
+        self.buy(PET, user=other)
+        self.assert_error(self.rename("콩이"), 404, "NOT_FOUND")
+        self.assert_error(self.rename("콩이", "dragon"), 404, "NOT_FOUND")
+        self.assertIsNone(Pet.objects.get(user=other).nickname)
+
+    def test_a_pet_is_taken_out_swapped_and_left_home(self):
+        self.buy(PET, OTHER_PET)
+        for pet_key in ("puppy", "chick", "chick", None, None):
+            response = self.walk(pet_key)
+            self.assertEqual(response.status_code, 200, response.data)
+            self.assertEqual(response.data["data"]["active_pet_key"], pet_key)
+            self.assertEqual(response.data["data"], self.mine())
+        self.assertEqual(Pet.objects.count(), 2)
+
+    def test_only_an_owned_pet_can_be_taken_out(self):
+        self.buy(PET)
+        self.buy(OTHER_PET, user=make_user("other"))
+        self.walk("puppy")
+        self.assert_error(self.walk("chick"), 409, "PET_NOT_OWNED")
+        self.assert_error(self.walk("dragon"), 409, "PET_NOT_OWNED")
+        self.assertEqual(self.mine()["active_pet_key"], "puppy")
+
+    def test_bad_requests_are_refused(self):
+        for body in ({}, {"pet_key": ""}, {"pet_key": "a" * 51}):
+            with self.subTest(body=body):
+                self.assert_error(self.client.put("/api/v1/me/active-pet", body, format="json"), 400, "VALIDATION_ERROR")
+
+    def test_a_character_is_needed_to_take_a_pet_out(self):
+        self.buy(PET)
+        Character.objects.all().delete()
+        for pet_key in ("puppy", None):
+            self.assert_error(self.walk(pet_key), 409, "CHARACTER_REQUIRED")
+        self.assertEqual(self.mine(), {"items": [{"pet_key": "puppy", "nickname": None}], "active_pet_key": None})
+
+    def test_a_pet_no_longer_in_the_catalog_is_hidden_but_kept(self):
+        self.buy(PET)
+        gone = Pet.objects.create(user=self.user, pet_key="dragon")
+        Character.objects.update(active_pet=gone)
+        self.assertEqual(self.mine(), {"items": [{"pet_key": "puppy", "nickname": None}], "active_pet_key": None})
+        self.assert_error(self.rename("콩이", "dragon"), 404, "NOT_FOUND")
+        self.assert_error(self.walk("dragon"), 409, "PET_NOT_OWNED")
+        self.assertEqual(Character.objects.get().active_pet, gone)
+        self.assertEqual(self.walk("puppy").data["data"]["active_pet_key"], "puppy")
+        self.assertTrue(Pet.objects.filter(pk=gone.pk).exists())
+
+    def test_changing_clothes_keeps_the_pet(self):
+        self.buy(PET, HAT)
+        self.walk("puppy")
+        PointTransaction.objects.bulk_create(
+            PointTransaction(user=self.user, kind=PointTransaction.Kind.GRANT, amount=0, item_key=key) for key in STARTER_KEYS
+        )
+        services.save_character(self.user.pk, "base", SKIN, {**OUTFIT, "hat": "cap"})
+        self.assertEqual(self.mine()["active_pet_key"], "puppy")
+
+
 class DrinkOrderTest(ApiCase):
     path = "/api/v1/me/drink-orders"
 
@@ -870,6 +1022,30 @@ class GachaTest(ApiCase):
         self.assertTrue(draws[0]["is_duplicate"])
         self.assertEqual(self.mine(), {"points": 0, "item_keys": [PAID_TOP]})
 
+    def test_a_won_pet_moves_in_once(self):
+        give_points(self.user, self.price * 11)
+        with rolled("EPIC", PET):
+            draws = self.pull(10).data["data"]["draws"]
+            self.assertTrue(self.pull().data["data"]["draws"][0]["is_duplicate"])
+        self.assertEqual([draw["is_duplicate"] for draw in draws], [False] + [True] * 9)
+        self.assertEqual(list(Pet.objects.values_list("user_id", "pet_key", "nickname")), [(self.user.pk, "puppy", None)])
+
+    def test_a_blank_leaves_the_bought_pet_alone(self):
+        give_points(self.user, catalog.items()[PET]["price"] + self.price)
+        services.buy_item(self.user.pk, PET)
+        services.rename_pet(self.user.pk, "puppy", "콩이")
+        with rolled("EPIC", PET):
+            self.assertTrue(self.pull().data["data"]["draws"][0]["is_duplicate"])
+        self.assertEqual(Pet.objects.get().nickname, "콩이")
+
+    def test_pets_and_clothes_won_together_are_told_apart(self):
+        give_points(self.user, self.price * 10)
+        rolls = [("EPIC", PET), ("COMMON", PAID_TOP), ("RARE", OTHER_PET), *[("LEGENDARY", VEHICLE)] * 7]
+        with mock.patch.object(services, "_roll", side_effect=rolls):
+            self.pull(10)
+        self.assertCountEqual(self.mine()["item_keys"], [PET, PAID_TOP, OTHER_PET, VEHICLE])
+        self.assertCountEqual(Pet.objects.values_list("pet_key", flat=True), ["puppy", "chick"])
+
     def test_exact_price_is_enough_and_one_less_is_not(self):
         for draw_count in (1, 10):
             with self.subTest(draw_count=draw_count):
@@ -894,10 +1070,10 @@ class GachaTest(ApiCase):
 
     def test_a_failure_in_the_middle_leaves_nothing(self):
         give_points(self.user, self.price * 10)
-        rolls = [("COMMON", PAID_TOP)] * 6 + [RuntimeError]
+        rolls = [("EPIC", PET)] * 6 + [RuntimeError]
         with mock.patch.object(services, "_roll", side_effect=rolls), self.assertRaises(RuntimeError):
             services.pull_gacha(self.user.pk, uuid.uuid4(), 10, POINT)
-        self.assertEqual((GachaPull.objects.count(), GachaDraw.objects.count()), (0, 0))
+        self.assertEqual((GachaPull.objects.count(), GachaDraw.objects.count(), Pet.objects.count()), (0, 0, 0))
         self.assertEqual(self.mine(), {"points": self.price * 10, "item_keys": []})
 
     def test_pulling_again_with_the_same_id_returns_the_first_result(self):
@@ -1150,6 +1326,23 @@ class RaceTest(TransactionTestCase):
         results = self.race(*[lambda: services.buy_item(user.pk, PAID_TOP)] * 4)
         self.assertEqual(results, ["ALREADY_OWNED"] * 3 + ["OK"])
 
+    def test_same_pet_bought_at_once_is_one_pet(self):
+        user = make_user()
+        give_points(user, catalog.items()[PET]["price"] * 4)
+        results = self.race(*[lambda: services.buy_item(user.pk, PET)] * 4)
+        self.assertEqual(results, ["ALREADY_OWNED"] * 3 + ["OK"])
+        self.assertEqual(Pet.objects.filter(user=user, pet_key="puppy").count(), 1)
+
+    def test_same_pet_bought_and_won_at_once_is_one_pet(self):
+        user = self.make_drawer(points=1000)
+        with rolled("EPIC", PET):
+            results = self.race(
+                lambda: services.buy_item(user.pk, PET),
+                *[lambda: services.pull_gacha(user.pk, uuid.uuid4(), 1, POINT)] * 3,
+            )
+        self.assertIn(results, (["OK"] * 4, ["ALREADY_OWNED"] + ["OK"] * 3))
+        self.assertEqual(Pet.objects.filter(user=user, pet_key="puppy").count(), 1)
+
     def make_drawer(self, login_id="drawer", points=0):
         user = make_user(login_id)
         Character.objects.create(user=user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
@@ -1299,6 +1492,24 @@ class RealtimeTicketTest(ApiCase):
         give_points(self.user, 1000)
         active = services.order_drink(self.user.pk, OTHER_DRINK)["active_drink"]
         self.assertEqual(self.claims()["active_drink"], active)
+
+    def test_carries_the_pet_taken_out(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PET)
+        self.assertIsNone(self.claims()["pet"])
+        services.save_active_pet(self.user.pk, "puppy")
+        self.assertEqual(self.claims()["pet"], {"pet_key": "puppy", "nickname": None})
+        services.rename_pet(self.user.pk, "puppy", "콩이")
+        self.assertEqual(self.claims()["pet"], {"pet_key": "puppy", "nickname": "콩이"})
+        self.assertNotIn("pet", self.claims()["outfit"])
+        services.save_active_pet(self.user.pk, None)
+        self.assertIsNone(self.claims()["pet"])
+
+    def test_a_pet_no_longer_in_the_catalog_does_not_stop_the_entry(self):
+        gone = Pet.objects.create(user=self.user, pet_key="dragon", nickname="용용이")
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT, active_pet=gone)
+        self.assertIsNone(self.claims()["pet"])
 
     def test_carries_the_saved_position(self):
         Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
@@ -1595,6 +1806,18 @@ class InternalPositionTest(InternalCase):
         data = self.client.get(path).data["data"]
         self.assertEqual((data["avatar_key"], data["outfit"]), ("base", SAVED_OUTFIT))
         self.assertEqual(data["nickname"], self.user.nickname)
+        self.assertIsNone(data["pet"])
+
+    def test_returns_the_pet_taken_out(self):
+        Character.objects.create(user=self.user, avatar_key="base", skin_color=SKIN, outfit=OUTFIT)
+        give_points(self.user, 1000)
+        services.buy_item(self.user.pk, PET)
+        services.rename_pet(self.user.pk, "puppy", "콩이")
+        services.save_active_pet(self.user.pk, "puppy")
+        data = self.client.get(f"/internal/v1/characters/{self.user.pk}").data["data"]
+        self.assertEqual(data["pet"], {"pet_key": "puppy", "nickname": "콩이"})
+        Pet.objects.update(pet_key="dragon")
+        self.assertIsNone(self.client.get(f"/internal/v1/characters/{self.user.pk}").data["data"]["pet"])
 
 
 class PositionRaceTest(TransactionTestCase):

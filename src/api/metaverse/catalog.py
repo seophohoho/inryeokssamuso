@@ -5,6 +5,7 @@ from django.conf import settings
 
 SLOTS = ("hair", "hat", "glasses", "top", "bottom", "shoes", "laptop", "vehicle")
 CHOSEN_AT_START = ("hair", "top", "bottom")
+PET_SLOT = "pet"
 
 
 def _read(name):
@@ -58,6 +59,15 @@ def default_laptop():
 
 def item_key_of(slot, name):
     return f"{slot}/{name}"
+
+
+def pet_keys_of(item_keys):
+    return [key.split("/", 1)[1] for key in item_keys if items()[key]["slot"] == PET_SLOT]
+
+
+@cache
+def pet_keys():
+    return set(pet_keys_of(items()))
 
 
 def full_outfit(outfit):

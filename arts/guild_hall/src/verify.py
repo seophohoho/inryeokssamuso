@@ -13,6 +13,7 @@ from hair import TONES, specks
 from iso import in_diamond, texel
 from palette import PALETTE, hexes
 from wear import CLOTH
+import pets
 import vehicles
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -360,6 +361,42 @@ def check_smoke(m):
                   if l == 0 and any(not {(x + u, y + v) for u in (-1, 0, 1) for v in (-1, 0, 1)} & spots[k, 1, i] for x, y in here)]
         wrong += ["kind %d has two equal body frames" % k for k in range(kinds) if len({cells[k, 1, i].tobytes() for i in range(frames)}) != frames]
     check("ride smoke layers are in palette, stacked and inside their cells", wrong)
+
+
+def check_pets(m):
+    shape, inks, seen = m["pet"], set(PALETTE.values()), {}
+    w, h, (x0, y0), turns, n = shape["frame_width"], shape["frame_height"], shape["anchor"].values(), shape["directions"], len(pets.FRAMES)
+    wrong = sorted({f.name for f in (ROOT / "out/characters/pet").glob("*.png")} ^ {Path(p["file"]).name for p in m["pets"]})
+    if shape != pets.shape():
+        wrong.append("manifest shape differs from source")
+    if turns != m["characters"][0]["directions"]:
+        wrong.append("turns are %s" % turns)
+    if set(shape["animations"]) != {"%s_%s" % (kind, d) for kind in ("idle", "walk", "sit") for d in turns}:
+        wrong.append("animations are %s" % sorted(shape["animations"]))
+    for p in m["pets"]:
+        sheet = load(p["file"])
+        if sheet.size != (w * n, h * len(turns)):
+            wrong.append("%s sheet is %s" % (p["name"], sheet.size))
+            continue
+        if set(p["bodies"]) != {c["name"] for c in m["characters"]}:
+            wrong.append(p["name"] + " does not follow every body")
+        if any(q[3] not in (0, 255) or (q[3] and q[:3] not in inks) for _, q in sheet.getcolors(1 << 16)):
+            wrong.append(p["name"] + " has a color outside the palette")
+        for j, d in enumerate(turns):
+            for i, f in enumerate(pets.FRAMES):
+                cell = sheet.crop((i * w, j * h, i * w + w, j * h + h))
+                spots, name = set(opaque(cell)), "%s %s %s" % (p["name"], d, f)
+                if not spots:
+                    wrong.append(name + " is empty")
+                    continue
+                if any(x in (0, w - 1) or y in (0, h - 1) for x, y in spots):
+                    wrong.append(name + " touches the frame edge")
+                if f in ("idle", "sit") and not (y0 <= max(y for _, y in spots) <= y0 + 4 and any(abs(x - x0) < 4 and y >= y0 - 4 for x, y in spots)):
+                    wrong.append(name + " does not stand on the anchor")
+                if cell.tobytes() in seen:
+                    wrong.append("%s equals %s" % (name, seen[cell.tobytes()]))
+                seen[cell.tobytes()] = name
+    check("pets are whole, distinct, in palette and stand on the anchor", wrong)
 
 
 def check_tucked(m):
@@ -783,6 +820,7 @@ def main():
     check_worn(m, "glasses", shared(m["glasses"]), dyes, shades=("sun", "goggles"), blank=("W", "NW", "N", "NE"), patches=("eyepatch",))
     check_vehicles(m)
     check_smoke(m)
+    check_pets(m)
     check_tucked(m)
     check_dye()
     check_tiled(m)

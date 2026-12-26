@@ -1,6 +1,6 @@
-import type { Slot } from "./closet";
+import type { Goods } from "./closet";
 
-const NAMES: Record<Slot, Record<string, string>> = {
+const NAMES: Record<Goods, Record<string, string>> = {
   body: { base: "남자", base_female: "여자" },
   hair: {
     male_crop: "짧은 머리", male_dandy: "댄디 컷", male_parted: "가르마", male_spiky: "뾰족 머리", male_curly: "곱슬머리",
@@ -254,6 +254,14 @@ const NAMES: Record<Slot, Record<string, string>> = {
     hypercar: "하이퍼카",
     stockcar: "스톡카",
   },
+  pet: {
+    puppy: "강아지",
+    kitten: "아기 고양이",
+    bunny: "아기 토끼",
+    chick: "병아리",
+    piglet: "아기 돼지",
+    fox: "아기 여우",
+  },
 };
 
-export const wearName = (slot: Slot, name: string) => NAMES[slot][name] ?? name;
+export const wearName = (slot: Goods, name: string) => NAMES[slot][name] ?? name;

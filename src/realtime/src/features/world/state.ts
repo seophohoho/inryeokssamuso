@@ -40,9 +40,21 @@ export class Seat extends Schema {
   @type("string") started_at!: string;
 }
 
+export class WalkingPet extends Schema {
+  @type("string") pet_key!: string;
+  @type("string") nickname!: string;
+  @type("float32") x!: number;
+  @type("float32") y!: number;
+  @type("float32") vx!: number;
+  @type("float32") vy!: number;
+  @type("string") direction!: string;
+  @type("float64") moved_at!: number;
+}
+
 export class MapState extends Schema {
   @type({ map: Player }) players = new MapSchema<Player>();
   @type({ map: Seat }) seats = new MapSchema<Seat>();
+  @type({ map: WalkingPet }) pets = new MapSchema<WalkingPet>();
 }
 
 export class WorldState extends Schema {

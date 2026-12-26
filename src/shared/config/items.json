@@ -776,6 +776,12 @@
     { "item_key": "vehicle/sport_sedan", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 700, "grade": "LEGENDARY" },
     { "item_key": "vehicle/pegasus", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 750, "grade": "LEGENDARY" },
     { "item_key": "vehicle/red_hare", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 750, "grade": "LEGENDARY" },
-    { "item_key": "vehicle/speedster", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 1000, "grade": "LEGENDARY" }
+    { "item_key": "vehicle/speedster", "slot": "vehicle", "avatar_keys": ["base", "base_female"], "price": 1000, "grade": "LEGENDARY" },
+    { "item_key": "pet/chick", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 200, "grade": "RARE" },
+    { "item_key": "pet/bunny", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 200, "grade": "RARE" },
+    { "item_key": "pet/piglet", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 200, "grade": "RARE" },
+    { "item_key": "pet/puppy", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 300, "grade": "EPIC" },
+    { "item_key": "pet/kitten", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 300, "grade": "EPIC" },
+    { "item_key": "pet/fox", "slot": "pet", "avatar_keys": ["base", "base_female"], "price": 700, "grade": "LEGENDARY" }
   ]
 }

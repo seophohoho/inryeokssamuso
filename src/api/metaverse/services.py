@@ -24,6 +24,7 @@ from metaverse.models import (
     GachaPull,
     GachaTicketGrant,
     Guide,
+    Pet,
     PointTransaction,
     StudySession,
 )
@@ -129,7 +130,33 @@ def buy_item(user_id, item_key):
             amount=-item["price"],
             item_key=item_key,
         )
+        _add_pets(user_id, [item_key])
         return {"item_key": item_key, "points": selectors.get_point_balance(user_id)}
+
+
+def _add_pets(user_id, item_keys):
+    Pet.objects.bulk_create(Pet(user_id=user_id, pet_key=pet_key) for pet_key in catalog.pet_keys_of(item_keys))
+
+
+def rename_pet(user_id, pet_key, nickname):
+    pet = selectors.get_pet(user_id, pet_key)
+    if pet is None:
+        raise ApiError("NOT_FOUND", "가지고 있지 않은 펫입니다.", 404)
+    pet.nickname = nickname
+    pet.save(update_fields=["nickname"])
+    return {"pet_key": pet.pet_key, "nickname": pet.nickname}
+
+
+def save_active_pet(user_id, pet_key):
+    character = selectors.get_character(user_id)
+    if character is None:
+        raise ApiError("CHARACTER_REQUIRED", "캐릭터를 먼저 만들어 주세요.", 409)
+    pet = None if pet_key is None else selectors.get_pet(user_id, pet_key)
+    if pet is None and pet_key is not None:
+        raise ApiError("PET_NOT_OWNED", "가지고 있지 않은 펫입니다.", 409)
+    character.active_pet = pet
+    character.save(update_fields=["active_pet"])
+    return selectors.get_my_pets(user_id)
 
 
 def order_drink(user_id, drink_key, replaces_until=None):
@@ -272,6 +299,7 @@ def _draw_items(pull, avatar_key):
             )
     GachaDraw.objects.bulk_create(draws)
     PointTransaction.objects.bulk_create(prizes)
+    _add_pets(pull.user_id, [prize.item_key for prize in prizes])
 
 
 def _roll(avatar_key):
@@ -342,6 +370,7 @@ def issue_ticket(user):
         "outfit": catalog.full_outfit(character.outfit),
         "position": position and {name: getattr(position, name) for name in ("map_key", "x", "y", "direction")},
         "active_drink": selectors.get_active_drink(user.pk),
+        "pet": selectors.get_active_pet(user.pk),
         "iat": now,
         "exp": now + TICKET_SECONDS,
     }
