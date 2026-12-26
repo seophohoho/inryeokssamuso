@@ -1024,7 +1024,7 @@ class GachaTest(ApiCase):
 
     def test_a_won_pet_moves_in_once(self):
         give_points(self.user, self.price * 11)
-        with rolled("EPIC", PET):
+        with rolled("RARE", PET):
             draws = self.pull(10).data["data"]["draws"]
             self.assertTrue(self.pull().data["data"]["draws"][0]["is_duplicate"])
         self.assertEqual([draw["is_duplicate"] for draw in draws], [False] + [True] * 9)
@@ -1034,13 +1034,13 @@ class GachaTest(ApiCase):
         give_points(self.user, catalog.items()[PET]["price"] + self.price)
         services.buy_item(self.user.pk, PET)
         services.rename_pet(self.user.pk, "puppy", "콩이")
-        with rolled("EPIC", PET):
+        with rolled("RARE", PET):
             self.assertTrue(self.pull().data["data"]["draws"][0]["is_duplicate"])
         self.assertEqual(Pet.objects.get().nickname, "콩이")
 
     def test_pets_and_clothes_won_together_are_told_apart(self):
         give_points(self.user, self.price * 10)
-        rolls = [("EPIC", PET), ("COMMON", PAID_TOP), ("RARE", OTHER_PET), *[("LEGENDARY", VEHICLE)] * 7]
+        rolls = [("RARE", PET), ("COMMON", PAID_TOP), ("RARE", OTHER_PET), *[("LEGENDARY", VEHICLE)] * 7]
         with mock.patch.object(services, "_roll", side_effect=rolls):
             self.pull(10)
         self.assertCountEqual(self.mine()["item_keys"], [PET, PAID_TOP, OTHER_PET, VEHICLE])
@@ -1070,7 +1070,7 @@ class GachaTest(ApiCase):
 
     def test_a_failure_in_the_middle_leaves_nothing(self):
         give_points(self.user, self.price * 10)
-        rolls = [("EPIC", PET)] * 6 + [RuntimeError]
+        rolls = [("RARE", PET)] * 6 + [RuntimeError]
         with mock.patch.object(services, "_roll", side_effect=rolls), self.assertRaises(RuntimeError):
             services.pull_gacha(self.user.pk, uuid.uuid4(), 10, POINT)
         self.assertEqual((GachaPull.objects.count(), GachaDraw.objects.count(), Pet.objects.count()), (0, 0, 0))
@@ -1335,7 +1335,7 @@ class RaceTest(TransactionTestCase):
 
     def test_same_pet_bought_and_won_at_once_is_one_pet(self):
         user = self.make_drawer(points=1000)
-        with rolled("EPIC", PET):
+        with rolled("RARE", PET):
             results = self.race(
                 lambda: services.buy_item(user.pk, PET),
                 *[lambda: services.pull_gacha(user.pk, uuid.uuid4(), 1, POINT)] * 3,
