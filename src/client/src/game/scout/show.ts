@@ -5,7 +5,7 @@ import { closeField } from "../ui/field";
 import { outline, text } from "../ui/flow";
 import { dropSkins } from "../ui/skin";
 import { CREAM } from "../ui/theme";
-import type { Options } from "../world/options";
+import { levelOf, type Options } from "../world/options";
 import { Dossier, FACE, dropFaces, fold, introOf, likeness, loadFace, type Desk, type Recruit } from "./dossier";
 
 const SHOW = "scout_show";
@@ -161,7 +161,7 @@ export class ScoutScene extends Phaser.Scene {
     this.song = null;
     this.themed = false;
     this.unbind = null;
-    if (this.options.sound) this.speaker.load(...SCOUT);
+    if (levelOf(this.options, "sound")) this.speaker.load(...SCOUT);
     this.cover = this.add.rectangle(0, 0, WIDTH, HEIGHT, DARK).setOrigin(0).setInteractive({ cursor: "default" });
     this.far = this.add.container();
     this.stage = this.add.container();

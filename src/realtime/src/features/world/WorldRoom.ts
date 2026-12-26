@@ -1,13 +1,14 @@
 import { CloseCode, Room, ServerError, type AuthContext, type Client } from "@colyseus/core";
 import { StateView } from "@colyseus/schema";
 import { COMPASS, ridden, type Sip } from "../../../../shared/logic/room.js";
-import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, PopularityVote, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
+import type { ActiveDrink, ChatSend, InternalCharacter, MapTravel, Pet, PopularityVote, SeatTake, TicketClaims, TimeSyncRequest } from "../../../../shared/types/contracts.js";
 import { realtimeConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
 import { recordError } from "../../shared/errorLog.js";
 import { Chat } from "../chat/chat.js";
 import { doorTo, halt, move, remember, rest, rested, swapMount } from "../movement/movement.js";
 import { recallPosition, savePositions } from "../movement/positions.js";
+import { Leash } from "../pets/pets.js";
 import { vote } from "../popularity/popularity.js";
 import { Seating } from "../study/study.js";
 import { ENTRANCE, maps } from "./maps.js";
@@ -48,7 +49,10 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     this.state = state;
     this.chat = new Chat(this, channel_no);
     void this.setMetadata({ channel_no });
-    this.listen("move_report", (member, message) => move(member, message, Date.now()));
+    this.listen("move_report", (member, message) => {
+      move(member, message, Date.now());
+      member.leash?.follow();
+    });
     this.listen("chat_send", (member, message) => this.chat.send(member, message as ChatSend));
     this.listen("seat_take", (member, message) => this.sit(member, (message as SeatTake | null)?.seat_id));
     this.listen("seat_leave", (member) => void this.seating.leave(member, this.mapOf(member)));
@@ -60,7 +64,12 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     });
     this.setSimulationInterval(() => {
       const now = Date.now();
-      for (const member of this.members.values()) rest(member, now);
+      for (const member of this.members.values()) {
+        rest(member, now);
+        this.perch(member, now);
+        member.leash?.follow();
+        member.leash?.walk(now);
+      }
       this.broadcastPatch();
     }, realtimeConfig.patch_rate_ms);
     this.patchRate = 0;
@@ -100,9 +109,10 @@ export class WorldRoom extends Room<{ state: WorldState }> {
       epoch: 0,
       ...sipOf(claims.active_drink),
     });
-    const member: Member = { userId: claims.sub, client, mapKey: at.map_key, player, pace: rested(), reportedAt: now, sitting: null, held: null, gone: false, refreshing: false, stale: false };
+    const member: Member = { userId: claims.sub, client, mapKey: at.map_key, player, pace: rested(), reportedAt: now, sitting: null, leash: null, held: null, gone: false, refreshing: false, stale: false };
     this.members.set(client.sessionId, member);
     this.mapOf(member).players.set(member.userId, player);
+    this.bring(member, claims.pet ?? null);
     client.view = new StateView();
     client.view.add(this.mapOf(member));
   }
@@ -136,6 +146,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     const map = this.mapOf(member);
     const ended = this.seating.leave(member, map);
     map.players.delete(member.userId);
+    map.pets.delete(member.userId);
     const done = Promise.all([ended, savePositions([member.userId])]);
     this.leaving.add(done);
     return done.finally(() => this.leaving.delete(done));
@@ -168,6 +179,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     const from = this.mapOf(member);
     void this.seating.leave(member, from);
     from.players.delete(member.userId);
+    from.pets.delete(member.userId);
     member.client.view!.remove(from);
     halt(member, Date.now());
     member.mapKey = mapKey;
@@ -175,8 +187,25 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     member.player.assign({ x: trip.x, y: trip.y, direction: trip.facing, heading: trip.facing, epoch: member.player.epoch + 1 });
     const to = this.mapOf(member);
     to.players.set(member.userId, member.player);
+    const { leash } = member;
+    member.leash = null;
+    if (leash) this.bring(member, { pet_key: leash.pet.pet_key, nickname: leash.pet.nickname });
     member.client.view!.add(to);
     remember(member);
+  }
+
+  private bring(member: Member, pet: Pet | null) {
+    const { pets } = this.mapOf(member);
+    if (pet && member.leash) return member.leash.name(pet);
+    member.leash = pet && new Leash(maps.get(member.mapKey)!, member.player, pet, Date.now());
+    this.perch(member, Date.now());
+    if (member.leash) pets.set(member.userId, member.leash.pet);
+    else pets.delete(member.userId);
+  }
+
+  private perch(member: Member, now: number) {
+    const { leash, player, sitting } = member;
+    leash?.carry(!!ridden(player.outfit) || (!!sitting && this.mapOf(member).seats.has(sitting.seatId)), now);
   }
 
   private async refresh(member: Member) {
@@ -186,7 +215,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     while (member.stale && !member.gone) {
       member.stale = false;
       try {
-        const { nickname, avatar_key, skin_color, outfit, active_drink } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
+        const { nickname, avatar_key, skin_color, outfit, active_drink, pet } = await callDjango<InternalCharacter>("GET", `/characters/${member.userId}`);
         member.player.nickname = nickname;
         member.player.avatar_key = avatar_key;
         member.player.skin_color = skin_color;
@@ -194,6 +223,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
         member.player.outfit = toOutfit(outfit);
         if (from !== ridden(member.player.outfit)) swapMount(member, from, Date.now());
         Object.assign(member.player, sipOf(active_drink));
+        if (!member.gone) this.bring(member, pet ?? null);
       } catch (error) {
         recordError("캐릭터 조회 실패", error, member.userId);
       }

@@ -3,7 +3,7 @@ from rest_framework import serializers
 
 from accounts.models import NICKNAME_MAX_LENGTH
 from metaverse import catalog
-from metaverse.models import Direction, GachaPull
+from metaverse.models import PET_KEY_MAX_LENGTH, PET_NICKNAME_MAX_LENGTH, Direction, GachaPull
 from profiles.serializers import OnboardingSerializer
 from recruitment.selectors import WITHDRAWN_NICKNAME
 
@@ -38,6 +38,14 @@ class OnboardingCompletionSerializer(serializers.Serializer):
 
 class ItemPurchaseSerializer(serializers.Serializer):
     item_key = serializers.CharField(max_length=80)
+
+
+class PetRenameSerializer(serializers.Serializer):
+    nickname = serializers.CharField(max_length=PET_NICKNAME_MAX_LENGTH, allow_null=True)
+
+
+class ActivePetSerializer(serializers.Serializer):
+    pet_key = serializers.CharField(max_length=PET_KEY_MAX_LENGTH, allow_null=True)
 
 
 class DrinkOrderSerializer(serializers.Serializer):

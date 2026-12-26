@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import catalog from "@shared/config/items.json";
 import config from "@shared/config/gacha.json";
 import type { GachaDraw } from "@shared/types/contracts";
-import type { Slot } from "../character/closet";
+import type { Goods } from "../character/closet";
 import type { Look } from "../character/look";
 import { wearName } from "../character/names";
 import { HEIGHT, PX, WIDTH } from "../size";
@@ -452,7 +452,7 @@ export class Fanfare {
     burst.once(Phaser.Animations.Events.ANIMATION_COMPLETE, () => burst.destroy());
     const medal = new Phaser.GameObjects.Container(shell, x, y);
     if (!draw.is_duplicate) medal.add(new Phaser.GameObjects.Sprite(shell, 0, 0, SHOW).setScale(plan.medal).play(`${SHOW}:gleam_idle`));
-    const [slot, name] = draw.item_key.split("/") as [Slot, string];
+    const [slot, name] = draw.item_key.split("/") as [Goods, string];
     const [atlas, frame] = picturesOf(slot, this.look.body, name).at(-1)!;
     const picture = new Phaser.GameObjects.Image(shell, 0, 0, atlas, frame);
     medal.add([this.image(`medal_${kind}`, 0, 0, plan.medal), picture.setScale((plan.medal * 32) / picture.width).setAlpha(draw.is_duplicate ? 0.45 : 1)]);
@@ -567,7 +567,7 @@ export class Fanfare {
     const fits = catalog.items.filter(({ avatar_keys }) => avatar_keys.includes(body));
     return Phaser.Utils.Array.Shuffle(fits)
       .slice(0, 60)
-      .map(({ slot, item_key }) => picturesOf(slot as Slot, body, item_key.slice(slot.length + 1)).at(-1) as [string, string]);
+      .map(({ slot, item_key }) => picturesOf(slot as Goods, body, item_key.slice(slot.length + 1)).at(-1) as [string, string]);
   }
 
   private any() {

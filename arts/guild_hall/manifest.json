@@ -24341,5 +24341,1596 @@
         "ahead": 0
       }
     }
+  ],
+  "pet": {
+    "frame_width": 32,
+    "frame_height": 32,
+    "anchor": {
+      "x": 16,
+      "y": 26
+    },
+    "directions": [
+      "S",
+      "SW",
+      "W",
+      "NW",
+      "N",
+      "NE",
+      "E",
+      "SE"
+    ],
+    "animations": {
+      "idle_S": {
+        "frames": [
+          0,
+          0,
+          0,
+          6,
+          0,
+          0,
+          7,
+          0,
+          8,
+          0,
+          7,
+          0
+        ],
+        "fps": 8
+      },
+      "idle_SW": {
+        "frames": [
+          12,
+          12,
+          12,
+          18,
+          12,
+          12,
+          19,
+          12,
+          20,
+          12,
+          19,
+          12
+        ],
+        "fps": 8
+      },
+      "idle_W": {
+        "frames": [
+          24,
+          24,
+          24,
+          30,
+          24,
+          24,
+          31,
+          24,
+          32,
+          24,
+          31,
+          24
+        ],
+        "fps": 8
+      },
+      "idle_NW": {
+        "frames": [
+          36,
+          36,
+          36,
+          42,
+          36,
+          36,
+          43,
+          36,
+          44,
+          36,
+          43,
+          36
+        ],
+        "fps": 8
+      },
+      "idle_N": {
+        "frames": [
+          48,
+          48,
+          48,
+          54,
+          48,
+          48,
+          55,
+          48,
+          56,
+          48,
+          55,
+          48
+        ],
+        "fps": 8
+      },
+      "idle_NE": {
+        "frames": [
+          60,
+          60,
+          60,
+          66,
+          60,
+          60,
+          67,
+          60,
+          68,
+          60,
+          67,
+          60
+        ],
+        "fps": 8
+      },
+      "idle_E": {
+        "frames": [
+          72,
+          72,
+          72,
+          78,
+          72,
+          72,
+          79,
+          72,
+          80,
+          72,
+          79,
+          72
+        ],
+        "fps": 8
+      },
+      "idle_SE": {
+        "frames": [
+          84,
+          84,
+          84,
+          90,
+          84,
+          84,
+          91,
+          84,
+          92,
+          84,
+          91,
+          84
+        ],
+        "fps": 8
+      },
+      "walk_S": {
+        "frames": [
+          1,
+          2,
+          3,
+          4
+        ],
+        "fps": 10
+      },
+      "walk_SW": {
+        "frames": [
+          13,
+          14,
+          15,
+          16
+        ],
+        "fps": 10
+      },
+      "walk_W": {
+        "frames": [
+          25,
+          26,
+          27,
+          28
+        ],
+        "fps": 10
+      },
+      "walk_NW": {
+        "frames": [
+          37,
+          38,
+          39,
+          40
+        ],
+        "fps": 10
+      },
+      "walk_N": {
+        "frames": [
+          49,
+          50,
+          51,
+          52
+        ],
+        "fps": 10
+      },
+      "walk_NE": {
+        "frames": [
+          61,
+          62,
+          63,
+          64
+        ],
+        "fps": 10
+      },
+      "walk_E": {
+        "frames": [
+          73,
+          74,
+          75,
+          76
+        ],
+        "fps": 10
+      },
+      "walk_SE": {
+        "frames": [
+          85,
+          86,
+          87,
+          88
+        ],
+        "fps": 10
+      },
+      "sit_S": {
+        "frames": [
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          9,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          10,
+          5,
+          11,
+          5,
+          10,
+          5,
+          11,
+          5,
+          10,
+          5,
+          11,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          9,
+          5,
+          9,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          10,
+          5,
+          11,
+          5,
+          10,
+          5,
+          11,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          5,
+          9,
+          5,
+          5,
+          5
+        ],
+        "fps": 8
+      },
+      "sit_SW": {
+        "frames": [
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          21,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          22,
+          17,
+          23,
+          17,
+          22,
+          17,
+          23,
+          17,
+          22,
+          17,
+          23,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          21,
+          17,
+          21,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          22,
+          17,
+          23,
+          17,
+          22,
+          17,
+          23,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          17,
+          21,
+          17,
+          17,
+          17
+        ],
+        "fps": 8
+      },
+      "sit_W": {
+        "frames": [
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          33,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          34,
+          29,
+          35,
+          29,
+          34,
+          29,
+          35,
+          29,
+          34,
+          29,
+          35,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          33,
+          29,
+          33,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          34,
+          29,
+          35,
+          29,
+          34,
+          29,
+          35,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          29,
+          33,
+          29,
+          29,
+          29
+        ],
+        "fps": 8
+      },
+      "sit_NW": {
+        "frames": [
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          45,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          46,
+          41,
+          47,
+          41,
+          46,
+          41,
+          47,
+          41,
+          46,
+          41,
+          47,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          45,
+          41,
+          45,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          46,
+          41,
+          47,
+          41,
+          46,
+          41,
+          47,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          41,
+          45,
+          41,
+          41,
+          41
+        ],
+        "fps": 8
+      },
+      "sit_N": {
+        "frames": [
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          57,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          58,
+          53,
+          59,
+          53,
+          58,
+          53,
+          59,
+          53,
+          58,
+          53,
+          59,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          57,
+          53,
+          57,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          58,
+          53,
+          59,
+          53,
+          58,
+          53,
+          59,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          53,
+          57,
+          53,
+          53,
+          53
+        ],
+        "fps": 8
+      },
+      "sit_NE": {
+        "frames": [
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          69,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          70,
+          65,
+          71,
+          65,
+          70,
+          65,
+          71,
+          65,
+          70,
+          65,
+          71,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          69,
+          65,
+          69,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          70,
+          65,
+          71,
+          65,
+          70,
+          65,
+          71,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          65,
+          69,
+          65,
+          65,
+          65
+        ],
+        "fps": 8
+      },
+      "sit_E": {
+        "frames": [
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          81,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          82,
+          77,
+          83,
+          77,
+          82,
+          77,
+          83,
+          77,
+          82,
+          77,
+          83,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          81,
+          77,
+          81,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          82,
+          77,
+          83,
+          77,
+          82,
+          77,
+          83,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          77,
+          81,
+          77,
+          77,
+          77
+        ],
+        "fps": 8
+      },
+      "sit_SE": {
+        "frames": [
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          93,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          94,
+          89,
+          95,
+          89,
+          94,
+          89,
+          95,
+          89,
+          94,
+          89,
+          95,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          93,
+          89,
+          93,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          94,
+          89,
+          95,
+          89,
+          94,
+          89,
+          95,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          89,
+          93,
+          89,
+          89,
+          89
+        ],
+        "fps": 8
+      }
+    }
+  },
+  "pets": [
+    {
+      "name": "chick",
+      "file": "out/characters/pet/chick.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "chick_brown",
+      "file": "out/characters/pet/chick_brown.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "chick_black",
+      "file": "out/characters/pet/chick_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "duck",
+      "file": "out/characters/pet/duck.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "duck_white",
+      "file": "out/characters/pet/duck_white.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "duck_mallard",
+      "file": "out/characters/pet/duck_mallard.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny",
+      "file": "out/characters/pet/bunny.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny_brown",
+      "file": "out/characters/pet/bunny_brown.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny_grey",
+      "file": "out/characters/pet/bunny_grey.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny_black",
+      "file": "out/characters/pet/bunny_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny_cream",
+      "file": "out/characters/pet/bunny_cream.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bunny_dutch",
+      "file": "out/characters/pet/bunny_dutch.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "piglet",
+      "file": "out/characters/pet/piglet.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "puppy",
+      "file": "out/characters/pet/puppy.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "retriever",
+      "file": "out/characters/pet/retriever.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "retriever_gold",
+      "file": "out/characters/pet/retriever_gold.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "retriever_brown",
+      "file": "out/characters/pet/retriever_brown.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "retriever_black",
+      "file": "out/characters/pet/retriever_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "husky",
+      "file": "out/characters/pet/husky.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "pomeranian",
+      "file": "out/characters/pet/pomeranian.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "pomeranian_white",
+      "file": "out/characters/pet/pomeranian_white.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "pomeranian_black",
+      "file": "out/characters/pet/pomeranian_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "pomeranian_brown",
+      "file": "out/characters/pet/pomeranian_brown.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "shiba",
+      "file": "out/characters/pet/shiba.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "shiba_black",
+      "file": "out/characters/pet/shiba_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "shiba_white",
+      "file": "out/characters/pet/shiba_white.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "shiba_sesame",
+      "file": "out/characters/pet/shiba_sesame.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "corgi",
+      "file": "out/characters/pet/corgi.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dachshund",
+      "file": "out/characters/pet/dachshund.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "poodle",
+      "file": "out/characters/pet/poodle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "maltese",
+      "file": "out/characters/pet/maltese.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dalmatian",
+      "file": "out/characters/pet/dalmatian.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "jindo",
+      "file": "out/characters/pet/jindo.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "beagle",
+      "file": "out/characters/pet/beagle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "pug",
+      "file": "out/characters/pet/pug.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "frenchie",
+      "file": "out/characters/pet/frenchie.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "schnauzer",
+      "file": "out/characters/pet/schnauzer.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "border_collie",
+      "file": "out/characters/pet/border_collie.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "chihuahua",
+      "file": "out/characters/pet/chihuahua.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "shepherd",
+      "file": "out/characters/pet/shepherd.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "kitten",
+      "file": "out/characters/pet/kitten.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_black",
+      "file": "out/characters/pet/cat_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_cheese",
+      "file": "out/characters/pet/cat_cheese.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_calico",
+      "file": "out/characters/pet/cat_calico.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_grey",
+      "file": "out/characters/pet/cat_grey.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_white",
+      "file": "out/characters/pet/cat_white.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_siamese",
+      "file": "out/characters/pet/cat_siamese.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_tuxedo",
+      "file": "out/characters/pet/cat_tuxedo.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_fold",
+      "file": "out/characters/pet/cat_fold.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_persian",
+      "file": "out/characters/pet/cat_persian.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_bengal",
+      "file": "out/characters/pet/cat_bengal.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_munchkin",
+      "file": "out/characters/pet/cat_munchkin.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_sphynx",
+      "file": "out/characters/pet/cat_sphynx.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_ragdoll",
+      "file": "out/characters/pet/cat_ragdoll.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "cat_norway",
+      "file": "out/characters/pet/cat_norway.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "fox",
+      "file": "out/characters/pet/fox.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "fox_arctic",
+      "file": "out/characters/pet/fox_arctic.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "panda",
+      "file": "out/characters/pet/panda.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "bear",
+      "file": "out/characters/pet/bear.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "polar_bear",
+      "file": "out/characters/pet/polar_bear.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "seal",
+      "file": "out/characters/pet/seal.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "turtle",
+      "file": "out/characters/pet/turtle.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon",
+      "file": "out/characters/pet/dragon.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_blue",
+      "file": "out/characters/pet/dragon_blue.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_green",
+      "file": "out/characters/pet/dragon_green.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_purple",
+      "file": "out/characters/pet/dragon_purple.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_black",
+      "file": "out/characters/pet/dragon_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_white",
+      "file": "out/characters/pet/dragon_white.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_gold",
+      "file": "out/characters/pet/dragon_gold.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "crocodile",
+      "file": "out/characters/pet/crocodile.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard",
+      "file": "out/characters/pet/lizard.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard_green",
+      "file": "out/characters/pet/lizard_green.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard_red",
+      "file": "out/characters/pet/lizard_red.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard_yellow",
+      "file": "out/characters/pet/lizard_yellow.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard_purple",
+      "file": "out/characters/pet/lizard_purple.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "lizard_black",
+      "file": "out/characters/pet/lizard_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "frog",
+      "file": "out/characters/pet/frog.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "white_tiger",
+      "file": "out/characters/pet/white_tiger.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "meerkat",
+      "file": "out/characters/pet/meerkat.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake",
+      "file": "out/characters/pet/snake.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_green",
+      "file": "out/characters/pet/snake_green.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_red",
+      "file": "out/characters/pet/snake_red.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_yellow",
+      "file": "out/characters/pet/snake_yellow.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_blue",
+      "file": "out/characters/pet/snake_blue.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_purple",
+      "file": "out/characters/pet/snake_purple.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_pink",
+      "file": "out/characters/pet/snake_pink.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_brown",
+      "file": "out/characters/pet/snake_brown.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "snake_black",
+      "file": "out/characters/pet/snake_black.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 0
+    },
+    {
+      "name": "dragon_east",
+      "file": "out/characters/pet/dragon_east.png",
+      "bodies": [
+        "base",
+        "base_female"
+      ],
+      "lift": 10
+    }
   ]
 }

@@ -17,11 +17,13 @@ import type {
   ItemPurchaseResult,
   MyGacha,
   MyItems,
+  MyPets,
   NicknameAvailability,
   NicknameChangeResult,
   OnboardingCompletion,
   PageMeta,
   ParticipationStatus,
+  Pet,
   PostDetail,
   PostKind,
   PostStatus,
@@ -133,6 +135,9 @@ export const changeNickname = (nickname: string) => write<NicknameChangeResult>(
 export const completeOnboarding = (value: OnboardingCompletion) => write<Character>("POST", "/me/onboarding/completion", value);
 export const fetchItems = async () => (await read<MyItems>("/me/items")).data;
 export const buyItem = (item_key: string) => write<ItemPurchaseResult>("POST", "/me/items", { item_key });
+export const fetchPets = async () => (await read<MyPets>("/me/pets")).data;
+export const renamePet = (pet_key: string, nickname: string | null) => write<Pet>("PATCH", `/me/pets/${pet_key}`, { nickname });
+export const setActivePet = (pet_key: string | null) => write<MyPets>("PUT", "/me/active-pet", { pet_key });
 export const fetchActiveDrink = async () => (await read<ActiveDrink>("/me/active-drink")).data;
 export const orderDrink = (drink_key: string, replaces_until: string | null) => write<DrinkOrderResult>("POST", "/me/drink-orders", { drink_key, replaces_until });
 export const fetchGacha = async () => (await read<MyGacha>("/me/gacha")).data;
