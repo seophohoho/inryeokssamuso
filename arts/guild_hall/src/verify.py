@@ -14,6 +14,7 @@ from hair import TONES, specks
 from iso import in_diamond, texel
 from palette import PALETTE, hexes
 from wear import CLOTH
+import horses
 import pets
 import vehicles
 
@@ -306,6 +307,9 @@ def check_vehicles(m):
             continue
         if alive != v["steed"]:
             wrong.append(v["name"] + " is cut like the wrong kind of ride")
+        aloft = [n for n in v["hooves"] if not any((n / shape["phases"] - late) % 1 < horses.DUTY for lates in horses.LATE.values() for late in lates)]
+        if len(v["hooves"]) != (len(horses.BEATS) if v["name"] in vehicles.HORSES else 0) or aloft:
+            wrong.append("%s sounds its hooves off the ground: %s" % (v["name"], v["hooves"]))
         if v["slim"] and v["mid"]:
             wrong.append(v["name"] + " has two sizes")
         if set(v["bodies"]) != {c["name"] for c in m["characters"]}:

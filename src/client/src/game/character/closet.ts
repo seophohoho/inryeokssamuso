@@ -25,6 +25,7 @@ export interface VehicleItem extends ClosetItem {
   slim: boolean;
   mid: boolean;
   smoke: boolean;
+  hooves: number[];
   shadow: { long: number; wide: number; ahead: number };
 }
 

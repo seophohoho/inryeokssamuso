@@ -78,6 +78,14 @@ function rideShadowTexture(scene: Phaser.Scene, { long, wide, ahead: lead }: Veh
   return key;
 }
 
+function landed(hooves: number[], from: number, to: number, phases: number) {
+  for (let beat = to; beat > Math.max(from, to - phases); beat--) {
+    const hoof = hooves.indexOf(beat % phases);
+    if (hoof >= 0) return hoof;
+  }
+  return null;
+}
+
 export class Figure {
   private readonly shadow: Phaser.GameObjects.Image;
   private readonly images: Phaser.GameObjects.Image[] = [];
@@ -90,6 +98,7 @@ export class Figure {
   private clock = 0;
   private frame = 0;
   private riding = false;
+  hoof: number | null = null;
   depth = 0;
   private worn: Look | null = null;
   private wanted: Look | null = null;
@@ -186,7 +195,9 @@ export class Figure {
     const [pose, facing] = action.split("_");
     const riding = this.car !== null && pose !== "sit";
     const kept = action === this.action || (riding && this.action.startsWith(pose + "_"));
+    const past = kept ? this.clock : null;
     this.clock = kept ? this.clock + ms : 0;
+    this.hoof = null;
     this.action = action;
     const { animations, ride } = this.closet.shape;
     if (riding !== this.riding) this.mount(riding);
@@ -202,7 +213,10 @@ export class Figure {
     this.frame = animations[`${item.pose}_${facing}`].frames[0];
     for (const image of this.images) image.setPosition(x, y - item.lift).setFrame(this.frame);
     const cut = cutOf(this.closet, item);
-    const step = pose === "walk" ? cut.rest + (Math.floor((this.clock * cut.fps) / 1000) % cut.phases) : 0;
+    const beatAt = (clock: number) => Math.floor((clock * cut.fps) / 1000);
+    const beat = beatAt(this.clock);
+    const step = pose === "walk" ? cut.rest + (beat % cut.phases) : 0;
+    if (pose === "walk") this.hoof = landed(item.hooves, past === null ? -1 : beatAt(past), beat, cut.phases);
     const first = (ride.directions.indexOf(facing) * (cut.rest + cut.phases) + step) * 2;
     back.setPosition(x, y).setFrame(first);
     front.setPosition(x, y).setFrame(first + 1);
