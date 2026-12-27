@@ -13,6 +13,7 @@ import { Clock } from "./clock";
 import { sortByFloor } from "./depth";
 import { TURN_MS, veer } from "./drive";
 import { Engines, type Rider } from "./engines";
+import { Hooves } from "./hooves";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
@@ -125,6 +126,7 @@ export class HallScene extends Phaser.Scene {
   private riding = false;
   private vehicle: string | null = null;
   private engines!: Engines;
+  private hooves!: Hooves;
   private pace = WALK;
   private release = () => {};
   private readonly onPlayer = () => this.figure.spot;
@@ -171,6 +173,7 @@ export class HallScene extends Phaser.Scene {
     const { room, x, y } = this.trip;
     this.room = buildRoom(roomsFile(this), room);
     this.engines = new Engines(this, this.world.options, closet);
+    this.hooves = new Hooves(this, this.world.options, closet);
     this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
     this.figure = this.newFigure();
@@ -297,7 +300,9 @@ export class HallScene extends Phaser.Scene {
       if (pet.isCarried && owner) pet.ride(owner.crown, ms);
       else pet.walk(now, ms, owner === this.figure ? project(this.at.x, this.at.y) : undefined);
     }
-    this.engines.update(this.leaving || this.scene.isActive("scout") ? [] : this.riders(), ms);
+    const riders = this.leaving || this.scene.isActive("scout") ? [] : this.riders();
+    this.engines.update(riders, ms);
+    this.hooves.update(riders);
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
@@ -486,8 +491,8 @@ export class HallScene extends Phaser.Scene {
   private riders(): Rider[] {
     const others = [...this.remotes].filter(([id]) => !this.sitters.has(id));
     return [
-      ...(this.seated ? [] : [{ id: this.world.me.user_id, vehicle: this.vehicle, far: 0, moving: this.walking }]),
-      ...others.map(([id, { vehicle, at, isMoving }]) => ({ id, vehicle, far: Math.hypot(at.x - this.at.x, at.y - this.at.y), moving: isMoving })),
+      ...(this.seated ? [] : [{ id: this.world.me.user_id, vehicle: this.vehicle, far: 0, moving: this.walking, hoof: this.figure.hoof }]),
+      ...others.map(([id, { vehicle, at, isMoving, figure }]) => ({ id, vehicle, far: Math.hypot(at.x - this.at.x, at.y - this.at.y), moving: isMoving, hoof: figure.hoof })),
     ];
   }
 

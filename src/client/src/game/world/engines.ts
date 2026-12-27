@@ -18,7 +18,11 @@ export interface Rider {
   vehicle: string | null;
   far: number;
   moving: boolean;
+  hoof: number | null;
 }
+
+export const nearest = (riders: Rider[]) => riders.filter(({ far }) => far < EARSHOT).sort((a, b) => a.far - b.far).slice(0, HEARD);
+export const fading = (far: number) => (1 - far / EARSHOT) ** 2;
 
 class Engine {
   private still = 0;
@@ -59,12 +63,12 @@ export class Engines {
 
   update(riders: Rider[], ms: number) {
     const level = levelOf(this.options, "effect");
-    const isHeard = ({ id, vehicle, far, moving }: Rider) => far < EARSHOT && (moving || this.engines.has(id)) && this.hasEngine(vehicle);
-    const heard = level ? riders.filter(isHeard).sort((a, b) => a.far - b.far).slice(0, HEARD) : [];
+    const isRunning = ({ id, vehicle, moving }: Rider) => (moving || this.engines.has(id)) && this.hasEngine(vehicle);
+    const heard = level ? nearest(riders.filter(isRunning)) : [];
     for (const [id, engine] of this.engines) if (!heard.some((rider) => rider.id === id && rider.vehicle === engine.vehicle)) this.drop(id);
     for (const { id, vehicle, far, moving } of heard) {
       const engine = this.engines.get(id) ?? (moving ? this.start(id, vehicle!) : null);
-      engine?.turn(moving, level * (1 - far / EARSHOT) ** 2, ms);
+      engine?.turn(moving, level * fading(far), ms);
       if (engine?.isQuiet) this.drop(id);
     }
   }
