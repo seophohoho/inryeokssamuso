@@ -27,6 +27,7 @@ const SEND = 96;
 const KEPT = 100;
 const RECENT = 4;
 const ROLL = 9;
+const CLOCK = new Intl.DateTimeFormat("en-US", { timeZone: "Asia/Seoul", month: "2-digit", day: "2-digit", hour: "2-digit", minute: "2-digit", hourCycle: "h23" });
 
 export const CHAT_AREA = { x: X, y: BOTTOM - TALL, wide: W, tall: TALL };
 
@@ -34,6 +35,7 @@ export interface ChatLine {
   who: string;
   words: string;
   mine: boolean;
+  at?: string;
 }
 
 export class Chat {
@@ -164,7 +166,7 @@ export class Chat {
     const last = this.messages.at(-1);
     const after = !!last && Date.parse(fresh[0].sent_at) >= Date.parse(last.sent_at);
     this.messages = [...this.messages, ...fresh].sort((a, b) => Date.parse(a.sent_at) - Date.parse(b.sent_at)).slice(-KEPT);
-    if (after) for (const message of fresh) this.put(this.line(message));
+    if (after) for (const message of fresh) this.put(this.dated(message));
     else this.fill();
     fresh.slice(-RECENT).forEach((message, i) => this.feed.put(this.line(message), i * 500));
   }
@@ -173,12 +175,16 @@ export class Chat {
     return { who: sender.nickname, words: content, mine: sender.user_id === this.me };
   }
 
+  private dated(message: ChatMessage): ChatLine {
+    return { ...this.line(message), at: CLOCK.format(new Date(message.sent_at)).replace(",", "") };
+  }
+
   private fill() {
     this.scene.tweens.killTweensOf(this.lines);
     this.log.box.removeAll(true);
     this.lines = [];
     this.blank = null;
-    for (const message of this.messages) this.put(this.line(message));
+    for (const message of this.messages) this.put(this.dated(message));
     if (!this.messages.length) this.blank = this.put({ who: "", words: "아직 나눈 이야기가 없습니다.", mine: false });
   }
 
