@@ -13,7 +13,8 @@ export const SCOUT = [
 ] as const;
 export const CLICK = "ui_click" as const;
 const ENGINE = "engine" as const;
-export const EFFECTS = [CLICK, ENGINE] as const;
+const HOOF = "hoof" as const;
+export const EFFECTS = [CLICK, ENGINE, HOOF] as const;
 const CUE = "click";
 const UNLOCKED = "unlocked";
 const BEAT = 4;
@@ -25,6 +26,7 @@ const LOWEST = 0.46;
 const GLIDE = 0.04;
 const FADE = 0.3;
 const LAP = 3;
+const CLOP = 0.4;
 const SPANS = { scout_tense: 5.581406, scout_theme: 14.545465, scout_tear: 0.9 };
 
 export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | (typeof EFFECTS)[number];
@@ -103,6 +105,12 @@ export class Speaker {
   play(name: SoundName, detune = 0, gain = 1, key: "sound" | "effect" = name === CLICK ? "effect" : "sound") {
     const volume = levelOf(this.options, key) * STEP * gain;
     if (volume && this.scene.cache.audio.exists(keyOf(name))) this.scene.sound.play(keyOf(name), { volume, detune });
+  }
+
+  clop(take: number, detune: number, gain: number) {
+    const volume = levelOf(this.options, "effect") * STEP * gain;
+    if (!volume || !this.scene.cache.audio.exists(keyOf(HOOF))) return;
+    this.scene.sound.play(keyOf(HOOF), { name: `clop_${take}`, start: take * CLOP, duration: CLOP, config: { volume, detune } });
   }
 
   loop(name: keyof typeof SPANS, gain = 1): Loop | null {

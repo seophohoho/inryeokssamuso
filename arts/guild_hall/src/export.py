@@ -245,7 +245,7 @@ def export_closet(manifest):
             "name": item["name"],
             "bodies": [item["name"]] if slot == "body" else item.get("bodies") or [item["body"]],
             **{key: stem(item[key]) for key in ("file", "hat_file") if key in item},
-            **{key: item[key] for key in ("lift", "pose", "steed", "slim", "mid", "smoke", "shadow") if key in item},
+            **{key: item[key] for key in ("lift", "pose", "steed", "slim", "mid", "smoke", "hooves", "shadow") if key in item},
         } for item in manifest[name]]
     folder = CLIENT / "characters"
     shutil.rmtree(folder, ignore_errors=True)
