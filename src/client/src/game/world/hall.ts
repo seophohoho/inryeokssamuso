@@ -300,7 +300,8 @@ export class HallScene extends Phaser.Scene {
       if (pet.isCarried && owner) pet.ride(owner.crown, ms);
       else pet.walk(now, ms, owner === this.figure ? project(this.at.x, this.at.y) : undefined);
     }
-    const riders = this.leaving || this.scene.isActive("scout") ? [] : this.riders();
+    const isSilent = this.leaving || this.world.link.state !== "joined" || this.scene.isActive("scout");
+    const riders = isSilent ? [] : this.riders();
     this.engines.update(riders, ms);
     this.hooves.update(riders);
     this.order();
