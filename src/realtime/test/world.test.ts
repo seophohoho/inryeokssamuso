@@ -414,6 +414,26 @@ test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버�
   assert.equal(wrong.length, 0, wrong.slice(0, 5).join(" / "));
 });
 
+test("벽에 붙어 조금씩 파고드는 보고를 되풀이해도 벽 속으로 들어가지 못한다", () => {
+  const room = buildRoom(rooms, "guild_hall_example");
+  const half = rooms.half;
+  let tried = 0;
+  for (const [x0, y0, x1, y1] of room.solids) {
+    const y = (y0 + y1) / 2;
+    const edge = x1 + half - 0.5;
+    if (x1 - x0 < 2 * half || !room.grounded(edge, y) || room.solids.some((box) => touches({ x: edge, y, half }, box, -0.5))) continue;
+    let [at, pace] = [{ x: edge, y }, { at: 0, moving: true, run: false, spare: 32 }];
+    for (let now = 50; now <= 60_000; now += 50) {
+      const report = { epoch: 0, x: at.x - 0.009, y, direction: "W", heading: "W", moving: true, run: false, sent_at: now } as Parameters<typeof judge>[3];
+      const taken = judge(room, at, pace, report, now);
+      if (taken) [at, pace] = [{ x: report.x, y }, taken];
+    }
+    tried++;
+    assert.ok(edge - at.x < 0.01, `${x0},${y0} ${edge - at.x}`);
+  }
+  assert.ok(tried > 5, `${tried}`);
+});
+
 test("벽 옆에서 탈것을 타서 겹치면 더 들어가지 못하고 나올 수는 있다", async () => {
   const { ride_half_px: ride, ride_mid_half_px: mid, ride_speeds_px_per_s: speeds } = realtimeConfig;
   const now = 1_000_000;

@@ -15,9 +15,9 @@ export function watchStudy(link: Link, say: (words: string) => void, paid: (poin
 }
 
 export function endStudy(link: Link) {
-  const { seated } = link;
+  const { studying } = link;
   link.rise();
-  if (!seated) return Promise.resolve();
+  if (!studying) return Promise.resolve();
   return new Promise<void>((resolve) => {
     const done = () => {
       window.clearTimeout(timer);

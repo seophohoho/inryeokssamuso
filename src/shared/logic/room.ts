@@ -133,7 +133,7 @@ export function facingOf(dx: number, dy: number) {
 
 const INSIDE = 0.5;
 const BEHIND = 1;
-const SLACK = 0.01;
+const SLACK = 1e-9;
 const MIRROR: Record<string, string> = { SE: "SW", SW: "SE", NE: "NW", NW: "NE" };
 
 function seatAt({ facing, laptop, ...spot }: Omit<Seat, "id">, id: string, x: number, y: number, flip: boolean): Seat {
