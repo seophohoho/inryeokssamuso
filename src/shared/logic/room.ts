@@ -46,7 +46,7 @@ export interface Piece {
   lit?: Patch;
   views?: Record<string, Patch>;
   rim?: string;
-  leaves?: Patch;
+  leaves?: Patch[];
   shadow?: boolean;
   light?: Light;
 }

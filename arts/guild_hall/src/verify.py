@@ -479,8 +479,9 @@ def check_tiled(m):
         if len(set(ids)) != len(ids):
             wrong.append("%s repeats ids" % name)
         seen += [Path(t["image"]).stem for t in data["tiles"]] if "image" not in data else [t["type"] for t in data["tiles"]]
-        seen += [json.loads(q["value"])[0] for t in data["tiles"] for q in t.get("properties", []) if q["name"] in ("lit", "leaves")]
-        seen += [q["value"] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "bare"]
+        seen += [json.loads(q["value"])[0] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "lit"]
+        seen += [part for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "leaves" for part, *_ in json.loads(q["value"])]
+        seen += [q["value"] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "trunk"]
     check("tilesets point at real pictures of the right size", wrong)
     every = [t["name"] for t in m["floor"]["tiles"] + m["walls"]["tiles"] + m["props"]] + [f.stem for f in park.OUT.glob("*.png")]
     check("every piece is in exactly one Tiled tileset", sorted(set(every) ^ set(seen)) + sorted(n for n in set(seen) if seen.count(n) > 1))
@@ -640,7 +641,7 @@ def check_seasons():
     looks, wrong = seasons.rules(), []
     if json.loads((game / "seasons.json").read_text(encoding="utf-8")) != looks:
         wrong.append("seasons.json is not exported")
-    if set(looks) != {"summer", "autumn", "winter", "snow", "winter_snow"}:
+    if set(looks) != {"spring", "summer", "autumn", "winter", "snow", "winter_snow"}:
         wrong.append("looks are %s" % sorted(looks))
     fixed = {"%02x%02x%02x" % rgb for rgb in PALETTE.values()}
     for look, rules in looks.items():
@@ -665,18 +666,23 @@ def check_trees():
             wrong.append("%s %s a shadow" % (name, "casts" if "shadow" in extra else "lacks"))
         if "leaves" not in extra:
             continue
-        part, x, y = json.loads(extra["leaves"])
-        whole = load("out/park/%s.png" % extra["bare"])
-        whole.alpha_composite(load("out/park/%s.png" % part), (x, y))
-        if whole.tobytes() != load("out/park/%s.png" % name).tobytes():
-            wrong.append("%s changes when its leaves are put back" % name)
+        parts = json.loads(extra["leaves"])
+        whole = load("out/park/%s.png" % name)
+        layers = {extra["trunk"]: load("out/park/%s.png" % extra["trunk"])}
+        for part, x, y in parts:
+            layers[part] = Image.new("RGBA", whole.size)
+            layers[part].paste(load("out/park/%s.png" % part), (x, y))
         for look, rules in looks.items():
-            gone = any(rule.get("hidden") and re.search(rule["frames"], part) for rule in rules)
-            if gone != look.startswith("winter"):
-                wrong.append("%s %s in %s" % (part, "is hidden" if gone else "stays", look))
-            if any(rule.get("hidden") and re.search(rule["frames"], extra["bare"]) for rule in rules):
-                wrong.append("%s is hidden in %s" % (extra["bare"], look))
-    check("trees except pines drop their leaves only in winter and look whole otherwise", wrong)
+            shown = {part for part in layers if not any(rule.get("hidden") and re.search(rule["frames"], part) for rule in rules)}
+            if shown != {extra["trunk"], name + ("_twigs" if look.startswith("winter") else "_leaves")}:
+                wrong.append("%s shows %s in %s" % (name, sorted(shown), look))
+            if any(sum(a > 0 for a in pixel) > 1 for pixel in zip(*(layers[part].getchannel("A").getdata() for part in shown))):
+                wrong.append("%s overlaps itself in %s" % (name, look))
+        put = layers[extra["trunk"]].copy()
+        put.alpha_composite(layers[name + "_leaves"])
+        if put.tobytes() != whole.tobytes():
+            wrong.append("%s changes when its leaves are put back" % name)
+    check("trees except pines drop their leaves only in winter, look whole otherwise and never overlap themselves", wrong)
 
 
 def check_park(data, sets):

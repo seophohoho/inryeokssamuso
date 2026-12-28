@@ -73,7 +73,7 @@ export interface Thing extends Usable, Member {
   unit: Unit | null;
   facility: string | null;
   image: Picture;
-  leaves: Phaser.GameObjects.Image | null;
+  leaves: Picture[];
   outline: Phaser.GameObjects.Image | null;
   glow: Glow | null;
   crown: number;
@@ -594,13 +594,13 @@ export class HallScene extends Phaser.Scene {
       const part = add(frame);
       return part.setPosition(left + (flip ? piece.w - x - part.width : x), top + y);
     };
-    const leaves = piece.leaves ? patch(piece.leaves) : null;
-    if (piece.shadow) for (const part of [image, leaves]) if (part) this.flatten(part, top + piece.h - SHADE.foot);
+    const leaves = (piece.leaves ?? []).map(patch);
+    if (piece.shadow) for (const part of [image, ...leaves]) this.flatten(part, top + piece.h - SHADE.foot);
     const lit = piece.lit ? patch(piece.lit).setVisible(false) : null;
     const views = Object.entries(piece.views ?? {}).map(([time, view]) => [time, patch(view).setVisible(false)] as const);
     if (views.length) this.panes.push({ picture: image, views: Object.fromEntries(views) });
     const glow = lit || piece.light ? { image: lit, light: piece.light ?? null, foot: spot } : null;
-    layer?.add([image, leaves, outline, lit, ...views.map(([, view]) => view)].filter((each) => each !== null));
+    layer?.add([image, ...leaves, outline, lit, ...views.map(([, view]) => view)].filter((each) => each !== null));
     const thing: Thing = { name: piece.name, facility, to, trip, image, leaves, outline, glow, crown: piece.crown, box: boxes[0] ?? null, span, veil: piece.veil ?? false, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
     if (piece.outline) this.things.push(thing);
     if (thing.veil) this.veils.push(thing);
@@ -666,7 +666,7 @@ export class HallScene extends Phaser.Scene {
     if (wet) {
       this.sorted(this.furniture).forEach((thing, i) => this.raise(thing, SORTED + i));
       for (const { image, leaves, span } of this.furniture) {
-        for (const part of [image, leaves]) if (part) mirrored.push({ image: part, span: span!, afloat: false, depth: null });
+        for (const part of [image, ...leaves]) mirrored.push({ image: part, span: span!, afloat: false, depth: null });
       }
       this.water = new Water(this, this.room, this.trip.room, 0.5, mirrored, pads, sunken);
     }
@@ -691,7 +691,7 @@ export class HallScene extends Phaser.Scene {
     const { spot, rise, depth } = this.figure;
     const ease = Math.exp(-ms / VEIL.ease);
     for (const { image, leaves, depth: at } of this.veils) {
-      const parts = leaves ? [image, leaves] : [image];
+      const parts = [image, ...leaves];
       const hides = at > depth && VEIL.spots.some(([x, y]) => parts.some((part) => this.isSolid(part, spot.x + x, spot.y - y - rise)));
       const goal = hides ? VEIL.alpha : 1;
       if (image.alpha === goal) continue;
@@ -733,7 +733,7 @@ export class HallScene extends Phaser.Scene {
     if (thing.depth === depth) return;
     thing.depth = depth;
     thing.image.setDepth(depth);
-    thing.leaves?.setDepth(depth);
+    for (const part of thing.leaves) part.setDepth(depth);
     thing.outline?.setDepth(depth + 1e-4);
     thing.glow?.image?.setDepth(depth + 2e-4);
     thing.riders.forEach((rider, i) => this.raise(rider, depth + (i + 1) * 1e-2));

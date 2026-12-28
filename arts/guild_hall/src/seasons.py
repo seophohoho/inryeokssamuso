@@ -19,6 +19,7 @@ ROOFS = "^park_(roof$|office$|gate_r$|wall_)"
 MAPLES = "^park_maple_"
 HEDGES = "^park_hedge_"
 LEAVES = "^park_.*_leaves$"
+TWIGS = "^park_.*_twigs$"
 
 LOOKS = {
     "summer": (
@@ -61,6 +62,7 @@ LOOKS = {
 
 
 LOOKS["winter_snow"] = (*LOOKS["snow"], (LEAVES, HIDDEN))
+LOOKS.update({look: (*LOOKS.get(look, ()), (TWIGS, HIDDEN)) for look in ("spring", "summer", "autumn", "snow")})
 
 
 def colors(swaps):

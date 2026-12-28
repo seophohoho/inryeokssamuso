@@ -88,10 +88,14 @@ def front_gate(view):
     return built.gate("r", 23, 84, view)
 
 
-def leafy(full, bare):
-    leaves = Image.new("RGBA", full.size, (0, 0, 0, 0))
-    leaves.putdata([a if a != b else (0, 0, 0, 0) for a, b in zip(full.getdata(), bare.getdata())])
-    return dark(leaves)
+def split(full, bare):
+    clear, parts = (0, 0, 0, 0), [Image.new("RGBA", full.size) for _ in range(3)]
+    pairs = [(a, b) for a, b in zip(full.getdata(), bare.getdata())]
+    for part, pixels in zip(parts, ([b if a == b else clear for a, b in pairs], [b if a != b else clear for a, b in pairs], [a if a != b else clear for a, b in pairs])):
+        part.putdata(pixels)
+    trunk, twigs, leaves = parts
+    box = leaves.getchannel("A").getbbox()
+    return {"trunk": trunk, "twigs": twigs.crop(box), "leaves": leaves.crop(box)}, box[:2]
 
 
 def dark(lit):
@@ -518,9 +522,9 @@ def tileset(kit):
         outline = name + "_outline" if piece["near"] else None
         lit = [name + "_lit", *piece["lit"][1]] if piece["lit"] else None
         light = LIGHTS.get(name.removeprefix("park_"))
-        leaves = [name + "_leaves", *leafy(img, piece["bare"])[1]] if piece["bare"] else None
+        leaves = [[name + part, *split(img, piece["bare"])[1]] for part in ("_twigs", "_leaves")] if piece["bare"] else None
         tiles.append({"id": known[name], "type": name, "image": "../out/park/%s.png" % name, "imagewidth": img.width, "imageheight": img.height,
-                      "properties": listed(collides=bool(piece["bodies"]), near=piece["near"], outline=outline, lit=json.dumps(lit) if lit else None, bare=name + "_bare" if leaves else None, leaves=json.dumps(leaves) if leaves else None, light=json.dumps(light) if light else None, span=json.dumps(piece["span"]) if piece["span"] else None, veil=piece["veil"] or None, shadow=name.removeprefix("park_") in SHADED or None),
+                      "properties": listed(collides=bool(piece["bodies"]), near=piece["near"], outline=outline, lit=json.dumps(lit) if lit else None, trunk=name + "_trunk" if leaves else None, leaves=json.dumps(leaves) if leaves else None, light=json.dumps(light) if light else None, span=json.dumps(piece["span"]) if piece["span"] else None, veil=piece["veil"] or None, shadow=name.removeprefix("park_") in SHADED or None),
                       **solid(piece["bodies"], img.width, img.height)})
     tiles.sort(key=lambda t: t["id"])
     return dict(VERSION, type="tileset", name="park", columns=0, tilecount=len(tiles), margin=0, spacing=0, tilewidth=max(t["imagewidth"] for t in tiles),
@@ -570,8 +574,8 @@ def main():
         if piece["lit"]:
             piece["lit"][0].save(OUT / (piece["name"] + "_lit.png"))
         if piece["bare"]:
-            piece["bare"].save(OUT / (piece["name"] + "_bare.png"))
-            leafy(piece["img"], piece["bare"])[0].save(OUT / (piece["name"] + "_leaves.png"))
+            for part, img in split(piece["img"], piece["bare"])[0].items():
+                img.save(OUT / ("%s_%s.png" % (piece["name"], part)))
         if piece["near"]:
             trace(piece["img"]).save(LINES / (piece["name"] + "_outline.png"))
     data, gids = tileset(kit)

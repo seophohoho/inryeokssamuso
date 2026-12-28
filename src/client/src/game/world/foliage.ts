@@ -28,8 +28,8 @@ class Painter {
   private readonly swaps = new Map<string, Swap>();
   private context: CanvasRenderingContext2D | null = null;
   private original: CanvasImageSource | null = null;
-  private from: Attire = "spring";
-  private worn: Attire = "spring";
+  private from: Attire | null = null;
+  private worn: Attire | null = null;
   private at = 0;
   private turning = false;
 
@@ -102,7 +102,8 @@ class Painter {
     return image;
   }
 
-  private swapOf(attire: Attire, name: string): Swap {
+  private swapOf(attire: Attire | null, name: string): Swap {
+    if (!attire) return null;
     const rules = (this.rules[attire] ?? []).filter(({ frames }) => new RegExp(frames).test(name));
     if (!rules.length) return null;
     if (rules.some(({ hidden }) => hidden)) return HIDDEN;
