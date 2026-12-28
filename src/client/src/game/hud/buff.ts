@@ -5,9 +5,10 @@ import { icon, outline, paper, text, type Flow } from "../ui/flow";
 import { Skin } from "../ui/skin";
 import { ACCENT, PAPER, SIZE, SOFT } from "../ui/theme";
 import { clock } from "./overhead";
+import { STATUS_AREA } from "./status";
 
 const EDGE = 24;
-const TOP = 126;
+const TOP = STATUS_AREA.y + STATUS_AREA.tall + 9;
 const SIDE = 84;
 const SCALE = 2;
 const TIME = 30;

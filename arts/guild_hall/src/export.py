@@ -5,6 +5,7 @@ from pathlib import Path
 
 from PIL import Image
 
+import clockwork
 import drinks
 import gacha_show
 import hud
@@ -367,7 +368,7 @@ def check_paint(inks):
 def export_ui():
     check_drinks()
     stands = {"%s_%s" % (stuff, body) for stuff in ("wood", "cloth") for body in ("base", "base_female")}
-    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
+    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks", "clockwork") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
     return pack("ui", pictures)
 
 
@@ -376,6 +377,7 @@ def main():
     panel.build()
     hud.build()
     drinks.build()
+    clockwork.build()
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print("hall", export_rooms(manifest))

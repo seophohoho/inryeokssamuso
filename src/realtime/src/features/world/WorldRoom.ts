@@ -11,10 +11,11 @@ import { recallPosition, savePositions } from "../movement/positions.js";
 import { Leash } from "../pets/pets.js";
 import { vote } from "../popularity/popularity.js";
 import { Seating } from "../study/study.js";
+import { weatherNow } from "../weather/weather.js";
 import { ENTRANCE, maps } from "./maps.js";
 import { tell, type Member } from "./member.js";
 import { forget, isElsewhere, takeOver } from "./presence.js";
-import { MapState, Player, WorldState, toOutfit } from "./state.js";
+import { MapState, Player, Weather, WorldState, toOutfit } from "./state.js";
 import { readTicket } from "./ticket.js";
 
 const sipOf = (drink: ActiveDrink | undefined): Sip => ({ drink_key: drink?.drink_key ?? "", drink_until: drink?.until ? Date.parse(drink.until) : 0 });
@@ -34,6 +35,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
   private members = new Map<string, Member>();
   private leaving = new Set<Promise<unknown>>();
   private seating = new Seating();
+  private forecast: ReturnType<typeof weatherNow> = null;
   private chat!: Chat;
 
   static async onAuth(_token: string, options: JoinOptions, _context: AuthContext) {
@@ -64,6 +66,7 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     });
     this.setSimulationInterval(() => {
       const now = Date.now();
+      this.lookUp();
       for (const member of this.members.values()) {
         rest(member, now);
         this.perch(member, now);
@@ -138,6 +141,14 @@ export class WorldRoom extends Room<{ state: WorldState }> {
     if (!member) return;
     forget(member.userId);
     await this.remove(member);
+  }
+
+  private lookUp() {
+    const forecast = weatherNow();
+    if (!forecast || forecast === this.forecast) return;
+    this.forecast = forecast;
+    this.state.weather ??= new Weather();
+    this.state.weather.assign(forecast);
   }
 
   private remove(member: Member) {

@@ -65,6 +65,14 @@
   "chat_min_interval_ms": 1000,
   "django_timeout_ms": 5000,
   "reconnect_window_ms": 10000,
+  "weather": {
+    "place": "대전",
+    "latitude": 36.35,
+    "longitude": 127.38,
+    "refresh_ms": 900000,
+    "retry_ms": 60000,
+    "timeout_ms": 5000
+  },
   "close_codes": {
     "session_replaced": 4101
   },
