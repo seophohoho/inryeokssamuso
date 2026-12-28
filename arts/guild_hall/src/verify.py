@@ -19,6 +19,7 @@ import horses
 import park
 import park_ray
 import pets
+import seasons
 import vehicles
 import views
 
@@ -478,7 +479,8 @@ def check_tiled(m):
         if len(set(ids)) != len(ids):
             wrong.append("%s repeats ids" % name)
         seen += [Path(t["image"]).stem for t in data["tiles"]] if "image" not in data else [t["type"] for t in data["tiles"]]
-        seen += [json.loads(q["value"])[0] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "lit"]
+        seen += [json.loads(q["value"])[0] for t in data["tiles"] for q in t.get("properties", []) if q["name"] in ("lit", "leaves")]
+        seen += [q["value"] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "bare"]
     check("tilesets point at real pictures of the right size", wrong)
     every = [t["name"] for t in m["floor"]["tiles"] + m["walls"]["tiles"] + m["props"]] + [f.stem for f in park.OUT.glob("*.png")]
     check("every piece is in exactly one Tiled tileset", sorted(set(every) ^ set(seen)) + sorted(n for n in set(seen) if seen.count(n) > 1))
@@ -575,6 +577,8 @@ def check_tiled(m):
     check_travel(m, maps, sets)
     check_park(maps[PARK], sets)
     check_views()
+    check_seasons()
+    check_trees()
 
 
 TINT = ROOT.parent.parent / "src" / "client" / "src" / "game" / "world" / "tint.ts"
@@ -603,7 +607,7 @@ def overlit():
 
 def check_views():
     rooms = json.loads((ROOT.parent.parent / "src" / "shared" / "config" / "rooms.json").read_text(encoding="utf-8"))
-    wrong, inks = [], set(PALETTE.values())
+    wrong, inks = [], set(PALETTE.values()) | set(park_ray.COLORS.values())
     for name, scenes in views.build().items():
         rim = views.RIMS.get(name)
         day = load("out/%s/%s.png" % ("park" if rim else "props", name))
@@ -630,13 +634,57 @@ def check_views():
     check("every window has a sunrise, sunset and night view that stays on the glass", wrong)
 
 
+def check_seasons():
+    game = ROOT.parent.parent / "src" / "client" / "public" / "game"
+    frames = json.loads((game / "hall.json").read_text(encoding="utf-8"))["frames"]
+    looks, wrong = seasons.rules(), []
+    if json.loads((game / "seasons.json").read_text(encoding="utf-8")) != looks:
+        wrong.append("seasons.json is not exported")
+    if set(looks) != {"summer", "autumn", "winter", "snow", "winter_snow"}:
+        wrong.append("looks are %s" % sorted(looks))
+    fixed = {"%02x%02x%02x" % rgb for rgb in PALETTE.values()}
+    for look, rules in looks.items():
+        for rule in rules:
+            touched = [name for name in frames if re.search(rule["frames"], name)]
+            if not touched:
+                wrong.append("%s changes no picture for %s" % (look, rule["frames"]))
+            if any(name.startswith("wall_") for name in touched):
+                wrong += ["%s changes the indoor color %s" % (look, old) for old in set(rule.get("colors", {})) & fixed]
+            wrong += ["%s paints %s" % (look, new) for new in rule.get("colors", {}).values() if new is not None and not re.fullmatch("[0-9a-f]{6}", new)]
+    check("every season recolors park and window plants only, without touching indoor colors", wrong)
+
+
+def check_trees():
+    drawn = {tile["type"]: {q["name"]: q["value"] for q in tile["properties"]} for tile in json.loads((ROOT / "tiled" / "park.tsj").read_text(encoding="utf-8"))["tiles"]}
+    wrong, looks = [], seasons.rules()
+    for name, extra in drawn.items():
+        kind = name.removeprefix("park_").rsplit("_", 1)[0]
+        if kind in {key.rsplit("_", 1)[0] for key in park.trees.TREES} and ("leaves" in extra) != (kind != "pine"):
+            wrong.append("%s %s its leaves" % (name, "keeps apart" if kind == "pine" else "does not keep apart"))
+        if ("shadow" in extra) != (name.removeprefix("park_") in park.SHADED):
+            wrong.append("%s %s a shadow" % (name, "casts" if "shadow" in extra else "lacks"))
+        if "leaves" not in extra:
+            continue
+        part, x, y = json.loads(extra["leaves"])
+        whole = load("out/park/%s.png" % extra["bare"])
+        whole.alpha_composite(load("out/park/%s.png" % part), (x, y))
+        if whole.tobytes() != load("out/park/%s.png" % name).tobytes():
+            wrong.append("%s changes when its leaves are put back" % name)
+        for look, rules in looks.items():
+            gone = any(rule.get("hidden") and re.search(rule["frames"], part) for rule in rules)
+            if gone != look.startswith("winter"):
+                wrong.append("%s %s in %s" % (part, "is hidden" if gone else "stays", look))
+            if any(rule.get("hidden") and re.search(rule["frames"], extra["bare"]) for rule in rules):
+                wrong.append("%s is hidden in %s" % (extra["bare"], look))
+    check("trees except pines drop their leaves only in winter and look whole otherwise", wrong)
+
+
 def check_park(data, sets):
     wrong, tones = [], set(park_ray.COLORS.values())
     for path in sorted(park.OUT.glob("*.png")):
         img = Image.open(path).convert("RGBA")
-        soft = path.stem.startswith("park_shade")
         for _, (r, g, b, a) in img.getcolors(1 << 20):
-            if a and (r, g, b) not in tones or a not in (0, 255) and not soft:
+            if a and (r, g, b) not in tones or a not in (0, 255):
                 wrong.append("%s has %s" % (path.stem, (r, g, b, a)))
                 break
     check("park pictures keep to the park palette and are never half clear", wrong)
@@ -813,11 +861,13 @@ def main():
     images += [(c["name"], load(c["file"])) for c in m["characters"] + m["hairs"] + m["tops"] + m["bottoms"] + m["shoes"] + m["hats"] + m["glasses"]]
     images += [(h["name"] + " under a hat", load(h["hat_file"])) for h in m["hairs"]]
     bad, used = [], set()
+    plants = set(park_ray.COLORS.values()) - set(PALETTE.values())
     for n, img in images:
+        outside = plants if n.startswith(("wall_city_window_", "wall_cafe_window_")) else ()
         for _, (r, g, b, a) in img.getcolors(1 << 20):
             if a not in (0, 255):
                 bad.append("%s alpha %d" % (n, a))
-            if a:
+            if a and (r, g, b) not in outside:
                 used.add((r, g, b))
     check("alpha is 0 or 255 (except glow overlays)", bad)
     soft = {n: {c for _, c in props[n][1].getcolors(1 << 20) if c[3]} for n in glows}

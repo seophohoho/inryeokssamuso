@@ -1,6 +1,5 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
-import { timeOfDay } from "@/shared/timeOfDay";
 import { closetFile } from "../assets";
 import { openSite } from "../board/parts";
 import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE, WEATHER_SOURCE } from "../links";
@@ -176,7 +175,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
-    this.status.show(this.hall.roomName, this.world.points, this.world.time ?? timeOfDay(), this.world.link.weather);
+    this.status.show(this.hall.roomName, this.world.points, this.world.time, this.world.season, this.world.weather);
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("ride")!.setOn(this.world.look.riding).setOff(this.world.link.wishedSeat !== null);

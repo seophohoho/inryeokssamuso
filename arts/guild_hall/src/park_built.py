@@ -444,11 +444,13 @@ def course(s, side, start):
 
 
 BUILD_C, BUILD_R, BUILD_H = 16, 5, 150
+EAVES = 2
 
 
 def office(night=False):
     wide, deep = BUILD_C * 32, BUILD_R * 32
-    s = Scene(64 * BUILD_C, (BUILD_C + BUILD_R) * 16 + BUILD_H + 66, BUILD_C, BUILD_R)
+    s = Scene(64 * BUILD_C + 8, (BUILD_C + BUILD_R) * 16 + BUILD_H + 66 + EAVES, BUILD_C, BUILD_R)
+    s.oy -= EAVES
 
     def glass(u, v, w, h, k, room):
         if u < 1.5 or v < 1.5 or u >= w - 1.5 or v >= h - 1.5:
@@ -540,10 +542,9 @@ def gate(facing, d0, tall, view=None, night=False):
         if face == "top":
             return tone("wood", 5)
         k = LIGHT[face] * 0.7 if facing == "c" else 0
-        half = u if u < 24 else u - 24
-        if half < 2 or half >= 22 or v < 7 or v >= top - 2:
-            return tone("wood", 4 + k)
-        if 3 <= abs(u - 24) < 5 and 20 <= v < 40:
+        if u < 2 or u >= 44 or abs(u - 23) < 2 or v < 7 or v >= top - 2:
+            return tone("wood", (3 if 0 <= u - 23 < 1 else 4) + k)
+        if 3 <= abs(u - 23) < 5 and 20 <= v < 40:
             return tone("gold", 3 + k)
         if view:
             return view(u, v, k)

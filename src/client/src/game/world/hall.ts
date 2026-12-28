@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
 import type { Player, WalkingPet } from "@shared/types/contracts";
-import { closetFile, roomsFile } from "../assets";
+import { closetFile, roomsFile, seasonsFile } from "../assets";
 import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
@@ -12,9 +12,11 @@ import { BLUE } from "../ui/theme";
 import { Clock } from "./clock";
 import { Crickets } from "./crickets";
 import { sortByFloor } from "./depth";
+import { Downfall, isFalling } from "./downfall";
 import { TURN_MS, veer } from "./drive";
 import { Engines, type Rider } from "./engines";
 import { Fireflies } from "./fireflies";
+import { foliageOf, type Foliage } from "./foliage";
 import { Hooves } from "./hooves";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
@@ -38,6 +40,7 @@ const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
+const SHADE = { flat: 0.3, foot: 13, color: 0x21151a, alpha: 0.35 };
 const RELEASE = 90;
 const HEAD = 54;
 const OPENING = 220;
@@ -70,6 +73,7 @@ export interface Thing extends Usable, Member {
   unit: Unit | null;
   facility: string | null;
   image: Picture;
+  leaves: Phaser.GameObjects.Image | null;
   outline: Phaser.GameObjects.Image | null;
   glow: Glow | null;
   crown: number;
@@ -114,6 +118,8 @@ export class HallScene extends Phaser.Scene {
   private panes: Pane[] = [];
   private views!: Views;
   private fireflies: Fireflies | null = null;
+  private downfall: Downfall | null = null;
+  private foliage!: Foliage;
   private crickets!: Crickets;
   private readonly held = new Map<string, [number, number]>();
   private dragging = false;
@@ -166,6 +172,7 @@ export class HallScene extends Phaser.Scene {
     this.veils = [];
     this.water = null;
     this.fireflies = null;
+    this.downfall = null;
     this.panes = [];
     this.target = null;
     this.seated = null;
@@ -336,8 +343,13 @@ export class HallScene extends Phaser.Scene {
     this.view.update(ms);
     this.water?.update(this.cameras.main, this.movers(), this.time.now);
     this.sky.update(this.cameras.main, ms);
-    this.fireflies?.update(this.cameras.main, this.sky.night, this.time.now);
-    this.crickets.update(this.leaving || this.scene.isActive("scout") ? 0 : this.sky.night);
+    const { attire, season, weather } = this.world;
+    const bugs = season === "winter" || isFalling(weather?.kind) ? 0 : this.sky.night;
+    this.fireflies?.update(this.cameras.main, bugs, this.time.now);
+    this.crickets.update(this.leaving || this.scene.isActive("scout") ? 0 : bugs);
+    this.downfall?.update(this.cameras.main, weather?.kind, ms);
+    this.foliage.wear(attire, false);
+    this.foliage.update(ms);
     this.unveil(ms);
     this.views.update(this.sky.time, ms);
     this.hud.follow(this.over(this.figure, this.pets.get(this.world.me.user_id)));
@@ -575,22 +587,30 @@ export class HallScene extends Phaser.Scene {
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
     const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
-    const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(piece.rim ?? key).setName(key);
+    const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(piece.rim ?? key).setName(piece.leaves ? "" : key);
     const entry = piece.outline ? entryOf(piece.name) : null;
     const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE).setBlendMode(bright(this)) : null;
     const patch = ([frame, x, y]: Patch) => {
-      const part = add(frame).setVisible(false);
+      const part = add(frame);
       return part.setPosition(left + (flip ? piece.w - x - part.width : x), top + y);
     };
-    const lit = piece.lit ? patch(piece.lit) : null;
-    const views = Object.entries(piece.views ?? {}).map(([time, view]) => [time, patch(view)] as const);
+    const leaves = piece.leaves ? patch(piece.leaves) : null;
+    if (piece.shadow) for (const part of [image, leaves]) if (part) this.flatten(part, top + piece.h - SHADE.foot);
+    const lit = piece.lit ? patch(piece.lit).setVisible(false) : null;
+    const views = Object.entries(piece.views ?? {}).map(([time, view]) => [time, patch(view).setVisible(false)] as const);
     if (views.length) this.panes.push({ picture: image, views: Object.fromEntries(views) });
     const glow = lit || piece.light ? { image: lit, light: piece.light ?? null, foot: spot } : null;
-    layer?.add([image, outline, lit, ...views.map(([, view]) => view)].filter((each) => each !== null));
-    const thing: Thing = { name: piece.name, facility, to, trip, image, outline, glow, crown: piece.crown, box: boxes[0] ?? null, span, veil: piece.veil ?? false, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
+    layer?.add([image, leaves, outline, lit, ...views.map(([, view]) => view)].filter((each) => each !== null));
+    const thing: Thing = { name: piece.name, facility, to, trip, image, leaves, outline, glow, crown: piece.crown, box: boxes[0] ?? null, span, veil: piece.veil ?? false, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
     if (piece.outline) this.things.push(thing);
     if (thing.veil) this.veils.push(thing);
     return thing;
+  }
+
+  private flatten({ x, y, flipX, frame }: Picture, foot: number) {
+    if (!isLive(this)) return;
+    const { flat, color, alpha } = SHADE;
+    this.add.image(x, foot - (foot - y) * flat, "hall", frame.name).setOrigin(0).setFlipX(flipX).setScale(1, flat).setTintFill(color).setAlpha(alpha).setDepth(this.floor);
   }
 
   private animate(key: string, frames: [string, number][], left: number, top: number) {
@@ -601,6 +621,8 @@ export class HallScene extends Phaser.Scene {
   }
 
   private placeRoom() {
+    this.foliage = foliageOf(this.textures.get("hall"), seasonsFile(this));
+    this.foliage.wear(this.world.attire, true);
     const { layers } = this.room;
     const wet = hasWater(this.room);
     const mirrored: Fixed[] = [];
@@ -643,12 +665,17 @@ export class HallScene extends Phaser.Scene {
     }
     if (wet) {
       this.sorted(this.furniture).forEach((thing, i) => this.raise(thing, SORTED + i));
-      for (const { image, span } of this.furniture) mirrored.push({ image, span: span!, afloat: false, depth: null });
+      for (const { image, leaves, span } of this.furniture) {
+        for (const part of [image, leaves]) if (part) mirrored.push({ image: part, span: span!, afloat: false, depth: null });
+      }
       this.water = new Water(this, this.room, this.trip.room, 0.5, mirrored, pads, sunken);
     }
-    this.sky = new Sky(this, this.room.outdoor, this.world.time, this.furniture.flatMap(({ glow }) => glow ?? []));
+    this.sky = new Sky(this, this.room.outdoor, () => this.world.time, this.furniture.flatMap(({ glow }) => glow ?? []));
     this.views = new Views(this, this.panes, this.sky.time);
-    if (this.room.outdoor) this.fireflies = new Fireflies(this, this.room, FRONT - 1, ECHO.above);
+    if (this.room.outdoor) {
+      this.fireflies = new Fireflies(this, this.room, FRONT - 1, ECHO.above);
+      this.downfall = new Downfall(this, FRONT - 1, this.world.weather?.kind);
+    }
     this.units = gather(this.things).map((things) => this.unite(things));
     this.usables = this.units.flatMap(({ things }) => things);
     this.chairs = new Map(this.things.flatMap((chair) => chair.seats.map((seat) => [seat.id, { chair, seat }] as const)));
@@ -663,10 +690,13 @@ export class HallScene extends Phaser.Scene {
   private unveil(ms: number) {
     const { spot, rise, depth } = this.figure;
     const ease = Math.exp(-ms / VEIL.ease);
-    for (const { image, depth: at } of this.veils) {
-      const hides = at > depth && VEIL.spots.some(([x, y]) => this.isSolid(image, spot.x + x, spot.y - y - rise));
+    for (const { image, leaves, depth: at } of this.veils) {
+      const parts = leaves ? [image, leaves] : [image];
+      const hides = at > depth && VEIL.spots.some(([x, y]) => parts.some((part) => this.isSolid(part, spot.x + x, spot.y - y - rise)));
       const goal = hides ? VEIL.alpha : 1;
-      if (image.alpha !== goal) image.setAlpha(Math.abs(image.alpha - goal) < 0.01 ? goal : goal + (image.alpha - goal) * ease);
+      if (image.alpha === goal) continue;
+      const alpha = Math.abs(image.alpha - goal) < 0.01 ? goal : goal + (image.alpha - goal) * ease;
+      for (const part of parts) part.setAlpha(alpha);
     }
   }
 
@@ -703,6 +733,7 @@ export class HallScene extends Phaser.Scene {
     if (thing.depth === depth) return;
     thing.depth = depth;
     thing.image.setDepth(depth);
+    thing.leaves?.setDepth(depth);
     thing.outline?.setDepth(depth + 1e-4);
     thing.glow?.image?.setDepth(depth + 2e-4);
     thing.riders.forEach((rider, i) => this.raise(rider, depth + (i + 1) * 1e-2));
