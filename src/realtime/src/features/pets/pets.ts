@@ -55,7 +55,7 @@ function isOpen(room: Room, from: Spot, to: Spot) {
   const steps = Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / PROBE);
   for (let i = 1; i <= steps; i++) {
     const at = { x: between(from.x, to.x, i / steps), y: between(from.y, to.y, i / steps), half: HALF };
-    if (!room.grounded(at.x, at.y) || room.solids.some((box) => touches(at, box, -1))) return false;
+    if (!room.grounded(at.x, at.y) || room.solidsNear(at.x, at.y, at.half).some((box) => touches(at, box, -1))) return false;
   }
   return true;
 }

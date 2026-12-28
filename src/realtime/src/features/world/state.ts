@@ -37,7 +37,7 @@ export class Player extends Schema {
 
 export class Seat extends Schema {
   @type("string") user_id!: string;
-  @type("string") started_at!: string;
+  @type("string") started_at?: string;
 }
 
 export class WalkingPet extends Schema {

@@ -1,4 +1,5 @@
 import * as Phaser from "phaser";
+import type { TimeOfDay } from "@/shared/timeOfDay";
 import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, MyPets, OnboardingInput, Pet, StudentDetail } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
@@ -59,6 +60,7 @@ export class World {
   constructor(
     readonly me: Me,
     private readonly leave: () => void,
+    readonly time: TimeOfDay | null = null,
   ) {
     this.link = new Link(me.user_id);
     watchStudy(

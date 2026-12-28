@@ -14,6 +14,7 @@ export const SCOUT = [
 export const CLICK = "ui_click" as const;
 const ENGINE = "engine" as const;
 const HOOF = "hoof" as const;
+export const CRICKETS = "crickets" as const;
 export const EFFECTS = [CLICK, ENGINE, HOOF] as const;
 const CUE = "click";
 const UNLOCKED = "unlocked";
@@ -27,12 +28,20 @@ const GLIDE = 0.04;
 const FADE = 0.3;
 const LAP = 3;
 const CLOP = 0.4;
+const NIGHT = 16;
+const CHIRP = 0.3;
+const DUSK = 0.8;
 const SPANS = { scout_tense: 5.581406, scout_theme: 14.545465, scout_tear: 0.9 };
 
-export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | (typeof EFFECTS)[number];
+export type SoundName = (typeof NAMES)[number] | (typeof SCOUT)[number] | (typeof EFFECTS)[number] | typeof CRICKETS;
 
 export interface Loop {
   turn: (amount: number) => void;
+  stop: () => void;
+}
+
+export interface Hum {
+  turn: (level: number) => void;
   stop: () => void;
 }
 
@@ -64,28 +73,49 @@ export function playClicks(scene: Phaser.Scene, options: Options) {
   });
 }
 
-export function motorOf({ cache, sound }: Phaser.Scene): Motor | null {
-  const buffer: AudioBuffer | undefined = cache.audio.get(keyOf(ENGINE));
+function reel({ cache, sound }: Phaser.Scene, name: SoundName, lap: number, rate = 1) {
+  const buffer: AudioBuffer | undefined = cache.audio.get(keyOf(name));
   if (!buffer || sound.locked || !("context" in sound)) return null;
   const { context, destination } = sound;
   const source = context.createBufferSource();
   const out = context.createGain();
-  Object.assign(source, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + LAP });
-  source.playbackRate.value = LOWEST;
+  Object.assign(source, { buffer, loop: true, loopStart: LEAD, loopEnd: LEAD + lap });
+  source.playbackRate.value = rate;
   out.gain.value = 0;
   source.connect(out).connect(destination);
-  source.start(0, LEAD + Math.random() * LAP);
-  const glide = (param: AudioParam, value: number) => param.setTargetAtTime(value, context.currentTime, GLIDE);
+  source.start(0, LEAD + Math.random() * lap);
+  const glide = (param: AudioParam, value: number, ease = GLIDE) => param.setTargetAtTime(value, context.currentTime, ease);
+  const stop = () => {
+    out.gain.cancelScheduledValues(context.currentTime);
+    glide(out.gain, 0);
+    source.stop(context.currentTime + FADE);
+  };
+  return { rate: source.playbackRate, gain: out.gain, glide, stop };
+}
+
+export function motorOf(scene: Phaser.Scene): Motor | null {
+  const tape = reel(scene, ENGINE, LAP, LOWEST);
+  if (!tape) return null;
+  const { rate, gain, glide, stop } = tape;
   return {
     turn: (rev, pitch, volume) => {
-      glide(source.playbackRate, pitch * LOWEST ** (1 - rev));
-      glide(out.gain, volume * STEP * ROAR);
+      glide(rate, pitch * LOWEST ** (1 - rev));
+      glide(gain, volume * STEP * ROAR);
     },
-    stop: () => {
-      out.gain.cancelScheduledValues(context.currentTime);
-      glide(out.gain, 0);
-      source.stop(context.currentTime + FADE);
+    stop,
+  };
+}
+
+export function humOf(scene: Phaser.Scene): Hum | null {
+  const tape = reel(scene, CRICKETS, NIGHT);
+  if (!tape) return null;
+  let last = 0;
+  return {
+    turn: (level) => {
+      if (level !== last) tape.glide(tape.gain, level * STEP * CHIRP, DUSK);
+      last = level;
     },
+    stop: tape.stop,
   };
 }
 

@@ -581,7 +581,7 @@ export interface Player {
 }
 export interface Seat {
   user_id: Uuid;
-  started_at: Timestamp;
+  started_at?: Timestamp;
 }
 export interface WalkingPet {
   pet_key: string;

@@ -3,7 +3,8 @@ import { randomUUID } from "node:crypto";
 import { readFileSync } from "node:fs";
 import type { AddressInfo } from "node:net";
 import { after, afterEach, test } from "node:test";
-import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, ridden, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
+import { setImmediate as breathe } from "node:timers/promises";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, footSpeed, ridden, sinks, stride, touches, type Room, type RoomsFile, type Walker } from "../../shared/logic/room.js";
 import { beside, calls, channelList, closeTab, comeBack, cutNetwork, drinksConfig, drunk, endSwap, failing, forgetPositions, join, judge, leaveAll, newOutfit, onServer, realtimeConfig, recallPosition, refusing, renamed, sdk, shutdown, sleep, slow, startMetrics, ticket, until, type Player } from "./support.js";
 
 afterEach(leaveAll);
@@ -99,6 +100,18 @@ test("멀리 있어도 문이 있는 맵으로 옮긴다", async () => {
   a.room.send("map_travel", { map_key: "guild_hall_example" });
   await until(() => a.map()?.players.get(a.userId) && !a.map("cafe"));
   assert.deepEqual([a.me().x, a.me().y, a.me().direction], [16, 448, "SE"]);
+});
+
+test("로비 정문으로 공원에 나갔다가 정문 앞으로 돌아온다", async () => {
+  const a = await join();
+  a.room.send("map_travel", { map_key: "park" });
+  await until(() => a.map("park")?.players.get(a.userId) && !a.map());
+  assert.deepEqual([a.me().x, a.me().y, a.me().direction], [1024, 177, "SW"]);
+  a.room.send("map_travel", { map_key: "cafe" });
+  assert.equal((await a.got("travel_failed")).code, "INVALID_MAP");
+  a.room.send("map_travel", { map_key: "guild_hall_example" });
+  await until(() => a.map()?.players.get(a.userId) && !a.map("park"));
+  assert.deepEqual([a.me().x, a.me().y, a.me().direction], [288, 498, "NE"]);
 });
 
 const voteCalls = () => calls.filter((call) => call.path === "/popularity-votes");
@@ -244,7 +257,7 @@ const CALM = drinksConfig.drinks.find(({ speed_multiplier }) => speed_multiplier
 const sipped = ({ drink_key }: { drink_key: string }, ms: number) => ({ drink_key, until: new Date(Date.now() + ms).toISOString() });
 const sipOf = ({ drink_key, drink_until }: { drink_key: string; drink_until: number }) => [drink_key, drink_until];
 
-const OPEN = { solids: [], grounded: () => true } as unknown as Room;
+const OPEN = { solids: [], solidsNear: () => [], grounded: () => true } as unknown as Room;
 
 function reaches(speed: number, { run = false, vehicle = null as string | null, drink = FAST, ms = 0 } = {}) {
   const now = Date.now();
@@ -324,13 +337,30 @@ test("가장 빠른 음료를 마시고 뛰어도 한 걸음에 얇은 벽을 �
   assert.ok(step <= rooms.half * 2, String(step));
 });
 
-test("빠른 탈것이 모서리를 스쳐도 화면이 간 길을 서버가 받는다", () => {
+test("가까운 벽만 골라도 닿는 벽을 빠뜨리지 않는다", async () => {
+  for (const key of Object.keys(rooms.rooms)) {
+    await breathe();
+    const room = buildRoom(rooms, key);
+    for (let x = -20; x < room.cols * 32 + 20; x += 17) {
+      for (let y = -20; y < room.rows * 32 + 20; y += 17) {
+        for (const half of [1, 12, 64, 90]) {
+          const at = { x, y, half };
+          const touched = (boxes: readonly (typeof room.solids)[number][]) => boxes.filter((box) => touches(at, box));
+          assert.deepEqual(touched(room.solidsNear(x, y, half)), touched(room.solids), `${key} ${x},${y} ${half}`);
+        }
+      }
+    }
+  }
+});
+
+test("빠른 탈것이 모서리를 스쳐도 화면이 간 길을 서버가 받는다", async () => {
   const { ride_half_px: ride, ride_slim_vehicles: slim, ride_mid_half_px: mid, ride_mid_vehicles: mids, ride_speeds_px_per_s: speeds } = realtimeConfig;
   const refused: string[] = [];
   let tried = 0;
   for (const vehicle of ["speedster", "superbike", "pegasus"]) {
     const half = bodyHalf(vehicle, { foot: rooms.half, ride, slim, mid, mids });
     for (const key of Object.keys(rooms.rooms)) {
+      await breathe();
       const room = buildRoom(rooms, key);
       for (let x = 8; x < room.cols * 32; x += 23) {
         for (let y = 8; y < room.rows * 32; y += 23) {
@@ -352,12 +382,13 @@ test("빠른 탈것이 모서리를 스쳐도 화면이 간 길을 서버가 받
   assert.deepEqual(refused, []);
 });
 
-test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버가 받는다", () => {
+test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버가 받는다", async () => {
   const { ride_half_px: ride, move_speed_px_per_s: walk, ride_speeds_px_per_s: speeds } = realtimeConfig;
   const wrong: string[] = [];
   let tried = 0;
   for (const [vehicle, half, speed] of [[null, rooms.half, walk], ["kart", ride, speeds.kart], ["speedster", ride, speeds.speedster]] as const) {
     for (const key of Object.keys(rooms.rooms)) {
+      await breathe();
       const room = buildRoom(rooms, key);
       for (const [x0, y0, x1, y1] of room.solids) {
         for (const lap of [0.05, 0.45]) {
@@ -381,6 +412,41 @@ test("벽과 살짝 겹친 채 출발해도 벽 너머로 튀지 않고 서버�
   }
   assert.ok(tried > 1000);
   assert.equal(wrong.length, 0, wrong.slice(0, 5).join(" / "));
+});
+
+test("벽 옆에서 탈것을 타서 겹치면 더 들어가지 못하고 나올 수는 있다", async () => {
+  const { ride_half_px: ride, ride_mid_half_px: mid, ride_speeds_px_per_s: speeds } = realtimeConfig;
+  const now = 1_000_000;
+  const wrong: string[] = [];
+  let [tried, held] = [0, 0];
+  for (const [vehicle, half] of [["unicorn", mid], ["speedster", ride]] as const) {
+    for (const key of Object.keys(rooms.rooms)) {
+      await breathe();
+      const room = buildRoom(rooms, key);
+      for (const [x0, y0, x1, y1] of room.solids) {
+        const [cx, cy] = [(x0 + x1) / 2, (y0 + y1) / 2];
+        for (const [x, y] of [[x1 + rooms.half, cy], [x0 - rooms.half, cy], [cx, y1 + rooms.half], [cx, y0 - rooms.half]]) {
+          const from = { x, y, half };
+          if (!room.grounded(x, y) || room.solids.some((each) => touches({ x, y, half: rooms.half }, each))) continue;
+          let isFree = false;
+          for (const [heading, way] of Object.entries(COMPASS)) {
+            const to = stride(room, from, ...way, speeds[vehicle], MAX_STEP_MS);
+            const pace = { at: now - MAX_STEP_MS, moving: true, run: false, spare: 32 };
+            const report = { epoch: 0, x: to.x, y: to.y, direction: heading, heading, moving: true, run: false, sent_at: now } as Parameters<typeof judge>[3];
+            const deep = { ...report, x: x + Math.sign(cx - x) * 3, y: y + Math.sign(cy - y) * 3 };
+            tried++;
+            isFree ||= Math.hypot(to.x - x, to.y - y) > 0.01;
+            if (sinks(from, to, room.solidsNear(x, y, 32)) || !judge(room, from, pace, report, now, vehicle, half)) wrong.push(`${vehicle} ${key} ${x},${y} ${heading}`);
+            if (judge(room, from, pace, deep, now, vehicle, half)) wrong.push(`${vehicle} ${key} ${x},${y} 안쪽`);
+          }
+          if (!isFree) held++;
+        }
+      }
+    }
+  }
+  assert.ok(tried > 1000);
+  assert.equal(wrong.length, 0, `${wrong.length} ${wrong.slice(0, 5).join(" / ")}`);
+  assert.equal(held, 0);
 });
 
 test("탈것 색이 룸 상태에 실리고 원래 색으로 돌리면 빠진다", async () => {
@@ -617,6 +683,26 @@ test("소파 하나에 두 명이 나란히 앉는다", async () => {
   assert.equal(studyCalls("POST").length, 2);
   c.room.send("seat_take", { seat_id: left });
   assert.deepEqual(await c.got("seat_failed"), { seat_id: left, code: "SEAT_TAKEN" });
+});
+
+test("벤치에 앉으면 공부하지 않고 쉰다", async () => {
+  const bench = buildRoom(rooms, "park").layers.flatMap(({ things }) => things).find(({ seats }) => seats.length === 2)!;
+  const [left, right] = bench.seats.map(({ id }) => id);
+  const a = await join({ position: beside(left, "park") });
+  const b = await join({ position: beside(right, "park") });
+  a.room.send("seat_take", { seat_id: left });
+  await until(() => b.map("park").seats.get(left));
+  assert.equal(b.map("park").seats.get(left).user_id, a.userId);
+  assert.equal(b.map("park").seats.get(left).started_at, undefined);
+  b.room.send("seat_take", { seat_id: left });
+  assert.deepEqual(await b.got("seat_failed"), { seat_id: left, code: "SEAT_TAKEN" });
+  b.room.send("seat_take", { seat_id: right });
+  await until(() => a.map("park").seats.get(right));
+  a.room.send("seat_leave", {});
+  await until(() => !b.map("park").seats.get(left));
+  await b.room.leave();
+  await until(() => !a.map("park").seats.get(right));
+  assert.equal(studyCalls("POST").length + studyCalls("PATCH").length, 0);
 });
 
 test("시작 저장을 기다리다 일어나도 공부를 끝낸다", async () => {

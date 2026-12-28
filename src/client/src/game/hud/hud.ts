@@ -283,7 +283,7 @@ export class HudScene extends Phaser.Scene {
       const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
       const { box, skin } = paper(popup, "panel", 540, 42, (flow) => {
         flow.text("메인 화면으로 이동하시겠습니까?", { align: "center", bold: true });
-        if (this.world.link.seated) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
+        if (this.world.link.studying) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
         const no = new Button(popup, "아니요", () => popup.close(), { width: 192, height: BUTTON });
         const yes = new Button(popup, "예", () => {
           popup.close();
@@ -303,7 +303,7 @@ export class HudScene extends Phaser.Scene {
     this.chat.close();
     this.frame.setVisible(false);
     this.scene.stop("hall");
-    const studying = this.world.link.seated;
+    const studying = this.world.link.studying;
     if (studying) this.curtain.show(this, { words: "공부 기록을 저장하는 중..." });
     await this.world.leaveChannel();
     if (!this.sys.isActive()) return;
@@ -313,7 +313,7 @@ export class HudScene extends Phaser.Scene {
 
   private async change(channel: number) {
     const { link } = this.world;
-    const studying = link.seated;
+    const studying = link.studying;
     await this.world.moveTo(channel);
     if (!studying && link.state === "joined" && link.channel === channel) this.say(`${channel}채널로 옮겼습니다.`);
   }

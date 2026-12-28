@@ -1,12 +1,13 @@
 import json
+import math
 import re
 import sys
 from pathlib import Path
 
 from PIL import Image
 
-from collision import HALF, Room, shapes, touches
-from export import seat_ids, seat_order
+from collision import HALF, NEAR, Room, shapes, touches
+from export import seat_ids, seat_order, sittable
 from modern_floor import CREST_C, CREST_R, crest_color
 from modern_study import FACES, LAPTOPS, laptop_frames
 from floor import emblem_color, plank_tone, rug_color
@@ -15,8 +16,11 @@ from iso import in_diamond, texel
 from palette import PALETTE, hexes
 from wear import CLOTH
 import horses
+import park
+import park_ray
 import pets
 import vehicles
+import views
 
 ROOT = Path(__file__).resolve().parent.parent
 SIDES = ("UL", "UR", "DR", "DL")
@@ -69,7 +73,7 @@ def drawn(direction, frame):
     return frame not in ("sit_2", "sit_3") or direction in SEATED
 
 
-EMPTY, LOBBY, STUDY, CAFE = "guild_hall_empty", "guild_hall_example", "reading_room", "cafe"
+EMPTY, LOBBY, STUDY, CAFE, PARK = "guild_hall_empty", "guild_hall_example", "reading_room", "cafe", "park"
 ENTRANCE = (288, 480)
 CAFE_DOOR = (440, 224)
 SEATING = {LOBBY: ("lobby", 12, ("grand_table", "lounge_table", "low_tea_table")), STUDY: ("reading room", 60, "reading_desk"), CAFE: ("cafe", 42, ("cafe_table", "cafe_bar"))}
@@ -164,7 +168,7 @@ def crest_expect(x, y, dc, dr):
 
 
 def check_outlines(m, props):
-    wrong = sorted({f.name for f in (ROOT / "out/outlines").glob("*.png")} ^ {Path(p["outline"]).name for p in m["props"] if p["outline"]})
+    wrong = sorted({f.name for f in (ROOT / "out/outlines").glob("*.png") if not f.name.startswith("park_")} ^ {Path(p["outline"]).name for p in m["props"] if p["outline"]})
     for n, (p, img) in props.items():
         if bool(p["outline"]) == (n.startswith("glow_") or "frames" in p):
             wrong.append("%s should%s have an outline" % (n, " not" if p["outline"] else ""))
@@ -474,11 +478,12 @@ def check_tiled(m):
         if len(set(ids)) != len(ids):
             wrong.append("%s repeats ids" % name)
         seen += [Path(t["image"]).stem for t in data["tiles"]] if "image" not in data else [t["type"] for t in data["tiles"]]
+        seen += [json.loads(q["value"])[0] for t in data["tiles"] for q in t.get("properties", []) if q["name"] == "lit"]
     check("tilesets point at real pictures of the right size", wrong)
-    every = [t["name"] for t in m["floor"]["tiles"] + m["walls"]["tiles"] + m["props"]]
+    every = [t["name"] for t in m["floor"]["tiles"] + m["walls"]["tiles"] + m["props"]] + [f.stem for f in park.OUT.glob("*.png")]
     check("every piece is in exactly one Tiled tileset", sorted(set(every) ^ set(seen)) + sorted(n for n in set(seen) if seen.count(n) > 1))
 
-    maps, wrong = {n: json.loads((folder / (n + ".tmj")).read_text(encoding="utf-8")) for n in (EMPTY, LOBBY, STUDY, CAFE)}, []
+    maps, wrong = {n: json.loads((folder / (n + ".tmj")).read_text(encoding="utf-8")) for n in (EMPTY, LOBBY, STUDY, CAFE, PARK)}, []
     for n, data in maps.items():
         known = {s["firstgid"] + t["id"]: Path(t["image"]).stem if "image" in t else t["type"] for s in data["tilesets"] for t in sets[s["source"]]["tiles"]}
         for layer in data["layers"]:
@@ -498,6 +503,7 @@ def check_tiled(m):
     wrong += ["example has nothing in " + n for n, v in example.items() if v["type"] == "objectgroup" and not v["objects"]]
     check("empty and example maps share the room and differ only in contents", wrong)
     cells = {p["name"]: (p["footprint"]["c"] * 32, p["footprint"]["r"] * 32, p["width"], p["height"]) for p in m["props"]}
+    cells["park_front_gate_r"] = 64, 32, *load("out/park/park_front_gate_r.png").size
     seats = {p["name"] for p in m["props"] if "seats" in p}
     wrong = []
     for layers in (example, study, cafe):
@@ -567,6 +573,117 @@ def check_tiled(m):
     check("the cashier takes orders in front of the counter", unlit if orders == ["cafe_cashier"] and stands else orders or ["none"])
     check("the room does not leak", ["reached %s" % (q,) for q in steps if not (0 < q[0] < 576 and 0 < q[1] < 512)])
     check_travel(m, maps, sets)
+    check_park(maps[PARK], sets)
+    check_views()
+
+
+TINT = ROOT.parent.parent / "src" / "client" / "src" / "game" / "world" / "tint.ts"
+
+
+def crowded():
+    most = int(re.search(r"const LAMPS = (\d+);", TINT.read_text(encoding="utf-8")).group(1))
+    lamps = {tile["type"] for tile in json.loads((ROOT / "tiled" / "park.tsj").read_text(encoding="utf-8"))["tiles"] if any(q["name"] == "light" for q in tile["properties"])}
+    stand = [o["name"] for layer in json.loads((ROOT / "tiled" / "park.tmj").read_text(encoding="utf-8"))["layers"] for o in layer.get("objects", []) if o["name"] in lamps]
+    return [] if 0 < len(stand) <= most else ["%d lights, %d allowed" % (len(stand), most)]
+
+
+def overlit():
+    wrong = []
+    for tile in json.loads((ROOT / "tiled" / "park.tsj").read_text(encoding="utf-8"))["tiles"]:
+        lit = next((json.loads(q["value"]) for q in tile["properties"] if q["name"] == "lit"), None)
+        if not lit:
+            continue
+        name, x, y = lit
+        base, over = (Image.open(park.OUT / (n + ".png")).convert("RGBA").getchannel("A") for n in (tile["type"], name))
+        seen = base.crop((x, y, x + over.width, y + over.height))
+        if any(a and not b for a, b in zip(over.getdata(), seen.getdata())):
+            wrong.append(name)
+    return wrong
+
+
+def check_views():
+    rooms = json.loads((ROOT.parent.parent / "src" / "shared" / "config" / "rooms.json").read_text(encoding="utf-8"))
+    wrong, inks = [], set(PALETTE.values())
+    for name, scenes in views.build().items():
+        rim = views.RIMS.get(name)
+        day = load("out/%s/%s.png" % ("park" if rim else "props", name))
+        times, tones = (("day", *views.TIMES), set(park_ray.COLORS.values())) if rim else (views.TIMES, inks)
+        if name in rooms["pieces"] and rooms["pieces"][name].get("views") != scenes:
+            wrong.append("%s is not exported with its views" % name)
+        if rooms["pieces"].get(name, {}).get("rim") != rim and name in rooms["pieces"]:
+            wrong.append("%s is not exported with its rim" % name)
+        if tuple(scenes) != times:
+            wrong.append("%s has views for %s" % (name, list(scenes)))
+        for time, (key, x, y) in scenes.items():
+            over = load("out/views/%s.png" % key)
+            under = day.crop((x, y, x + over.width, y + over.height))
+            if any(a[3] and (b[3] != 255 or a[:3] not in tones) for a, b in zip(over.getdata(), under.getdata())):
+                wrong.append("%s leaves the glass or the palette" % key)
+            if rim:
+                whole, hole = load("out/views/%s.png" % rim), day.copy()
+                hole.paste((0, 0, 0, 0), (x, y), over.getchannel("A"))
+                if hole.tobytes() != whole.tobytes():
+                    wrong.append("%s does not fill the glass of %s" % (key, rim))
+                whole.alpha_composite(over, (x, y))
+                if time == "day" and whole.tobytes() != day.tobytes():
+                    wrong.append("%s does not make up %s" % (key, name))
+    check("every window has a sunrise, sunset and night view that stays on the glass", wrong)
+
+
+def check_park(data, sets):
+    wrong, tones = [], set(park_ray.COLORS.values())
+    for path in sorted(park.OUT.glob("*.png")):
+        img = Image.open(path).convert("RGBA")
+        soft = path.stem.startswith("park_shade")
+        for _, (r, g, b, a) in img.getcolors(1 << 20):
+            if a and (r, g, b) not in tones or a not in (0, 255) and not soft:
+                wrong.append("%s has %s" % (path.stem, (r, g, b, a)))
+                break
+    check("park pictures keep to the park palette and are never half clear", wrong)
+    layers = {layer["name"]: layer for layer in data["layers"]}
+    wide, room = data["width"], Room(data, sets)
+    wrong = [] if list(layers) == list(park.ORDER) else ["layers are %s" % list(layers)]
+    for i in range(wide * data["height"]):
+        c, r = i % wide, i // wide
+        if c < park.SIZE and r < park.SIZE and not layers["floor"]["data"][i] and not layers["water"]["data"][i]:
+            wrong.append("nothing lies at %d,%d" % (c, r))
+    check("the park is covered with ground or water", wrong)
+    start = next(((o["x"] - 32, o["y"] + 17) for o in layers["furniture"]["objects"] for q in o.get("properties", []) if q["name"] == "to"), None)
+    steps = room.walk(*start) if start else set()
+    goals = {"the pavilion": (32, 32), "the north bridge": (32, 20), "the south bridge": (32, 44), "the south shore": (32, 53)}
+    goals.update({"rest %d" % (n + 1): (c + 1.5, r + 1.5) for n, (c, r) in enumerate(park.RESTS)})
+    goals.update({"the trail at %d" % turn: (32 + math.cos(math.radians(turn)) * park.LANE, 32 + math.sin(math.radians(turn)) * park.LANE) for turn in range(15, 360, 30)})
+    wrong = ["cannot reach %s" % name for name, (c, r) in goals.items() if not any(abs(x - c * 32) < 14 and abs(y - r * 32) < 14 for x, y in steps)]
+    check("a walk from the door reaches the trail, both bridges, the pavilion and every rest", wrong)
+    wrong = ["left the park at %s" % (q,) for q in steps if not (0 < q[0] < park.SIZE * 32 and 0 < q[1] < park.SIZE * 32)]
+    wrong += ["stands too close to the water at %s" % (q,) for q in steps if park.shore(q[0] / 32, q[1] / 32) > -0.3 and not (park.is_stage(q[0] // 32, q[1] // 32) or park.is_deck(q[0] // 32, q[1] // 32))]
+    check("nobody walks out of the park or up against the water", wrong)
+    boxes = [((x0 + x1) / 2, (y0 + y1) / 2, box) for name, box in room.things for x0, y0, x1, y1 in [box] if name in park.SEATS]
+    wrong = ["the bench at %d, %d cannot be reached" % (x, y) for x, y, box in boxes if not any(touches(*q, box, NEAR) for q in steps)]
+    check("every bench in the park can be walked up to", wrong or ([] if boxes else ["no benches"]))
+    ring = [(name, math.hypot((x0 + x1) / 64 - park.MID, (y0 + y1) / 64 - park.MID)) for name, (x0, y0, x1, y1) in room.things]
+    wrong = ["%s stands %.1f cells from the water" % (name, far - park.LAKE_R) for name, far in ring if 0.8 < far - park.LAKE_R < park.LANE + park.THICK - park.LAKE_R and not name.startswith("park_rail")]
+    check("nothing stands between the lake and the far side of the trail", wrong)
+    around = [(name, math.degrees(math.atan2((y0 + y1) / 64 - park.MID, (x0 + x1) / 64 - park.MID)) % 360, math.hypot((x0 + x1) / 64 - park.MID, (y0 + y1) / 64 - park.MID)) for name, (x0, y0, x1, y1) in room.things]
+    turns = sorted(turn for name, turn, _ in around if name == "park_lamp")
+    gaps = [(b - a) % 360 for a, b in zip(turns, turns[1:] + turns[:1])]
+    check("the park keeps within the lights the screen can show at once", crowded())
+    check("lit pictures stay inside the picture they light up", overlit())
+    check("the lamps stand evenly around the trail", ["%.1f degrees apart" % gap for gap in gaps if abs(gap - 360 / park.LAMPS) > 0.5] + ["%d lamps" % len(turns)] * (len(turns) != park.LAMPS))
+    step = 360 / park.LAMPS
+    turns = sorted(turn for name, turn, far in around if name.startswith("park_bench") and abs(far - park.BENCH_R) < 0.5)
+    want = [k * step for k in range(park.LAMPS) if k not in park.GAPS]
+    check("a bench stands midway between the lamps wherever no path leaves the trail", [] if len(turns) == len(want) and all(abs(a - b) < 0.5 for a, b in zip(turns, want)) else ["benches at %s" % [round(t, 1) for t in turns]])
+    yard = sorted((name, (x0 + x1) / 64 - park.MID) for name, (x0, y0, x1, y1) in room.things if name.startswith(("park_bush", "park_azalea")) and abs((y0 + y1) / 64 - park.OFFICE_R - 1.5) < 0.5 and abs((x0 + x1) / 64 - park.MID) < 6)
+    kinds = {ref["firstgid"] + t["id"]: Path(t["image"]).stem for ref in data["tilesets"] for t in sets[ref["source"]]["tiles"] if "image" in t}
+    wrong = []
+    for o in layers["furniture"]["objects"]:
+        name, c, r = kinds[o["gid"]], round(o["x"] / 32) - 1, round(o["y"] / 32) - 1
+        under = kinds.get(layers["floor"]["data"][r * wide + c], "nothing")
+        if name.startswith(("park_bush", "park_azalea")) and not under.startswith("park_grass"):
+            wrong.append("%s at %d,%d stands on %s" % (name, c, r, under))
+    check("shrubs only grow on grass", wrong)
+    check("the shrubs by the front door mirror each other", [] if len(yard) == 2 * len(park.YARD) and all(any(n == m and abs(a + b) < 0.1 for m, b in yard) for n, a in yard) else ["shrubs at %s" % yard])
 
 
 def placed(data, names):
@@ -583,8 +700,8 @@ def check_travel(m, maps, sets):
     game = json.loads(SEATS.with_name("rooms.json").read_text(encoding="utf-8"))
     made, pieces = game["rooms"], game["pieces"]
     listed = {q["map_key"]: q["seat_ids"] for q in json.loads(SEATS.read_text(encoding="utf-8"))["maps"]}
-    seats = {p["name"]: p for p in m["props"] if "seats" in p}
-    keys, wrong = {}, sorted(set(made) ^ {LOBBY, STUDY, CAFE})
+    seats, places = {p["name"]: p for p in m["props"] if "seats" in p}, sittable(m)
+    keys, wrong = {}, sorted(set(made) ^ {LOBBY, STUDY, CAFE, PARK})
     for key, room in made.items():
         wrong += ["%s and %s share a name" % (keys[room["name"]], key)] if room["name"] in keys else []
         keys[room["name"]] = key
@@ -598,10 +715,10 @@ def check_travel(m, maps, sets):
             back = [(t["x"] + a, t["y"] + b, t["x"] + c, t["y"] + d) for k, t in doors if k == target and t["to"] == made[key]["name"] for a, b, c, d in pieces[t["piece"]]["bodies"]]
             if not built[target].free(trip["x"], trip["y"]) or not any(touches(trip["x"], trip["y"], box) for box in back):
                 wrong.append("%s door to %s does not land in front of a door" % (key, door["to"]))
-    check("every door to a drawn room lands in front of the door back", wrong or ([] if len(built) == 3 else ["rooms.json is stale"]))
+    check("every door to a drawn room lands in front of the door back", wrong or ([] if len(built) == 4 else ["rooms.json is stale"]))
     wrong = []
     for key, room in built.items():
-        ids = [seat for layer in maps[key]["layers"] for o in layer.get("objects", []) if o["name"] in seats for seat in seat_ids(o["id"], len(seats[o["name"]]["seats"]))]
+        ids = [seat for layer in maps[key]["layers"] for o in layer.get("objects", []) if o["name"] in places for seat in seat_ids(o["id"], len(places[o["name"]]))]
         wrong += [] if listed.get(key) == sorted(ids, key=seat_order) else ["%s lists %d seats for %d places to sit" % (key, len(listed.get(key, [])), len(ids))]
     check("seats.json lists exactly the chairs of each drawn room", wrong + sorted(set(listed) ^ set(built)))
 
