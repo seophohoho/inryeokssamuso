@@ -3,10 +3,10 @@ import type { Weather } from "@shared/types/contracts";
 import type { TimeOfDay } from "@/shared/timeOfDay";
 import { realtime } from "../realtime";
 import { WIDTH } from "../size";
-import { click } from "../sounds";
 import { icon, text, type Node } from "../ui/flow";
 import { hintOver } from "../ui/hint";
 import { Skin } from "../ui/skin";
+import { onTap } from "../ui/tap";
 import { SIZE, SOFT } from "../ui/theme";
 import { seasonOf, type Season } from "../world/season";
 
@@ -81,12 +81,10 @@ export class Status {
     this.put(icon(scene, "dial"), 0, 0);
     this.hand = this.put(icon(scene, "hand_0"), 0, 0);
     [this.face, this.sky, this.leaf] = ["time_day", "weather_unknown", "season_spring"].map((name, i) =>
-      this.put(icon(scene, name), left + i * (FACE + 6), second).setInteractive({ cursor: "default" }),
+      this.put(icon(scene, name), left + i * (FACE + 6), second),
     ) as [Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Image];
-    this.sky.setInteractive({ cursor: "pointer" }).on("pointerup", () => {
-      click(scene);
-      openSource();
-    });
+    for (const still of [this.face, this.leaf]) still.setInteractive({ cursor: "default" });
+    onTap(this.sky, openSource);
     hintOver(this.face, frame, () => TIMES[this.time], { left: STATUS_AREA.x });
     hintOver(this.sky, frame, () => this.forecast, { left: STATUS_AREA.x, more: "Weather data by Open-Meteo.com" });
     hintOver(this.leaf, frame, () => SEASONS[this.season], { left: STATUS_AREA.x });
