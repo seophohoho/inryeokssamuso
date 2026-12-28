@@ -1,4 +1,5 @@
 import math
+import random
 
 from park_ray import RAMPS, Scene, noise, soften, tone
 
@@ -28,13 +29,15 @@ class Tree:
                     self.s.put(u, y, tone(ramp, k))
         return self
 
-    def roots(self, r, ramp="bark"):
-        for i, (dx, dy) in enumerate(((-1.7, 0.1), (-0.9, 0.55), (0.3, 0.75), (1.1, 0.45), (1.7, 0.05))):
-            for k in range(6):
-                t = k / 5
-                x, y = self.x + dx * r * t, self.y + dy * r * t + 1
-                self.s.put(x, y - (1 - t) * 2, tone(ramp, 2.8 - (dx > 0) - t))
-                self.s.put(x, y - (1 - t) * 2 + 1, tone(ramp, 1))
+    def foot(self, r, base=2.6, seed=1):
+        deep = r * 0.5
+        for j in range(-2, round(deep) + 1):
+            half = r if j <= 0 else r * math.sqrt(1 - (j / (deep + 0.6)) ** 2)
+            for u in range(math.floor(self.x - half), math.ceil(self.x + half) + 1):
+                side = (u + 0.5 - self.x) / half
+                if abs(side) <= 1:
+                    k = base - (u + 0.5 - self.x) / r * 1.5 + (noise(u, int(self.y - 1) // 3, seed) - 0.5) * 1.5
+                    self.s.put(u, self.y + 1 + j, tone("bark", k - (j > 0) * 0.3))
         return self
 
     def tuft(self, x, y, ramp, k, stamp):
@@ -73,13 +76,15 @@ class Tree:
                     self.s.put(self.x + bx + x, self.y + by + y, tone(ramp, k + 2))
         return self
 
+    def fall(self, n, x, y, length, lean):
+        for k in range(int(length)):
+            t = k / length
+            yield k, t, self.x + x + lean * math.sin(t * 1.6) * 6 + math.sin(k * 0.21 + n) * 0.8, self.y + y + k
+
     def strands(self, spots, ramp, seed=1, base=3.2):
-        for n, (x, y, length, lean) in enumerate(spots):
-            glow = 0.9 - (x / (self.w * 0.42)) * 0.9 + (noise(n, 1, seed) - 0.5) * 1.4
-            for k in range(int(length)):
-                t = k / length
-                u = self.x + x + lean * math.sin(t * 1.6) * 6 + math.sin(k * 0.21 + n) * 0.8
-                v = self.y + y + k
+        for n, spot in enumerate(spots):
+            glow = 0.9 - (spot[0] / (self.w * 0.42)) * 0.9 + (noise(n, 1, seed) - 0.5) * 1.4
+            for k, t, u, v in self.fall(n, *spot):
                 tint = base + glow - t * 0.5 + (k % 4 < 2) * 0.7
                 self.s.put(u, v, tone(ramp, tint))
                 if k % 4 == 0 and t < 0.93:
@@ -88,9 +93,95 @@ class Tree:
                     self.s.put(u + 1, v + 1, tone(ramp, tint - 1))
         return self
 
+    def twin(self):
+        other = Tree(self.w, self.h)
+        other.s.col = self.s.col[:]
+        return other
+
+    def branches(self, arms, seed, room, spread=0.62, lift=0.12, reach=30, twigs=2, whips=()):
+        dice, thin, taken = random.Random(seed), {}, {}
+
+        def near(x, y, own):
+            return any(taken.get((int(x) + i, int(y) + j), own) != own for i in (-1, 0, 1) for j in (-1, 0, 1))
+
+        def grow(x, y, angle, r, length, depth):
+            sprouts = sorted(dice.uniform(0.2, 0.9) for _ in range(twigs + (depth < 2)))
+            side, own, buds = dice.choice((-1, 1)), len(taken) + 1, []
+            for i in range(int(length)):
+                t = i / length
+                angle += (dice.random() - 0.5) * 0.24 + (math.pi / 2 - angle) * lift * 0.06
+                x, y = x + math.cos(angle), y - math.sin(angle)
+                wide = r * (1 - 0.7 * t)
+                if not room(x, y) or (i > 3 and wide < 0.75 and near(x, y, own)):
+                    break
+                spot = int(x), int(y)
+                taken.setdefault(spot, own)
+                if wide < 0.75:
+                    thin.setdefault(spot, depth)
+                else:
+                    for u in range(math.floor(x - wide), math.ceil(x + wide) + 1):
+                        off = (u + 0.5 - x) / wide
+                        if abs(off) <= 1:
+                            self.s.put(u, y, tone("bark", 2.4 - off * 1.3 + (noise(u, int(y) // 3, seed) - 0.5)))
+                if sprouts and t >= sprouts[0]:
+                    sprouts.pop(0)
+                    buds.append((x, y, angle + side * dice.uniform(0.75, 1.3) * spread, max(0.5, wide * 0.7), length * dice.uniform(0.5, 0.8)))
+                    side = -side
+            else:
+                buds += [(x, y, angle + turn * spread * dice.uniform(0.7, 1.3), max(0.5, r * 0.3), length * dice.uniform(0.5, 0.75)) for turn in (-0.55, 0.5)]
+            if depth < 4:
+                for bud in buds:
+                    grow(*bud, depth + 1)
+
+        for x, y, angle, r, share in arms:
+            grow(self.x + x, self.y - y, angle, r, reach * share, 0 if share == 1 else 1)
+        for path in whips:
+            hung = False
+            for u, v in path:
+                spot = int(math.floor(u)), int(math.floor(v))
+                hung = hung or spot in thin or self.s.col[spot[1] * self.s.w + spot[0]] is not None
+                if hung:
+                    thin.setdefault(spot, 5)
+        return thin
+
+    def bare(self, full, thin):
+        s, seen = self.s, full.getchannel("A").load()
+        wood = s.col[:]
+        for i, c in enumerate(wood):
+            if c and (i < s.w or wood[i - s.w] is None):
+                s.col[i] = "crust", c[1]
+        solid = s.col[:]
+        s.halo(soften)
+        for (x, y), depth in thin.items():
+            if solid[y * s.w + x] is None:
+                s.put(x, y, tone("bark" if noise(x // 3, y // 3, 7) < 0.72 or (x, y - 1) in thin else "crust", 1.5 + depth * 0.22 + (noise(x, y, 5) - 0.5)))
+        img = s.image()
+        img.putdata([q if seen[i % s.w, i // s.w] else (0, 0, 0, 0) for i, q in enumerate(img.getdata())])
+        return img
+
     def done(self):
         self.s.halo(soften)
         return self.s.image()
+
+
+def limbs(spots, fork, bend, r):
+    arms = []
+    for x, y in spots:
+        x0, y0 = x * bend[0], bend[1]
+        angle = math.atan2(y - y0, x - x0)
+        arms.append((x, y, angle, r, 1))
+        for k, t in enumerate((0.35, 0.6, 0.82)):
+            arms.append((x0 + (x - x0) * t, y0 + (y - y0) * t, angle + (0.75 if k % 2 else -0.75), 1.1, 0.62))
+    return arms + ([(*fork, math.pi / 2, r * 1.3, 1)] if fork else [])
+
+
+def winter(wood, full, arms, seed, **habit):
+    seen = full.getchannel("A").load()
+
+    def room(x, y):
+        return all(0 <= x + i < full.width and 0 <= y + j < full.height and seen[x + i, y + j] for i, j in ((0, 0), (2, 0), (-2, 0), (0, -2)))
+
+    return full, wood.bare(full, wood.branches(arms, seed, room, **habit))
 
 
 def ring(seed, count, wide, tall, up, r0, r1, core=()):
@@ -104,39 +195,50 @@ def ring(seed, count, wide, tall, up, r0, r1, core=()):
 
 
 def zelkova(seed):
-    t = Tree(172, 190).roots(9)
-    t.trunk([(0, -1, 8), (1, 22, 6.2), (0, 52, 5)], seed=seed)
-    for x, y in ((-34, 92), (-15, 104), (14, 106), (36, 90)):
+    t = Tree(172, 190)
+    t.trunk([(0, -1, 8), (1, 22, 6.2), (0, 52, 5)], seed=seed).foot(8, 2.6, seed)
+    ends = ((-34, 92), (-15, 104), (14, 106), (36, 90))
+    for x, y in ends:
         t.trunk([(x * 0.04, 42, 4), (x * 0.5, 68, 3), (x, y, 1.6)], seed=seed + x)
+    wood = t.twin()
     blobs = ring(seed, 9, 46, 27, 104, 21, 27, ((-16, -14, 28), (20, -10, 27), (0, 8, 28), (-4, -30, 22)))
-    return t.crown(blobs, "leaf", seed=seed).done()
+    arms = limbs(ends, (0, 52), (0.5, 68), 1.6)
+    return winter(wood, t.crown(blobs, "leaf", seed=seed).done(), arms, seed, reach=34, spread=0.56, lift=0.3)
 
 
 def linden(seed):
-    t = Tree(124, 164).roots(6)
-    t.trunk([(0, -1, 5.4), (-1, 24, 4.2), (0, 60, 3.4)], seed=seed)
-    for x, y in ((-20, 84), (18, 88)):
+    t = Tree(124, 164)
+    t.trunk([(0, -1, 5.4), (-1, 24, 4.2), (0, 60, 3.4)], seed=seed).foot(5.4, 2.6, seed)
+    ends = ((-20, 84), (18, 88))
+    for x, y in ends:
         t.trunk([(0, 46, 2.8), (x, y, 1.4)], seed=seed + x)
+    wood = t.twin()
     blobs = ring(seed, 7, 29, 32, 92, 16, 21, ((-8, -14, 22), (9, -4, 22), (0, 14, 21), (0, -32, 17)))
-    return t.crown(blobs, "leaf", seed=seed, base=3.7).done()
+    arms = limbs(ends, (0, 58), (0, 46), 1.4)
+    return winter(wood, t.crown(blobs, "leaf", seed=seed, base=3.7).done(), arms, seed, reach=30, spread=0.52, lift=0.3)
 
 
 def cherry(seed):
-    t = Tree(164, 158).roots(7)
+    t = Tree(164, 158)
     bend = 4 if seed % 2 else -4
-    t.trunk([(0, -1, 6.4), (bend, 18, 5), (-bend * 0.5, 44, 4)], seed=seed, base=1.9)
-    for x, y in ((-46, 74), (-20, 86), (16, 88), (44, 76)):
+    t.trunk([(0, -1, 6.4), (bend, 18, 5), (-bend * 0.5, 44, 4)], seed=seed, base=1.9).foot(6.4, 1.9, seed)
+    ends = ((-46, 74), (-20, 86), (16, 88), (44, 76))
+    for x, y in ends:
         t.trunk([(-bend * 0.4, 36, 3.6), (x * 0.45, 60, 2.6), (x, y, 1.3)], seed=seed + x, base=1.9)
+    wood = t.twin()
     blobs = ring(seed, 10, 48, 20, 84, 16, 22, ((-20, -10, 23), (22, -8, 23), (0, -20, 22), (0, 6, 21)))
     t.crown(blobs, "bloom", PETAL, seed=seed, base=3.3, reach=2.6, gap=3.0, sparkle=0.1)
-    return t.done()
+    arms = limbs(ends, None, (0.45, 60), 1.3)
+    return winter(wood, t.done(), arms, seed, reach=30, spread=0.6, lift=0.05)
 
 
 def willow(seed):
-    t = Tree(176, 184).roots(8)
-    t.trunk([(0, -1, 7.4), (-3, 26, 5.8), (2, 60, 4.8), (0, 92, 3.4)], seed=seed)
-    for x, y in ((-40, 118), (-18, 128), (20, 128), (42, 116)):
+    t = Tree(176, 184)
+    t.trunk([(0, -1, 7.4), (-3, 26, 5.8), (2, 60, 4.8), (0, 92, 3.4)], seed=seed).foot(7.4, 2.6, seed)
+    ends = ((-40, 118), (-18, 128), (20, 128), (42, 116))
+    for x, y in ends:
         t.trunk([(1, 66, 3.6), (x * 0.5, 100, 2.6), (x, y, 1.4)], seed=seed + x)
+    wood = t.twin()
     back = [((k / 23 - 0.5) * 112, -124 + abs(k / 23 - 0.5) * 36 + noise(k, 5, seed) * 8, 54 + noise(k, 1, seed) * 36, (k / 23 - 0.5) * 1.2) for k in range(24)]
     t.strands(back, "willow", seed, 1.6)
     blobs = ring(seed, 8, 46, 14, 122, 15, 20, ((-14, -8, 20), (16, -8, 20), (0, 4, 19)))
@@ -146,15 +248,18 @@ def willow(seed):
         x = (noise(k, 2, seed) - 0.5) * 120
         lift = 1 - (x / 66) ** 2
         front.append((x, -116 - lift * 16 + noise(k, 3, seed) * 26, 44 + noise(k, 4, seed) * 44, x / 90))
-    t.strands(sorted(front, key=lambda q: q[1]), "willow", seed + 9, 3.0)
-    return t.done()
+    front.sort(key=lambda q: q[1])
+    t.strands(front, "willow", seed + 9, 3.0)
+    arms = limbs(ends, (0, 90), (0.5, 100), 1.4)
+    whips = [[(u, v) for _, _, u, v in t.fall(n, *spot)] for spots in (back, front) for n, spot in enumerate(spots) if n % 2]
+    return winter(wood, t.done(), arms, seed, reach=22, spread=0.62, lift=0.02, whips=whips)
 
 
 def pine(seed):
     side = 1 if seed % 2 else -1
-    t = Tree(152, 172).roots(7)
+    t = Tree(152, 172)
     path = [(0, -1, 6.4), (side * 7, 24, 5.2), (side * -5, 52, 4.4), (side * 6, 84, 3.4), (side * 1, 116, 2.2)]
-    t.trunk(path, "bark", seed, 3.1)
+    t.trunk(path, "bark", seed, 3.1).foot(6.4, 3.1, seed)
     limbs = ((side * -5, 52, side * -40, 62), (side * 0, 66, side * 38, 74), (side * 6, 84, side * -26, 92), (side * 5, 90, side * 28, 102))
     for x0, y0, x1, y1 in limbs:
         t.trunk([(x0, y0, 2.8), ((x0 + x1) / 2, (y0 + y1) / 2 - 2, 2.2), (x1, y1, 1.4)], "bark", seed + int(x1), 2.8)
@@ -164,12 +269,15 @@ def pine(seed):
 
 
 def maple(seed):
-    t = Tree(140, 150).roots(6)
-    t.trunk([(0, -1, 5.4), (-2, 22, 4.4), (1, 48, 3.6)], seed=seed)
-    for x, y in ((-34, 76), (-12, 86), (16, 86), (34, 74)):
+    t = Tree(140, 150)
+    t.trunk([(0, -1, 5.4), (-2, 22, 4.4), (1, 48, 3.6)], seed=seed).foot(5.4, 2.6, seed)
+    ends = ((-34, 76), (-12, 86), (16, 86), (34, 74))
+    for x, y in ends:
         t.trunk([(0, 40, 3), (x * 0.5, 60, 2.2), (x, y, 1.2)], seed=seed + x)
+    wood = t.twin()
     blobs = ring(seed, 8, 38, 22, 82, 15, 20, ((-14, -10, 21), (16, -8, 21), (0, 6, 21), (0, -22, 17)))
-    return t.crown(blobs, "red", seed=seed, base=3.0, reach=2.2, sparkle=0.06).done()
+    arms = limbs(ends, None, (0.5, 60), 1.2)
+    return winter(wood, t.crown(blobs, "red", seed=seed, base=3.0, reach=2.2, sparkle=0.06).done(), arms, seed, reach=26, spread=0.58, lift=0.12)
 
 
 def bush(ramp, seed, wide=26, buds=None):

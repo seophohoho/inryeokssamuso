@@ -5,6 +5,8 @@ from concurrent.futures import ProcessPoolExecutor
 from functools import partial
 from pathlib import Path
 
+from PIL import Image
+
 import park_built as built
 import park_ground as ground
 import park_trees as trees
@@ -31,7 +33,6 @@ LAMPS, LAMP_R, BENCH_R = 16, LANE + THICK + 0.9, LANE + THICK + 1.3
 GAPS = 2, 4, 6, 10, 12, 14
 YARD = "azalea_0", "bush_0", "bush_1"
 BED = 2.8, 7.3
-SHADES = {"zelkova": "l", "linden": "m", "cherry": "l", "willow": "m", "pine": "m", "maple": "m", "bush": "s", "azalea": "s"}
 
 
 def shore(c, r):
@@ -84,7 +85,17 @@ LIGHTS = {
 
 
 def front_gate(view):
-    return built.gate("r", 26, 84, view)
+    return built.gate("r", 23, 84, view)
+
+
+def split(full, bare):
+    clear, parts = (0, 0, 0, 0), [Image.new("RGBA", full.size) for _ in range(3)]
+    pairs = [(a, b) for a, b in zip(full.getdata(), bare.getdata())]
+    for part, pixels in zip(parts, ([b if a == b else clear for a, b in pairs], [b if a != b else clear for a, b in pairs], [a if a != b else clear for a, b in pairs])):
+        part.putdata(pixels)
+    trunk, twigs, leaves = parts
+    box = leaves.getchannel("A").getbbox()
+    return {"trunk": trunk, "twigs": twigs.crop(box), "leaves": leaves.crop(box)}, box[:2]
 
 
 def dark(lit):
@@ -107,22 +118,23 @@ class Kit:
         top = (img.getchannel("A").getbbox() or (0, 0, 0, 0))[1]
         self.keep(name, img.crop((0, top, img.width, img.height)), bodies)
 
-    def thing(self, name, img, bodies=(), span=None, near=None, veil=False, lit=None):
+    def thing(self, name, img, bodies=(), span=None, near=None, veil=False, lit=None, bare=None):
         cut = trim(img)
         self.keep(name, img.crop(cut), bodies, span, near, veil, lit and lit.crop(cut))
+        self.pieces[name]["bare"] = bare and bare.crop(cut)
 
-    def free(self, name, img, cols, rows, bodies=(), span=None, veil=False, lit=None):
+    def free(self, name, img, cols, rows, bodies=(), span=None, veil=False, lit=None, below=0):
         x0, y0, x1, y1 = img.getchannel("A").getbbox()
         wide = x1 - x0 + (x1 - x0) % 2
         area = (x0, y0, x0 + wide, y1)
-        x, y = x0 + wide / 2 - img.width / 2 + (cols - rows) * 32, y1 - img.height + (cols + rows) * 16
+        x, y = x0 + wide / 2 - img.width / 2 + (cols - rows) * 32, y1 - img.height + below + (cols + rows) * 16
         a, b = y + x / 2, y - x / 2
         moved = [[p - q for p, q in zip(box, (a, b, a, b))] for box in bodies]
         self.keep(name, img.crop(area), moved, span and [p - q for p, q in zip(span, (a, b, a, b))], None, veil, lit and lit.crop(area))
         self.pieces[name]["at"] = a, b
 
     def keep(self, name, img, bodies, span=None, near=None, veil=False, lit=None):
-        self.pieces[name] = {"name": "park_" + name, "img": img, "bodies": [list(b) for b in bodies], "span": span, "near": near, "veil": veil, "lit": lit and dark(lit)}
+        self.pieces[name] = {"name": "park_" + name, "img": img, "bodies": [list(b) for b in bodies], "span": span, "near": near, "veil": veil, "lit": lit and dark(lit), "bare": None}
 
 
 def perches(facing, away):
@@ -147,6 +159,7 @@ def sides(k):
     return [[a0 + (a1 - a0) * t / 12 - 5, b0 + (b1 - b0) * t / 12 - 5, a0 + (a1 - a0) * t / 12 + 5, b0 + (b1 - b0) * t / 12 + 5] for t in range(1, 12)], span
 
 
+SHADED = {*trees.TREES, *(name for name in trees.PLANTS if name.startswith(("bush", "azalea")))}
 HEAVY = {**{name: make for name, (make, _) in trees.TREES.items()}, **trees.PLANTS, "roof": built.pavilion_roof, "office": built.office, "office_lit": partial(built.office, True), "stage": built.pavilion_stage}
 
 
@@ -159,10 +172,10 @@ def draw():
     with ProcessPoolExecutor() as pool:
         ready = dict(zip(HEAVY, pool.map(render, HEAVY)))
     for name, img in ground.base().items():
-        flat = name.startswith("shade")
-        (kit.thing if flat else kit.tile)(name, img)
+        kit.tile(name, img)
     for name, (_, reach) in trees.TREES.items():
-        kit.thing(name, ready[name], [middle(7)], middle(reach), None, True)
+        full, bare = ready[name] if isinstance(ready[name], tuple) else (ready[name], None)
+        kit.thing(name, full, [middle(7)], middle(reach), None, True, bare=bare)
     for name in trees.PLANTS:
         wet = name.startswith(("reeds", "irises"))
         kit.thing(name, ready[name], [] if wet else [middle(10 if name.startswith("boulder") else 11)], middle(9) if wet else None)
@@ -193,7 +206,7 @@ def draw():
         kit.free("side_%d" % k, built.pavilion_side(k, bool(bodies)), 10, 10, bodies, span)
     kit.free("roof", ready["roof"], 10, 10, (), [14, 14, 306, 306], True)
     wide, deep = built.BUILD_C * 32, built.BUILD_R * 32
-    kit.free("office", ready["office"], built.BUILD_C, built.BUILD_R, [[0, 0, wide, deep]], [0, 0, wide, deep], False, ready["office_lit"])
+    kit.free("office", ready["office"], built.BUILD_C, built.BUILD_R, [[0, 0, wide, deep]], [0, 0, wide, deep], False, ready["office_lit"], built.EAVES)
     kit.thing("gate_r", built.gate("r", 2, 64), [[-64, -32, 0, -23]], None, 16, False, built.gate("r", 2, 64, None, True))
     kit.thing("front_gate_r", front_gate(built.garden), [[-64, -6, 0, 0]], None, 16, True)
     return kit
@@ -412,29 +425,22 @@ def along(offset, step, start=0.0):
     return spots
 
 
-def plant(plan, name, c, r):
-    plan.stand(name, c, r)
-    size = SHADES.get(name.split("_")[0])
-    if size:
-        plan.put("floor_things", "shade_" + size, c + {"s": 0.3, "m": 0.75, "l": 1.2}[size], r + {"s": 0, "m": 0.2, "l": 0.6}[size])
-
-
 def furnish(plan):
     for ang, x, y in along(8.6, 9.0, 3.3):
         c, r = math.floor(x), math.floor(y)
         if c + r < 60 and lawn(plan, c, r) and plan.is_free(c, r, 1) and not hides(plan, c, r):
             plan.grown.append((c, r, 3.6))
-            plant(plan, "willow_%d" % (len(plan.grown) % 2), c, r)
+            plan.stand("willow_%d" % (len(plan.grown) % 2), c, r)
     for n, (ang, x, y) in enumerate(along(7.7, 4.3, 0.1)):
         c, r = math.floor(x), math.floor(y)
         if lawn(plan, c, r) and plan.is_free(c, r, 1) and not hides(plan, c, r) and all(math.hypot(c - u, r - v) > gap for u, v, gap in plan.grown):
-            plant(plan, "cherry_%d" % (n % 3), c, r)
+            plan.stand("cherry_%d" % (n % 3), c, r)
     shrubs = [(x / C32 - 1, y / C32 - 1) for name, x, y, _ in plan.things["furniture"] if name.startswith(("azalea", "bush"))]
     for n, (ang, x, y) in enumerate(along(6.8, 2.3, 0.9)):
         c, r = math.floor(x), math.floor(y)
         if lawn(plan, c, r) and plan.is_free(c, r, 1) and all(math.hypot(c - u, r - v) > 6 for u, v in shrubs):
             shrubs.append((c, r))
-            plant(plan, ("azalea_0", "bush_0", "azalea_1", "bush_1")[int(noise(n, 5, 2) * 4)], c, r)
+            plan.stand(("azalea_0", "bush_0", "azalea_1", "bush_1")[int(noise(n, 5, 2) * 4)], c, r)
     woods = []
     for r in range(1, SIZE - 1):
         for c in range(1, SIZE - 1):
@@ -448,11 +454,11 @@ def furnish(plan):
         dice = noise(c, r, 43)
         name = "zelkova_%d" % (c % 2) if dice < 0.3 else "linden_%d" % (r % 2) if dice < 0.58 else "pine_%d" % (c % 2) if dice < 0.82 else "maple_0" if dice < 0.88 else "cherry_%d" % (c % 3)
         plan.grown.append((c, r, 3.6 if name.startswith(("zelkova", "cherry")) else 3.0))
-        plant(plan, name, c, r)
+        plan.stand(name, c, r)
     for r in range(1, SIZE - 1):
         for c in range(1, SIZE - 1):
             if lawn(plan, c, r) and plan.is_free(c, r) and shore(c, r) < -4 and trail(c + 0.5, r + 0.5) < -1 and noise(c, r, 47) < 0.05:
-                plant(plan, ("bush_0", "azalea_0", "boulder_0", "azalea_1", "bush_1", "boulder_2")[int(noise(c, r, 48) * 6)], c, r)
+                plan.stand(("bush_0", "azalea_0", "boulder_0", "azalea_1", "bush_1", "boulder_2")[int(noise(c, r, 48) * 6)], c, r)
 
 
 def adorn(plan):
@@ -516,8 +522,9 @@ def tileset(kit):
         outline = name + "_outline" if piece["near"] else None
         lit = [name + "_lit", *piece["lit"][1]] if piece["lit"] else None
         light = LIGHTS.get(name.removeprefix("park_"))
+        leaves = [[name + part, *split(img, piece["bare"])[1]] for part in ("_twigs", "_leaves")] if piece["bare"] else None
         tiles.append({"id": known[name], "type": name, "image": "../out/park/%s.png" % name, "imagewidth": img.width, "imageheight": img.height,
-                      "properties": listed(collides=bool(piece["bodies"]), near=piece["near"], outline=outline, lit=json.dumps(lit) if lit else None, light=json.dumps(light) if light else None, span=json.dumps(piece["span"]) if piece["span"] else None, veil=piece["veil"] or None),
+                      "properties": listed(collides=bool(piece["bodies"]), near=piece["near"], outline=outline, lit=json.dumps(lit) if lit else None, trunk=name + "_trunk" if leaves else None, leaves=json.dumps(leaves) if leaves else None, light=json.dumps(light) if light else None, span=json.dumps(piece["span"]) if piece["span"] else None, veil=piece["veil"] or None, shadow=name.removeprefix("park_") in SHADED or None),
                       **solid(piece["bodies"], img.width, img.height)})
     tiles.sort(key=lambda t: t["id"])
     return dict(VERSION, type="tileset", name="park", columns=0, tilecount=len(tiles), margin=0, spacing=0, tilewidth=max(t["imagewidth"] for t in tiles),
@@ -566,6 +573,9 @@ def main():
         piece["img"].save(OUT / (piece["name"] + ".png"))
         if piece["lit"]:
             piece["lit"][0].save(OUT / (piece["name"] + "_lit.png"))
+        if piece["bare"]:
+            for part, img in split(piece["img"], piece["bare"])[0].items():
+                img.save(OUT / ("%s_%s.png" % (piece["name"], part)))
         if piece["near"]:
             trace(piece["img"]).save(LINES / (piece["name"] + "_outline.png"))
     data, gids = tileset(kit)

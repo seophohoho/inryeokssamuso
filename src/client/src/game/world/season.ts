@@ -1,4 +1,8 @@
-export type Season = "spring" | "summer" | "autumn" | "winter";
+const SEASONS = ["spring", "summer", "autumn", "winter"] as const;
+
+export type Season = (typeof SEASONS)[number];
+
+export const isSeason = (value: unknown): value is Season => SEASONS.includes(value as Season);
 
 export function seasonOf(date: Date): Season {
   const month = date.getMonth() + 1;

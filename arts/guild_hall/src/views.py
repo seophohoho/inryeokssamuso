@@ -32,22 +32,22 @@ def star(x, z, seed):
 
 
 CITY = {
-    "sunrise": {"sky": ((20, "F4"), (32, "Q2"), (43, "C2"), (54, "L2")), "walls": ("Q2", "E2", "Q1"), "edge": "Q1", "panes": ("F4", "C2", 0.4), "bush": ("N2", "V2")},
-    "sunset": {"sky": ((20, "F3"), (30, "F2"), (39, "Q1"), (48, "U2"), (57, "U1")), "walls": ("R1", "S1", "R2"), "edge": "R0", "panes": ("F3", "R3", 0.4), "bush": ("V1", "V0")},
-    "night": {"sky": ((20, "B1"), (42, "B0")), "walls": ("S0", "S1", "S0"), "edge": "OUT", "panes": ("F3", "S2", 0.42), "bush": ("V1", "V0")},
+    "sunrise": {"sky": ((20, "F4"), (32, "Q2"), (43, "C2"), (54, "L2")), "walls": ("Q2", "E2", "Q1"), "edge": "Q1", "panes": ("F4", "C2", 0.4), "bush": ("leaf4", "leaf2")},
+    "sunset": {"sky": ((20, "F3"), (30, "F2"), (39, "Q1"), (48, "U2"), (57, "U1")), "walls": ("R1", "S1", "R2"), "edge": "R0", "panes": ("F3", "R3", 0.4), "bush": ("leaf2", "leaf1")},
+    "night": {"sky": ((20, "B1"), (42, "B0")), "walls": ("S0", "S1", "S0"), "edge": "OUT", "panes": ("F3", "S2", 0.42), "bush": ("leaf1", "leaf0")},
 }
 STREET = {
-    "sunrise": {"sky": ((34, "F4"), (46, "Q2"), (58, "C2"), (70, "L2")), "wall": "Q2", "panes": ("F4", "Q1", 0.55), "ground": ("E1", "P1"), "trunk": "W2",
-                "leaves": ("F3", "G3", "G2"), "green": ("V3", "N2"), "hedge": ("V2", "V1")},
-    "sunset": {"sky": ((34, "F3"), (44, "F2"), (54, "Q1"), (66, "U2"), (76, "U1")), "wall": "R4", "panes": ("F3", "R2", 0.6), "ground": ("T3", "T2"), "trunk": "W1",
-               "leaves": ("F2", "F1", "R2"), "green": ("V2", "V1"), "hedge": ("V1", "V0")},
+    "sunrise": {"sky": ((34, "F4"), (46, "Q2"), (58, "C2"), (70, "L2")), "wall": "Q2", "panes": ("F4", "Q1", 0.55), "ground": ("path3", "path1"), "trunk": "W2",
+                "leaves": ("bloom5", "bloom4", "bloom3"), "green": ("leaf4", "leaf3"), "hedge": ("leaf2", "leaf1")},
+    "sunset": {"sky": ((34, "F3"), (44, "F2"), (54, "Q1"), (66, "U2"), (76, "U1")), "wall": "R4", "panes": ("F3", "R2", 0.6), "ground": ("path1", "path0"), "trunk": "W1",
+               "leaves": ("bloom3", "bloom2", "bloom1"), "green": ("leaf2", "leaf1"), "hedge": ("leaf1", "leaf0")},
     "night": {"sky": ((34, "B1"), (62, "B0")), "wall": "S1", "panes": ("F3", "S0", 1), "ground": ("S1", "S0"), "trunk": "OUT",
-              "leaves": ("G2", "W3", "W1"), "green": ("V1", "V0"), "hedge": ("V0", "OUT")},
+              "leaves": ("bloom2", "bloom1", "bloom0"), "green": ("leaf1", "leaf0"), "hedge": ("leaf0", "OUT")},
 }
 
 
 PARK = {
-    "sunrise": {"sky": ((26, ("ember", 4)), (38, ("bloom", 5)), (50, ("bloom", 4)), (64, ("glass", 3))), "leaf": 3, "bloom": ("bloom", 4)},
+    "sunrise": {"sky": ((26, ("ember", 4)), (38, ("lotus", 3)), (50, ("lotus", 2)), (64, ("glass", 3))), "leaf": 3, "bloom": ("bloom", 4)},
     "sunset": {"sky": ((26, ("ember", 2)), (38, ("ember", 1)), (48, ("red", 5)), (58, ("iris", 2)), (68, ("iris", 1))), "leaf": 1, "bloom": ("azalea", 1)},
     "night": {"sky": ((26, ("water", 0)), (52, ("tile", 1)), (70, ("tile", 0))), "leaf": 0, "bloom": ("bloom", 0)},
 }
@@ -108,7 +108,7 @@ def street(time):
         if trunk:
             return "!" + look["trunk"]
         if z < 12:
-            return "!V2" if near else "!" + look["hedge"][h2(x // 2, z, 8) >= 0.7]
+            return "!leaf2" if near else "!" + look["hedge"][h2(x // 2, z, 8) >= 0.7]
         if z < 34:
             if 14 <= z < 28 and x % 12 in (4, 5, 6, 7) and z % 8 > 2:
                 on, off, share = look["panes"]

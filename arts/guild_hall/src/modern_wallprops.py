@@ -80,7 +80,7 @@ def bush(l):
 
 def city(l, z):
     if z < bush(l):
-        return "!N2" if z > bush(l) - 3 or h2(l // 2, z // 2, 5) < 0.28 else "!N1"
+        return "!leaf4" if z > bush(l) - 3 or h2(l // 2, z // 2, 5) < 0.28 else "!leaf3"
     for k, (a, b, top) in enumerate(TOWERS):
         if a <= l < b and z < top:
             if l == b - 1:

@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
 import type { Light, Spot } from "@shared/logic/room";
-import { timeOfDay, type TimeOfDay } from "@/shared/timeOfDay";
+import type { TimeOfDay } from "@/shared/timeOfDay";
 import { bright, Tint, type Lamp, type Rgb } from "./tint";
 
 const BACKDROP = 0x2e2e30;
@@ -63,7 +63,7 @@ export class Sky {
   constructor(
     private readonly scene: Phaser.Scene,
     private readonly outdoor: boolean,
-    private readonly fixed: TimeOfDay | null,
+    private readonly clock: () => TimeOfDay,
     glows: Glow[],
   ) {
     this.mood = this.goal();
@@ -82,7 +82,7 @@ export class Sky {
   }
 
   get time() {
-    return this.fixed ?? timeOfDay();
+    return this.clock();
   }
 
   get night() {

@@ -8,7 +8,8 @@ import { hintOver } from "../ui/hint";
 import { Skin } from "../ui/skin";
 import { onTap } from "../ui/tap";
 import { SIZE, SOFT } from "../ui/theme";
-import { seasonOf, type Season } from "../world/season";
+import type { Season } from "../world/season";
+import { WEATHERS, type Sort } from "../world/weather";
 
 const EDGE = 24;
 const DIAL = 78;
@@ -31,8 +32,7 @@ export const STATUS_AREA = { x: WIDTH - EDGE - WIDE, y: EDGE, wide: WIDE, tall: 
 
 const TIMES: Record<TimeOfDay, string> = { sunrise: "일출", day: "낮", sunset: "일몰", night: "밤" };
 const SEASONS: Record<Season, string> = { spring: "봄", summer: "여름", autumn: "가을", winter: "겨울" };
-const WEATHERS: Record<Weather["kind"], string> = { clear: "맑음", cloudy: "구름 조금", overcast: "흐림", fog: "안개", rain: "비", snow: "눈", storm: "천둥번개" };
-const STARLIT: Weather["kind"][] = ["clear", "cloudy"];
+const STARLIT: Sort[] = ["clear", "cloudy"];
 const DAWN = 5 * 60;
 const DAY = 24 * 60;
 const STEP = 30;
@@ -99,7 +99,7 @@ export class Status {
     this.unit = this.lay(text(scene, "P", { size: SIZE.small, color: SOFT }), start, low[1]);
   }
 
-  show(place: string, points: number, time: TimeOfDay, weather: Weather | null) {
+  show(place: string, points: number, time: TimeOfDay, season: Season, weather: Weather | null) {
     const now = new Date();
     const minute = now.toString().slice(0, 21);
     if (minute !== this.minute) {
@@ -107,14 +107,14 @@ export class Status {
       this.hand.setFrame(`hand_${stepOf(now)}`);
       this.date.setText(DATE.format(now));
       this.clock.setText(TIME.format(now));
-      this.season = seasonOf(now);
-      this.leaf.setFrame(`season_${this.season}`);
     }
-    const shown = [place, points, time, weather?.kind, weather?.temperature].join("\n");
+    const shown = [place, points, time, season, weather?.kind, weather?.temperature].join("\n");
     if (shown === this.shown) return;
     this.shown = shown;
     this.time = time;
     this.face.setFrame(`time_${time}`);
+    this.season = season;
+    this.leaf.setFrame(`season_${season}`);
     if (weather) {
       const { kind, temperature } = weather;
       this.forecast = `${realtime.weather.place} ${WEATHERS[kind]} ${temperature}°`;

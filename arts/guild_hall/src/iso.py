@@ -3,6 +3,9 @@ import math
 from PIL import Image
 
 from palette import PALETTE, shift
+from park_ray import COLORS
+
+INKS = {**PALETTE, **{"%s%d" % key: rgb for key, rgb in COLORS.items()}}
 
 TOP = 1
 LEFT = 0
@@ -212,5 +215,5 @@ class Iso:
             for x in range(self.w):
                 c = self.col[y * self.w + x]
                 if c is not None:
-                    px[x, y] = PALETTE[c] + (255,)
+                    px[x, y] = INKS[c] + (255,)
         return img

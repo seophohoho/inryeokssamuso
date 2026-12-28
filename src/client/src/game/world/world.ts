@@ -1,6 +1,6 @@
 import * as Phaser from "phaser";
-import type { TimeOfDay } from "@/shared/timeOfDay";
-import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, MyPets, OnboardingInput, Pet, StudentDetail } from "@shared/types/contracts";
+import { timeOfDay, type TimeOfDay } from "@/shared/timeOfDay";
+import type { ActiveDrink, Character, GachaPull, GuideKey, Me, MyItems, MyPets, OnboardingInput, Pet, StudentDetail, Weather } from "@shared/types/contracts";
 import { describeError } from "@/shared/api/errors";
 import { ApiRequestError } from "@/shared/api/request";
 import { fetchMe } from "@/shared/auth/api";
@@ -18,11 +18,20 @@ import { buyItem, changeNickname, completeOnboarding, fetchCharacter, fetchActiv
 import type { Figure } from "../character/figure";
 import { Link } from "../net/link";
 import { Keys } from "./keys";
+import type { Attire } from "./foliage";
 import { keepOptions, recallOptions, type OptionKey, type Options } from "./options";
+import { seasonOf, type Season } from "./season";
 import { endStudy, watchStudy } from "./study";
+import type { Sort } from "./weather";
 
 export type DrawCount = GachaPull["draw_count"];
 export type Payment = GachaPull["paid_with"];
+
+export interface Fixed {
+  time: TimeOfDay | null;
+  season: Season | null;
+  weather: Sort | null;
+}
 
 const REFUSED_PULLS = new Set(["VALIDATION_ERROR", "NOT_ENOUGH_POINTS", "NOT_ENOUGH_TICKETS", "PULL_ID_TAKEN", "CHARACTER_REQUIRED"]);
 
@@ -60,7 +69,7 @@ export class World {
   constructor(
     readonly me: Me,
     private readonly leave: () => void,
-    readonly time: TimeOfDay | null = null,
+    private readonly fixed: Fixed,
   ) {
     this.link = new Link(me.user_id);
     watchStudy(
@@ -82,6 +91,24 @@ export class World {
       student_board: new Board("교육생 목록 게시판", studentList, guild),
     };
     this.profile = new Board("프로필", profilePage(me), guild);
+  }
+
+  get time(): TimeOfDay {
+    return this.fixed.time ?? timeOfDay();
+  }
+
+  get season(): Season {
+    return this.fixed.season ?? seasonOf(new Date());
+  }
+
+  get weather(): Weather | null {
+    const { weather } = this.link;
+    return this.fixed.weather ? { kind: this.fixed.weather, temperature: weather?.temperature ?? 0 } : weather;
+  }
+
+  get attire(): Attire {
+    if (this.weather?.kind !== "snow") return this.season;
+    return this.season === "winter" ? "winter_snow" : "snow";
   }
 
   profileOf(student: StudentDetail) {

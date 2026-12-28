@@ -13,6 +13,7 @@ import modern_study
 import panel
 import park
 import scout_show
+import seasons
 import views
 import window
 
@@ -120,6 +121,9 @@ def pieces_of(source, pictures):
         lit = json.loads(extra.get("lit", "null"))
         if lit:
             pictures[lit[0]] = load((ROOT / "tiled" / tile["image"]).resolve().with_name(lit[0] + ".png"))
+        leaves = json.loads(extra.get("leaves", "null"))
+        if leaves:
+            pictures.update({part: load((ROOT / "tiled" / tile["image"]).resolve().with_name(part + ".png")) for part in (extra["trunk"], *(name for name, *_ in leaves))})
         pieces[tile["id"]] = key, {
             "name": name, "w": img.width, "h": img.height, "centered": tiles.get("objectalignment") == "center",
             "outline": outline, "near": extra.get("near"), "crown": crown(img), "bodies": bodies_of(tile, img.width, img.height),
@@ -127,6 +131,8 @@ def pieces_of(source, pictures):
             **({"span": json.loads(extra["span"])} if "span" in extra else {}),
             **({"veil": True} if extra.get("veil") else {}),
             **({"lit": lit} if lit else {}),
+            **({"shadow": True} if extra.get("shadow") else {}),
+            **({"rim": extra["trunk"], "leaves": leaves} if leaves else {}),
             **({"light": json.loads(extra["light"])} if "light" in extra else {}),
         }
     return pieces
@@ -229,9 +235,10 @@ def export_rooms(manifest):
         rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, **({"outdoor": True} if extras(tmj).get("outdoor") else {}), "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
     pieces = {key: {**piece, **({"seats": seats[key]} if key in seats else {}), **({"views": scenes[key]} if key in scenes else {}), **({"rim": views.RIMS[key]} if key in views.RIMS else {})} for key, piece in pieces.items() if key in used}
-    keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    keep = {key for key in used if "leaves" not in pieces[key]} | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    keep |= {part for piece in pieces.values() if "leaves" in piece for part in (piece["rim"], *(name for name, *_ in piece["leaves"]))}
     keep |= {piece["lit"][0] for piece in pieces.values() if "lit" in piece}
-    seen = {name for piece in pieces.values() for name, _, _ in piece.get("views", {}).values()} | {piece["rim"] for piece in pieces.values() if "rim" in piece}
+    seen = {name for piece in pieces.values() for name, _, _ in piece.get("views", {}).values()} | {rim for key, rim in views.RIMS.items() if key in pieces}
     pictures.update({name: load(views.OUT / (name + ".png")) for name in seen})
     keep |= seen
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
@@ -381,6 +388,7 @@ def main():
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print("hall", export_rooms(manifest))
+    dump("seasons", seasons.rules())
     print("shelf", export_closet(manifest))
     print("ui", export_ui())
     print(gacha_show.NAME, gacha_show.export(pack, dump, CLIENT))

@@ -323,17 +323,6 @@ def edge(side):
     return picture(64, 32, fn)
 
 
-def shade(half, seed):
-    wide, tall = half * 2, half
-
-    def fn(x, y):
-        u, v = (x + 0.5 - half) / half, (y + 0.5 - half / 2) / (half / 2)
-        r = math.hypot(u, v) + (smooth(x / 9, y / 5, seed) - 0.5) * 0.36
-        return ("ink", 0, 74) if r < 0.8 else None
-
-    return picture(wide, tall, fn)
-
-
 def flowers(name, seed, count=13):
     marks = {}
     for k in range(count):
@@ -416,7 +405,6 @@ def base():
     out.update({"deck_%s_%d" % (s, k): tile(deck_tone(s, 40 + k)) for s in "lr" for k in range(DECKS)})
     out.update({"skirt_%s" % name: skirt("se" in name, "sw" in name) for name in ("se", "sw", "sesw")})
     out.update({"edge_%s" % side: edge(side) for side in ("se", "sw")})
-    out.update({"shade_%s" % size: shade(half, 3) for size, half in (("s", 26), ("m", 44), ("l", 64))})
     out.update({"bloom_%s_%d" % (name, k): flowers(name, 70 + k * 7 + i * 31) for i, name in enumerate(("clover", "daisy", "tulip", "violet", "petal", "canola")) for k in range(2)})
     out.update({"pads_%d" % k: pads(90 + k, 3 + k % 3, ((), (1,), (0, 2), ())[k % 4]) for k in range(6)})
     return out
