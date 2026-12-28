@@ -60,8 +60,6 @@ TAIL = [
 ]
 TAIL_KEY = {"o": "W3", "f": "MILK"}
 
-PLATE_HEAD = 14
-
 PIN = [
     ".#####.",
     "#######",
@@ -205,21 +203,6 @@ def stage():
     save("stage", picture(size, size, tone))
 
 
-def plate():
-    w, h = 16, PLATE_HEAD + 9
-
-    def tone(x, y):
-        across, down = min(x, w - 1 - x), min(y, h - 1 - y)
-        if across + down == 0:
-            return None
-        if min(across, down) == 0:
-            return "A1"
-        if y < PLATE_HEAD:
-            return "A3" if y == 1 else "A1" if y == PLATE_HEAD - 1 else "A2"
-        return "C2" if y == PLATE_HEAD else "E2" if y == h - 2 else "MILK"
-    save("plate", picture(w, h, tone))
-
-
 def stamp(name, rows, key):
     save(name, picture(len(rows[0]), len(rows), lambda x, y: key.get(rows[y][x])))
 
@@ -246,7 +229,6 @@ def build():
     stamp("coin", COIN, COIN_KEY)
     stamp("gacha_ticket", TICKET, TICKET_KEY)
     stamp("clock", CLOCK, CLOCK_KEY)
-    plate()
     stamp("pin", PIN, PIN_KEY)
     stamp("marker", MARKER, MARKER_KEY)
 

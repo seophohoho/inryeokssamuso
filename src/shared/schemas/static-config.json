@@ -170,6 +170,18 @@
         "chat_min_interval_ms": { "type": "integer", "minimum": 0 },
         "django_timeout_ms": { "type": "integer", "minimum": 1 },
         "reconnect_window_ms": { "type": "integer", "minimum": 1000 },
+        "weather": {
+          "type": "object",
+          "properties": {
+            "place": { "type": "string" },
+            "latitude": { "type": "number", "minimum": -90, "maximum": 90 },
+            "longitude": { "type": "number", "minimum": -180, "maximum": 180 },
+            "refresh_ms": { "type": "integer", "minimum": 1 },
+            "retry_ms": { "type": "integer", "minimum": 1 },
+            "timeout_ms": { "type": "integer", "minimum": 1 }
+          },
+          "required": ["place", "latitude", "longitude", "refresh_ms", "retry_ms", "timeout_ms"]
+        },
         "close_codes": {
           "type": "object",
           "properties": {
@@ -185,7 +197,7 @@
           "required": ["invalid_ticket"]
         }
       },
-      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "ride_speeds_px_per_s", "ride_half_px", "ride_slim_vehicles", "ride_mid_half_px", "ride_mid_vehicles", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "close_codes", "join_error_codes"]
+      "required": ["room_name", "channel_count", "channel_capacity", "patch_rate_ms", "report_timeout_ms", "report_repeat_ms", "move_speed_px_per_s", "run_speed_px_per_s", "ride_speeds_px_per_s", "ride_half_px", "ride_slim_vehicles", "ride_mid_half_px", "ride_mid_vehicles", "player_size_px", "position_save_interval_ms", "chat_max_length", "chat_min_interval_ms", "django_timeout_ms", "reconnect_window_ms", "weather", "close_codes", "join_error_codes"]
     }
   }
 }

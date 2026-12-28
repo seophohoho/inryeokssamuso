@@ -1,8 +1,9 @@
 import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
+import { timeOfDay } from "@/shared/timeOfDay";
 import { closetFile } from "../assets";
 import { openSite } from "../board/parts";
-import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
+import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE, WEATHER_SOURCE } from "../links";
 import type { Link, LinkState } from "../net/link";
 import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
@@ -38,7 +39,7 @@ import type { ScoutScene } from "../scout/show";
 import { NameTag } from "./nametag";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
-import { Status } from "./status";
+import { Status, STATUS_AREA } from "./status";
 
 const EDGE = 24;
 const BUTTON = 60;
@@ -117,7 +118,10 @@ export class HudScene extends Phaser.Scene {
     this.others = new Phaser.GameObjects.Container(this);
     this.frame.add(this.others);
     this.overhead = new Overhead(this, this.frame, this.world.nickname, () => this.hall.since, true);
-    this.status = new Status(this, this.frame);
+    this.status = new Status(this, this.frame, () => {
+      this.hall.rest();
+      openSite(WEATHER_SOURCE);
+    });
     this.buffs = new Buffs(this, this.frame);
     this.menu();
     this.sites();
@@ -172,7 +176,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
-    this.status.show(this.hall.roomName, this.world.points);
+    this.status.show(this.hall.roomName, this.world.points, this.world.time ?? timeOfDay(), this.world.link.weather);
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("ride")!.setOn(this.world.look.riding).setOff(this.world.link.wishedSeat !== null);
@@ -210,7 +214,7 @@ export class HudScene extends Phaser.Scene {
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
     const placed = this.signs.show(signs, this.world.keys.name("use"), [SITES_AREA]);
-    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
+    this.beacons.show(beacons, [STATUS_AREA, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
   }
 
   private show(app: App) {

@@ -1,7 +1,7 @@
 import { Callbacks, Client, type Room } from "@colyseus/sdk";
 import * as Phaser from "phaser";
 import { realtime } from "../realtime";
-import type { GachaTicketGrant, Player, Seat, SeatFailed, TimeSyncResult, WalkingPet } from "@shared/types/contracts";
+import type { GachaTicketGrant, Player, Seat, SeatFailed, TimeSyncResult, WalkingPet, Weather } from "@shared/types/contracts";
 import { ApiRequestError } from "@/shared/api/request";
 import { describeError } from "@/shared/api/errors";
 import { issueTicket } from "../data/server";
@@ -50,6 +50,7 @@ interface Hooks {
 
 interface LiveState {
   maps: Keyed<LiveMap>;
+  weather?: Weather;
 }
 
 type Live = Room<any, LiveState>;
@@ -80,6 +81,10 @@ export class Link {
 
   get place(): Place | null {
     return this.room ? this.find(this.room) : null;
+  }
+
+  get weather() {
+    return this.room?.state?.weather ?? null;
   }
 
   get seated() {

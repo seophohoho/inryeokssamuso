@@ -58,14 +58,24 @@
       "required": ["players", "seats", "pets"],
       "examples": [{ "players": {}, "seats": {}, "pets": {} }]
     },
+    "weather": {
+      "type": "object",
+      "properties": {
+        "kind": { "enum": ["clear", "cloudy", "overcast", "fog", "rain", "snow", "storm"] },
+        "temperature": { "type": "integer" }
+      },
+      "required": ["kind", "temperature"],
+      "examples": [{ "kind": "snow", "temperature": -2 }]
+    },
     "room_state": {
       "type": "object",
       "properties": {
         "channel_no": { "type": "integer", "minimum": 1 },
+        "weather": { "$ref": "#/$defs/weather" },
         "maps": { "type": "object", "additionalProperties": { "$ref": "#/$defs/map_state" } }
       },
       "required": ["channel_no", "maps"],
-      "examples": [{ "channel_no": 1, "maps": { "cafe": { "players": {}, "seats": {}, "pets": {} } } }]
+      "examples": [{ "channel_no": 1, "weather": { "kind": "snow", "temperature": -2 }, "maps": { "cafe": { "players": {}, "seats": {}, "pets": {} } } }, { "channel_no": 1, "maps": {} }]
     }
   }
 }

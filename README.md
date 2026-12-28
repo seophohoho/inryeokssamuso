@@ -645,6 +645,7 @@ Copyright (C) 2026 인력싸무소 (seophohoho, sohyang00)
 | --- | --- | --- |
 | 코드와 문서 (아래 항목 제외) | [AGPL-3.0](LICENSE) | 배포하거나, 고쳐서 서비스하면 소스를 AGPL-3.0으로 공개 |
 | 그림과 소리 (`arts/`, `src/client/public/`, `docs/screenshots/`) | [CC BY-NC 4.0](LICENSES/CC-BY-NC-4.0.txt) | 출처를 밝히고 비영리로만 사용 |
+| 날씨 자료 ([Open-Meteo](https://open-meteo.com/)) | [CC BY 4.0](https://creativecommons.org/licenses/by/4.0/) | 출처를 밝히고 비상업용으로만 사용. 날씨 번호를 일곱 가지로 묶어 표시 |
 | Galmuri 폰트 (`src/client/public/game/fonts/`) | [OFL 1.1](src/client/public/game/fonts/LICENSE.txt) | 폰트 라이선스를 따름 |
 
 - `arts/`는 그림과 소리를 만드는 코드까지 폴더 전체가 CC BY-NC 4.0이다.

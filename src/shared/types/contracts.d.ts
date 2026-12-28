@@ -605,8 +605,13 @@ export interface MapState {
     [k: string]: WalkingPet;
   };
 }
+export interface Weather {
+  kind: "clear" | "cloudy" | "overcast" | "fog" | "rain" | "snow" | "storm";
+  temperature: number;
+}
 export interface RoomState {
   channel_no: number;
+  weather?: Weather;
   maps: {
     [k: string]: MapState;
   };
@@ -889,6 +894,14 @@ export interface RealtimeConfig {
   chat_min_interval_ms: number;
   django_timeout_ms: number;
   reconnect_window_ms: number;
+  weather: {
+    place: string;
+    latitude: number;
+    longitude: number;
+    refresh_ms: number;
+    retry_ms: number;
+    timeout_ms: number;
+  };
   close_codes: {
     session_replaced: number;
   };

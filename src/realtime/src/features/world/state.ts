@@ -58,9 +58,15 @@ export class MapState extends Schema {
   @type({ map: WalkingPet }) pets = new MapSchema<WalkingPet>();
 }
 
+export class Weather extends Schema {
+  @type("string") kind!: string;
+  @type("int8") temperature!: number;
+}
+
 export class WorldState extends Schema {
   @type("uint8") channel_no!: number;
   @view() @type({ map: MapState }) maps = new MapSchema<MapState>();
+  @type(Weather) weather?: Weather;
 }
 
 export function toOutfit(data: OutfitData): Outfit {
