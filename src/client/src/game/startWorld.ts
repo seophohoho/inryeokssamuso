@@ -12,7 +12,7 @@ import { click } from "./sounds";
 import { PopupScene } from "./ui/popup";
 import { WindowScene } from "./ui/window";
 import { HallScene } from "./world/hall";
-import { World } from "./world/world";
+import { World, type Fixed } from "./world/world";
 
 interface GameHooks {
   logout: () => void;
@@ -21,11 +21,11 @@ interface GameHooks {
   setMenu: (link?: Link) => void;
 }
 
-export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced, refreshMe, setMenu }: GameHooks) {
-  const world = new World(me, logout);
+export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced, refreshMe, setMenu }: GameHooks, fixed: Fixed) {
+  const world = new World(me, logout, fixed);
   world.events.on("renamed", refreshMe);
   world.link.events.on("state", (state: LinkState) => state === "replaced" && leaveReplaced());
-  const unwatch = watchActivity(() => world.link.seated);
+  const unwatch = watchActivity(() => world.link.studying);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,

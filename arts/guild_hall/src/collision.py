@@ -38,7 +38,7 @@ def shapes(tile, w, h):
 
 class Room:
     def __init__(self, data, sets):
-        self.cols, self.rows, self.solid, self.things = data["width"], data["height"], [], []
+        self.cols, self.rows, self.solid, self.things, self.nearby = data["width"], data["height"], [], [], {}
         tiles = {}
         for entry in data["tilesets"]:
             s = sets[entry["source"]]
@@ -54,6 +54,9 @@ class Room:
                 for a, b, c, d in tiles[gid]:
                     box = (x + a, y + b, x + c, y + d)
                     self.solid.append(box)
+                    for c in range(int((box[0] - HALF) // 32), int((box[2] + HALF) // 32) + 1):
+                        for r in range(int((box[1] - HALF) // 32), int((box[3] + HALF) // 32) + 1):
+                            self.nearby.setdefault((c, r), []).append(box)
                     if name:
                         self.things.append((name, box))
 
@@ -61,7 +64,7 @@ class Room:
         c, r = int(x // 32), int(y // 32)
         if not (0 <= c < self.cols and 0 <= r < self.rows and self.ground[r * self.cols + c]):
             return False
-        return not any(touches(x, y, box, 0) for box in self.solid)
+        return not any(touches(x, y, box, 0) for box in self.nearby.get((c, r), ()))
 
     def walk(self, x, y, step=4):
         todo, seen = [(x, y)], set()

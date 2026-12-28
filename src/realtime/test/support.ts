@@ -57,6 +57,14 @@ const fake = createServer(async (request, response) => {
 });
 
 await new Promise<void>((resolve) => fake.listen(0, "127.0.0.1", resolve));
+export const outside = { status: 200, current: { temperature_2m: -1.6, weather_code: 73 } as Record<string, unknown> | undefined, asked: [] as string[] };
+const sky = createServer((request, response) => {
+  outside.asked.push(request.url!);
+  response.statusCode = outside.status;
+  response.end(JSON.stringify({ current: outside.current }));
+});
+await new Promise<void>((resolve) => sky.listen(0, "127.0.0.1", resolve));
+process.env.WEATHER_URL = `http://127.0.0.1:${(sky.address() as AddressInfo).port}/v1/forecast`;
 process.env.DJANGO_INTERNAL_URL = `http://127.0.0.1:${(fake.address() as AddressInfo).port}`;
 process.env.INTERNAL_API_KEY = "test-internal-key";
 process.env.REALTIME_TICKET_SECRET = "test-ticket-secret-0123456789abcdef";
@@ -66,6 +74,7 @@ export const { drinksConfig, realtimeConfig } = await import("../src/config.js")
 export const { judge } = await import("../src/features/movement/movement.js");
 export const { Leash, behind, beside: standBeside } = await import("../src/features/pets/pets.js");
 export const { Outfit, Player: PlayerState } = await import("../src/features/world/state.js");
+export const { watchWeather } = await import("../src/features/weather/weather.js");
 export const { startMetrics } = await import("../src/features/metrics/metrics.js");
 export const { forgetPositions, recallPosition } = await import("../src/features/movement/positions.js");
 const rooms: RoomsFile = JSON.parse(readFileSync(new URL("../../shared/config/rooms.json", import.meta.url), "utf8"));
@@ -215,6 +224,8 @@ export function stopServer() {
 
 export async function shutdown() {
   await stopServer().catch(() => {});
-  fake.closeAllConnections();
-  fake.close();
+  for (const each of [fake, sky]) {
+    each.closeAllConnections();
+    each.close();
+  }
 }

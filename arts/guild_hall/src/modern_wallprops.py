@@ -71,21 +71,27 @@ def wall_art(facing):
     return p.finish(outer=True, ink="S2")
 
 
-def window(facing):
-    p = mount(2, facing)
-    towers = [(0, 7, 27), (6, 13, 38), (12, 17, 24), (18, 26, 44), (25, 30, 30), (31, 37, 40), (36, 44, 26), (43, 50, 35)]
+TOWERS = ((0, 7, 27), (6, 13, 38), (12, 17, 24), (18, 26, 44), (25, 30, 30), (31, 37, 40), (36, 44, 26), (43, 50, 35))
 
-    def view(l, z):
-        bush = 11 + 4 * math.sin(l * 0.42) + 2.5 * math.sin(l * 0.97 + 1)
-        if z < bush:
-            return "!N2" if z > bush - 3 or h2(l // 2, z // 2, 5) < 0.28 else "!N1"
-        for k, (a, b, top) in enumerate(towers):
-            if a <= l < b and z < top:
-                if l == b - 1:
-                    return "!E1"
-                return "!L2" if (l - a) % 2 == 1 and z % 3 < 2 else ("!E2" if k % 2 else "!E3")
-        puff = z + (h2(l // 6, z // 3, 3) - 0.5) * 5
-        return "!L3" if 47 < puff < 51 and l % 23 > 7 or puff < 30 else "!L2"
+
+def bush(l):
+    return 11 + 4 * math.sin(l * 0.42) + 2.5 * math.sin(l * 0.97 + 1)
+
+
+def city(l, z):
+    if z < bush(l):
+        return "!leaf4" if z > bush(l) - 3 or h2(l // 2, z // 2, 5) < 0.28 else "!leaf3"
+    for k, (a, b, top) in enumerate(TOWERS):
+        if a <= l < b and z < top:
+            if l == b - 1:
+                return "!E1"
+            return "!L2" if (l - a) % 2 == 1 and z % 3 < 2 else ("!E2" if k % 2 else "!E3")
+    puff = z + (h2(l // 6, z // 3, 3) - 0.5) * 5
+    return "!L3" if 47 < puff < 51 and l % 23 > 7 or puff < 30 else "!L2"
+
+
+def window(facing, view=city):
+    p = mount(2, facing)
 
     def face(l, z):
         if min(l, 53 - l, z, 61 - z) < 2 or l in (17, 35) or z == 44:

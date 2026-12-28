@@ -37,7 +37,7 @@ export class Player extends Schema {
 
 export class Seat extends Schema {
   @type("string") user_id!: string;
-  @type("string") started_at!: string;
+  @type("string") started_at?: string;
 }
 
 export class WalkingPet extends Schema {
@@ -58,9 +58,15 @@ export class MapState extends Schema {
   @type({ map: WalkingPet }) pets = new MapSchema<WalkingPet>();
 }
 
+export class Weather extends Schema {
+  @type("string") kind!: string;
+  @type("int8") temperature!: number;
+}
+
 export class WorldState extends Schema {
   @type("uint8") channel_no!: number;
   @view() @type({ map: MapState }) maps = new MapSchema<MapState>();
+  @type(Weather) weather?: Weather;
 }
 
 export function toOutfit(data: OutfitData): Outfit {

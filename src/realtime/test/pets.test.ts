@@ -1,5 +1,6 @@
 import assert from "node:assert/strict";
 import { after, afterEach, test } from "node:test";
+import { setImmediate as breathe } from "node:timers/promises";
 import { COMPASS, buildRoom, facingOf, stride, touches, type Room } from "../../shared/logic/room.js";
 import { roomsFile } from "../src/config.js";
 import { Leash, Outfit, PlayerState, behind, standBeside as beside, beside as nextTo, calls, failing, join, kept, newOutfit, leaveAll, onServer, realtimeConfig, shutdown, sleep, slow, until, type Player } from "./support.js";
@@ -7,7 +8,7 @@ import { Leash, Outfit, PlayerState, behind, standBeside as beside, beside as ne
 afterEach(leaveAll);
 after(shutdown);
 
-const OPEN = { solids: [], grounded: () => true } as unknown as Room;
+const OPEN = { solids: [], solidsNear: () => [], grounded: () => true } as unknown as Room;
 const PUPPY = { pet_key: "puppy", nickname: "콩이" };
 const TICK = realtimeConfig.patch_rate_ms;
 const REPORT = realtimeConfig.report_repeat_ms;
@@ -147,7 +148,8 @@ test("줄이 가구에 막힌 동안 펫이 앞으로 나갔다가 되돌아오�
   for (const speed of [96, 160]) {
     for (const from of [30, 50, 70, 90]) {
       const walked = outside(speed > 96);
-      const room = { solids: [[from, 8, from + 60, 40]], grounded: () => true } as unknown as Room;
+      const solids = [[from, 8, from + 60, 40]];
+      const room = { solids, solidsNear: () => solids, grounded: () => true } as unknown as Room;
       const leash = new Leash(room, walked.player, PUPPY, 0);
       const { sent } = stroll({ ...walked, leash }, straight(speed));
       assert.ok(strayed(sent) < 12, `${speed} ${from} ${strayed(sent)}`);
@@ -263,7 +265,7 @@ test("벽에 등을 대고 서면 펫은 벽을 넘지 않는 데까지만 물�
 
 const petOf = (watcher: Player, of: Player, map?: string) => watcher.map(map)?.pets.get(of.userId);
 
-test("가구 사이를 걸어도 펫이 지나는 자리는 바닥이고 가구 속이 아니다", () => {
+test("가구 사이를 걸어도 펫이 지나는 자리는 바닥이고 가구 속이 아니다", async () => {
   const ways = Object.entries(COMPASS);
   let [inside, all] = [0, 0];
   for (const key of Object.keys(roomsFile.rooms)) {
@@ -271,6 +273,7 @@ test("가구 사이를 걸어도 펫이 지나는 자리는 바닥이고 가구 
     const spots = Array.from({ length: room.cols * room.rows }, (_, i) => ({ x: (i % room.cols) * 32 + 16, y: Math.floor(i / room.cols) * 32 + 16, half: roomsFile.half }));
     const starts = spots.filter((at) => room.grounded(at.x, at.y) && !room.solids.some((box) => touches(at, box))).filter((_, i) => i % 12 === 0);
     for (const [n, start] of starts.entries()) {
+      await breathe();
       const player = new PlayerState().assign({ x: start.x, y: start.y, direction: "S", heading: "S", moving: false, run: false, moved_at: 0, drink_key: "", drink_until: 0, outfit: new Outfit() });
       const leash = new Leash(room, player, PUPPY, 0);
       let at = start;

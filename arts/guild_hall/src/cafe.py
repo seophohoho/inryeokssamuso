@@ -207,26 +207,26 @@ def menu_board(facing):
     return p.finish(outer=True, ink="R0")
 
 
-def view(x, z):
+def street(x, z):
     if z < 6:
-        return "!S4" if (x + z) % 7 else "!E1"
+        return "!path1" if (x + z) % 7 else "!path3"
     trunk = min(abs(x - 21), abs(x - 59)) < 1.5 and z < 36
     crown = vnoise(x, z, 8, 11) + (0.16 if 26 <= z < 58 else -0.1)
     if crown > 0.56 and z > 16:
         if vnoise(x, z, 11, 2) > 0.62:
-            return "!V3" if h2(x, z, 4) < 0.6 else "!N2"
+            return "!leaf4" if h2(x, z, 4) < 0.6 else "!leaf3"
         shade = vnoise(x, z, 3, 5)
-        return "!F3" if shade > 0.6 else ("!G3" if shade > 0.36 else "!G2")
+        return "!bloom5" if shade > 0.6 else ("!bloom4" if shade > 0.36 else "!bloom3")
     if trunk:
         return "!W2"
     if z < 12:
-        return "!V2" if h2(x // 2, z, 8) < 0.7 else "!V1"
+        return "!leaf2" if h2(x // 2, z, 8) < 0.7 else "!leaf1"
     if z < 34:
         return "!L2" if 14 <= z < 28 and x % 12 in (4, 5, 6, 7) and z % 8 > 2 else "!E2"
     return "!L3" if (x + z) % 41 < 3 or z > 50 else "!C2"
 
 
-def window(facing):
+def window(facing, view=street):
     p = mount(3, facing)
     lit, flank = lit_face(p), lit_face(p, False)
     base, low, deep, shine = warm(lit)

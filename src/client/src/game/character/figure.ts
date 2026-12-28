@@ -127,6 +127,10 @@ export class Figure {
     return { x, y: y - (car?.lift ?? 0) - tall, facing, depth: this.depth + (car ? OVER : 0) + CROWN.over };
   }
 
+  get pictures() {
+    return this.riding && this.car ? [this.car.back, ...this.images, this.car.front] : this.images;
+  }
+
   covers({ x, y }: Spot) {
     const { spot } = this;
     const foot = spot.y - (this.riding && this.car ? this.car.item.lift : 0);
@@ -160,8 +164,7 @@ export class Figure {
   }
 
   glow(on: boolean) {
-    const car = this.riding && this.car ? [this.car.back, this.car.front] : [];
-    const copies = on ? [...this.images, ...car].flatMap((image) => RIM.sides.map(([dx, dy]) => ({ image, dx, dy }))) : [];
+    const copies = on ? this.pictures.flatMap((image) => RIM.sides.map(([dx, dy]) => ({ image, dx, dy }))) : [];
     while (this.rim.length > copies.length) this.rim.pop()!.destroy();
     copies.forEach(({ image, dx, dy }, i) => {
       const { x, y, originX, originY } = image;

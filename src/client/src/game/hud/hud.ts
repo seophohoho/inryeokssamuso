@@ -2,7 +2,7 @@ import * as Phaser from "phaser";
 import type { ChatFailed, ChatMessage, GachaTicketGrant, SeatFailed } from "@shared/types/contracts";
 import { closetFile } from "../assets";
 import { openSite } from "../board/parts";
-import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE } from "../links";
+import { PATCH_NOTES, REPOSITORY, REPOSITORY_INVITE, WEATHER_SOURCE } from "../links";
 import type { Link, LinkState } from "../net/link";
 import { hasNews, seeNews } from "../notes";
 import { HEIGHT, WIDTH } from "../size";
@@ -38,7 +38,7 @@ import type { ScoutScene } from "../scout/show";
 import { NameTag } from "./nametag";
 import { Overhead } from "./overhead";
 import { Signs, type Sign } from "./signs";
-import { Status } from "./status";
+import { Status, STATUS_AREA } from "./status";
 
 const EDGE = 24;
 const BUTTON = 60;
@@ -117,7 +117,10 @@ export class HudScene extends Phaser.Scene {
     this.others = new Phaser.GameObjects.Container(this);
     this.frame.add(this.others);
     this.overhead = new Overhead(this, this.frame, this.world.nickname, () => this.hall.since, true);
-    this.status = new Status(this, this.frame);
+    this.status = new Status(this, this.frame, () => {
+      this.hall.rest();
+      openSite(WEATHER_SOURCE);
+    });
     this.buffs = new Buffs(this, this.frame);
     this.menu();
     this.sites();
@@ -172,7 +175,7 @@ export class HudScene extends Phaser.Scene {
 
   follow(spot: Spot) {
     this.overhead.follow(spot);
-    this.status.show(this.hall.roomName, this.world.points);
+    this.status.show(this.hall.roomName, this.world.points, this.world.time, this.world.season, this.world.weather);
     this.buffs.show(this.world.drinking);
     this.buttons.get("run")!.setOn(this.world.running);
     this.buttons.get("ride")!.setOn(this.world.look.riding).setOff(this.world.link.wishedSeat !== null);
@@ -210,7 +213,7 @@ export class HudScene extends Phaser.Scene {
 
   label(signs: Sign[], beacons: Beacon[], dragging = false) {
     const placed = this.signs.show(signs, this.world.keys.name("use"), [SITES_AREA]);
-    this.beacons.show(beacons, [this.status.area, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
+    this.beacons.show(beacons, [STATUS_AREA, ...this.buffs.areas, CHAT_AREA, MENU_AREA, SITES_AREA, ...placed], dragging);
   }
 
   private show(app: App) {
@@ -283,7 +286,7 @@ export class HudScene extends Phaser.Scene {
       const shade = new Phaser.GameObjects.Rectangle(popup, 0, 0, WIDTH, HEIGHT, SHADE, 0.5).setOrigin(0);
       const { box, skin } = paper(popup, "panel", 540, 42, (flow) => {
         flow.text("메인 화면으로 이동하시겠습니까?", { align: "center", bold: true });
-        if (this.world.link.seated) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
+        if (this.world.link.studying) flow.text("이동하면 공부 모드가 종료됩니다.", { align: "center", size: SIZE.small, color: SOFT }, 12);
         const no = new Button(popup, "아니요", () => popup.close(), { width: 192, height: BUTTON });
         const yes = new Button(popup, "예", () => {
           popup.close();
@@ -303,7 +306,7 @@ export class HudScene extends Phaser.Scene {
     this.chat.close();
     this.frame.setVisible(false);
     this.scene.stop("hall");
-    const studying = this.world.link.seated;
+    const studying = this.world.link.studying;
     if (studying) this.curtain.show(this, { words: "공부 기록을 저장하는 중..." });
     await this.world.leaveChannel();
     if (!this.sys.isActive()) return;
@@ -313,7 +316,7 @@ export class HudScene extends Phaser.Scene {
 
   private async change(channel: number) {
     const { link } = this.world;
-    const studying = link.seated;
+    const studying = link.studying;
     await this.world.moveTo(channel);
     if (!studying && link.state === "joined" && link.channel === channel) this.say(`${channel}채널로 옮겼습니다.`);
   }

@@ -5,12 +5,16 @@ from pathlib import Path
 
 from PIL import Image
 
+import clockwork
 import drinks
 import gacha_show
 import hud
 import modern_study
 import panel
+import park
 import scout_show
+import seasons
+import views
 import window
 
 ROOT = Path(__file__).resolve().parent.parent
@@ -23,7 +27,7 @@ DYE = ROOT.parent.parent / "src" / "client" / "src" / "game" / "character" / "dy
 REALTIME = ROOT.parent.parent / "src" / "shared" / "config" / "realtime.json"
 ROOMS_FILE = SEATS.with_name("rooms.json")
 
-ROOMS = ("guild_hall_example", "reading_room", "cafe")
+ROOMS = ("guild_hall_example", "reading_room", "cafe", "park")
 WIDE, GAP = 2048, 2
 DOORSTEP = 2
 FLIP, GID = 0x80000000, 0x1FFFFFFF
@@ -114,10 +118,22 @@ def pieces_of(source, pictures):
         outline = extra.get("outline")
         if outline:
             pictures[outline] = load(OUT / "outlines" / (outline + ".png"))
+        lit = json.loads(extra.get("lit", "null"))
+        if lit:
+            pictures[lit[0]] = load((ROOT / "tiled" / tile["image"]).resolve().with_name(lit[0] + ".png"))
+        leaves = json.loads(extra.get("leaves", "null"))
+        if leaves:
+            pictures.update({part: load((ROOT / "tiled" / tile["image"]).resolve().with_name(part + ".png")) for part in (extra["trunk"], *(name for name, *_ in leaves))})
         pieces[tile["id"]] = key, {
             "name": name, "w": img.width, "h": img.height, "centered": tiles.get("objectalignment") == "center",
             "outline": outline, "near": extra.get("near"), "crown": crown(img), "bodies": bodies_of(tile, img.width, img.height),
             **({"frames": [[pictured[f["tileid"]], f["duration"]] for f in tile["animation"]]} if tile.get("animation") else {}),
+            **({"span": json.loads(extra["span"])} if "span" in extra else {}),
+            **({"veil": True} if extra.get("veil") else {}),
+            **({"lit": lit} if lit else {}),
+            **({"shadow": True} if extra.get("shadow") else {}),
+            **({"rim": extra["trunk"], "leaves": leaves} if leaves else {}),
+            **({"light": json.loads(extra["light"])} if "light" in extra else {}),
         }
     return pieces
 
@@ -173,9 +189,14 @@ def seat_order(seat):
     return tuple(int(part) for part in seat.split("-"))
 
 
+def sittable(manifest):
+    return {**{p["name"]: p["seats"] for p in manifest["props"] if "seats" in p}, **park.SEATS}
+
+
 def export_rooms(manifest):
     pictures, pieces, rooms = {}, {}, {}
-    seats = {p["name"]: p["seats"] for p in manifest["props"] if "seats" in p}
+    scenes = views.build()
+    seats = sittable(manifest)
     for room in ROOMS:
         tmj = json.loads((ROOT / "tiled" / (room + ".tmj")).read_text(encoding="utf-8"))
         cell = tmj["tileheight"]
@@ -211,12 +232,17 @@ def export_rooms(manifest):
                     things.append(thing)
             layers.append({"name": layer["name"], "sorted": layer.get("draworder") == "topdown", "things": things})
         ground = next(layer["data"] for layer in tmj["layers"] if layer["name"] == "floor")
-        rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, "ground": [int(gid > 0) for gid in ground], "layers": layers}
+        rooms[room] = {"name": name, "cols": tmj["width"], "rows": tmj["height"], "cell": cell, **({"outdoor": True} if extras(tmj).get("outdoor") else {}), "ground": [int(gid > 0) for gid in ground], "layers": layers}
     used = {thing["piece"] for room in rooms.values() for layer in room["layers"] for thing in layer["things"]}
-    pieces = {key: {**piece, **({"seats": seats[key]} if key in seats else {})} for key, piece in pieces.items() if key in used}
-    keep = used | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    pieces = {key: {**piece, **({"seats": seats[key]} if key in seats else {}), **({"views": scenes[key]} if key in scenes else {}), **({"rim": views.RIMS[key]} if key in views.RIMS else {})} for key, piece in pieces.items() if key in used}
+    keep = {key for key in used if "leaves" not in pieces[key]} | {piece["outline"] for piece in pieces.values() if piece["outline"]}
+    keep |= {part for piece in pieces.values() if "leaves" in piece for part in (piece["rim"], *(name for name, *_ in piece["leaves"]))}
+    keep |= {piece["lit"][0] for piece in pieces.values() if "lit" in piece}
+    seen = {name for piece in pieces.values() for name, _, _ in piece.get("views", {}).values()} | {rim for key, rim in views.RIMS.items() if key in pieces}
+    pictures.update({name: load(views.OUT / (name + ".png")) for name in seen})
+    keep |= seen
     keep |= {key for piece in pieces.values() for key, _ in piece.get("frames", [])}
-    keep |= {key for piece in pieces.values() for seat in piece.get("seats", []) for frames in seat["laptop"]["kinds"].values() for stage in ("opening", "typing") for key in frames[stage]}
+    keep |= {key for piece in pieces.values() for seat in piece.get("seats", []) if "laptop" in seat for frames in seat["laptop"]["kinds"].values() for stage in ("opening", "typing") for key in frames[stage]}
     half = manifest["characters"][0]["body_half"]
     link(rooms, pieces, half)
     dump("rooms", {"half": half, "pieces": pieces, "rooms": rooms}, ROOMS_FILE)
@@ -349,7 +375,7 @@ def check_paint(inks):
 def export_ui():
     check_drinks()
     stands = {"%s_%s" % (stuff, body) for stuff in ("wood", "cloth") for body in ("base", "base_female")}
-    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
+    pictures = {path.stem: load(path) for folder in ("ui", "hud", "window", "drinks", "clockwork") for path in sorted((OUT / folder).glob("*.png")) if path.stem not in stands | OLD}
     return pack("ui", pictures)
 
 
@@ -358,9 +384,11 @@ def main():
     panel.build()
     hud.build()
     drinks.build()
+    clockwork.build()
     CLIENT.mkdir(parents=True, exist_ok=True)
     manifest = json.loads((ROOT / "manifest.json").read_text(encoding="utf-8"))
     print("hall", export_rooms(manifest))
+    dump("seasons", seasons.rules())
     print("shelf", export_closet(manifest))
     print("ui", export_ui())
     print(gacha_show.NAME, gacha_show.export(pack, dump, CLIENT))

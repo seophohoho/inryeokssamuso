@@ -1,7 +1,7 @@
 import * as Phaser from "phaser";
 import { realtime, sizes } from "../realtime";
 import type { Player, WalkingPet } from "@shared/types/contracts";
-import { closetFile, roomsFile } from "../assets";
+import { closetFile, roomsFile, seasonsFile } from "../assets";
 import { BOOSTS } from "../character/drinks";
 import { Figure } from "../character/figure";
 import { dropSheets, queueSheets } from "../character/sheets";
@@ -10,19 +10,27 @@ import type { LiveMap, Place } from "../net/link";
 import { click } from "../sounds";
 import { BLUE } from "../ui/theme";
 import { Clock } from "./clock";
+import { Crickets } from "./crickets";
 import { sortByFloor } from "./depth";
+import { Downfall, isFalling } from "./downfall";
 import { TURN_MS, veer } from "./drive";
 import { Engines, type Rider } from "./engines";
+import { Fireflies } from "./fireflies";
+import { foliageOf, type Foliage } from "./foliage";
 import { Hooves } from "./hooves";
 import { listen } from "./gestures";
 import type { Action } from "./keys";
 import { BEACONS, FACILITIES, nameOf } from "./names";
 import { PetFigure } from "./pet";
 import { Remote } from "./remote";
-import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
+import { COMPASS, MAX_STEP_MS, bodyHalf, buildRoom, compass, footSpeed, isRest, project, ridden, rideSpeed, stride, type Box, type LaptopFrames, type Patch, type Placed, type Room, type Seat, type Spot, type Trip, type Walker } from "@shared/logic/room";
 import { isNear, lightUp, pickTarget, type Usable } from "./rules";
+import { Sky, type Glow } from "./sky";
+import { bright } from "./tint";
 import { entryOf, gather, signsUnder, type Member } from "./usables";
 import { View } from "./view";
+import { Views, type Pane } from "./views";
+import { ECHO, Water, hasWater, isLive, type Fixed, type Mover } from "./water";
 import type { World } from "./world";
 
 const FADE = 160;
@@ -32,16 +40,20 @@ const RUN = realtime.run_speed_px_per_s;
 const WALL = 112;
 const SORTED = 1000;
 const FRONT = 5000;
+const SHADE = { flat: 0.3, foot: 13, color: 0x21151a, alpha: 0.35 };
 const RELEASE = 90;
 const HEAD = 54;
 const OPENING = 220;
 const ROW = 0.2;
 const TYPED = 450;
+const VEIL = { alpha: 0.35, ease: 90, spots: [[0, 8], [0, 26], [0, 42], [-8, 26], [8, 26]] } as const;
 const WAYS: Partial<Record<Action, [number, number]>> = { up: [0, -1], down: [0, 1], left: [-1, 0], right: [1, 0] };
 
 type Picture = Phaser.GameObjects.Image | Phaser.GameObjects.Sprite;
 
-const framesOf = ({ laptop: { kinds } }: Seat, kind?: string | null): LaptopFrames => kinds[kind ?? ""] ?? Object.values(kinds)[0];
+type Laptop = NonNullable<Seat["laptop"]>;
+
+const framesOf = ({ kinds }: Laptop, kind?: string | null): LaptopFrames => kinds[kind ?? ""] ?? Object.values(kinds)[0];
 
 interface Unit {
   title: string;
@@ -61,8 +73,12 @@ export interface Thing extends Usable, Member {
   unit: Unit | null;
   facility: string | null;
   image: Picture;
+  leaves: Picture[];
   outline: Phaser.GameObjects.Image | null;
+  glow: Glow | null;
   crown: number;
+  span: Box | null;
+  veil: boolean;
   host: Thing | null;
   riders: Thing[];
   depth: number;
@@ -76,7 +92,7 @@ interface Perch {
 
 interface Seated extends Perch {
   desk: Thing;
-  laptop: Phaser.GameObjects.Image;
+  laptop: Phaser.GameObjects.Image | null;
   clock: number;
 }
 
@@ -96,6 +112,15 @@ export class HallScene extends Phaser.Scene {
   private furniture: Thing[] = [];
   private units: Unit[] = [];
   private usables: Thing[] = [];
+  private veils: Thing[] = [];
+  private water: Water | null = null;
+  private sky!: Sky;
+  private panes: Pane[] = [];
+  private views!: Views;
+  private fireflies: Fireflies | null = null;
+  private downfall: Downfall | null = null;
+  private foliage!: Foliage;
+  private crickets!: Crickets;
   private readonly held = new Map<string, [number, number]>();
   private dragging = false;
   private grabbing = false;
@@ -144,6 +169,11 @@ export class HallScene extends Phaser.Scene {
     this.furniture = [];
     this.units = [];
     this.usables = [];
+    this.veils = [];
+    this.water = null;
+    this.fireflies = null;
+    this.downfall = null;
+    this.panes = [];
     this.target = null;
     this.seated = null;
     this.remotes.clear();
@@ -174,6 +204,7 @@ export class HallScene extends Phaser.Scene {
     this.room = buildRoom(roomsFile(this), room);
     this.engines = new Engines(this, this.world.options, closet);
     this.hooves = new Hooves(this, this.world.options, closet);
+    this.crickets = new Crickets(this, this.world.options);
     this.at = { x, y, half: closet.shape.half };
     this.placeRoom();
     this.figure = this.newFigure();
@@ -213,7 +244,10 @@ export class HallScene extends Phaser.Scene {
       this.held.clear();
       this.stop();
     };
-    const hush = () => this.engines.stop();
+    const hush = () => {
+      this.engines.stop();
+      this.crickets.stop();
+    };
     const sync = () => this.sync();
     const settled = () => (this.traveling = false);
     const resumed = () => {
@@ -307,6 +341,17 @@ export class HallScene extends Phaser.Scene {
     this.order();
     if (this.walking && !before) this.view.lookAt(this.onPlayer);
     this.view.update(ms);
+    this.water?.update(this.cameras.main, this.movers(), this.time.now);
+    this.sky.update(this.cameras.main, ms);
+    const { attire, season, weather } = this.world;
+    const bugs = season === "winter" || isFalling(weather?.kind) ? 0 : this.sky.night;
+    this.fireflies?.update(this.cameras.main, bugs, this.time.now);
+    this.crickets.update(this.leaving || this.scene.isActive("scout") ? 0 : bugs);
+    this.downfall?.update(this.cameras.main, weather?.kind, ms);
+    this.foliage.wear(attire, false);
+    this.foliage.update(ms);
+    this.unveil(ms);
+    this.views.update(this.sky.time, ms);
     this.hud.follow(this.over(this.figure, this.pets.get(this.world.me.user_id)));
     for (const [userId, remote] of this.remotes) remote.overhead.follow(this.over(remote.figure, this.pets.get(userId)));
     for (const pet of this.pets.values()) pet.tag.follow(this.view.toScreen(pet.top));
@@ -344,7 +389,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private get floor() {
-    return this.room.layers.filter(({ name }) => name.startsWith("floor")).length - 0.5;
+    return this.room.layers.map(({ name }) => name.startsWith("floor")).lastIndexOf(true) + 0.5;
   }
 
   private figureOf(userId: string) {
@@ -373,7 +418,7 @@ export class HallScene extends Phaser.Scene {
 
   private startedAt(seatId: string) {
     const seat = this.mapState()?.seats.get(seatId);
-    return seat ? this.world.link.localTime(seat.started_at) : null;
+    return seat?.started_at ? this.world.link.localTime(seat.started_at) : null;
   }
 
   private sync() {
@@ -465,7 +510,7 @@ export class HallScene extends Phaser.Scene {
     if (!perch) return;
     this.stopSitting(userId);
     const made = this.sitDown(perch, this.remotes.get(userId)?.look?.laptop);
-    if (!this.remotes.has(userId)) made.clock = framesOf(perch.seat).opening.length * OPENING;
+    if (!this.remotes.has(userId) && perch.seat.laptop) made.clock = framesOf(perch.seat.laptop).opening.length * OPENING;
     this.sitters.set(userId, made);
   }
 
@@ -537,17 +582,35 @@ export class HallScene extends Phaser.Scene {
     camera.fadeOut(FADE, ...DARK);
   }
 
-  private place({ key, piece, flip, x, y, boxes, facility, to, trip, seats }: Placed): Thing {
+  private place({ key, piece, flip, x, y, boxes, span, facility, to, trip, seats }: Placed, layer?: Phaser.GameObjects.Layer): Thing {
     const spot = project(x, y);
     const left = Math.floor(spot.x - piece.w / 2);
     const top = Math.floor(spot.y - (piece.centered ? piece.h / 2 : piece.h));
     const add = (frame: string) => this.add.image(left, top, "hall", frame).setOrigin(0).setFlipX(flip);
-    const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(key);
+    const image = piece.frames ? this.animate(key, piece.frames, left, top).setFlipX(flip) : add(piece.rim ?? key).setName(piece.leaves ? "" : key);
     const entry = piece.outline ? entryOf(piece.name) : null;
-    const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE) : null;
-    const thing: Thing = { name: piece.name, facility, to, trip, image, outline, crown: piece.crown, box: boxes[0] ?? null, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
+    const outline = piece.outline && entry !== null ? add(piece.outline).setVisible(false).setTint(BLUE).setBlendMode(bright(this)) : null;
+    const patch = ([frame, x, y]: Patch) => {
+      const part = add(frame);
+      return part.setPosition(left + (flip ? piece.w - x - part.width : x), top + y);
+    };
+    const leaves = (piece.leaves ?? []).map(patch);
+    if (piece.shadow) for (const part of [image, ...leaves]) this.flatten(part, top + piece.h - SHADE.foot);
+    const lit = piece.lit ? patch(piece.lit).setVisible(false) : null;
+    const views = Object.entries(piece.views ?? {}).map(([time, view]) => [time, patch(view).setVisible(false)] as const);
+    if (views.length) this.panes.push({ picture: image, views: Object.fromEntries(views) });
+    const glow = lit || piece.light ? { image: lit, light: piece.light ?? null, foot: spot } : null;
+    layer?.add([image, ...leaves, outline, lit, ...views.map(([, view]) => view)].filter((each) => each !== null));
+    const thing: Thing = { name: piece.name, facility, to, trip, image, leaves, outline, glow, crown: piece.crown, box: boxes[0] ?? null, span, veil: piece.veil ?? false, near: piece.near ?? 0, host: null, riders: [], depth: NaN, entry, unit: null, seats };
     if (piece.outline) this.things.push(thing);
+    if (thing.veil) this.veils.push(thing);
     return thing;
+  }
+
+  private flatten({ x, y, flipX, frame }: Picture, foot: number) {
+    if (!isLive(this)) return;
+    const { flat, color, alpha } = SHADE;
+    this.add.image(x, foot - (foot - y) * flat, "hall", frame.name).setOrigin(0).setFlipX(flipX).setScale(1, flat).setTintFill(color).setAlpha(alpha).setDepth(this.floor);
   }
 
   private animate(key: string, frames: [string, number][], left: number, top: number) {
@@ -558,23 +621,41 @@ export class HallScene extends Phaser.Scene {
   }
 
   private placeRoom() {
+    this.foliage = foliageOf(this.textures.get("hall"), seasonsFile(this));
+    this.foliage.wear(this.world.attire, true);
     const { layers } = this.room;
+    const wet = hasWater(this.room);
+    const mirrored: Fixed[] = [];
+    const pads: Picture[] = [];
+    const sunken: Picture[] = [];
     const firstSorted = layers.findIndex(({ sorted }) => sorted);
     layers.forEach((layer, n) => {
-      if (layer.sorted) return;
+      if (layer.sorted || (layer.name === "water" && isLive(this))) return;
+      if (layer.name === "sunken") {
+        sunken.push(...layer.things.map((placed) => this.place(placed).image));
+        return;
+      }
       const base = (firstSorted < 0 || n < firstSorted ? 0 : FRONT) + n;
-      layer.things.forEach((thing, i) => this.raise(this.place(thing), base + i * 1e-3));
+      const sheet = this.add.layer().setDepth(base);
+      const afloat = layer.name === "water_deco";
+      layer.things.forEach((placed, i) => {
+        const thing = this.place(placed, sheet);
+        this.raise(thing, base + i * 1e-3);
+        if (wet && placed.piece.span) mirrored.push({ image: thing.image, span: placed.span!, afloat, depth: afloat ? ECHO.front : ECHO.back });
+        else if (afloat) pads.push(thing.image);
+      });
     });
     const sorted = layers.filter((layer) => layer.sorted).flatMap(({ things }) => things);
-    this.furniture = sorted.filter(({ boxes }) => boxes.length).map((thing) => this.place(thing));
+    this.furniture = sorted.filter(({ span }) => span).map((thing) => this.place(thing));
     const order = this.sorted(this.furniture);
-    const loose = sorted.filter(({ boxes }) => !boxes.length).sort((a, b) => a.x + a.y - b.x - b.y);
+    const loose = sorted.filter(({ span }) => !span).sort((a, b) => a.x + a.y - b.x - b.y);
     for (const placed of loose) {
       const thing = this.place(placed);
       const foot = project(placed.x, placed.y);
       const host = order.filter(({ image }) => this.isSolid(image, foot.x, foot.y - 2)).pop() ?? null;
       thing.host = host;
       thing.box = host ? host.box : [placed.x - 1, placed.y - 1, placed.x, placed.y];
+      thing.span = host ? host.span : thing.box;
       if (host) {
         thing.near = host.near;
         host.riders.push(thing);
@@ -582,9 +663,41 @@ export class HallScene extends Phaser.Scene {
         this.furniture.push(thing);
       }
     }
+    if (wet) {
+      this.sorted(this.furniture).forEach((thing, i) => this.raise(thing, SORTED + i));
+      for (const { image, leaves, span } of this.furniture) {
+        for (const part of [image, ...leaves]) mirrored.push({ image: part, span: span!, afloat: false, depth: null });
+      }
+      this.water = new Water(this, this.room, this.trip.room, 0.5, mirrored, pads, sunken);
+    }
+    this.sky = new Sky(this, this.room.outdoor, () => this.world.time, this.furniture.flatMap(({ glow }) => glow ?? []));
+    this.views = new Views(this, this.panes, this.sky.time);
+    if (this.room.outdoor) {
+      this.fireflies = new Fireflies(this, this.room, FRONT - 1, ECHO.above);
+      this.downfall = new Downfall(this, FRONT - 1, this.world.weather?.kind);
+    }
     this.units = gather(this.things).map((things) => this.unite(things));
     this.usables = this.units.flatMap(({ things }) => things);
     this.chairs = new Map(this.things.flatMap((chair) => chair.seats.map((seat) => [seat.id, { chair, seat }] as const)));
+  }
+
+  private movers(): Mover[] {
+    const figures = [this.figure, ...[...this.remotes.values()].map(({ figure }) => figure)];
+    const pets = [...this.pets].map(([userId, pet]) => ({ images: pet.pictures, foot: (pet.isCarried ? this.figureOf(userId)?.spot : null) ?? pet.spot }));
+    return [...figures.map(({ pictures, spot }) => ({ images: pictures, foot: spot })), ...pets];
+  }
+
+  private unveil(ms: number) {
+    const { spot, rise, depth } = this.figure;
+    const ease = Math.exp(-ms / VEIL.ease);
+    for (const { image, leaves, depth: at } of this.veils) {
+      const parts = [image, ...leaves];
+      const hides = at > depth && VEIL.spots.some(([x, y]) => parts.some((part) => this.isSolid(part, spot.x + x, spot.y - y - rise)));
+      const goal = hides ? VEIL.alpha : 1;
+      if (image.alpha === goal) continue;
+      const alpha = Math.abs(image.alpha - goal) < 0.01 ? goal : goal + (image.alpha - goal) * ease;
+      for (const part of parts) part.setAlpha(alpha);
+    }
   }
 
   private unite(things: Thing[]) {
@@ -613,14 +726,16 @@ export class HallScene extends Phaser.Scene {
   }
 
   private sorted(things: Thing[]) {
-    return sortByFloor(things.map((thing) => ({ thing, box: thing.box! }))).map(({ thing }) => thing);
+    return sortByFloor(things.map((thing) => ({ thing, box: thing.span! }))).map(({ thing }) => thing);
   }
 
   private raise(thing: Thing, depth: number) {
     if (thing.depth === depth) return;
     thing.depth = depth;
     thing.image.setDepth(depth);
+    for (const part of thing.leaves) part.setDepth(depth);
     thing.outline?.setDepth(depth + 1e-4);
+    thing.glow?.image?.setDepth(depth + 2e-4);
     thing.riders.forEach((rider, i) => this.raise(rider, depth + (i + 1) * 1e-2));
   }
 
@@ -631,7 +746,7 @@ export class HallScene extends Phaser.Scene {
       if (!this.sitters.has(userId)) people.push(person(remote.figure, remote.at, remote.half));
     }
     for (const pet of this.pets.values()) if (!pet.isCarried) people.push({ thing: null, figure: pet, box: pet.box });
-    const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.box! }));
+    const furniture = this.furniture.map((thing): Person => ({ thing, figure: null, box: thing.span! }));
     sortByFloor([...furniture, ...people]).forEach(({ thing, figure }, i) => {
       if (thing) this.raise(thing, SORTED + i);
       else figure!.lift(SORTED + i);
@@ -647,12 +762,13 @@ export class HallScene extends Phaser.Scene {
   private lean({ chair, seat, desk, laptop }: Seated, figure: Figure) {
     const ahead = chair.seats.filter((other) => other.x + other.y < seat.x + seat.y).length;
     figure.lift(chair.depth + (seat.facing.startsWith("S") ? 0.5 : -0.5) + ahead * ROW);
-    laptop.setDepth(desk.depth + 0.25);
+    laptop?.setDepth(desk.depth + 0.25);
   }
 
   private settle(seated: Seated, figure: Figure, ms: number, kind?: string | null) {
-    const { facing, x, y } = seated.seat;
-    const { opening, typing } = framesOf(seated.seat, kind);
+    const { facing, x, y, laptop } = seated.seat;
+    if (!laptop || !seated.laptop) return figure.stand(project(x, y), "sit_" + facing, 0);
+    const { opening, typing } = framesOf(laptop, kind);
     const typed = seated.clock - opening.length * OPENING;
     seated.laptop.setFrame(typed < 0 ? opening[Math.floor(seated.clock / OPENING)] : typing[Math.floor(typed / TYPED) % typing.length]);
     seated.clock += ms;
@@ -660,8 +776,9 @@ export class HallScene extends Phaser.Scene {
   }
 
   private sitDown({ chair, seat }: Perch, kind?: string | null): Seated {
+    if (!seat.laptop) return { chair, seat, desk: chair, laptop: null, clock: 0 };
     const { x, y } = seat.laptop;
-    const { opening } = framesOf(seat, kind);
+    const { opening } = framesOf(seat.laptop, kind);
     const top = project(x, y);
     const desk = this.sorted(this.furniture).filter((thing) => !thing.seats.length && this.isSolid(thing.image, top.x, top.y - 2)).pop() ?? chair;
     const laptop = this.add.image(Math.round(top.x), Math.floor(top.y), "hall", opening[0]).setOrigin(0.5, 1).setFlipX(chair.image.flipX);
@@ -669,7 +786,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private stopSitting(userId: string) {
-    this.sitters.get(userId)?.laptop.destroy();
+    this.sitters.get(userId)?.laptop?.destroy();
     this.sitters.delete(userId);
   }
 
@@ -678,7 +795,7 @@ export class HallScene extends Phaser.Scene {
   }
 
   private getUp() {
-    this.seated?.laptop.destroy();
+    this.seated?.laptop?.destroy();
     this.seated = null;
   }
 
@@ -696,14 +813,14 @@ export class HallScene extends Phaser.Scene {
     const open = chair.seats.filter(({ id }) => !taken?.get(id));
     const seat = (open.length ? open : chair.seats).reduce((a, b) => (far(b) < far(a) ? b : a));
     this.stop();
-    this.world.link.sit(seat.id);
+    this.world.link.sit(seat.id, isRest(seat));
   }
 
   private isSolid(image: Picture, x: number, y: number) {
     const u = Math.floor(x) - image.x;
     const v = Math.floor(y) - image.y;
     if (u < 0 || v < 0 || u >= image.width || v >= image.height) return false;
-    return this.textures.getPixelAlpha(image.flipX ? image.width - 1 - u : u, v, "hall", image.frame.name) > 0;
+    return this.textures.getPixelAlpha(image.flipX ? image.width - 1 - u : u, v, "hall", image.name || image.frame.name) > 0;
   }
 
   private pick(point: Spot) {

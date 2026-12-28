@@ -215,6 +215,25 @@
          "name":"furniture",
          "objects":[
                 {
+                 "gid":1267,
+                 "height":134,
+                 "id":185,
+                 "name":"",
+                 "opacity":1,
+                 "properties":[
+                        {
+                         "name":"to",
+                         "type":"string",
+                         "value":"\uacf5\uc6d0"
+                        }],
+                 "rotation":0,
+                 "type":"",
+                 "visible":true,
+                 "width":128,
+                 "x":320,
+                 "y":512
+                }, 
+                {
                  "gid":250,
                  "height":80,
                  "id":62,
@@ -1101,7 +1120,7 @@
          "y":0
         }],
  "nextlayerid":10,
- "nextobjectid":185,
+ "nextobjectid":186,
  "orientation":"isometric",
  "properties":[
         {
@@ -1136,6 +1155,10 @@
         {
          "firstgid":751,
          "source":"lights.tsj"
+        }, 
+        {
+         "firstgid":801,
+         "source":"park.tsj"
         }],
  "tilewidth":64,
  "type":"map",

@@ -1,7 +1,6 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, useTemplateRef, watch } from "vue";
-
-export type TimeOfDay = "sunrise" | "day" | "sunset" | "night";
+import type { TimeOfDay } from "@/shared/timeOfDay";
 
 const props = defineProps<{
   mode: TimeOfDay;
