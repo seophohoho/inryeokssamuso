@@ -29,8 +29,8 @@
         "user_id": { "$ref": "../common.json#/$defs/uuid" },
         "started_at": { "$ref": "../common.json#/$defs/timestamp" }
       },
-      "required": ["user_id", "started_at"],
-      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "started_at": "2026-12-17T13:00:00+09:00" }]
+      "required": ["user_id"],
+      "examples": [{ "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f", "started_at": "2026-12-17T13:00:00+09:00" }, { "user_id": "3f1c2a9e-5b7d-4c1a-9e2f-6a8b0c4d1e2f" }]
     },
     "walking_pet": {
       "type": "object",

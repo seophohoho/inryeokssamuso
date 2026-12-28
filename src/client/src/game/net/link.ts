@@ -28,6 +28,7 @@ export interface Place {
 interface Wish {
   mapKey: string;
   seatId: string;
+  rest: boolean;
   again: boolean;
 }
 
@@ -87,6 +88,12 @@ export class Link {
     return seated;
   }
 
+  get studying() {
+    let studying = false;
+    this.room?.state?.maps?.forEach((map) => map.seats?.forEach((seat) => (studying ||= seat.user_id === this.userId && !!seat.started_at)));
+    return studying;
+  }
+
   get wishedSeat() {
     return this.wish?.seatId ?? null;
   }
@@ -136,10 +143,10 @@ export class Link {
     if (this.state === "joined") this.room?.send(type, body);
   }
 
-  sit(seatId: string) {
+  sit(seatId: string, rest: boolean) {
     const { place } = this;
     if (!place) return;
-    this.wish = { mapKey: place.mapKey, seatId, again: false };
+    this.wish = { mapKey: place.mapKey, seatId, rest, again: false };
     this.send("seat_take", { seat_id: seatId });
   }
 
@@ -218,7 +225,7 @@ export class Link {
     if (!wish) return;
     if (place?.mapKey !== wish.mapKey) {
       this.wish = null;
-      this.events.emit("unseated");
+      if (!wish.rest) this.events.emit("unseated");
       return;
     }
     wish.again = true;
@@ -237,7 +244,7 @@ export class Link {
       if (!mine() || this.state !== "joined") return;
       if (this.wish?.again && this.seated) {
         this.wish.again = false;
-        this.events.emit("reseated");
+        if (!this.wish.rest) this.events.emit("reseated");
       }
       this.events.emit("patch");
     });
@@ -245,7 +252,7 @@ export class Link {
       if (!mine()) return;
       const wish = this.wish?.seatId === message.seat_id ? this.wish : null;
       if (wish) this.wish = null;
-      this.events.emit(wish?.again ? "unseated" : "seat_failed", message);
+      this.events.emit(wish?.again && !wish.rest ? "unseated" : "seat_failed", message);
     });
     room.onMessage("time_sync_result", ({ client_sent, server_now }: TimeSyncResult) => {
       this.offset = server_now - (client_sent + Date.now()) / 2;

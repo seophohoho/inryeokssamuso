@@ -17,6 +17,8 @@ const ENTRIES: Entry[] = [
   { on: true, pictures: ["front_glass_door"], under: true },
   { on: true, pictures: ["wall_cafe_door"] },
   { on: true, pictures: ["front_cafe_door"], under: true },
+  { on: true, pictures: ["park_gate"] },
+  { on: true, pictures: ["park_front_gate"], under: true },
   { on: false, pictures: ["reception_desk", "reception_wing_left", "reception_wing_right"] },
   { on: false, pictures: ["wardrobe"] },
   { on: false, pictures: ["bookcase"] },
@@ -67,6 +69,7 @@ const ENTRIES: Entry[] = [
   { on: false, pictures: ["brochure_stand"] },
   { on: false, pictures: ["item_succulent"] },
   { on: false, pictures: ["item_magazines"] },
+  { on: true, pictures: ["park_bench", "park_bench_back"] },
 ];
 
 const ENTRY = new Map<string, number>();

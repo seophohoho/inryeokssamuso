@@ -1,4 +1,4 @@
-import { touches } from "../../../../shared/logic/room.js";
+import { isRest, touches } from "../../../../shared/logic/room.js";
 import type { StudyEndResult, StudySession } from "../../../../shared/types/contracts.js";
 import { realtimeConfig, seatsConfig } from "../../config.js";
 import { callDjango } from "../../shared/djangoClient.js";
@@ -11,11 +11,11 @@ import { Seat, type MapState } from "../world/state.js";
 
 const seats = new Map(seatsConfig.maps.map(({ map_key, seat_ids }) => [map_key, new Set(seat_ids)]));
 const chairs = new Map(
-  [...maps].map(([key, room]) => [key, new Map(room.layers.flatMap(({ things }) => things.flatMap((thing) => thing.seats.map((seat) => [seat.id, thing] as const))))]),
+  [...maps].map(([key, room]) => [key, new Map(room.layers.flatMap(({ things }) => things.flatMap((thing) => thing.seats.map((seat) => [seat.id, { thing, rest: isRest(seat) }] as const))))]),
 );
 
 function reaches({ mapKey, player }: Member, seatId: string) {
-  const chair = chairs.get(mapKey)?.get(seatId);
+  const chair = chairs.get(mapKey)?.get(seatId)?.thing;
   return !!chair?.boxes[0] && touches({ x: player.x, y: player.y, half: realtimeConfig.ride_half_px }, chair.boxes[0], chair.piece.near ?? 0);
 }
 
@@ -24,7 +24,7 @@ const endings = new Map<string, Promise<void>>();
 export interface Sitting {
   mapKey: string;
   seatId: string;
-  started: Promise<string | null>;
+  started: Promise<string | null> | null;
 }
 
 export class Seating {
@@ -37,10 +37,14 @@ export class Seating {
     if (!reaches(member, seatId)) return tell(member, "seat_failed", { seat_id: seatId, code: "TOO_FAR" });
     const key = `${mapKey}/${seatId}`;
     if (this.held.has(key)) return tell(member, "seat_failed", { seat_id: seatId, code: "SEAT_TAKEN" });
-    const sitting: Sitting = { mapKey, seatId, started: Promise.resolve(null) };
+    const sitting: Sitting = { mapKey, seatId, started: null };
     this.held.add(key);
     member.sitting = sitting;
     halt(member, Date.now());
+    if (chairs.get(mapKey)?.get(seatId)?.rest) {
+      map.seats.set(seatId, new Seat().assign({ user_id: userId }));
+      return;
+    }
     const start = async () => (member.sitting === sitting ? callDjango<StudySession>("POST", "/study-sessions", { user_id: userId }) : null);
     sitting.started = (endings.get(userId)?.then(start) ?? start()).then(
       (session) => {
@@ -67,6 +71,7 @@ export class Seating {
     member.sitting = null;
     this.held.delete(`${sitting.mapKey}/${sitting.seatId}`);
     map.seats.delete(sitting.seatId);
+    if (!sitting.started) return Promise.resolve();
     const ended = sitting.started.then((id) => (id ? this.end(userId, id) : undefined));
     endings.set(userId, ended);
     return ended.finally(() => {

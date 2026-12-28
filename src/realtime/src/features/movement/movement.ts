@@ -1,4 +1,4 @@
-import { COMPASS, bodyHalf, footSpeed, ridden, rideSpeed, touches, type Room, type Sip, type Spot } from "../../../../shared/logic/room.js";
+import { COMPASS, bodyHalf, footSpeed, ridden, rideSpeed, sinks, type Room, type Sip, type Spot } from "../../../../shared/logic/room.js";
 import type { Direction, MoveReport } from "../../../../shared/types/contracts.js";
 import { drinkBoosts, realtimeConfig, roomsFile } from "../../config.js";
 import { maps } from "../world/maps.js";
@@ -10,7 +10,6 @@ const AHEAD_MS = 200;
 const SWAP_MS = 300;
 const SPARE_PX = 32;
 const SPARE_PX_PER_S = 16;
-const INSIDE = 0.5;
 const EDGE = 3;
 const AROUND = [[0, 0], [EDGE, 0], [-EDGE, 0], [0, EDGE], [0, -EDGE]];
 const SIZES = { foot: roomsFile.half, ride: realtimeConfig.ride_half_px, slim: realtimeConfig.ride_slim_vehicles, mid: realtimeConfig.ride_mid_half_px, mids: realtimeConfig.ride_mid_vehicles };
@@ -40,12 +39,14 @@ export function readReport(message: unknown): MoveReport | null {
 }
 
 function clear(room: Room, from: Spot, to: Spot, half: number) {
-  const walls = room.solids.filter((box) => !touches({ x: from.x, y: from.y, half }, box, -INSIDE));
+  const reach = Math.max(Math.abs(to.x - from.x), Math.abs(to.y - from.y)) / 2 + half;
+  const start = { x: from.x, y: from.y, half };
+  const walls = room.solidsNear((from.x + to.x) / 2, (from.y + to.y) / 2, reach);
   const steps = Math.max(1, Math.ceil(Math.hypot(to.x - from.x, to.y - from.y) / half));
   for (let i = 1; i <= steps; i++) {
     const at = { x: from.x + ((to.x - from.x) * i) / steps, y: from.y + ((to.y - from.y) * i) / steps, half };
     if (!AROUND.some(([x, y]) => room.grounded(at.x + x, at.y + y))) return false;
-    if (walls.some((box) => touches(at, box, -INSIDE))) return false;
+    if (sinks(start, at, walls)) return false;
   }
   return true;
 }

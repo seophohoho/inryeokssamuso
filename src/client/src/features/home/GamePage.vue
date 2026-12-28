@@ -1,15 +1,17 @@
 <script setup lang="ts">
 import { onBeforeUnmount, onMounted, shallowRef, useTemplateRef } from "vue";
-import { useRouter } from "vue-router";
+import { useRoute, useRouter } from "vue-router";
 import type { Link } from "@/game/net/link";
 import { missing } from "@/game/realtime";
 import { startWorld } from "@/game/startWorld";
 import { useAuthStore } from "@/shared/auth/store";
+import { isTimeOfDay } from "@/shared/timeOfDay";
 import GameMenu from "./GameMenu.vue";
 
 const menu = shallowRef<Link>();
 const host = useTemplateRef<HTMLDivElement>("host");
 const router = useRouter();
+const { time } = useRoute().query;
 const auth = useAuthStore();
 const problem = missing.length ? `설정 값이 없습니다: ${missing.join(", ")}. 화면 서버를 다시 시작해 주세요.` : "";
 let game: ReturnType<typeof startWorld> | undefined;
@@ -38,7 +40,7 @@ function tap({ target }: MouseEvent) {
 }
 
 onMounted(() => {
-  if (!problem && host.value && auth.me) game = startWorld(host.value, auth.me, { logout, leaveReplaced, refreshMe, setMenu });
+  if (!problem && host.value && auth.me) game = startWorld(host.value, auth.me, { logout, leaveReplaced, refreshMe, setMenu }, isTimeOfDay(time) ? time : null);
 });
 onBeforeUnmount(() => game?.stop());
 </script>

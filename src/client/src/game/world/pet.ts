@@ -69,6 +69,14 @@ export class PetFigure {
     return [x - HALF, y - HALF, x + HALF, y + HALF];
   }
 
+  get pictures() {
+    return this.image ? [this.image] : [];
+  }
+
+  get spot(): Spot {
+    return { x: this.shadow.x, y: this.shadow.y };
+  }
+
   get top(): Spot {
     return { x: this.shadow.x, y: this.shadow.y - TALL - this.aloft };
   }

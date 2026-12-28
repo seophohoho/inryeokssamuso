@@ -207,7 +207,7 @@ def menu_board(facing):
     return p.finish(outer=True, ink="R0")
 
 
-def view(x, z):
+def street(x, z):
     if z < 6:
         return "!S4" if (x + z) % 7 else "!E1"
     trunk = min(abs(x - 21), abs(x - 59)) < 1.5 and z < 36
@@ -226,7 +226,7 @@ def view(x, z):
     return "!L3" if (x + z) % 41 < 3 or z > 50 else "!C2"
 
 
-def window(facing):
+def window(facing, view=street):
     p = mount(3, facing)
     lit, flank = lit_face(p), lit_face(p, False)
     base, low, deep, shine = warm(lit)

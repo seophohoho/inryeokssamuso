@@ -1,5 +1,6 @@
 import * as Phaser from "phaser";
 import type { Me } from "@shared/types/contracts";
+import type { TimeOfDay } from "@/shared/timeOfDay";
 import { watchActivity } from "./activity";
 import { BootScene } from "./boot";
 import { CurtainScene } from "./hud/curtain";
@@ -21,11 +22,11 @@ interface GameHooks {
   setMenu: (link?: Link) => void;
 }
 
-export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced, refreshMe, setMenu }: GameHooks) {
-  const world = new World(me, logout);
+export function startWorld(parent: HTMLElement, me: Me, { logout, leaveReplaced, refreshMe, setMenu }: GameHooks, time: TimeOfDay | null) {
+  const world = new World(me, logout, time);
   world.events.on("renamed", refreshMe);
   world.link.events.on("state", (state: LinkState) => state === "replaced" && leaveReplaced());
-  const unwatch = watchActivity(() => world.link.seated);
+  const unwatch = watchActivity(() => world.link.studying);
   const game = new Phaser.Game({
     type: Phaser.AUTO,
     parent,
