@@ -85,9 +85,9 @@ export class Status {
     ) as [Phaser.GameObjects.Image, Phaser.GameObjects.Image, Phaser.GameObjects.Image];
     for (const still of [this.face, this.leaf]) still.setInteractive({ cursor: "default" });
     onTap(this.sky, openSource);
-    hintOver(this.face, frame, () => TIMES[this.time], { left: STATUS_AREA.x });
-    hintOver(this.sky, frame, () => this.forecast, { left: STATUS_AREA.x, more: "Weather data by Open-Meteo.com" });
-    hintOver(this.leaf, frame, () => SEASONS[this.season], { left: STATUS_AREA.x });
+    hintOver(this.face, frame, () => TIMES[this.time], { follow: true });
+    hintOver(this.sky, frame, () => this.forecast, { follow: true, more: "Data by Open-Meteo.com" });
+    hintOver(this.leaf, frame, () => SEASONS[this.season], { follow: true });
     this.date = this.write(left + inside / 2, first);
     this.clock = this.write(left + inside / 2, third);
     const coin = this.lay(icon(scene, "coin"), SIDE + RIM + PAD, low[1]);
