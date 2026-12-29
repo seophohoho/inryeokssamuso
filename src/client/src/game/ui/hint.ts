@@ -15,8 +15,8 @@ export function hintOver(target: Phaser.GameObjects.Image, box: Phaser.GameObjec
     hint?.destroy();
     hint = null;
   };
-  const chase = ({ x, y }: Phaser.Input.Pointer) => {
-    if (!hint) return;
+  const chase = ({ x, y, wasTouch }: Phaser.Input.Pointer) => {
+    if (!hint || wasTouch) return;
     const { displayScale } = scene.scale;
     hint.setPosition(Math.round(Math.min(x, WIDTH - hint.width - GAP)), Math.round(y + CURSOR * displayScale.y));
   };
